@@ -2,7 +2,7 @@
 
 The ambient convoy layer (§50) needs a blue->blue road corridor (a supply_routes
 entry linking two BLUE control points) or the blue side silently no-ops. The
-2026-07-05 flown test found both COIN campaigns shipping an all-red supply graph.
+2026-07-05 flown test found two campaigns shipping an all-red supply graph.
 Every campaign that had a blue->blue road at the 2026-07-06 survey, or was given
 one by the batch-1 authoring pass (tools/supply_route_geo.py BATCH1_BLUE_REAR),
 must keep one, so a laydown edit cannot silently drop it. A campaign NOT listed
@@ -38,7 +38,6 @@ ROAD_BEARING_CAMPAIGNS = [
     "WRL_Operation_Noisy_Cricket_Redux",
     "black_sea",
     "clash_of_the_titans",
-    "coin_enduring_resolve",
     "crossing_the_rubicon",
     "exercise_able_archer",
     "exercise_bright_star",
@@ -47,7 +46,6 @@ ROAD_BEARING_CAMPAIGNS = [
     "final_countdown_2",
     "golan_heights_lite",
     "graveyard_of_empires",
-    "iraq_inherent_resolve",
     "marianas_guam_barrigada",
     "mozdok_to_maykop",
     "operation_allied_sword",
@@ -85,8 +83,6 @@ def _blue_blue_road_count(theater: Any) -> int:
 
 def test_the_campaigns_the_roads_were_authored_for_stay_in_the_inventory() -> None:
     assert set(ROAD_BEARING_CAMPAIGNS) >= {
-        "coin_enduring_resolve",
-        "iraq_inherent_resolve",
         "1968_Yankee_Station",
         "red_tide",
     }

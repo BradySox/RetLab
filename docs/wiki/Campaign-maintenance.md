@@ -18,8 +18,7 @@ Upstream's shipped campaigns live in
 the fork's in
 [`resources/campaigns/`](https://github.com/BradySox/RetLab/tree/main/resources/campaigns).
 
-**RetLab:** every campaign the fork *authored* (Red Tide, Enduring Resolve, Inherent
-Resolve, 1968 Yankee Station, Velvet Thunder, Red Flag 81-2, Desert Storm, …) is squadron-owned by definition: each has a design note under
+**RetLab:** every campaign the fork *authored* (Red Tide, 1968 Yankee Station, Velvet Thunder, Red Flag 81-2, Desert Storm, …) is squadron-owned by definition: each has a design note under
 `docs/dev/design/` and a CI lock under `tests/` that fails when its laydown drifts.
 Campaigns inherited from upstream follow the upstream rule below.
 

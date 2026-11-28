@@ -68,21 +68,6 @@ export default function CampaignStatusBar() {
             </span>
           </button>
         )}
-        {status.hvt_name != null && status.hvt_turns_left != null && (
-          <span
-            className="campaign-status-hvt"
-            title={
-              "A named insurgent leader is exposed — kill his convoy before " +
-              "the window closes and the insurgency loses momentum. Letting " +
-              "it lapse is a free miss."
-            }
-          >
-            HVT {status.hvt_name} ·{" "}
-            {`${status.hvt_turns_left} turn${
-              status.hvt_turns_left === 1 ? "" : "s"
-            }`}
-          </span>
-        )}
         {sitrepLines.length > 0 && (
           <button
             type="button"

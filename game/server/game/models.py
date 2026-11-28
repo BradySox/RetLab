@@ -97,11 +97,6 @@ class CampaignStatusJs(BaseModel):
     #: only in the cockpit. None/empty on a quiet turn.
     sitrep_turn: int | None
     sitrep_lines: list[str]
-    #: COIN HVT window countdown (the "invisible clock" audit finding): the live
-    #: leader's name + turns left to strike. None when no HVT is up. The name is
-    #: already-announced intel; the concealed map position stays fogged.
-    hvt_name: str | None
-    hvt_turns_left: int | None
     #: §112: the open HQ requests, easy first. Empty when the setting is off.
     hq_requests: list[HqRequestJs]
 
@@ -137,13 +132,6 @@ class CampaignStatusJs(BaseModel):
         if sitrep is not None and sitrep.has_news:
             sitrep_turn = sitrep.turn
             sitrep_lines = sitrep.kneeboard_lines()
-        from game.retlab.coin_hvt import active_hvt_status
-
-        hvt_name: str | None = None
-        hvt_turns_left: int | None = None
-        hvt_status = active_hvt_status(game)
-        if hvt_status is not None:
-            hvt_name, hvt_turns_left = hvt_status
         hq_requests = hq_requests_js(game)
         return CampaignStatusJs(
             campaign_name=game.campaign_name,
@@ -155,8 +143,6 @@ class CampaignStatusJs(BaseModel):
             events=events,
             sitrep_turn=sitrep_turn,
             sitrep_lines=sitrep_lines,
-            hvt_name=hvt_name,
-            hvt_turns_left=hvt_turns_left,
             hq_requests=hq_requests,
         )
 

@@ -17,7 +17,6 @@ DATA_GATED_PLUGINS: dict[str, str] = {
     "aifill": "aiFill",
     "briefing": "briefing",
     "civtraffic": "civilTraffic",
-    "coin": "coin",
     "cruisemissiles": "cruiseMissiles",
     "gpsjamming": "gpsJamming",
     "navalmagazines": "navalMagazines",

@@ -127,9 +127,8 @@ def ensure_enemy_trail_convoy(game: "Game") -> None:
     # found the trail thin -- the constraint was never the convoy-size cap, it was
     # the coalition's own accumulated stock. So every corridor pick now tops its
     # source up to a standing stock before skimming, regardless of what the CP's
-    # ledger happens to hold -- bounded exactly like the pre-existing COIN ratline
-    # (topped to 2x a convoy load, never grown past it: relocate, never grow).
-    coin = getattr(game.settings, "coin_insurgency", False)
+    # ledger happens to hold (topped to 2x a convoy load, never grown past it:
+    # relocate, never grow).
     load = round(MAX_CONVOY_UNITS * surge)
 
     from game.transfers import TransferOrder
@@ -158,12 +157,12 @@ def ensure_enemy_trail_convoy(game: "Game") -> None:
         if destination.base.total_armor >= TRAIL_DESTINATION_STOCK_CAP:
             continue  # the sink is full -- externally-supplied convoys stop here.
         # A drawn road the other side has cut is no transit link, and new_transfer
-        # raised out of the turn pass on it (COIN Enduring Resolve turn 1, 2026-11-14).
+        # raised out of the turn pass on it (a front-less campaign's turn 1, 2026-11-14).
         network = getattr(coalition, "transit_network", None)
         if network is not None and not network.has_path_between(source, destination):
             continue
 
-        _seed_trail_source(game, coalition, source, load, coin=coin)
+        _seed_trail_source(game, coalition, source, load)
         units = _skim_units(source, load)
         if not units:
             continue  # no unit pool available to seed from -- try the next road.
@@ -253,7 +252,6 @@ def _seed_trail_source(
     coalition: "Coalition",
     source: "ControlPoint",
     load: int,
-    coin: bool,
 ) -> None:
     """Top the rear source up to twice a convoy load with real units (2026-07-03).
 
@@ -265,25 +263,17 @@ def _seed_trail_source(
     isn't gated on the coalition's turn-by-turn economy); the units only ever
     exist to ride the trail, where interdicting them is a real loss.
 
-    ``coin`` (COIN's insurgency, design note §3.3) draws from the tight regen
-    whitelist (:func:`game.retlab.coin.regen_unit_pool` -- infantry/technicals/
-    AAA under a price ceiling). Every other Vietnam campaign draws from the
-    faction's own real ground roster (``Faction.frontline_units`` -- e.g.
+    It draws from the faction's own real ground roster (``Faction.frontline_units`` -- e.g.
     PT-76/T-54/Grad-URAL), so the seeded convoy looks like the coalition's actual
     order of battle rather than insurgent kit. No pool available (a fake/duck-typed
     coalition in a test, or a faction with an empty roster) is a silent no-op --
     the caller falls back to whatever the source's ledger already holds.
     """
-    if coin:
-        from game.retlab.coin import regen_unit_pool
-
-        pool = regen_unit_pool(coalition)
-    else:
-        faction = getattr(coalition, "faction", None)
-        pool = sorted(
-            getattr(faction, "frontline_units", None) or (),
-            key=lambda unit: (unit.price, unit.display_name),
-        )
+    faction = getattr(coalition, "faction", None)
+    pool = sorted(
+        getattr(faction, "frontline_units", None) or (),
+        key=lambda unit: (unit.price, unit.display_name),
+    )
     if not pool:
         return
     deficit = 2 * load - source.base.total_armor

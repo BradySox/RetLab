@@ -159,10 +159,6 @@ class Game:
         # Red-tempo legibility: the last authored window whose "Hanoi's response"
         # was announced, so the message fires once per window (transient guard).
         self.red_tempo_announced_window: Optional[str] = None
-        # COIN C1 per-CP regen anchors (garrison cap / cache total / fractional
-        # carry), keyed by str(cp.id). Plain primitives so saves stay simple;
-        # populated lazily by game.retlab.coin when coin_insurgency is on.
-        self.coin_state: dict[str, dict[str, Any]] = {}
         # §63 cruise missile raids: each LACM ship group's remaining missile stock,
         # keyed by the stable TheaterGroup.group_name — seeded on first sight, debited
         # at the turn boundary from what the plugin reports fired (never at
@@ -177,10 +173,6 @@ class Game:
         # weapon set from the §63 magazine above, so the two never double-charge.
         # There is no rearm.
         self.naval_magazines: dict[str, int] = {}
-        # Per-campaign secret salt for the §3 concealment jitter seed (id XOR salt),
-        # so the jittered "suspected activity" centre is deterministic but not
-        # recomputable from the public TGO id. Lazily set on first use; persisted.
-        self.concealment_salt: Optional[int] = None
         # §97: a stable id for THIS game, so a lifetime pilot profile can tell a
         # replayed campaign's turn 1 from the one already flown -- the campaign
         # name and turn number alone cannot. Lazily set on first use; persisted.
@@ -278,10 +270,11 @@ class Game:
         # W6 red tempo: pre-feature saves resolve on their next initialize_turn.
         state.setdefault("red_tempo_regen_turn", None)
         state.setdefault("red_tempo_announced_window", None)
-        state.setdefault("coin_state", {})
+        # COIN, REMOVED 2026-11-28.
+        state.pop("coin_state", None)
         state.setdefault("cruise_missile_magazines", {})
         state.setdefault("naval_magazines", {})
-        state.setdefault("concealment_salt", None)
+        state.pop("concealment_salt", None)
         state.setdefault("campaign_uid", None)
         state.setdefault("sides_inverted", False)
         # The political-will / war-economy meters (§48/§53) were removed; strip
@@ -560,37 +553,6 @@ class Game:
 
         ensure_ambient_convoys(self)
 
-        # COIN C1 (design note retlab-coin-insurgent-replenishment-notes.md §3):
-        # insurgent-held strongholds regenerate a free, cache-throttled trickle of
-        # irregular units toward their anchored garrison cap. No-op unless
-        # coin_insurgency is on. Real units via Base.commission_units -- losses
-        # track natively; never a phantom spawn.
-        from game.retlab.coin import (
-            advance_reinfiltration,
-            regenerate_insurgent_cells,
-        )
-
-        regenerate_insurgent_cells(self, events)
-        # C1.5: the insurgency retakes cleared-but-unheld ground (a staged, announced,
-        # counterable pipeline). Runs right after regen; gated coin_reinfiltration OFF.
-        advance_reinfiltration(self, events)
-        # COIN roadside IEDs: mine the insurgent ratline -- sweep it or the un-cleared
-        # devices detonate on the coalition and drain the mandate. Gated coin_ied OFF.
-        from game.retlab.coin_ied import advance_roadside_ieds
-
-        advance_roadside_ieds(self, events)
-        # COIN high-value targets: surface a named insurgent leader for a strike window
-        # -- kill him inside it to blow the insurgency's momentum. Gated coin_hvt OFF.
-        from game.retlab.coin_hvt import advance_hvt
-
-        advance_hvt(self, events)
-        # COIN dispersed cells: the insurgency in the open countryside -- patrol for them
-        # or they coalesce into a stronghold and resupply its caches. Gated coin_dispersed
-        # _cells OFF.
-        from game.retlab.coin_dispersed import advance_dispersed_cells
-
-        advance_dispersed_cells(self, events)
-
         # Movable ship TGOs snap to their destination and re-parent to the
         # nearest friendly CP. Runs after captures are committed (process_results
         # precedes pass_turn -> finish_turn), so re-parenting sees post-capture
@@ -812,13 +774,6 @@ class Game:
         from game.retlab.victory import ensure_victory_baseline
 
         ensure_victory_baseline(self)
-
-        # Pin the COIN conservation anchors at the true campaign start (turn 0,
-        # before any mission flies). The finish_turn regen hook runs after the
-        # turn counter has advanced, so it can never take this snapshot itself.
-        from game.retlab.coin import snapshot_campaign_start_anchors
-
-        snapshot_campaign_start_anchors(self)
 
         # Plan Coalition specific turn
         if for_blue:

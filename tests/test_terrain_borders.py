@@ -247,7 +247,7 @@ def test_a_terrain_list_is_refreshed_not_frozen() -> None:
 
 
 def test_a_campaigns_own_borders_are_never_replaced() -> None:
-    """Enduring Resolve's corridor-cut Pakistan has to beat the terrain file's
+    """An authored corridor-cut country has to beat the terrain file's
     whole-country one, which is the whole reason precedence is total."""
     authored = NeutralBorderZone.from_yaml(
         {"country": "Pakistan", "border": [[0, 0], [100, 0], [100, 100]]}

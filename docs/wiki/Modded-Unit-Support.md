@@ -250,8 +250,7 @@ variants:
 `max_range`, real `introduced` dates (they feed era gating), task weights per the
 rebalance rubric, `TARPS`/drone/heavy-bomber set membership — see the
 [aircraft module checklist's RetLab additions](Module-Checklists).
-Unit prices matter beyond the budget here too (e.g. the COIN insurgent whitelist is
-price-capped), so compare against similar shipped units rather than guessing.
+Unit prices matter beyond the budget here too, so compare against similar shipped units rather than guessing.
 
 ## Step 5: Create default payloads and inject custom weapons
 

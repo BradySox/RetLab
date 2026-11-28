@@ -108,7 +108,7 @@ The starting points that are easiest to miss:
 
 - **IADS** — `retlab-skynet-return-notes.md`. Skynet is the engine again since 2026-09-12;
   MANTIS and the MIST shim are gone.
-- **COIN** — `retlab-coin-HANDOFF.md`. **CSAR** — `retlab-csar-notes.md`.
+- **CSAR** — `retlab-csar-notes.md`.
 - **Syria — Anatolian Reach** — Akrotiri stays support-only; read its note first.
 - **A stutter or freeze** — `retlab-sim-thread-freeze-notes.md`. Test in model time, never
   wall time.
@@ -169,7 +169,7 @@ truth (`viewer=None`); only the human (BLUE) map and UI are fogged. **One questi
 one place**: `TheaterGroundObject.visibility_for(viewer)` returns HIDDEN / UNKNOWN / KNOWN.
 Its two leaves are `known_for` (composition and threat/detection rings, `recon_intel_fog`) and
 `hidden_on_player_map` (enemy command posts, `scar_command_post_intel`). Nothing else is
-viewer-aware except `standard_identity_for` (COIN's suspect-until-engaged symbol).
+viewer-aware.
 
 - **A site is revealed by engaging it** (ordnance on it, or any ground-attack sortie that
   reaches it) and is then known completely and permanently, damage included. Fixed SAM sites
@@ -409,6 +409,8 @@ with its `map_hidden` flag (2026-10-11; the ambient convoys stay). Five options 
 flight (TARPS is hand-fragged), §75's two generic victory sliders, and package code words.
 Five never-used plugins went on 2026-11-16: Moose Soundhandler, the F10 marker commands, Moose
 ATIS (with the kneeboard ATIS column and Airfield Directory), BigEye EWR and the LotATC export.
+COIN went on 2026-11-28 with its two campaigns (Enduring Resolve, Inherent Resolve), the `coin`
+plugin and its six settings; features doc, *COIN insurgency — REMOVED*.
 
 ## Repo & Branch Layout
 

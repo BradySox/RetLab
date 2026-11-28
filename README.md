@@ -53,8 +53,6 @@ Most of this is opt-in. Full list with toggles, defaults and known limitations:
 - Enemy command posts are hidden outright — no marker, nothing to plan against. Flying TARPS
   recon over the area is the only way to find one, so the command network has to be mapped
   before it can be struck.
-- Insurgent contacts — roadside IEDs, HVT convoys, dispersed cells — are the exception: they
-  show as a dashed "somewhere in here" circle until you localize them.
   The radar SAM network does not move.
 - TARPS is a player task (F-14, RF-101B, RA-5C), flown to locate command posts.
 - Also: mobile SAMs hidden from player datalink, a fog reveal toggle.
@@ -450,9 +448,7 @@ Most of this is opt-in. Full list with toggles, defaults and known limitations:
 |---|---|---|
 | Red Tide | Germany | 1988 NATO counteroffensive through the Fulda Gap |
 | 1968 Yankee Station | Caucasus | Vietnam air war, coastal ladder from Hanoi to the DMZ |
-| Operation Enduring Resolve | Afghanistan | Living counterinsurgency |
 | Red Flag 81-2 | Nevada | The exercise, played as the war it rehearses |
-| Operation Inherent Resolve | Iraq | Battle of Mosul, 2016–17 |
 | Umm al-Ma'arik | Iraq | Desert Storm 1991, fought from the H-3 strips inward |
 | Desert Aladeen: The H-3 Front | Iraq | Starfire's Desert Aladeen reversed: 2012, east from H-3 |
 | Second Island Chain | Marianas | 2027 China fight up the chain from Guam |
@@ -471,14 +467,8 @@ Most of this is opt-in. Full list with toggles, defaults and known limitations:
   the coast to a DMZ front at Tuapse, Khe Sanh besieged on Route 9, carriers on Yankee Station
   and a battleship off the DMZ, the Air Force crossing from the Thailand fields. The Ho Chi Minh
   Trail runs over the mountains to Tchepone and is a real, cuttable supply line.
-- **Operation Enduring Resolve** — a fork of Starfire's *Operation Shattered Dagger*. Strongholds
-  regenerate, throttled by hidden ammo caches you have to find and strike. Infiltrators creep
-  toward ungarrisoned bases to take them. Body count alone wins nothing.
 - **Red Flag 81-2** — Aggressor F-5Es, the Constant Peg MiGs out of Tonopah, an emulator SAM
   array, KS-19 flak belts. The Groom Lake box never opens.
-- **Operation Inherent Resolve** — the insurgency holds Mosul, Erbil and Kirkuk plus ten
-  furnished FOBs along Highway 1 and the Nineveh ring. Grind north from Balad against IEDs, HVT
-  convoys and a 14-route supply web, under a permanent Mosul positive-control box.
 - **Umm al-Ma'arik** — blue holds only the three H-3 desert strips seized on the border, with
   the tanker bridge and AWACS flying from the Saudi rear, and climbs the pipeline-road ladder:
   H-2, then Qadessiya (Al-Asad) where the Foxbats live, then the Habbaniyah line toward

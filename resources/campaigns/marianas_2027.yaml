@@ -105,7 +105,7 @@ settings:
   #    -- the range gate rejected every squadron before the target was considered.
   #    (Raising this ALONE changed nothing, because BARCAP still held every fighter;
   #    it is what decides how much of red you can reach once they are free.) Same
-  #    campaign-preseed precedent as Enduring Resolve's 800 km carrier stand-off.
+  #    campaign-preseed precedent as the removed COIN campaign's carrier stand-off.
   max_mission_range_planes: 400
 
 # Red SAM placement. The enemy is the fork faction "China 2027" (= China 2020 with the
