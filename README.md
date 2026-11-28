@@ -57,8 +57,8 @@ Most of this is opt-in. Full list with toggles, defaults and known limitations:
   show as a dashed "somewhere in here" circle until you localize them.
   The radar SAM network does not move.
 - TARPS is a player task (F-14, RF-101B, RA-5C), flown to locate command posts.
-- Also: approximate target-area mode, mobile SAMs hidden from player datalink, a fog reveal
-  toggle, DCS-accurate terrain charts as base map.
+- Also: mobile SAMs hidden from player datalink, a fog reveal toggle,
+  DCS-accurate terrain charts as base map.
 
 ### Combat SAR and squadron missions
 

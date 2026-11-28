@@ -37,8 +37,7 @@ and an auto-planner that stops hitting the same targets every turn. Strike packa
 the escorts and TARCAP they should.
 
 **A living battlefield.** Mobile SAMs hide from the datalink the way
-they should, and target locations can be made deliberately approximate so you have to
-*find* the enemy, not just fly to a waypoint.
+they should.
 
 **Recon and intel that matter.** Fly the F-14 on a **TARPS** photo pass and what you
 photograph feeds real battle-damage assessment back into the campaign. Enemy sites stay
