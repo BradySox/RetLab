@@ -78,8 +78,7 @@ Full detail: [Air Defense and the Air War](Air-Defense-and-the-Air-War).
   status ribbon and the SITREP, instead of grinding the map flat.
 - Campaigns can schedule **squadron arrivals**: new airframes land on announced turns, so the
   wing you start with is not the wing you end with.
-- Destroying enemy **command posts** degrades its target selection and thins its offensive
-  tempo.
+- Destroying enemy **command posts** thins its offensive tempo.
 - **GPS jamming** sites deny satellite guidance over an area — a JDAM released inside lands off
   the aimpoint until you kill the jammer.
 - Warships fire **cruise missile raids** from finite magazines that never rearm, and anti-ship

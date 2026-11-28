@@ -321,8 +321,7 @@ Most of this is opt-in. Full list with toggles, defaults and known limitations:
   wing you start with is not the wing you end with. Schedules follow air-campaign order:
   air superiority, SEAD/DEAD and enablers first, deep strike once the SAM belt is coming down.
   Operation Baltic Fury and Red Tide ship with schedules.
-- **Command-post strikes matter.** Destroying enemy command posts degrades its target selection
-  and thins its offensive tempo. Reactive defence is unaffected.
+- **Command-post strikes matter.** Destroying enemy command posts thins its offensive tempo. Reactive defence is unaffected.
 - **The front line behaves like a front line.** Five changes, each its own setting. Bases only
   rebuild their strength if supply can still reach them — a road or sea route back recovers in
   full, air resupply alone at a quarter, cut off at nothing. Winning a battle on the offensive
