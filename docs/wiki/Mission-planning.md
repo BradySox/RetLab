@@ -26,12 +26,6 @@ A few things worth knowing before you frag:
   route crosses enemy fighter cover and one 2-ship SEAD flight if it crosses a SAM ring on
   your map. It uses free jets in range, never buys aircraft, and lists anything it could
   not fill.
-- **Opportunistic enemy targeting can be made unpredictable.** An opt-in, per-side doctrine
-  knob (`ownfor_/opfor_planner_unpredictability`, default 0) varies which *opportunistic*
-  offensive targets the enemy services first, so red stops hitting the same things in the same
-  order every turn. Reactive threat response stays strictly deterministic — variety never
-  delays a real defensive reaction. See
-  [Air-Defense-and-the-Air-War](Air-Defense-and-the-Air-War).
 - **A decapitated enemy plans worse.** Killing an enemy command center degrades that side's
   auto-planner — its opportunistic target order gets noisier and its offensive package ceiling
   shrinks — so striking C2 has a measurable effect on next turn's ATO.

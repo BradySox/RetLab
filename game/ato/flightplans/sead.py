@@ -17,7 +17,6 @@ from .tacticaloverlay import (
 from .uizonedisplay import UiZone, UiZoneDisplay
 from ..flightwaypoint import FlightWaypoint
 from ..flightwaypointtype import FlightWaypointType
-from ...settings.settings import TargetIntelPrecision
 from ...utils import nautical_miles
 
 # Plain SEAD works from its SEAD Search point. The planner draws a fixed HARM-reach
@@ -64,15 +63,10 @@ class Builder(FormationAttackBuilder[SeadFlightPlan, FormationAttackLayout]):
         # listed emitter its own waypoint -- NOT every unit, which a HARM shooter
         # cannot use and which leaks the site composition (see sead_targets_for);
         # against e.g. naval groups the kneeboard lists no per-unit coordinates,
-        # so fall back to the single target area. Mobile SAMs relocate, so under
-        # Approximate intel we also fall back to a single fuzzed target-area
-        # waypoint instead of exact per-emitter points.
+        # so fall back to the single target area.
         targets = (
             self.sead_targets_for(location)
-            if (
-                isinstance(location, TheaterGroundObject)
-                and self.settings.target_intel_precision is TargetIntelPrecision.EXACT
-            )
+            if isinstance(location, TheaterGroundObject)
             else None
         )
         return self._build(FlightWaypointType.INGRESS_SEAD, targets)

@@ -105,10 +105,7 @@ sites worth a deliberate package:
   visible and targetable**, so you can still plan SEAD/DEAD against them.
 
 When you frag suppression, you're aiming at the radar threats that warrant it, not chasing every
-ZSU on the link. Pair this with the **Approximate target area** mode and DEAD/SEAD flights get a
-single fuzzed target-area waypoint per mobile SAM rather than a precise steerpoint per
-launcher — visual acquisition matters. See [Mission-planning](Mission-planning) for the SEAD/DEAD
-task detail.
+ZSU on the link. See [Mission-planning](Mission-planning) for the SEAD/DEAD task detail.
 
 ## SEAD
 
@@ -117,24 +114,6 @@ Search point short of the site. It does not orbit there. The planner map draws t
 20 NM HARM-reach circle on the search point. Combined with reactive radar shutdown from the IADS
 engine (below), SEAD is best planned as genuine *suppression* that holds the radar down while
 DEAD closes the kill, not as a reliable emitter-killer on its own.
-
-## Auto-planner unpredictability (doctrine knob)
-
-A campaign reads as "scripted" when the enemy hits the same targets in the same order every
-turn. An opt-in, per-side doctrine knob varies which **opportunistic** offensive targets the
-enemy services first:
-
-- `ownfor_planner_unpredictability` and `opfor_planner_unpredictability` (0–100, **default 0**).
-  At 0 the planner is exactly the deterministic strict-priority planner; as the value rises,
-  lower-priority opportunistic targets become progressively more likely to be picked first,
-  while the top target stays the most likely pick.
-- It applies **only** to opportunistic offensive tasking (strike, anti-ship, OCA, BAI, and the
-  non-threatening DEAD tiers). **Reactive threat response stays strictly deterministic** — BARCAP
-  scheduling, escort sizing, the QRA dispatcher, and SAMs actually threatening a planned target
-  are never randomised. Variety never delays a real defensive reaction.
-
-Raise the opfor value if red's offensive target choice feels too repetitive; its air defences
-stay just as sharp.
 
 ## IADS engine
 

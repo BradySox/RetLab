@@ -6,12 +6,11 @@ Skynet's runtime SAM-autonomy graph -- nothing coupled it to the campaign's
 *planning*. So "bomb the enemy HQ" was a strike checkbox, not a strategic move.
 
 This couples a side's **auto-planner quality to its own command-network health**:
-as a coalition's command centers are destroyed, its offensive target selection
-gets sloppier -- the effective planner unpredictability (§17) is scaled up in
-proportion to how decapitated the C2 network is, so a headless HQ services worse
-targets and hits the same things less reliably. Reactive defensive tasking is
-untouched (the §17 boundary -- a decapitated enemy still defends itself; it just
-plans worse *offense*).
+as a coalition's command centers are destroyed, its planner frags fewer
+offensive packages, in proportion to how decapitated the C2 network is.
+Reactive defensive tasking is untouched: a decapitated enemy still defends
+itself; it just plans less *offense*. The sloppier-targeting half rode §17's
+shuffler and went with it on 2026-11-28.
 
 Pure turn-model: no `.miz` change, no Lua, no DCS integration. Symmetric in code
 (each side reads its own C2 health), but only a side with an HTN auto-planner is
@@ -34,12 +33,6 @@ if TYPE_CHECKING:
 #: centers -- comms/power nodes are Skynet's runtime SAM concern (Feature B),
 #: never the planning coupling.
 C2_CATEGORY = "commandcenter"
-
-#: Extra planner unpredictability (percentage points) added when a side's command
-#: network is *fully* decapitated, layered on top of its base
-#: ``*_planner_unpredictability``. Scales linearly with the dead fraction, then
-#: the sum is clamped to the 0-100 range the shuffler expects.
-MAX_DECAP_UNPREDICTABILITY = 60
 
 #: §52 Phase A2 (the package-count throttle): the offensive package ceiling a
 #: side's planner works under while its command network is degraded. At full C2
@@ -98,20 +91,6 @@ def c2_health(coalition: "Coalition", theater: "ConflictTheater") -> float:
     return alive / total
 
 
-def unpredictability_bonus(
-    coalition: "Coalition", theater: "ConflictTheater", settings: "Settings"
-) -> int:
-    """Extra planner unpredictability from this coalition's decapitated C2.
-
-    0 when the feature is off or the network is intact -- so the returned value
-    is added to the base setting and the whole thing degrades gracefully to
-    today's behavior."""
-    if not getattr(settings, "c2_decapitation_effects", False):
-        return 0
-    health = c2_health(coalition, theater)
-    return round((1.0 - health) * MAX_DECAP_UNPREDICTABILITY)
-
-
 def offensive_package_cap(
     coalition: "Coalition", theater: "ConflictTheater", settings: "Settings"
 ) -> Optional[int]:
@@ -122,8 +101,7 @@ def offensive_package_cap(
     MIN_OFFENSIVE_PACKAGES so red always plans some offense. None (no throttle)
     when the feature is off, the network is intact, or the side fields no
     command centers -- so the planner is byte-identical to today until a CC
-    actually falls. Reactive defensive tasking is never throttled (the §17
-    boundary); the consumer applies this only to the HTN's offensive middle.
+    actually falls. Reactive defensive tasking is never throttled; the consumer applies this only to the HTN's offensive middle.
     """
     if not getattr(settings, "c2_decapitation_effects", False):
         return None

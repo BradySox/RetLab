@@ -69,7 +69,13 @@ FEATURES: tuple[Feature, ...] = (
         ),
     ),
     Feature("ui_transparency", "UI transparency", 4),
-    Feature("target_location_precision", "Player target location precision", 5),
+    Feature(
+        # REMOVED 2026-11-28 on the DM's call: targets are always exact.
+        "target_location_precision",
+        "Player target location precision",
+        5,
+        retired=True,
+    ),
     Feature("air_defense_planning", "Air-defense planning rework", 6),
     Feature("auto_hide_mobile_sams", "Auto-hide mobile SAMs on MFD", 7),
     Feature(
@@ -109,13 +115,11 @@ FEATURES: tuple[Feature, ...] = (
     ),
     Feature("settings_qol_audit", "Settings QOL audit", 16),
     Feature(
+        # REMOVED 2026-11-28 on the DM's call: both sides ran at 0.
         "planner_unpredictability",
         "Auto-planner target unpredictability",
         17,
-        settings_fields=(
-            "ownfor_planner_unpredictability",
-            "opfor_planner_unpredictability",
-        ),
+        retired=True,
     ),
     Feature("fog_overview_toggle", "Fog-of-war overview toggle", 18),
     Feature("map_layers_panel", "Unified map layers panel", 19),
@@ -315,9 +319,8 @@ FEATURES: tuple[Feature, ...] = (
         retired=True,
     ),
     Feature(
-        # Pure turn-model (no plugin): couples a side's command-network health to
-        # its auto-planner unpredictability in game/retlab/c2_decapitation.py,
-        # read at plan time through targetorder._unpredictability_for.
+        # Pure turn-model (no plugin): a side's command-network health caps its
+        # offensive packages (game/retlab/c2_decapitation.py).
         "c2_decapitation",
         "Command-center decapitation degrades enemy planning",
         52,
@@ -1010,11 +1013,11 @@ FEATURES: tuple[Feature, ...] = (
         settings_fields=("player_runway_lineup", "player_departure_hold"),
     ),
     Feature(
+        # REMOVED 2026-11-28 on the DM's call: never switched on.
         "record_radios_for_tacview",
         "Record radios for Tacview",
         127,
-        plugin_id="radiorecord",
-        settings_fields=("record_radios_for_tacview",),
+        retired=True,
     ),
     Feature(
         # RetLab's own file, never DCS's UnitPayloads; blue squadron fit per task.

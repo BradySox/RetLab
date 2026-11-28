@@ -90,7 +90,6 @@ _LAYOUT_SPEC: list[tuple[str, list[tuple[str, list[str]]]]] = [
                     "night_day_missions",
                     "restrict_weapons_by_date",
                     "restrict_props_by_date",
-                    "target_intel_precision",
                     "recon_intel_fog",
                     "scar_command_post_intel",
                     "ai_unlimited_fuel",
@@ -171,8 +170,6 @@ _LAYOUT_SPEC: list[tuple[str, list[tuple[str, list[str]]]]] = [
                     "oca_target_autoplanner_min_aircraft_count",
                     "ownfor_autoplanner_aggressiveness",
                     "opfor_autoplanner_aggressiveness",
-                    "ownfor_planner_unpredictability",
-                    "opfor_planner_unpredictability",
                     "region_priorities",
                     "hq_priority_targets",
                     "hq_requests",
@@ -380,7 +377,6 @@ _LAYOUT_SPEC: list[tuple[str, list[tuple[str, list[str]]]]] = [
                     "package_controller",
                     "vacuum_elint",
                     "voice_atc",
-                    "record_radios_for_tacview",
                 ],
             ),
             (
@@ -616,7 +612,6 @@ FEATURE_GATE_FIELDS: dict[str, list[str]] = {
         "package_controller",  # §117
         "vacuum_elint",  # §118
         "voice_atc",  # §119
-        "record_radios_for_tacview",  # §127
     ],
     "Carrier": [
         "carrier_deck_decorations",  # §72
