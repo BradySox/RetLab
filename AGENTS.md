@@ -257,7 +257,7 @@ linked design note.
 - **A plugin that runs a setting has no checkbox.** An unticked plugin silently kills its
   setting, so such a plugin is `skipUI`, always on (`LuaPlugin.enabled`), and the setting is
   the one switch: `base`, `intercept`, `opscsar`, `vietnamops`, `gpsjamming`, `cruisemissiles`,
-  `navalmagazines`, `briefing`, `redscramble`, `neutralborder`, `aifill`, `pkgcontrol`, `vacuum`, `voiceatc`, `civtraffic`. A test fails if one gains a
+  `navalmagazines`, `briefing`, `redscramble`, `neutralborder`, `aifill`, `pkgcontrol`, `vacuum`, `civtraffic`. A test fails if one gains a
   checkbox again.
 
 ### Live features
@@ -344,7 +344,6 @@ linked design note.
 116. **Voice AWACS on SRS** — blue AWACS go silent for a SkyEye GCI bot; its frequency held and on the kneeboard. Off by default.
 117. **Airborne package control** — a C-130J-30 ABCCC runs player packages on STRIKE through SkyEye; nothing without it airborne. Off by default.
 118. **Vacuum ELINT** — a KC-135 (C-130J-30 backup) calls red SAM radars by bullseye through SkyEye as they come on and answers player calls; turns with SEAD or DEAD. Off by default.
-119. **Voice ATC** — Ground, Tower, Departure and Approach for player flights through SkyEye: taxi, takeoff, the Caucasus chart routes in and out, landing. Off by default.
 120. **Voice bots on Take Off** — Take off starts SRS, SkyEye and the SRS client, connected; SkyEye stops on debrief. Off by default.
 122. **Exact site layouts** — a campaign group named `FIXED ...` generates as drawn, every unit on its spot.
 123. **Trains** — a Train group drawn in the .miz is a rail line; supply between its bases goes by train. A dead train loses its whole cargo.
@@ -398,6 +397,7 @@ Kept numbered so old notes and saves stay readable. Details and rationale in the
 | 121 | Radio discipline (Strict/Relaxed/Casual) | Removed 2026-10-26 — every voice bot accepts every call |
 | 42 | Local DCS chart base layers (map tiles) | Removed 2026-11-28 — no test pass since July |
 | 108 | Flight report cards | Removed 2026-11-28 — never flown; §91's records stay |
+| 119 | Voice ATC (`voiceatc`) | Removed 2026-11-28 — off in the DM's settings; the other SkyEye bots stay |
 | 5 | Player target location precision (Approximate mode) | Removed 2026-11-28 — never switched on; targets are always exact |
 | 17 | Auto-planner target unpredictability | Removed 2026-11-28 — both sides ran at 0; §52 lost its sloppier-targeting half with it |
 | 127 | Record radios for Tacview (`radiorecord`) | Removed 2026-11-28 — never switched on |

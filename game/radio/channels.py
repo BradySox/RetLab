@@ -44,21 +44,6 @@ def awacs_presets(
     return frequencies
 
 
-def _voice_atc(airfield_name: str, mission_data: MissionData) -> list[RadioFrequency]:
-    """A Voice ATC field's Ground, Tower and Approach (§119); empty for any other."""
-    pair = mission_data.atc_frequencies.get(airfield_name)
-    if pair is None:
-        return []
-    frequencies = list(pair)
-    for table in (
-        mission_data.departure_frequencies,
-        mission_data.approach_frequencies,
-    ):
-        if (frequency := table.get(airfield_name)) is not None:
-            frequencies.append(frequency)
-    return frequencies
-
-
 def _tunable(radio: Any, freq: RadioFrequency) -> bool:
     return radio is None or any(
         r.minimum.hertz <= freq.hertz < r.maximum.hertz for r in radio.ranges
@@ -210,8 +195,8 @@ class CommonRadioChannelAllocator(RadioChannelAllocator):
             return self._assign_flight_order(flight, mission_data, radio_id, intra)
 
         # Two radios, laid out like a squadron comm card (user call, 2026-10-21):
-        # COMM1 the support nets, COMM2 the flight then each field's Ground and
-        # Tower, where that radio tunes UHF (an F-16's COM2 is VHF only).
+        # COMM1 the support nets, COMM2 the flight then each field's tower,
+        # where that radio tunes UHF (an F-16's COM2 is VHF only).
         radio = flight.aircraft_type.intra_flight_radio
         atc = self._atc_frequencies(flight, mission_data)
         on_intra = [f for f in atc if _tunable(radio, f)]
@@ -237,15 +222,9 @@ class CommonRadioChannelAllocator(RadioChannelAllocator):
         intra_radio = flight.aircraft_type.intra_flight_radio
 
         def field_atc(field: Any) -> list[RadioFrequency]:
-            voice = _voice_atc(field.airfield_name, mission_data)
-            if voice:
-                return voice
             return [field.atc] if field.atc is not None else []
 
-        departure = field_atc(flight.departure)
-        # Voice ATC lists Ground, Tower, Departure, Approach: Approach goes last.
-        approach = departure[3:]
-        ordered = departure[:3]
+        ordered = field_atc(flight.departure)
         ordered.extend(awacs_presets(flight, mission_data))
         if (freq := mission_data.package_frequency(flight.package)) is not None:
             ordered.append(freq)
@@ -253,7 +232,6 @@ class CommonRadioChannelAllocator(RadioChannelAllocator):
             ordered.append(mission_data.vacuum_frequency)
         ordered.extend(friendly_jtacs(flight, mission_data))
         ordered.extend(friendly_tankers(flight, mission_data))
-        ordered.extend(approach)
         if flight.arrival.airfield_name != flight.departure.airfield_name:
             ordered.extend(field_atc(flight.arrival))
         if flight.divert is not None:
@@ -295,19 +273,14 @@ class CommonRadioChannelAllocator(RadioChannelAllocator):
     def _atc_frequencies(
         flight: FlightData, mission_data: MissionData
     ) -> list[RadioFrequency]:
-        """Departure, arrival and divert ATC: Voice ATC's Ground, Tower and Approach
-        (§119), else the field's DCS tower."""
+        """The departure, arrival and divert fields' DCS towers."""
         frequencies: list[RadioFrequency] = []
         fields = [flight.departure, flight.arrival]
         if flight.divert is not None:
             fields.append(flight.divert)
         for field in fields:
-            candidates: list[Optional[RadioFrequency]] = list(
-                _voice_atc(field.airfield_name, mission_data)
-            ) or [field.atc]
-            for freq in candidates:
-                if freq is not None and freq not in frequencies:
-                    frequencies.append(freq)
+            if field.atc is not None and field.atc not in frequencies:
+                frequencies.append(field.atc)
         return frequencies
 
     @staticmethod
@@ -328,21 +301,15 @@ class CommonRadioChannelAllocator(RadioChannelAllocator):
         flight: FlightData, mission_data: MissionData
     ) -> list[RadioFrequency]:
         frequencies: list[RadioFrequency] = []
-        # Voice ATC (§119) replaces a field's DCS tower with its Ground, Tower and Approach.
-        if departure_atc := _voice_atc(flight.departure.airfield_name, mission_data):
-            frequencies.extend(departure_atc)
-        elif flight.departure.atc is not None:
+        if flight.departure.atc is not None:
             frequencies.append(flight.departure.atc)
         # TODO: If there ever are multiple AWACS, limit to mission relevant.
         frequencies.extend(awacs_presets(flight, mission_data))
         frequencies.extend(friendly_jtacs(flight, mission_data))
         if (freq := mission_data.package_frequency(flight.package)) is not None:
             frequencies.append(freq)
-        if flight.arrival != flight.departure:
-            if arrival_atc := _voice_atc(flight.arrival.airfield_name, mission_data):
-                frequencies.extend(arrival_atc)
-            elif flight.arrival.atc is not None:
-                frequencies.append(flight.arrival.atc)
+        if flight.arrival != flight.departure and flight.arrival.atc is not None:
+            frequencies.append(flight.arrival.atc)
         frequencies.extend(friendly_tankers(flight, mission_data))
         if flight.divert is not None and flight.divert.atc is not None:
             frequencies.append(flight.divert.atc)

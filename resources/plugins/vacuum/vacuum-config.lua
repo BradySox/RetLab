@@ -278,7 +278,7 @@ for _, f in ipairs(data.flights or {}) do
     table.insert(callers, f)
 end
 
--- The flight and ship a heard callsign is, as voiceatc's findFlight reads it: the whole seat,
+-- The flight and ship a heard callsign is, as pkgcontrol's findCaller reads it: the whole seat,
 -- then the flight alone ("ford 9" is Ford 9-1), then a ship ("ford 9 2").
 local function findCaller(callsign)
     local key = normalize(callsign or "")
@@ -401,7 +401,7 @@ local function spokenLabel(label)
     end))
 end
 
--- A reply in two forms, as voiceatc builds them: each part is text, or { text, speech }.
+-- A reply in two forms: each part is text, or { text, speech }.
 local function line(parts)
     local text, speech = {}, {}
     for _, part in ipairs(parts) do

@@ -11678,251 +11678,24 @@ Row B264.
 - SkyEye's console is hidden (`SW_HIDE`), never absent (`CREATE_NO_WINDOW`): the stop
   closes it through its window, which is what lets SkyEye sign off SRS. taskkill without
   `/F` does not reach a hidden window; never go back to it.
-## §119 — Voice ATC
+## §119 — Voice ATC — REMOVED (2026-11-28)
 
-**Voice ATC (SkyEye)** (RetLab Features page, off by default) gives player flights a Ground
-and a Tower controller at every airfield a player flight takes off from, lands at or diverts
-to (divert added 2026-10-21, user call). AI-only
-fields and AI flights keep DCS's own ATC. Step 1 of three in the approved plan: Ground and
-Tower. Step 2 (Departure and Approach) is built, 2026-10-29; polish in step 3.
+**Removed 2026-11-28 (DM call); it was off in the DM's settings and its rows never passed.**
+With `voice_atc` on, every airfield a player flight used got its own UHF Ground, Tower, Departure
+and Approach frequencies, pinned for the campaign, and the `voiceatc` plugin ran military taxi,
+takeoff, departure, approach and landing calls through SkyEye, with the Caucasus and Germany
+chart points (`resources/voice_atc/`), ILS/TACAN approaches for Falklands, Kola and Nevada, and an
+ATC kneeboard card. Built 2026-10-20 to 2026-11-02 (steps 1 to 3).
 
-- **Frequencies:** each field gets two new UHF AM channels, Ground and Tower, reserved like
-  STRIKE (`allocate_atc_frequencies`). UHF, because the F-4E, the F-5E and a Tomcat pilot
-  without a RIO have no VHF radio (user call, 2026-10-21; VHF AM from #1340 until then). A
-  pair pinned while they were VHF is picked again on the next generate. A field's pair is **pinned for the campaign** the first time a player flight uses it
-  (`Game.voice_atc_frequencies`, saved; user call, 2026-10-21), so pilots can learn it. Every
-  pinned pair is reserved before anything else that turn, and a hand-set package or flight
-  frequency that lands on one moves (`RadioRegistry.atc_pinned`), never the ATC pair. Old
-  saves pin on their next generate.
-  Never the field's DCS tower frequency: DCS's own ATC on it keeps telling a player who taxis
-  without its permission to hold position (user call, 2026-10-20).
-- **Presets and kneeboard:** a player jet's inter-flight presets carry the field's Ground and
-  Tower in place of its DCS tower (`CommonRadioChannelAllocator`; a squadron with its own
-  presets keeps them). The comms ladder lists "<field> Ground" and "<field> Tower" with
-  their channels, and an ATC card
-  (`AtcPage`) follows the voice controller cards (user call, 2026-10-20). Below the
-  frequencies it lists the calls going out and coming home, each with ATC's answer and the
-  readback (calls only, user call 2026-10-22). The card lists
-  (`AtcPage`) follows the voice controller cards (user call, 2026-10-20). The card lists
-  the home field, a different arrival and the divert, each Ground and Tower with its preset
-  channel ("Tel Nof Ground: COMM2 Ch 2, 130.600 AM"), or the frequency alone when not preset.
-  Both cards name a station as ATC's own text does (`station_name`; the comms ladder said
-  "Tel Nof GROUND" until 2026-10-21). The Mission Info
-  airfield table and the departure page's ATC box show "GND ... / TWR ..." with their preset
-  channels in place of the DCS tower (`atc_lines`, user call 2026-10-21), for the departure,
-  arrival and divert rows alike. The DCS tower shows only with Voice ATC off.
-- **No squawk codes** (user call, 2026-10-22). Ground gave each player flight a code
-  (4101, 4102 ...) until then, on its taxi clearance, the ATC card and the Support page's
-  FREQ / TOT line; the readback had to carry it. The mission sets no jet IFF code, so nothing
-  else used it. A pilot who still reads one back is not corrected (the number is ignored
-  when the runway is there).
-- **Runway:** the one the briefing picks (`RunwayData.runway_name`) until the first AI
-  airplane takes off within 5 NM of the field; its heading then sets the runway end ATC
-  gives (the briefed strip's other end first, so 28L becomes 10R). DCS's AI does not always
-  take the into-wind runway: on 2026-10-21 Tower cleared 28L and the AI used 10 at Hatzerim.
-  Probe flights on 2026-10-26 (one AI jet at each of 13 Syria fields, 11 winds) settled it:
-  from 6 m/s (12 kt) up every AI takeoff went into the wind; at 2-4 m/s Adana, Aleppo,
-  Bassel Al-Assad, Beirut, Incirlik and Konya kept one fixed end even with a tailwind while
-  Hatzerim and Gaziantep turned into it; calm picked other ends again. Each field repeated
-  exactly. Below 6 m/s the kneeboard RWY column shows both ends (`runway_label`). Wind is read live at the
-  field (magnetic, from MOOSE's declination table); the altimeter is the mission QNH. The
-  wind direction and the AI takeoff heading are true bearings from lat/lon
-  (`trueDirection`), then magnetic; until 2026-10-26 they were map-grid angles, up to about
-  9 degrees off at fields far from the map's central meridian (GermanyCW, Test 65).
-- **No taxiway names.** DCS gives scripts none; the terrain's `AirfieldsTaxiways` files are an
-  unlabeled road graph. Every field says "taxi, hold short runway 25" (user call,
-  2026-10-20).
+Gone: `game/retlab/voice_atc.py`, `atc_routes.py`, `atc_approaches.py`, `resources/voice_atc/`,
+`resources/plugins/voiceatc`, the `AtcPage` card, `RadioRegistry.atc_pinned`, the
+`MissionData` ATC tables and the kneeboard and comm-card ATC lines; every flight presets the
+field's DCS tower again. `Game.__setstate__` drops the three pinned-frequency tables and
+`migrate_legacy_settings` drops `voice_atc`. The other SkyEye bots (§116 AWACS, §117 ABCCC,
+§118 Vacuum, §120 Take Off) stay; BradySox/skyeye keeps its ATC code, unused.
 
-The calls are military ones (user call, 2026-10-26; sources: FAA JO 7110.65 ch. 3 s. 7, 9
-and 10, AIM ch. 4 s. 3, AFI 11-2F-16V3). The lead calls for the flight going out; each ship
-gets its own landing clearance unless the lead calls for the formation. Taxi is the first
-call: there is no engine-start request, since SRS radios are dead until the jet is powered
-(user call, 2026-10-21). A spoken start request gets "start at your discretion, call ready to
-taxi" from whichever position was called. An "airborne" call is no longer needed, since the
-takeoff clearance approves the frequency change, but it is still answered "frequency change
-approved".
-
-| Position | Pilot | ATC | Readback items |
-|---|---|---|---|
-| Ground | request taxi | Kobuleti Ground, taxi to runway 25, altimeter 29.92, hold short, contact Tower 262.0 (the runway once, the station named; 2026-11-02) | runway |
-| Tower | holding short runway 25, ready | runway 25, wind 270 at 5, cleared for takeoff, frequency change approved | runway |
-| Tower | 10 miles, full stop (or request the overhead) | runway 25, wind, report initial | none |
-| Tower | 10 miles, request straight-in | runway 25, wind, make straight-in, report 3-mile final | none |
-| Tower | initial / break | roger (initial with another player flight in the pattern: report break) | none |
-| Tower | base, gear down (3 miles, gear down; on final, gear down) | runway 25, wind, cleared to land | runway |
-| Tower | (lands) | clear the runway, taxi to parking | none |
-| either | Mayday, emergency fuel (or engine failure, flameout, fire) | cleared to land any runway | none |
-| either | request runway in use (active runway, say active) | runway 25, wind 270 at 5 | none |
-
-- **Formation.** A lead with live wingmen, or a lead who says "flight" ("Viper 1-1 flight",
-  "flight of two"), is answered "Viper 1 flight" (the flight, never a seat) on taxi and takeoff. On landing only a
-  lead who says "flight" is; that clears every player ship in the group. "Flight of two" is a
-  count, never a ship number.
-- **Have the numbers.** A taxi call that says it leaves the altimeter out, and the takeoff
-  clearance then leaves the wind out.
-- **Pattern calls need no station.** "Viper 1-1, initial" and "Viper 1-1, base, gear down"
-  are heard without "Tower", as real pilots make them.
-- **A "gear down" call farther than 10 NM** (`LANDING_RANGE_NM`) is misheard and answered as
-  an inbound call. The old 15 NM "report 5 miles" gate and the busy-runway "enter the pattern
-  at 3,000, report downwind" are gone: inbound is no longer a clearance.
-- **Readbacks are never checked** (2026-10-26, §121 removed): any readback, or none, is
-  accepted silently. The card still teaches the readback items in the table.
-
-"Say again" repeats the last call; "radio check" answers 5 by 5. A call is answered by
-whichever position was called. A misheard or missing callsign is the flight with the same
-numbers at the field, the only one there with the heard flight name ("Enfield 2" for Enfield
-4-1, Test 65), or the only player flight using it; a call that matches none of those gets
-"say again your callsign".
-A whole callsign matches first, then a flight alone, then a ship, so a non-Western
-"flight 1 2 3" is Flight 123-1 and never ship 3 of Flight 12 (pkgcontrol reads them the same
-way). A ship number is the unit's seat in its group (`Unit.getNumber`), not its place among
-the live units: a lone player in slot 2 is ship 2.
-
-**Respawn.** A player born again in the same slot starts a new sortie: that seat's landing
-clearance clears, and when no other player is in the flight its state goes back to parked
-(fixed 2026-10-21; a second sortie used to start mid-sequence).
-
-**Every call is accepted (2026-10-26, user call).** The Radio discipline setting (§121) is
-removed and ATC takes calls the way Casual did, but keeps the unprompted "clear the runway,
-taxi to parking". ATC stays silent on any readback, as real controllers do on a good one.
-No rule bust is called and ATC never blocks a player: you may taxi and take off
-unannounced, and Departure (step 2) will still pick you up. Until then Strict checked
-readbacks and called each bust once ("not cleared for taxi", a takeoff or landing without
-clearance), and Strict and Relaxed sent a call to the wrong position to the right one.
-
-**F10 menu.** "ATC" per player group makes the same requests (user call, 2026-10-20). A menu
-has no Read back item since 2026-10-26: nothing checks one. A group menu cannot tell which ship
-pressed it, so the top items speak for the one player aboard, else the lead, and each wingman
-seat has a "Ship N" submenu with the same items (6 calls and 3 submenus fit F1-F9 on a 4-ship). Since 2026-10-26 the
-inbound items are "Tower: 10 miles, full stop" and "Tower: base, gear down"; the overhead
-request item went, since overhead is the default. Until 2026-10-21 every
-menu call was ship 1. Without LuaSocket the menu is the only way in and the replies
-are text only.
-
-**Voice.** SkyEye hears the calls and speaks the replies over the §117 mission link: an `atc`
-message lists each field's positions and frequencies and the player flight callsigns
-(`callsigns`, which SkyEye puts in its speech recognizer's prompt); SkyEye parses every call heard on one
-as an ATC call and sends an `atcRequest` (kind, callsign, numbers heard, text); the plugin
-answers with `say` messages carrying separate `speech` ("runway two five") so Piper
-does not read numbers as amounts. Ground and Tower each get their own voice from the blue
-faction's accent, never one the AWACS, ABCCC or Vacuum uses. A spoken reply is never on-screen
-text too (2026-10-24, user call); only without LuaSocket is a reply text to the flight.
-
-Built 2026-10-20. Not flown (row B261).
-
-**Phrasing (2026-10-21, user call).** With `BradySox/skyeye` PR #10 a readback parses with
-the callsign first or last, or after the station ("Tower, Ford 9, cleared for takeoff 28L" is
-a readback, not a new request), and a clearance word (runway, short, hold, taxi, squawk,
-cleared, tower, ground, takeoff, contact, wind, altimeter) is never a callsign. "Two ship"
-and distances ("30 miles") are not ship numbers. Outbound, departing, wheels up and switching
-are airborne; final and visual approach are inbound; comm check and how do you read are
-radio checks; repeat is say again; pan pan is an emergency. From 2026-10-21 to 2026-10-26
-Strict asked once, 20 s later, for a readback that never came; an unheard readback is
-silence again. The card teaches the after-landing call as "Tower, <me>,
-clear of the runway", answered "Taxi to parking". Not flown (row B271).
-
-**Military calls (2026-10-26, user call).** `BradySox/skyeye` PR (branch
-`retlab/military-atc`) sends an inbound call's `detail`: `overhead`, `straight-in`,
-`initial`, `break` ("brake" without "hot"), `geardown` (base, final, "gear's down"), and
-`numbers` on a taxi or ready call that says "have the numbers". A pattern report parses
-with no station. Two parser bugs went with it: "airborne, switching departure" was a takeoff
-request ("departure" was a ready word), and "engine failure" without "mayday" was a start
-request. From Test 65 (Relaxed): "clear for takeoff 23" (clear, not cleared, either order) is
-a readback, and "request runway in use" is the new `runway` kind. The ATC card shows the new calls. Not flown (row B292).
-
-### Step 2: Approach and Departure (built 2026-10-29)
-
-Each field gets two more UHF frequencies, **Departure** and **Approach**. They shared one
-frequency, RAPCON style, from 2026-10-29 until the first flight (user call, 2026-11-02: split
-them). Pinned for the campaign like Ground and Tower (`Game.voice_atc_departure_frequencies`,
-`Game.voice_atc_approach_frequencies`, saved; old saves pin them on their next generate), on
-the presets in order of use (Ground, Tower, Departure, Approach), the comm card and the ATC
-card. A departure's call on Approach gets "contact Departure", an arrival's on Departure
-"contact Approach". A mission generated before the split has Approach work departures.
-- **The ATC card** (rewritten 2026-11-02, user call): every call and answer is what the pilot
-  and the plugin say, callsign and station first, with the mission's briefed wind and
-  altimeter and the real departure/arrival altitude. The controllers read the live wind, so
-  the card's can drift in flight. Mayday gets "roger mayday, cleared to land any runway".
-
-- **Departure:** Tower's takeoff clearance ends "contact Departure <freq>". On the airborne
-  call Approach gives the chart exit nearest the jet's heading, "climb and maintain" the
-  chart's arrival/departure altitude, and "report <exit>"; the report gets "frequency change
-  approved". A flight 3 NM past its exit without a report is let go anyway.
-- **Approach:** inbound, it gives the runway in use and the chart entry that serves that
-  runway nearest the jet's bearing from the field: "enter via North-East, maintain 2,000,
-  report North-East". At the report, or within 1.5 NM of the point, it hands over: "contact
-  Tower <freq>". Tower then answers the first call with the runway, wind and "report initial"
-  without the pilot repeating anything (the A.R.E.S. idea, no code).
-- **Charts:** only Caucasus draws visual arrival and departure routes on its kneeboard charts
-  (`<DCS>/Mods/terrains/Caucasus/Kneeboard/NN_VAD_*.png`); Nevada, Kola and the Falklands carry
-  instrument plates, Syria three airport diagrams (checked 2026-10-29). The facts of the 20
-  Caucasus VAD charts (Tbilisi-Lochini draws no routes) are in
-  `resources/voice_atc/caucasus.yaml`: point names, lat/lon, the runways each entry serves,
-  the altitudes. No ED artwork is copied. The charts date from 2010; DCS numbers some ends 10
-  to 30 degrees off, so a chart runway takes the nearest DCS end within 30 degrees
-  (`dcs_runway`). Sochi's 02/20 page is left out: DCS has no such runway.
-- **Spangdahlem** (Germany CW) flies the 52 TFW SOP the v23rd TFS uses
-  (`resources/voice_atc/germanycw.yaml`, 2026-11-02): ALPHA, LAKE and BANGOR enter for 23,
-  BRAVO and TUCSON for 05, each a radial/DME off TACAN SPA (DCS 32X) with 2.5 degrees W
-  variation. One field altitude, 2,600 ft: the SOP's 2,500 ft for 05 and the FL080-095
-  TUCSON/BANGOR recoveries do not fit the format. The SOP's departure turns (right 280,
-  left 210) are not built.
-- **Reports:** SkyEye sends a number digit by digit, so "10 miles" arrives as "1 0 miles"; the
-  plugin matches both (flown 2026-11-02: a missed report left Departure re-clearing). A taxi
-  call with no "request" or "ready" after the clearance is the readback and gets silence.
-  On Departure or Approach, a call with "climb", "maintain" or "report" is a readback and gets
-  silence; "clear the active" is off the runway; "taxiing to parking" gets "roger" (flown
-  2026-11-02).
-- **No chart:** a point 10 NM out on the inbound bearing ("proceed 10 miles east of the
-  field"), or on the present heading going out, at the field's elevation plus 2,000 ft. Tower's
-  initial is the existing overhead.
-- **Departure turns** (user call, 2026-11-03): a chart file may list `departure_turns`, each a
-  runway, a turn, a heading and the exits it serves. Each player flight's exit is picked when
-  the mission is made: the chart exit nearest the bearing to its first waypoint past 5 NM
-  (`planned_exit`). Departure's first reply carries the turn and the exit whatever the jet's heading ("radar
-  contact, turn right heading 280, climb and maintain 2,600, depart via Lake, report Lake"); Tower
-  only clears the takeoff (user call, 2026-11-03).
-  Spangdahlem: right 280 to the north fixes, left 210 to the south, off 23 only.
-- **Parking spot** (user call, 2026-11-03): each player seat's spawn spot, as the Mission Editor
-  names it (pydcs `parking_id`), goes to the plugin. Ground's taxi says "from spot 42", and
-  after landing back where it took off from, "taxi to parking, spot 42". The ATC card lists both.
-- **Instrument approaches** (step 3, user call, 2026-11-03): ILS, TACAN and LOC only.
-  `game/retlab/atc_approaches.py` reads the plates' fixes from
-  `resources/voice_atc/approaches/<map>.yaml`: Kola 19, Falklands 8, Nellis and Tonopah Test
-  Range 4 (McCarran is civil, left to the generated one). Each is a start fix (the plate's IF,
-  else its IAF) and the final fix, by name or DME, with altitudes. An ILS takes DCS's own
-  frequency when the runway end has one. Every other ILS end gets a generated straight-in:
-  12 NM final at the field plus 3,000 ft, Tower at 5 NM. In low weather (a BKN/OVC ceiling under
-  3,000 ft above the field, or visibility under 5 SM, from the ATIS cloud and fog readers) or
-  when the pilot says ILS, TACAN, localizer or instrument, Approach says "cleared ILS runway 25,
-  via TAKUP, maintain 3,500 until established, at 8 DME contact Tower 262.0", ILS before TACAN
-  before LOC, for the runway in use only. Tower then clears the flight to land on its first
-  call. The ATC card lists the field's approaches; in low weather its arrival lines are the ILS
-  calls, and the straight-in and initial examples were dropped to keep one page (user call).
-  Row B307.
-- The F10 "10 miles, full stop" goes to Approach first when the field has one. Not flown
-  (row B302).
-
-### Files
-
-- `game/retlab/voice_atc.py`: frequencies, the plan, `dcsRetribution.voiceAtc`.
-- `game/retlab/atc_routes.py`, `resources/voice_atc/caucasus.yaml`, `germanycw.yaml`: the
-  chart points.
-- `resources/plugins/voiceatc/`: the state machine and the F10 menu.
-- `game/missiongenerator/kneeboard/voicepages.py`: `AtcPage`, one per player flight.
-- `tests/retlab/test_voice_atc.py`, `tests/lua/test_voiceatc_runtime.py`,
-  `tests/missiongenerator/test_voice_kneeboard_pages.py`, `tests/retlab/test_atc_routes.py`,
-  `tests/lua/test_voiceatc_approach_runtime.py`.
-
-### Constraints
-
-- Needs the SkyEye copy with the `atc` message (`BradySox/skyeye` branch `retlab/voice-atc`).
-  SkyEye replies to each mission script by what it announced, so `pkgcontrol` and
-  `voiceatc` share the link.
-- SkyEye finds the field by frequency, not by the spoken name, so a misheard field name
-  still works.
-- Callsigns are a name and two digits; a third digit spoken right after ("Viper 1-1, 5
-  miles") is not read into the callsign.
+Learned in flight and kept here: in light wind (under about 12 kt) DCS's AI at many fields keeps a
+fixed runway end regardless of wind, so anything that briefs a runway should show both ends then.
 
 ## §118 — Vacuum ELINT
 
@@ -12533,7 +12306,6 @@ Every airfield and FARP tower on the map starts the mission in DCS's radio silen
   editor's SET ATC SILENT MODE trigger action. Each call is wrapped in `pcall`.
 - **Default:** on for every campaign (Brady's call). *Silence AI ATC* in Mission Generator >
   Gameplay turns it off.
-- **Not changed:** §119 Voice ATC keeps its own SkyEye frequencies, apart from DCS's tower.
 
 | Area | Path |
 |---|---|

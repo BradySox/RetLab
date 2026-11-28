@@ -578,6 +578,12 @@ REMOVED: tuple[Removed, ...] = (
         r"|iraq_inherent_resolve|Operation Inherent Resolve \(|\bcoin_(insurgency|ied|hvt)"
         r"|COIN campaign|roadside IEDs?|HVT convoy",
     ),
+    Removed(
+        # S119. Not a bare "Tower" or "Ground": DCS's own ATC still has both.
+        "Voice ATC (S119)",
+        "2026-11-28",
+        r"Voice ATC|voice_atc|`voiceatc`|ATC card|F10 ATC menu",
+    ),
 )
 
 

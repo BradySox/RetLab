@@ -285,7 +285,7 @@ class FlightGroupConfigurator:
             freq = self.radio_registry.alloc_uhf()
             self.flight.package.frequency = freq
         voice_bots = self.mission_data.voice_bot_frequencies()
-        if freq in self.radio_registry.atc_pinned or freq in voice_bots:
+        if freq in voice_bots:
             # A hand-set frequency on a voice bot's channel moves, never the bot's.
             logging.warning(
                 "%s: %s is a voice bot channel; using another", self.flight, freq

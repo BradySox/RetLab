@@ -24,7 +24,6 @@ if TYPE_CHECKING:
     from game.radio.radios import RadioFrequency
     from game.radio.tacan import TacanChannel
     from game.retlab.ai_fill import AiFillPair
-    from game.retlab.voice_atc import VoiceAtcPlan
     from game.theater.player import Player
     from game.utils import Distance
     from uuid import UUID
@@ -164,17 +163,6 @@ class MissionData:
     strike_groups: set[str] = field(default_factory=set)
     #: The SkyEye voices the AWACS and ABCCC speak with this mission (§117).
     skyeye_voices: list[str] = field(default_factory=list)
-    #: Voice ATC (§119): each player airfield's Ground and Tower frequencies, by DCS
-    #: airbase name.
-    atc_frequencies: dict[str, tuple[RadioFrequency, RadioFrequency]] = field(
-        default_factory=dict
-    )
-    #: Voice ATC step 2: each player airfield's Approach, which also works departures.
-    approach_frequencies: dict[str, RadioFrequency] = field(default_factory=dict)
-    #: Each player airfield's Departure (user call, 2026-11-02: apart from Approach).
-    departure_frequencies: dict[str, RadioFrequency] = field(default_factory=dict)
-    #: Voice ATC's fields and flights, built once for the Lua and the kneeboard.
-    voice_atc: Optional[VoiceAtcPlan] = None
     runways: list[RunwayData] = field(default_factory=list)
     carriers: list[CarrierInfo] = field(default_factory=list)
     flights: list[FlightData] = field(default_factory=list)
@@ -240,8 +228,4 @@ class MissionData:
             )
             if f is not None
         }
-        for pair in self.atc_frequencies.values():
-            frequencies.update(pair)
-        frequencies.update(self.approach_frequencies.values())
-        frequencies.update(self.departure_frequencies.values())
         return frequencies

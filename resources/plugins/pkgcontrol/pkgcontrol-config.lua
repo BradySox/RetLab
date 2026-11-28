@@ -122,7 +122,7 @@ local function spokenDigits(s)
     return table.concat(words, " ")
 end
 
--- "Ford 9-1" -> "Ford niner one", as voiceatc says it.
+-- "Ford 9-1" -> "Ford niner one".
 local function spokenCallsign(callsign)
     local name, digits = tostring(callsign):match("^(.-)%s*([%d%-%s]+)$")
     if not name or name == "" then
@@ -131,7 +131,7 @@ local function spokenCallsign(callsign)
     return name .. " " .. spokenDigits(digits)
 end
 
--- A line in two forms, as voiceatc sends them: the text shown, and the words SkyEye speaks. Each
+-- A line in two forms: the text shown, and the words SkyEye speaks. Each
 -- part is plain text, or { text, speech }.
 local function line(parts)
     local text, speech = {}, {}
@@ -1075,8 +1075,8 @@ local function callsignWord(callsign)
 end
 
 -- The package and flight a SkyEye request is from, by the caller's callsign. A player flight
--- is its lead's seat ("Ford 5-1"); "ford 5" is the flight and "ford 5 2" its ship 2, as
--- voiceatc hears them. Off Strict, a close-enough callsign ("Colt" for "Colt 1-1") finds
+-- is its lead's seat ("Ford 5-1"); "ford 5" is the flight and "ford 5 2" its ship 2.
+-- A close-enough callsign ("Colt" for "Colt 1-1") finds
 -- the one player flight it names.
 local function findCaller(request)
     local wanted = normalize(request.callsign or "")

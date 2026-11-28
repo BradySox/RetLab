@@ -209,6 +209,9 @@ def migrate_legacy_settings(state: dict[str, Any]) -> dict[str, Any]:
         "qra_comms_enabled",
         "auto_add_tarps_recon",
         "enable_package_code_words",
+        # §119 Voice ATC, REMOVED 2026-11-28 (DM call). Its approach charts and
+        # frequencies went with it; the other SkyEye bots stay.
+        "voice_atc",
         # Three options the DM never used, REMOVED 2026-11-28: §17 planner
         # unpredictability, §5 Approximate target precision (the TargetIntelPrecision
         # stub only exists so the old enum still unpickles), §127 radio recording.
