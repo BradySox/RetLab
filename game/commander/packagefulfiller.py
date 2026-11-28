@@ -27,6 +27,24 @@ if TYPE_CHECKING:
     from game.coalition import Coalition
 
 
+#: Red attack tasks that are dropped when they cannot arrive before the mission ends.
+#: CAP waves span the mission by design and support launches ASAP, so neither is here.
+RED_LATE_DROP_TASKS = frozenset(
+    {
+        FlightType.STRIKE,
+        FlightType.BAI,
+        FlightType.CAS,
+        FlightType.DEAD,
+        FlightType.SEAD,
+        FlightType.ANTISHIP,
+        FlightType.OCA_RUNWAY,
+        FlightType.OCA_AIRCRAFT,
+        FlightType.ARMED_RECON,
+        FlightType.AIR_ASSAULT,
+    }
+)
+
+
 #: Escort taskings a package may lose without being scrubbed, under a doctrine that
 #: flies unescorted (``plan_strikes_without_full_escort`` -- Vietnam and COIN). Every
 #: task ``propose_common_escorts`` and ``PlanCas`` propose as an escort must appear
@@ -52,8 +70,11 @@ class PackageFulfiller:
         flight_db: Database[Flight],
         settings: Settings,
         threat_zones: Optional[ThreatZones] = None,
+        drop_late_red: bool = False,
     ) -> None:
         self.coalition = coalition
+        #: Only the scripted planner drops; the outside AI and the player keep theirs.
+        self.drop_late_red = drop_late_red
         # §130 passes the player's fogged zones; the planner uses ground truth.
         self._threat_zones = threat_zones
         self.theater = theater
@@ -62,6 +83,9 @@ class PackageFulfiller:
         self.default_start_type = settings.default_start_type
         self.single_sead_escort_flavour = settings.single_sead_escort_flavour
         self.front_line_sead_escort = settings.front_line_sead_escort
+        self.mission_duration = getattr(
+            settings, "desired_player_mission_duration", None
+        )
 
     @property
     def is_player(self) -> bool:
@@ -398,4 +422,33 @@ class PackageFulfiller:
             package.auto_asap = True
             package.set_tot_asap(now)
 
+        if self.arrives_after_mission_end(package, now):
+            # Its jets stay free for the rest of red's planning (DM call 2026-11-28).
+            logging.info(
+                "Dropping red %s at %s: it cannot arrive before the mission ends",
+                package.primary_task,
+                mission.location.name,
+            )
+            builder.release_planned_aircraft()
+            return None
+
         return package
+
+    def arrives_after_mission_end(self, package: Package, now: datetime) -> bool:
+        """A red attack package whose earliest TOT is past the end of the mission.
+
+        Far escorts and busy takeoff queues did this to about one red package in
+        eight; it never reached its target in the mission. Blue is never dropped.
+        """
+        if not self.drop_late_red or self.coalition.player.is_blue:
+            return False
+        if package.has_players or package.auto_asap:
+            return False
+        if package.primary_task not in RED_LATE_DROP_TASKS:
+            return False
+        from game.ato.traveltime import TotEstimator
+
+        if self.mission_duration is None:
+            return False
+        end = now + self.mission_duration
+        return TotEstimator(package).earliest_tot(now) > end

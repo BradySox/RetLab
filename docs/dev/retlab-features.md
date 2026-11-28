@@ -6954,6 +6954,16 @@ every red attack package landed 2 to 13 min after its earliest arrival, bunched 
 
 Tests: `tests/test_red_attack_waves.py`.
 
+**Red drops its late attack packages (2026-11-28, Brady's call).** About one red attack package
+in eight had an earliest TOT past the mission's end (15 of 113 across ten campaigns, both
+sides): a far escort or SEAD flight it waited for, or a long takeoff queue. They never reached
+their targets. For red only, the scripted planner now refuses such a package as it plans it
+(`PackageFulfiller.arrives_after_mission_end`, so its jets stay free for the rest of the turn's
+planning), and `Coalition._drop_late_attacks` checks the final schedule again, because packages
+planned later can push one back in a runway queue. Tasks: the wave set plus Armed Recon and Air
+Assault. Blue, the outside AI's packages, player packages, CAP and ASAP support are never
+dropped. No setting. Tests: `tests/commander/test_red_late_packages.py`.
+
 Gated by `sead_strike_coordination` (Air Doctrine → Auto-planner behavior, default **OFF since
 the 2026-08-09 re-convergence**; the planner-suite preset turns it on).
 Tests: `tests/test_sead_strike_coordination.py` (the pure window math end-to-end + the
