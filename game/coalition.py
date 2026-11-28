@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 from datetime import datetime
 from typing import Any, Optional, TYPE_CHECKING
 
@@ -355,9 +356,34 @@ class Coalition:
                     MissionScheduler(
                         self, self.game.settings.desired_player_mission_duration
                     ).schedule_missions(now)
+                if not self.player.is_blue:
+                    self._drop_late_attacks(now)
                 if self.player.is_blue:
                     with tracer.trace(f"{color} player QRA alert"):
                         self._plan_player_qra(now)
+
+    def _drop_late_attacks(self, now: datetime) -> None:
+        """Red's attack packages the takeoff queue left unable to arrive in time.
+
+        Planning drops most of them; packages planned later can still push one back
+        in a runway queue, so the final schedule is checked again (DM call 2026-11-28).
+        """
+        from game.commander.packagefulfiller import RED_LATE_DROP_TASKS
+        from game.ato.traveltime import TotEstimator
+
+        end = now + self.game.settings.desired_player_mission_duration
+        for package in list(self.ato.packages):
+            if package.has_players or package.auto_asap:
+                continue
+            if package.primary_task not in RED_LATE_DROP_TASKS:
+                continue
+            if TotEstimator(package).earliest_tot(now) > end:
+                logging.info(
+                    "Dropping red %s at %s: it cannot arrive before the mission ends",
+                    package.primary_task,
+                    package.target.name,
+                )
+                self.ato.remove_package(package)
 
     def _plan_player_qra(self, now: datetime) -> None:
         """Frag a cold-start, home-defense BARCAP for each squadron put on

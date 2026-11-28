@@ -144,6 +144,7 @@ class PackagePlanningTask(TheaterCommanderTask, Generic[MissionTargetT]):
             state.context.theater,
             state.context.game_db.flights,
             state.context.settings,
+            drop_late_red=True,
         )
         with state.context.tracer.trace(f"{color} {self.flights[0].task} planning"):
             asap = self.asap
