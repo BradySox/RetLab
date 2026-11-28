@@ -53,7 +53,7 @@ pass checklist `§N` is unregistered, or this table drifts.
 | §39 | Snake and nape (napalm CAS) | `vietnamops` | `vietnam_snake_and_nape` |
 | §40 | Campaign phases (inferred arc + planner emphasis) _(retired)_ | — | — |
 | §41 | High Digit SAMs Ultimate Compilation support | — | — |
-| §42 | Local DCS chart base layers (map tiles) | — | — |
+| §42 | Local DCS chart base layers (map tiles) _(retired)_ | — | — |
 | §43 | Per-aircraft flight defaults (save fuel + properties) | — | — |
 | §44 | Long-range carrier ops | — | `long_range_carrier_ops` |
 | §45 | Support-package F10 orbit markers | — | — |
@@ -119,7 +119,7 @@ pass checklist `§N` is unregistered, or this table drifts.
 | §105 | RetLab Iran Air Defense Pack (3rd Khordad, Bavar-373) | — | — |
 | §106 | Package route | — | — |
 | §107 | Briefing screen picture | — | — |
-| §108 | Flight report cards | — | — |
+| §108 | Flight report cards _(retired)_ | — | — |
 | §109 | Outside AI reads red's turn | — | — |
 | §110 | Ballistic missile call-for-fire _(retired)_ | — | — |
 | §111 | Sector war | — | `front_line_battles_along_border`, `sector_war` |

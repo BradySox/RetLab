@@ -872,9 +872,8 @@ capturable/purchasable status.
 **Mission Impact summary** (`qt_ui/windows/QDebriefingWindow.py`):
 Debrief prepends a `Mission Impact` group above the casualty tables: mission
 end-state, bases captured/lost, runway damage, and loss counts for both sides.
-Since 2026-10-11 the window is two columns (row B218): the summary boxes and the two
-lost-units lists side by side on the left, §108's report cards on the right. Only the
-lost-units lists (past 10 rows) and the cards scroll; `ContentSizedScrollArea` is what
+The summary boxes sit above the two lost-units lists, side by side (row B218; §108's report
+cards column went 2026-11-28). Only the lost-units lists (past 10 rows) scroll; `ContentSizedScrollArea` is what
 stops Qt shrinking them to two rows. The banner picture is gone.
 
 **Package context bar** (`qt_ui/windows/mission/QPackageDialog.py`):
@@ -4692,56 +4691,14 @@ All unit data was read from the **installed mod's own Database lua files** (laun
 - Old saves referencing retired units keep unpickling (classes + YAMLs kept), but a pre-migration campaign
   generating a mission with a retired unit id will fail against the new mod in DCS — start a new game.
 
-## §42 — Local DCS chart base layers (map tiles)
+## §42 — Local DCS chart base layers (map tiles) — REMOVED (2026-11-28)
 
-The client map's three stock base layers are real-world Esri imagery, which does not match the terrain DCS
-actually models (roads, towns, forests, even coastlines differ). This feature lets a **locally installed**
-tile pyramid — e.g. one sliced from Flappie's community "accurate DCS Caucasus map" GeoTIFF, which is drawn
-from the DCS terrain itself — appear as an extra base-map choice in the unified map layers panel (§19), so
-the campaign map shows what the pilot will actually see in the sim.
-
-**Purely local content, never bundled.** Tiles live under
-`Saved Games/Retribution/MapTiles/<name>/{z}/{x}/{y}.png` with a `tileset.json` sidecar (display name, zoom
-range, WGS84 bounds, attribution). The server advertises whatever exists there; on machines with no tiles
-the panel shows only the three stock buttons and nothing else changes. Copyright is the reason for the
-local-only design: community charts are redistributed at their authors' pleasure, so the repo carries the
-*tooling*, not the imagery.
-
-### Wiring
-
-- **Tiler** — `tools/tile_geotiff.py`: standalone Pillow-only tool (no GDAL) that slices an **EPSG:3857**
-  GeoTIFF into a z5..native XYZ pyramid + writes the `tileset.json`. The georeference is read from the
-  TIFF's ModelPixelScale/ModelTiepoint tags; non-Web-Mercator inputs are rejected (no reprojection).
-  Native zoom = finest standard zoom at least as fine as the source (Flappie's 39.1 m/px Caucasus → z12).
-- **Storage** — `persistency.map_tiles_dir()` → `<Saved Games>/Retribution/MapTiles`.
-- **Server** — `game/server/maptiles/`: `GET /map-tiles/` lists installed sets (malformed
-  `tileset.json` is skipped with a warning, never fatal); `GET /map-tiles/{name}/{z}/{x}/{y}.png` serves a
-  tile or 404s. Game-independent (no campaign loaded required). Traversal-safe: `{name}` is restricted to
-  `[A-Za-z0-9_-]+` and z/x/y are typed ints.
-- **Client** — `MapLayersControl.tsx`: fetches `/map-tiles/` once on mount; each set adds a segmented
-  base-map button (`local:<name>`, persisted like the stock choices). Selected → a react-leaflet
-  `TileLayer` pointed at the server URL with the set's bounds/min/maxNativeZoom/attribution; a persisted
-  choice whose tiles are gone falls back to Clarity.
-
-### Files & tests
-
-| Area | Path |
-|---|---|
-| Tiler tool | `tools/tile_geotiff.py` |
-| Storage | `game/persistency.py` (`map_tiles_dir`) |
-| Server routes | `game/server/maptiles/{routes,models}.py`, registered in `game/server/app.py` |
-| Client | `client/src/components/maplayers/MapLayersControl.tsx` + `.css` |
-| Tests | `tests/server/test_map_tiles_routes.py` (listing, meta, malformed-meta skip, tile serving, 404s, traversal) |
-
-### Gotchas / deferred
-
-- **Needs an in-app pass (checklist O1):** the chart rendering/alignment over the campaign overlays can't
-  be exercised headless, and the client change needs the CI client rebuild.
-- The tile pyramid is ~10k PNGs (~0.5 GB) per theater at z12 — regenerate with the tiler, delete the set's
-  folder to uninstall. Zooming past the native zoom upscales (maxZoom 19), which is expected to look soft.
-- The base-map button appears for every installed set regardless of the loaded campaign's theater — a
-  Caucasus chart on a Syria campaign just renders off-map (its `bounds` stop tile requests); switch back
-  to a stock base map. Theater-aware filtering is deferred until a second theater chart exists.
+**Removed 2026-11-28 (DM call); row O1 was never passed after it was built on 2026-07-01.** A
+locally installed tile pyramid under `Saved Games/Retribution/MapTiles/<name>/` (sliced from a
+community GeoTIFF of the DCS terrain by `tools/tile_geotiff.py`) showed as an extra base-map
+button in the map layers panel, served by `game/server/maptiles`. The tiler, the route, the
+client button and their tests are gone. A campaign whose saved base map was a `local:` set opens
+on Clarity. Tiles already on a PC are left there; nothing reads them.
 
 ## §43 — Per-aircraft flight defaults (save fuel + properties)
 
@@ -9557,6 +9514,14 @@ it. One hit per canister at most, so hits still never exceed shots.
 - A submunition DCS does not report as a bomb (the test 8 CBU-105 case in the harness) still
   scores nothing. Whether the CBU-97/105 skeets are bombs in DCS is unverified.
 
+### Measured while grading flights (from §108, removed 2026-11-28)
+
+- **Time a flight against `mission_start_time`, not `conditions.start_time`.** §104 can start the
+  mission up to 30 minutes early, and the record's times count from mission start.
+- **The AI turns away short of its ingress point.** In test 55, 4 of 7 Hornet attack flights came
+  no closer than 9 to 10 NM; anything that judges arrival needs a radius of about 12 NM, and
+  standoff shooters (Harpoon, HARM) may never come that close at all.
+
 ## §92 — What's New
 
 The fork lands several player-visible changes a week, and most of them are runtime
@@ -11063,41 +11028,15 @@ longer HTML-escaped; `AEW&C` printed as `AEW&amp;C`.
 - Some odd-looking briefing values are DCS's own data, not bugs: Tel Nof's TACAN 87X
   transmits `AKR` (ED's Syria `Beacons.lua`), and several Syria fields share tower UHF 225.0.
 
-## §108 — Flight report cards
+## §108 — Flight report cards — REMOVED (2026-11-28)
 
-After a mission, the Qt debrief shows one graded card per blue flight that got airborne,
-human-crewed flights first: timing (at the ingress point for an attack flight, the join for an
-escort, the station for a patrol), the package target, kills, weapons,
-losses, and a human pilot's fuel on landing against the airframe's reserve. Grades are Unsat, Below average, Average and
-Above average. Built 2026-09-29, not flown (row B158). A card is titled with its task and
-package target, then its squadron and aircraft (2026-10-11; it was the raw DCS group name).
-
-**Design note:** [retlab-flight-report-cards-notes.md](design/retlab-flight-report-cards-notes.md)
-has the scoring table.
-
-### Files
-
-- `game/retlab/flight_grades.py`: gathers `FlightFacts` from §91's records and the flight
-  plan, then grades them.
-- `game/sim/missionresultsprocessor.py`: `record_flight_cards` stores the cards on
-  `Game.last_flight_cards` at commit, while the flown ATO exists.
-- `qt_ui/windows/QDebriefingWindow.py`: `FlightReportCards`, one `FlightReportCard` each.
-- `tests/retlab/test_flight_grades.py`, `tests/qt_ui/test_debriefing_window.py`.
-
-### Constraints
-
-- Planned TOT is measured from `mission_start_time` (§104's early start), because record
-  times count from mission start.
-- An attack flight is timed at its ingress point and an escort at the join, within 12 NM.
-  Do not move this back to the target: a standoff shooter never goes there, and test 55
-  faulted 11 of 23 flights for it (2026-10-11).
-- A flight whose planned time is after the mission ended gets no timing grade.
-- Anti-ship and SEAD are never faulted for firing with no hits.
-- Fuel is graded only after a landing, in pounds against the airframe's `min_safe`
-  reserve (15% of internal fuel where none is measured).
-- AI fuel is never graded. With `ai_unlimited_fuel` on it is constant (§91).
-- A grade is a record. Nothing in the campaign reads it.
-- No setting.
+**Removed 2026-11-28 (DM call), never flown (row B158).** After a mission the Qt debrief showed
+one graded card per blue flight (Unsat to Above average) from §91's records: timing at the
+ingress, join or station point, the package target, kills, weapons, losses and a human pilot's
+fuel on landing. `game/retlab/flight_grades.py`, `Game.last_flight_cards` (dropped by
+`Game.__setstate__`; the module is a `REMOVED_MODULES` tombstone so old saves unpickle) and the
+debrief's cards column are gone; the debrief is one column again. §91's records stay. Two
+measured facts from building it are kept in §91.
 
 ## §109 — Outside AI reads red's turn
 

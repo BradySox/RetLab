@@ -1,4 +1,3 @@
-import html
 import logging
 from typing import Callable, Dict, TypeVar
 
@@ -19,9 +18,7 @@ from PySide6.QtWidgets import (
 
 from game.debriefing import Debriefing
 from game.retlab.cruise_raids import debrief_expenditures
-from game.retlab.flight_grades import FlightCard, Grade
 from game.theater import Player
-from qt_ui.theme import RETRIBUTION_DARK
 from qt_ui.windows.GameUpdateSignal import GameUpdateSignal
 
 T = TypeVar("T")
@@ -30,9 +27,6 @@ T = TypeVar("T")
 LOSS_ROWS_BEFORE_SCROLL = 10
 #: Rows a lost-units list keeps when the window is squeezed onto a small screen.
 LOSS_ROWS_MINIMUM = 3
-#: The report cards column, in logical pixels. Its height follows the left column.
-CARDS_WIDTH = 500
-CARDS_HEIGHT = 420
 
 
 class ContentSizedScrollArea(QScrollArea):
@@ -237,71 +231,10 @@ class RescueReport(QGroupBox):
             layout.addWidget(QLabel("No pilots were recovered."), 0, 0)
 
 
-class FlightReportCard(QWidget):
-    """One flight: the job and its grade, who flew it, then the findings."""
-
-    GRADE_COLORS = {
-        Grade.ABOVE_AVERAGE: RETRIBUTION_DARK.success,
-        Grade.AVERAGE: RETRIBUTION_DARK.text_dim,
-        Grade.BELOW_AVERAGE: RETRIBUTION_DARK.warning,
-        Grade.UNSAT: RETRIBUTION_DARK.danger,
-    }
-
-    def __init__(self, card: FlightCard) -> None:
-        super().__init__()
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(0, 0, 0, 0)
-        layout.setSpacing(2)
-
-        headline = QLabel(f"<b>{html.escape(card.headline)}</b>")
-        headline.setWordWrap(True)
-        grade = QLabel(
-            f"<b style='color:{self.GRADE_COLORS[card.grade]}'>"
-            f"{card.grade.value}</b>"
-        )
-        top = QHBoxLayout()
-        top.addWidget(headline, 1)
-        top.addWidget(grade, 0, Qt.AlignmentFlag.AlignTop)
-        layout.addLayout(top)
-
-        who = " (player)" if card.player else ""
-        detail = QLabel(
-            f"<span style='color:{RETRIBUTION_DARK.text_dim}'>"
-            f"{html.escape(card.detail)}{who}</span>"
-        )
-        detail.setWordWrap(True)
-        layout.addWidget(detail)
-
-        for text in [f"Fault: {fault}" for fault in card.faults] + list(card.lines):
-            label = QLabel(text)
-            label.setWordWrap(True)
-            layout.addWidget(label)
-
-
-class FlightReportCards(QGroupBox):
-    """§108: one graded card per blue flight, player flights first."""
-
-    def __init__(self, cards: list[FlightCard]) -> None:
-        super().__init__("Flight report cards")
-        body = QWidget()
-        body_layout = QVBoxLayout(body)
-        body_layout.setSpacing(14)
-        for card in cards:
-            body_layout.addWidget(FlightReportCard(card))
-        body_layout.addStretch(1)
-        self.scroll_area = ContentSizedScrollArea(
-            body, max_height=CARDS_HEIGHT, width=CARDS_WIDTH
-        )
-        self.scroll_area.setMinimumHeight(160)
-        layout = QVBoxLayout()
-        layout.addWidget(self.scroll_area)
-        self.setLayout(layout)
-
-
 class QDebriefingWindow(QDialog):
-    """Two columns: the mission summary and losses, then the report cards.
+    """The mission summary and losses.
 
-    Only the lost-units lists and the cards scroll. Everything else is a fixed
+    Only the lost-units lists scroll. Everything else is a fixed
     height, so a single column of it is taller than a 1440p screen.
     """
 
@@ -373,10 +306,6 @@ class QDebriefingWindow(QDialog):
             debriefing, player=Player.RED
         )
         losses.addWidget(self.enemy_lost_units, 1)
-
-        cards = getattr(debriefing.game, "last_flight_cards", [])
-        if cards:
-            columns.addWidget(FlightReportCards(cards), 2)
 
         okay = QPushButton("Okay")
         okay.clicked.connect(self.close)

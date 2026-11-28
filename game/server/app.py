@@ -14,7 +14,6 @@ from . import (
     fogofwar,
     frontlines,
     game,
-    maptiles,
     mapzones,
     navmesh,
     qt,
@@ -56,7 +55,6 @@ app.include_router(flights.router, dependencies=_MAP_KEY)
 app.include_router(fogofwar.router, dependencies=_MAP_KEY)
 app.include_router(frontlines.router, dependencies=_MAP_KEY)
 app.include_router(game.router, dependencies=_MAP_KEY)
-app.include_router(maptiles.router, dependencies=_MAP_KEY)
 app.include_router(mapzones.router, dependencies=_MAP_KEY)
 app.include_router(navmesh.router, dependencies=_MAP_KEY)
 app.include_router(qt.router, dependencies=_MAP_KEY)

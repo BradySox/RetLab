@@ -247,12 +247,11 @@ FEATURES: tuple[Feature, ...] = (
         41,
     ),
     Feature(
-        # No plugin, no Settings toggle: availability is on-disk content (a
-        # tileset under Saved Games/Retribution/MapTiles, sliced by
-        # tools/tile_geotiff.py and served by game/server/maptiles).
+        # REMOVED 2026-11-28 on the DM's call: no test pass since July.
         "local_map_tiles",
         "Local DCS chart base layers (map tiles)",
         42,
+        retired=True,
     ),
     Feature(
         # No plugin, no Settings toggle: on-disk content is the switch (a JSON
@@ -474,7 +473,7 @@ FEATURES: tuple[Feature, ...] = (
         # campaign_turnNN_stamp name (a folder DCS's mission browser lists).
         # Best-effort (never breaks Take off) and prunes only its own output.
         # Hooked in MissionSimulation.generate_miz. No setting -- a bounded ring
-        # buffer, and a toggle would defeat the point (§42/§43 precedent).
+        # buffer, and a toggle would defeat the point (§43 precedent).
         "mission_archive",
         "Generated-mission archive",
         66,
@@ -897,11 +896,11 @@ FEATURES: tuple[Feature, ...] = (
         107,
     ),
     Feature(
-        # Always on, no setting: graded at results commit from §91's records
-        # (game/retlab/flight_grades.py) and shown in the Qt debrief.
+        # REMOVED 2026-11-28 on the DM's call: never flown.
         "flight_report_cards",
         "Flight report cards",
         108,
+        retired=True,
     ),
     Feature(
         # Read-only REST API under /retribution-ai for an outside AI reviewing red's

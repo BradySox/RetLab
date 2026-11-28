@@ -887,28 +887,6 @@ be settled from a recording instead of the cockpit. It can, across all six recor
 
 ## O. Client map
 
-### O1 — Local DCS chart base layer renders + aligns · §42 · ☐ UNTESTED
-
-**2026-09-16, line-by-line audit against the test history (tests 1–33, session `9148a88a`)** — **app-side; no capture can show the map layers panel.** Unchanged.
-
-**History:** built 2026-07-01; routes test-covered, tiles generated locally; needs an in-app pass + the CI client rebuild
-- **What CI covers:** the `/map-tiles` listing/serving routes (meta parse, malformed-meta skip, 404s,
-  traversal guard) are unit-tested, and the tiler ran clean over Flappie's Caucasus GeoTIFF. What CI cannot
-  adjudicate is the chart actually rendering in the app and *aligning* with the campaign overlays.
-- **Setup:** tiles installed at `Saved Games\Retribution\MapTiles\caucasus_flappie` (slice with
-  `tools/tile_geotiff.py` if absent); any **Caucasus** campaign loaded; a client build that includes the
-  base-map button.
-- **Pass:** a "DCS Caucasus chart" button appears in the map layers panel's base-map row; selecting it swaps
-  the basemap to the chart with no gray holes inside the theater at zooms ~6-12; control points / front
-  lines / TGO markers sit on the chart exactly where they sat on Esri imagery (spot-check an airfield: the
-  CP marker on its chart runway symbol); the choice survives a reload; on a machine/dir without tiles the
-  button simply doesn't appear.
-- **Fail signature:** markers visibly offset from the chart (georeference/tiling math bug — check one tile's
-  bounds against the TIFF's ModelTiepoint); gray tiles inside the theater (pyramid gaps — re-run the tiler);
-  the button never appears with tiles present (GET `/map-tiles/` — malformed `tileset.json` is skipped with
-  a server-log warning); the map goes blank after selecting (tile URL/port mismatch — the layer URL must ride
-  `HTTP_URL` like every other backend call).
-
 ---
 
 ### P1 — COIN Enduring Resolve: the living insurgency in play · COIN C-series · ☐ UNTESTED
@@ -2907,23 +2885,6 @@ generated under. Unit-tested (`test_iads_renamed_flagship.py`).
 - **Setup:** any campaign with a carrier or LHA. Generate and fly.
 - **Pass:** `dcs.log` has no `EW Radar that does not exist` line naming a carrier or LHA.
 - **Fail signature:** that line again = a ship renamed where the IADS data does not see it.
-
-### B158 — The debrief grades each flight, and the grades match what happened · §108 · ☐ UNTESTED
-
-Built 2026-09-29. Unit-tested (`test_flight_grades.py`); never read after a flown mission.
-
-- **Setup:** fly any turn with a player strike or SEAD flight and let a few AI packages fly.
-  Accept the results. Note your actual time at the target and what you hit.
-- **Pass:** the debrief has a Flight report cards box, your flight first. Your card's timing
-  matches when you reached the ingress point (within about a minute; the join point for an
-  escort, the station for a CAP), the package target count matches the map, and shots and
-  hits match what you released. A flight that fired Harpoons or HARMs from range is not
-  marked "Never reached".
-- **Fail signatures:** no box at all (no sortie records reached `state.json`, see §91); every
-  flight "Never reached the target area" (the TOT waypoint or mission start is off, check
-  §104's early start); timing out by exactly the early-start shift (planned TOT measured from
-  the wrong clock).
-
 
 ### B159 — A target steerpoint in the hills sits on the ground · §74 · ☐ UNTESTED
 

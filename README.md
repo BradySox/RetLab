@@ -57,8 +57,7 @@ Most of this is opt-in. Full list with toggles, defaults and known limitations:
   show as a dashed "somewhere in here" circle until you localize them.
   The radar SAM network does not move.
 - TARPS is a player task (F-14, RF-101B, RA-5C), flown to locate command posts.
-- Also: mobile SAMs hidden from player datalink, a fog reveal toggle,
-  DCS-accurate terrain charts as base map.
+- Also: mobile SAMs hidden from player datalink, a fog reveal toggle.
 
 ### Combat SAR and squadron missions
 
@@ -213,9 +212,6 @@ Most of this is opt-in. Full list with toggles, defaults and known limitations:
 - RetLab starts with its own splash. The briefing screen shows a card drawn for each
   mission: campaign, turn, date and time, weather, and your flights. To use your own picture,
   save it as `briefing.png` or `briefing.jpg` in `Saved Games\DCS\Retribution`.
-- The debrief grades each flight: on time at the target or not, the package target, kills,
-  shots and hits, losses, and your fuel on landing against the jet's reserve. Grades run Unsat, Below average,
-  Average, Above average, with the faults listed. Your flights come first.
 - A TARCAP in a package with SEAD or DEAD arrives with the suppression, not up to 20 minutes
   ahead of it over the target's SAMs. Part of the RetLab planner suite.
 - At a busy airfield, flights queue for the runway at 45 seconds per jet, and each flight
