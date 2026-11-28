@@ -515,11 +515,10 @@ and `category` are shown on purpose (the air-defence band is not fogged), and a 
 comes from the campaign author's own miz marker.
 
 What stayed viewer-aware: `visibility_for` / `known_for` / `hidden_on_player_map`
-(composition fog + the `scar_command_post_intel` command-post hiding),
-`standard_identity_for` (COIN's suspect-until-engaged
-symbol), and the fog-overview reveal toggle (§18), which now short-circuits two leaves
-instead of three. COIN's intrinsic `concealed` flag is untouched — localizing an IED or
-an HVT convoy is the point of those features and has nothing to do with §3.
+(composition fog + the `scar_command_post_intel` command-post hiding) and the
+fog-overview reveal toggle (§18), which now short-circuits two leaves instead of three.
+COIN's suspect-until-engaged symbol (`standard_identity_for`) and its intrinsic `concealed`
+flag went with COIN on 2026-11-28.
 
 Because `attacked_tgos_this_turn` is now the *only* non-kill reveal for an ordinary site,
 its flight-type set was widened from `{STRIKE, DEAD, SEAD, ANTISHIP}` to every ground-attack
@@ -769,7 +768,9 @@ fully hides enemy command posts for the SCAR commander-capture feature (gated by
 `scar_command_post_intel`, default ON for new campaigns) — see
 [§15](#15-scar--strike-coordination-and-reconnaissance-flight-type--scenario-plugin).
 
-**Concealed field forces — "in here somewhere" uncertainty areas (2026-07-05).** The recon
+**Concealed field forces — "in here somewhere" uncertainty areas (2026-07-05). All of it is
+gone:** the category rule on 2026-08-18, the COIN spawns' intrinsic flag, the server jitter
+and the client circle with COIN on 2026-11-28. The rest of this block is history. The recon
 intel-fog above hides *composition* but the marker still X-marks the exact spot, so "finding"
 a hidden site was fiction. A fourth rule fixes the *position* half: while `known_for(BLUE)`
 is False, a qualifying TGO's map presence is a dashed amber **uncertainty circle** (amber
@@ -2899,7 +2900,7 @@ out: `game/theater/unitplacement.py`, `QPlaceUnitGroupDialog`, the
 `DELETE /tgos/{id}` routes, the `enable_unit_placement` /
 `enable_free_unit_placement` settings, and the `user_placed` / `respawn_enabled` /
 `pending_deploy` TGO fields are all gone. The shared SSE `delete_tgo` /
-`deleted_tgos` plumbing stays (COIN uses it). Do not restore.
+`deleted_tgos` plumbing stays (`GameUpdateEvents.delete_tgo`). Do not restore.
 
 ---
 
@@ -4326,10 +4327,8 @@ across four missions, zero counter-examples. Helicopters at shelled fields still
 the tell (they need no taxi clearance). The generic `artillery_base_harassment` mode, the same
 runtime with a 35–42 km reach, went with it, as did the two settings, the six plugin options,
 the emitter, the Lua block, the Red Tide / Baltic Fury / Vietnam / COIN preseeds and the design
-note. The COIN insurgent indirect fire (`coin_harassment`, §-less, `coin` plugin) is a separate
-emitter and stays; it shells FOBs and FARPs only, where the hold does not bite. Airbases were in
-its list until 2026-09-29 (Balad on Inherent Resolve was in reach) and are now filtered out in
-`coinluadata.py`. Checklist L8 is closed.
+note. The COIN insurgent indirect fire (`coin_harassment`, `coin` plugin) shelled FOBs and FARPs
+only, never airbases, and went with COIN on 2026-11-28. Checklist L8 is closed.
 
 What is worth keeping from it: the never-a-player-spawn-field exclusion walk
 (`ato.packages → flights → departure/arrival/divert`) lives on in `coinluadata.py`, and the
@@ -5667,8 +5666,7 @@ directly.
 - **Two placement guards, opposite mistakes.** `motorpools_inside_capture_zone` catches a marker
   inside its own CP's 3 km capture radius (parked reserve blocks the base being taken).
   `ground_objects_beside_an_enemy_base` (added 2026-08-20) catches **any** authored ground object
-  parked on a hostile CP's doorstep; COIN teams spawned at a turn boundary (`coin_spawned`)
-  are skipped since 2026-10-11. Both warn from `QLiberationWindow._warn_motorpool_capture_zone` at
+  parked on a hostile CP's doorstep. Both warn from `QLiberationWindow._warn_motorpool_capture_zone` at
   generation and on save load; neither moves anything, because the marker is the author's call.
 - **The doorstep guard is about marker BINDING, not authoring.**
   `MizCampaignLoader.objective_info` binds by influence *zone*: a point inside an authored zone
@@ -8218,9 +8216,8 @@ Checklist row **B33** is closed unflown.
 
 **The suspected-circle restyle SURVIVES** — the amber dash over a dark-red casing, the
 centred "?" glyph, the `suspectedCasing` token and the `casingColor` channel in
-`mapColors.ts`/`CasedShapes.tsx`/`MapLegend.tsx`/`Tgo.tsx`. The COIN spawns (roadside
-IED/VBIED, HVT convoy, dispersed cells) still conceal on their own intrinsic flag and
-still render through it. Do not strip that rendering.
+`mapColors.ts`/`CasedShapes.tsx`. The concealed-circle rendering in `Tgo.tsx` and its legend
+entry went with COIN on 2026-11-28; the tokens stay for any later use.
 
 ## §80 — Mixed-hull ship groups
 
@@ -12545,3 +12542,32 @@ Every airfield and FARP tower on the map starts the mission in DCS's radio silen
 | Script | `resources/plugins/base/silent_atc.lua` |
 | Tests | `tests/lua/test_silent_atc_runtime.py`, `tests/missiongenerator/test_silent_atc.py` |
 | In-game pass | B347 |
+
+## COIN insurgency — REMOVED (2026-11-28)
+
+**Removed 2026-11-28 (DM call) with its two campaigns, Afghanistan "Operation Enduring Resolve"
+and Iraq "Operation Inherent Resolve" (Mosul).** No §N. Built 2026-07-02 onward; rows P1 and P3
+to P8 never fully passed. It had six campaign settings (`coin_insurgency` and five sub-switches)
+and the `coin` plugin:
+
+- Insurgent strongholds regenerated a cache-throttled trickle of irregulars (C1) and retook
+  cleared, unheld bases (C1.5).
+- Roadside IEDs and VBIEDs on the supply roads, a named HVT convoy with a strike window,
+  dispersed cells in the countryside, and mortar and rocket fire on FOBs and FARPs.
+- Its spawns showed as jittered "suspected activity" circles and as SUSPECT symbols until engaged.
+
+Gone with it: `game/retlab/coin*.py`, `game/missiongenerator/coinluadata.py`,
+`resources/plugins/coin`, `Game.coin_state` and `Game.concealment_salt` (both dropped by
+`Game.__setstate__`), the TGO fields `sidc_entity_override`, `concealed`, `concealed_route` and
+`coin_spawned` (dropped by `TheaterGroundObject.__setstate__`), `standard_identity_for`, the
+server's concealment jitter and the client's circle and HVT ribbon chip, the two build tools,
+`tools/system_probe.py` (a COIN self-play probe) and the row checks P4, P6 and B156.
+`migrate_legacy_settings` drops the six settings.
+
+Kept: the `coin` doctrine and the two coalition factions (`oef_coalition_2006`,
+`cjtf_oir_2016`), which other campaigns can still use; §44 long-range carrier ops (a setting,
+off by default; Enduring Resolve was the only campaign that preseeded it); the Helmand road table in `tools/supply_route_geo.py`, which
+`operation_shattered_dagger` also uses. The design notes are at
+`git show 9429ffa10:docs/dev/design/<name>`: `retlab-coin-HANDOFF.md`,
+`retlab-coin-insurgent-replenishment-notes.md`, `retlab-coin-reinfiltration-notes.md` and
+`retlab-inherent-resolve-campaign-notes.md`.

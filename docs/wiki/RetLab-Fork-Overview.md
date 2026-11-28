@@ -83,10 +83,8 @@ Full detail: [Air Defense and the Air War](Air-Defense-and-the-Air-War).
   the aimpoint until you kill the jammer.
 - Warships fire **cruise missile raids** from finite magazines that never rearm, and anti-ship
   magazines carry across turns.
-- The shipped flavours: the [Vietnam campaign layer](Vietnam-Ops) (ambush MiGs, Alpha
-  Strikes, era planner ranges, a red tempo tied to the campaign clock) and the
-  COIN model (an insurgency that regenerates from ammo
-  caches, re-infiltrates cleared ground, and hides among the population).
+- The shipped flavour: the [Vietnam campaign layer](Vietnam-Ops) (ambush MiGs, Alpha
+  Strikes, era planner ranges, a red tempo tied to the campaign clock).
 - [Vietnam Ops](Vietnam-Ops) adds the era's mission-level mechanics — Arc Light, flak gauntlet,
   naval gunfire, trail interdiction, Super Gaggle, FAC(A) marking, snake and
   nape. All opt-in, preseeded by the era campaigns.
@@ -135,9 +133,7 @@ Full detail: [Air Defense and the Air War](Air-Defense-and-the-Air-War).
 
 ## Content and tools
 
-- **Built campaigns**: Red Tide (Germany 1988), 1968 Yankee Station (Vietnam), Operation
-  Enduring Resolve (Afghanistan COIN), Red Flag 81-2 (Nevada 1981), Operation Inherent Resolve
-  (Iraq 2016), Umm al-Ma'arik (Desert Storm 1991), Desert Aladeen: The H-3 Front (Iraq 2012), Second Island Chain (Marianas 2027),
+- **Built campaigns**: Red Tide (Germany 1988), 1968 Yankee Station (Vietnam), Red Flag 81-2 (Nevada 1981), Umm al-Ma'arik (Desert Storm 1991), Desert Aladeen: The H-3 Front (Iraq 2012), Second Island Chain (Marianas 2027),
   Operation Baltic Fury, Anatolian Reach (Syria 2004), Northern Flank 1985 (Kola), Operation
   Corporate 1982 and Mount Pleasant 2032 (Falklands), Red Bear 1985 (Afghanistan), Fulda Gap 1985 and Northern Shield 1988 (Germany), Eastern Reach 2025 (Persian Gulf). Briefing
   packs for several are in the

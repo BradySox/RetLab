@@ -27,10 +27,10 @@ waypoints for review; add ``--draw <file>.miz`` to add them to that campaign .mi
 route groups. The tables below are the routes as first authored; the .miz is the
 record now, so only draw a route that is not there yet.
 
-    python tools/supply_route_geo.py [coin|red_flag_81_2|<batch-1 campaign stem>]
+    python tools/supply_route_geo.py [red_flag_81_2|<batch-1 campaign stem>]
     python tools/supply_route_geo.py <name> --draw <campaign>.miz
     python tools/supply_route_geo.py fulda_gap_1985 --rail --draw fulda_gap_1985.miz
-    # default: coin. The §50 batch-1 blue rear corridors (BATCH1_BLUE_REAR) are all
+    # default: red_flag_81_2. The §50 batch-1 blue rear corridors (BATCH1_BLUE_REAR) are all
     # addressable by campaign stem with spaces as underscores, e.g. task_force_thunder.
 """
 
@@ -88,7 +88,8 @@ def render(terrain: object, routes: list[Route]) -> str:
     return "\n".join(lines) + "\n"
 
 
-# --- The COIN campaign (Operation Enduring Resolve): exact FOB marker XY endpoints,
+# --- Helmand FOBs (first authored for the removed COIN campaign, still used by
+# --- operation_shattered_dagger): exact FOB marker XY endpoints,
 # --- real Helmand/Kandahar/Uruzgan road corridors between them. Roads: Highway 1
 # --- (the paved Ring Road, Farah-Delaram-Gereshk-Kandahar), Route 611 (up the
 # --- Helmand River valley, Gereshk-Sangin-Kajaki), and the Uruzgan road
@@ -286,34 +287,6 @@ CAUCASUS_TRAIL_FIXES = [
         CT_BANLABOY_R5,
         [(42.350, 41.860), (42.305, 41.930)],
         CT_SENAKI_R5,
-    ),
-]
-
-
-# --- Inherent Resolve (Iraq map): the BLUE rear corridor only -- the red 14-route
-# --- graph was hand-authored against the base miz and stays as-is. These two routes
-# --- link the three blue southern airfields along the real highways so the #50 escort
-# --- convoys have roads to run (and ambush alley has an alley): Highway 1 north out
-# --- of Baghdad through Taji/Dujayl to Balad, and Highway 10 west through Abu
-# --- Ghraib/Fallujah/Habbaniyah to Al-Taquddum. Endpoints are the exact CP XY.
-IR_BAGHDAD = (-142.0, 160.0)  # Baghdad International Airport (BLUE)
-IR_BALAD = (75938.0, 13806.0)  # Balad Airbase (BLUE, the forward player field)
-IR_TAQADDUM = (9717.0, -58133.0)  # Al-Taquddum Airport (BLUE, the strike field)
-
-IRAQ_IR_ROUTES = [
-    Route(
-        "Baghdad International -> Balad Airbase  (the BLUE rear corridor: Highway 1 "
-        "north through Taji and the Dujayl junction; feeds the #50 escort convoys)",
-        IR_BAGHDAD,
-        [(33.42, 44.22), (33.52, 44.25), (33.72, 44.26), (33.86, 44.28)],
-        IR_BALAD,
-    ),
-    Route(
-        "Baghdad International -> Al-Taquddum  (the BLUE western corridor: Highway 10 "
-        "through Abu Ghraib -> Fallujah -> Habbaniyah; feeds the #50 escort convoys)",
-        IR_BAGHDAD,
-        [(33.30, 44.05), (33.35, 43.79), (33.37, 43.67)],
-        IR_TAQADDUM,
     ),
 ]
 
@@ -1431,10 +1404,8 @@ RAIL_LINES = {"fulda_gap_1985": (GermanyColdWar, fulda_gap_rail)}
 
 
 CAMPAIGNS = {
-    "coin": (Afghanistan, COIN_ROUTES),
     "red_flag_81_2": (Nevada, RED_FLAG_ROUTES),
     "caucasus_trail_fixes": (Caucasus, CAUCASUS_TRAIL_FIXES),
-    "iraq_inherent_resolve": (Iraq, IRAQ_IR_ROUTES),
     "iraq_desert_storm": (Iraq, IRAQ_DS91_ROUTES),
     "desert_aladeen_h3_front": (Iraq, IRAQ_H3_FRONT_ROUTES),
     "anatolian_reach": (Syria, ANATOLIAN_REACH_ROUTES),
@@ -1481,7 +1452,7 @@ def draw(
 
 
 if __name__ == "__main__":
-    name = sys.argv[1] if len(sys.argv) > 1 else "coin"
+    name = sys.argv[1] if len(sys.argv) > 1 else "red_flag_81_2"
     if "--rail" in sys.argv:
         rail_terrain, rail_routes = RAIL_LINES[name]
         draw(

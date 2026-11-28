@@ -216,6 +216,13 @@ def migrate_legacy_settings(state: dict[str, Any]) -> dict[str, Any]:
         "opfor_planner_unpredictability",
         "target_intel_precision",
         "record_radios_for_tacview",
+        # COIN, REMOVED 2026-11-28 (DM call) with its two campaigns.
+        "coin_insurgency",
+        "coin_reinfiltration",
+        "coin_ied",
+        "coin_hvt",
+        "coin_dispersed_cells",
+        "coin_harassment",
     ):
         migrated.pop(obsolete_key, None)
 

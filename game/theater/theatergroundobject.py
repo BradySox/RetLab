@@ -196,29 +196,6 @@ class TheaterGroundObject(MissionTarget, SidcDescribable, ABC):
         self.discovered_by_player = False
         #: §118: the best fix error (m) a Vacuum has had on this site, None if never heard.
         self.vacuum_fix_m: Optional[float] = None
-        # Optional map-symbol override: (SymbolSet, Entity). When set, the map icon
-        # uses this instead of the class default. The COIN layer uses it so a spawned
-        # insurgent cell / roadside IED / HVT leader — all mechanically vehicle groups
-        # — render as their real NATO symbol (infantry / IED / individual-leader)
-        # rather than a tank platoon. None keeps the class default.
-        self.sidc_entity_override: Optional[tuple[SymbolSet, Entity]] = None
-        # COIN concealment: while un-reconned (known_for False), this site's map
-        # presence is an "in here somewhere" uncertainty area (a jittered circle
-        # built server-side) instead of an exact marker. Set only by the COIN
-        # spawns (roadside IED/VBIED, HVT, dispersed/re-infiltration cells) whose
-        # entire point is that the player must localize them; ordinary recon fog
-        # keeps exact positions and hides only composition.
-        self.concealed: bool = False
-        # Road-pinned concealment: when set (a polyline of (x, y) map coordinates —
-        # the roadside-IED layer stores its supply road here), the uncertainty
-        # centre slides FAR along this route instead of a small radial offset:
-        # the player knows what highway the device is on, not which stretch.
-        self.concealed_route: Optional[list[tuple[float, float]]] = None
-        # Transient COIN spawn marker (HVT convoy, IED security team,
-        # infiltration/field cells): these have their own lifecycle and never
-        # count toward -- nor are revived by -- the C1 anchor machinery. A
-        # reinfiltration flip clears it when the cell becomes real militia.
-        self.coin_spawned: bool = False
 
     def __getstate__(self) -> dict[str, Any]:
         state = self.__dict__.copy()
@@ -233,14 +210,14 @@ class TheaterGroundObject(MissionTarget, SidcDescribable, ABC):
         # campaigns (where the flag defaults False).
         if "discovered_by_player" not in state:
             state["discovered_by_player"] = True
-        # Old saves predate the COIN map-symbol override — no override is correct.
-        state.setdefault("sidc_entity_override", None)
-        # Old saves predate COIN concealment — exact markers are correct.
-        state.setdefault("concealed", False)
-        # Old saves predate road-pinned concealment — radial jitter is correct.
-        state.setdefault("concealed_route", None)
-        # Old saves predate the COIN transient-spawn marker — not a spawn.
-        state.setdefault("coin_spawned", False)
+        # COIN's symbol override, concealment and spawn marker, REMOVED 2026-11-28.
+        for key in (
+            "sidc_entity_override",
+            "concealed",
+            "concealed_route",
+            "coin_spawned",
+        ):
+            state.pop(key, None)
         # Old saves predate Vacuum fixes (§118) — never heard.
         state.setdefault("vacuum_fix_m", None)
         # Decoy zones were removed 2026-08-18; shed the marker from older saves.
@@ -475,40 +452,10 @@ class TheaterGroundObject(MissionTarget, SidcDescribable, ABC):
         """Maximum threat range of the ground object."""
         return max((g.max_threat_range() for g in self.groups), default=meters(0))
 
-    def standard_identity_for(
-        self, viewer: Optional[Player] = None
-    ) -> StandardIdentity:
-        """Viewer-aware affiliation. Ground truth (``viewer=None``, AI/planner) always
-        sees the confirmed identity.
-
-        COIN "suspect until reconned": an insurgent contact carrying a map-symbol
-        override (a cell / IED / HVT / militia group — never the fixed SAM crust or
-        caches) that the human hasn't discovered yet reads as SUSPECT rather than a
-        confirmed HOSTILE, flipping to HOSTILE once TARPS/strike confirms it.
-        ``known_for`` already folds in the recon-fog setting and the reveal-overview
-        toggle, so fog-off / revealed both collapse straight to the confirmed
-        identity. Gated on ``coin_insurgency`` so no other campaign's map is touched.
-        """
-        identity = self.standard_identity
-        if identity is not StandardIdentity.HOSTILE_FAKER:
-            return identity  # only an enemy contact can be "suspect"
-        if viewer is None or getattr(self, "sidc_entity_override", None) is None:
-            return identity
-        settings = self.control_point.coalition.game.settings
-        if not getattr(settings, "coin_insurgency", False):
-            return identity
-        if not self.known_for(viewer):
-            return StandardIdentity.SUSPECT_JOKER
-        return identity
-
     def sidc_for(self, viewer: Optional[Player] = None) -> SymbolIdentificationCode:
-        override = getattr(self, "sidc_entity_override", None)
-        if override is not None:
-            symbol_set, entity = override
-        else:
-            symbol_set, entity = self.symbol_set_and_entity
+        symbol_set, entity = self.symbol_set_and_entity
         return SymbolIdentificationCode(
-            standard_identity=self.standard_identity_for(viewer),
+            standard_identity=self.standard_identity,
             symbol_set=symbol_set,
             # The status digit is the symbol's operational condition, and milsymbol
             # draws it as the bar under the icon -- so shipping ground truth here

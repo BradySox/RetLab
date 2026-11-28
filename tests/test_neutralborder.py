@@ -290,7 +290,7 @@ def test_the_campaigns_override_still_wins_for_both_sides() -> None:
 
 
 def test_a_refusing_override_beats_the_derivation() -> None:
-    """Enduring Resolve's Pakistan: the corridor IS the consent, and this
+    """An authored corridor-cut border: the corridor IS the consent, and this
     polygon is the ground either side of it."""
     zone = _box_zone(country="Pakistan", overflight=False)
     theater = _theater(_cp(50, 50, blue=True))

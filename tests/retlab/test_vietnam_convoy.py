@@ -304,7 +304,7 @@ def test_no_transfer_on_turn_zero() -> None:
     assert game.red.transfers.created == []
 
 
-# ---- the COIN front-less ratline (C3 follow-up) -------------------------------------
+# ---- the front-less trail ------------------------------------------------------------
 
 
 class _CoinUnit:
@@ -359,10 +359,9 @@ def test_frontless_without_opposing_cps_is_still_none() -> None:
     )
 
 
-def test_coin_seeds_an_empty_rear_source_and_ships_a_convoy() -> None:
-    # The COIN reality: every stronghold's Base.armor is empty. With
-    # coin_insurgency on, the ratline seeds the rear source with whitelisted kit
-    # (external support) and ships a real convoy off it.
+def test_frontless_seeds_an_empty_rear_source_and_ships_a_convoy() -> None:
+    # A front-less laydown with every stronghold's Base.armor empty: the trail
+    # seeds the rear source from the faction roster and ships a real convoy off it.
     rear = _CP("rear", "RED", 100.0, {})
     forward = _CP("forward", "RED", 10.0, {})
     blue = _CP("kandahar", "BLUE", 0.0, {})
@@ -377,7 +376,6 @@ def test_coin_seeds_an_empty_rear_source_and_ships_a_convoy() -> None:
 
     rear.base.commission_units = commission  # type: ignore[attr-defined]
     game = _game(on=True, control_points=[rear, forward, blue], fronts=[])
-    game.settings.coin_insurgency = True
     game.red.faction = SimpleNamespace(frontline_units={_CoinUnit("Toyota")})
     ensure_enemy_trail_convoy(game)
     created = game.red.transfers.created
@@ -390,10 +388,9 @@ def test_coin_seeds_an_empty_rear_source_and_ships_a_convoy() -> None:
 
 
 def test_vietnam_seeds_an_empty_rear_source_from_the_faction_roster() -> None:
-    # Outside COIN, an empty rear source is topped up from the coalition's OWN
-    # real ground roster (Faction.frontline_units) -- the Ho Chi Minh Trail's
-    # external-logistics framing (matériel from China/the USSR, not local
-    # production), not the tight insurgent whitelist COIN uses.
+    # An empty rear source is topped up from the coalition's OWN real ground
+    # roster (Faction.frontline_units) -- the Ho Chi Minh Trail's external-logistics
+    # framing (matériel from China/the USSR, not local production).
     rear = _CP("rear", "RED", 200.0, {})
     front_cp = _CP("front", "RED", 10.0, {})
     rear.convoy_routes = {front_cp: ()}

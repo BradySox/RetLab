@@ -258,17 +258,6 @@ _LAYOUT_SPEC: list[tuple[str, list[tuple[str, list[str]]]]] = [
                 ],
             ),
             (
-                "Insurgency",
-                [
-                    "coin_insurgency",
-                    "coin_reinfiltration",
-                    "coin_ied",
-                    "coin_hvt",
-                    "coin_dispersed_cells",
-                    "coin_harassment",
-                ],
-            ),
-            (
                 "HQ automation",
                 [
                     "automate_runway_repair",
