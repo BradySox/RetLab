@@ -26,7 +26,6 @@ DATA_GATED_PLUGINS: dict[str, str] = {
     "redscramble": "redScramble",
     "vacuum": "vacuum",
     "vietnamops": "VietnamOps",
-    "voiceatc": "voiceAtc",
 }
 
 

@@ -36,11 +36,6 @@ from game.retlab.package_control import (
     strike_comm_name,
 )
 from game.retlab.vacuum import has_vacuum, vacuum_comm_name
-from game.retlab.voice_atc import (
-    allocate_atc_frequencies,
-    station_name,
-    voice_atc_plan,
-)
 from game.retlab.voiceawacs import voice_awacs_for
 from game.theater import Airfield, NavalControlPoint
 from game.theater.bullseye import Bullseye
@@ -325,8 +320,6 @@ class MissionGenerator:
             self._allocate_voice_bot_frequencies()
 
     def _allocate_voice_bot_frequencies(self) -> None:
-        # Pinned Voice ATC pairs before anything else this turn allocates (§119).
-        allocate_atc_frequencies(self.game, self.radio_registry, self.mission_data)
         if has_package_control(self.game.blue.ato):
             self.mission_data.strike_frequency = self.radio_registry.alloc_uhf()
             # STRIKE is each player package's own frequency, so it is the package
@@ -591,13 +584,6 @@ class MissionGenerator:
             if mission_data.vacuum_frequency is not None:
                 gen.add_comm(vacuum_comm_name(), mission_data.vacuum_frequency)
                 gen.vacuum = mission_data.vacuum_frequency
-            for field_name, (ground, tower) in mission_data.atc_frequencies.items():
-                gen.add_comm(station_name(field_name, "ground"), ground)
-                gen.add_comm(station_name(field_name, "tower"), tower)
-                if departure := mission_data.departure_frequencies.get(field_name):
-                    gen.add_comm(station_name(field_name, "departure"), departure)
-                if approach := mission_data.approach_frequencies.get(field_name):
-                    gen.add_comm(station_name(field_name, "approach"), approach)
             for dynamic_runway in mission_data.runways:
                 gen.add_dynamic_runway(dynamic_runway)
 
@@ -606,7 +592,6 @@ class MissionGenerator:
                     gen.add_tanker(tanker)
 
             gen.voice_awacs = voice_awacs
-            gen.voice_atc = voice_atc_plan(self.game, mission_data)
             for aewc in mission_data.awacs:
                 if aewc.blue.is_blue:
                     if voice_awacs is not None:

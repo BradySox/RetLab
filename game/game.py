@@ -56,7 +56,6 @@ from .timeofday import TimeOfDay
 from .weather.conditions import Conditions
 
 if TYPE_CHECKING:
-    from game.radio.radios import RadioFrequency
     from .ato.airtaaskingorder import AirTaskingOrder
     from .factions.faction import Faction
     from .retlab.super_gaggle import SuperGaggleCommitment
@@ -193,14 +192,6 @@ class Game:
         # §109: the outside AI's own notes between turns, saved with the campaign.
         # Whether it plans red is the setting outside_ai_plans_red.
         self.opfor_ai_notes: dict[str, str] = {}
-        #: Voice ATC's Ground and Tower per airfield (§119), pinned for the campaign
-        #: the first time a player flight uses the field (user call, 2026-10-21).
-        self.voice_atc_frequencies: dict[str, tuple[RadioFrequency, RadioFrequency]] = (
-            {}
-        )
-        #: Voice ATC's Approach per airfield (step 2), pinned the same way.
-        self.voice_atc_approach_frequencies: dict[str, RadioFrequency] = {}
-        self.voice_atc_departure_frequencies: dict[str, RadioFrequency] = {}
         # Player-imported kneeboard images injected into client flights at mission
         # generation (managed in the UI; see game/customkneeboard.py).
         self.custom_kneeboards: list[CustomKneeboard] = []
@@ -257,9 +248,13 @@ class Game:
         if state.pop("opfor_ai_enabled", False):
             state["settings"].outside_ai_plans_red = True
         state.setdefault("opfor_ai_notes", {})
-        state.setdefault("voice_atc_frequencies", {})
-        state.setdefault("voice_atc_approach_frequencies", {})
-        state.setdefault("voice_atc_departure_frequencies", {})
+        # §119 Voice ATC, REMOVED 2026-11-28.
+        for key in (
+            "voice_atc_frequencies",
+            "voice_atc_approach_frequencies",
+            "voice_atc_departure_frequencies",
+        ):
+            state.pop(key, None)
         # §108 flight report cards, REMOVED 2026-11-28.
         state.pop("last_flight_cards", None)
         # §112 is on for new games only: a save from before it keeps playing as it was.

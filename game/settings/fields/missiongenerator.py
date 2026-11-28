@@ -491,24 +491,6 @@ class MissionGeneratorSettings:
             "route or target. SkyEye, running with its mission link, speaks the calls."
         ),
     )
-    voice_atc: bool = boolean_option(
-        "Voice ATC (SkyEye)",
-        page=MISSION_GENERATOR_PAGE,
-        section=GAMEPLAY_SECTION,
-        default=False,
-        detail=(
-            "Ground, Tower, Departure and Approach for player flights at every airfield "
-            "a player flight takes off from or lands at: taxi to the runway, takeoff "
-            "with the wind and altimeter, an exit point going out, an entry point "
-            "coming in, and landing. On Caucasus the points are the DCS kneeboard "
-            "chart points; elsewhere a point 10 NM out. Each field gets its own "
-            "Ground, Tower, Departure and Approach frequencies, apart from DCS's "
-            "tower frequency. The kneeboard lists them. Every call is accepted: "
-            "readbacks are never "
-            "checked and ATC never blocks a player. AI flights keep DCS's own ATC. SkyEye, running with "
-            "its mission link, hears the calls and speaks the replies."
-        ),
-    )
     silence_ai_atc: bool = boolean_option(
         "Silence AI ATC",
         page=MISSION_GENERATOR_PAGE,

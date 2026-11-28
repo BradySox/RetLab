@@ -36,6 +36,7 @@ RETIRED_PLUGINS = {
     "MooseAtis",  # MOOSE voice ATIS; never switched on (2026-11-16)
     "MooseMarkerOps",  # F10 marker commands; never switched on (2026-11-16)
     "MooseSoundhandler",  # sound effects; never switched on (2026-11-16)
+    "voiceatc",  # §119 Voice ATC through SkyEye; removed (2026-11-28)
     "radiorecord",  # §127 SkyEye radio recording; never switched on (2026-11-28)
     "flightcontrol",  # half-baked MOOSE FLIGHTCONTROL ATC (§13, retired)
     "scar",  # in-mission armor-hunt SCAR scenario (#266, rescue rework)

@@ -20,9 +20,7 @@ from ..aircraft.flightdata import FlightData
 from ..csarbeacon import sar_beacon_brief
 from ..briefinggenerator import MissionInfoGenerator
 from ..kneeboard_page import KneeboardPage
-from game.utils import mps
 from ..kneeboard_recon import generate_recon_pages
-from ..kneeboard_recon.atis import wind_from_deg
 from ..kneeboard_recon.pages import (
     _FLIGHT_TYPES_WITH_RECON,
     _should_emit_departure,
@@ -33,15 +31,14 @@ from ...persistency import kneeboards_dir
 if TYPE_CHECKING:
     from game import Game
     from game.customkneeboard import CustomKneeboard
-from .briefing import BriefingPage, _airfield_elevation_m, _brief_loadout
+from .briefing import BriefingPage, _brief_loadout
 from .commcard import CommCardPage
 from .support import (
     FriendlyPackagesPage,
     SupportPage,
 )
 from .pages import KneeboardIndexPage, NotesPage, SavedPointsPage, SitrepPage
-from .voicepages import AbcccPage, AtcPage, SkyEyeAwacsPage, VacuumPage
-from game.retlab.voice_atc import atc_lines, preset_name
+from .voicepages import AbcccPage, SkyEyeAwacsPage, VacuumPage
 from game.retlab.package_control import hold_angels, package_push_time, push_clock
 from ..refuelrendezvous import serving_tanker
 from .packagesmap import PackagesMapPage, _abbreviated_target_name
@@ -88,11 +85,6 @@ class KneeboardGenerator(MissionInfoGenerator):
             add(jtac.freq, f"JTAC {jtac.callsign}")
         runways = [r for r in (flight.departure, flight.arrival, flight.divert) if r]
         tacans = {r.airfield_name: f" {r.tacan}" for r in runways if r.tacan}
-        if self.voice_atc is not None:
-            for atc_field in self.voice_atc.fields.values():
-                tacan = tacans.get(atc_field.name, "")
-                add(atc_field.ground, f"{atc_field.name} Ground")
-                add(atc_field.tower, f"{atc_field.name} Tower{tacan}")
         for runway in runways:
             add(
                 runway.atc,
@@ -232,21 +224,6 @@ class KneeboardGenerator(MissionInfoGenerator):
             page_cursor += len(concrete)
         return KneeboardIndexPage(aircraft, rows, self.dark_kneeboard)
 
-    def _briefed_wind(self) -> str:
-        """``230 at 8``: the briefed surface wind as the ATC card's controllers say it."""
-        wind = self.game.conditions.weather.wind.at_0m
-        tens = round(wind_from_deg(wind.direction) / 10) * 10 or 360
-        return f"{tens:03d} at {round(mps(wind.speed).knots)}"
-
-    def _atc_elevations(self) -> dict[str, float]:
-        """Each Voice ATC field's elevation (m), for the generated routes' altitude."""
-        elevations: dict[str, float] = {}
-        for name in self.voice_atc.fields if self.voice_atc else {}:
-            elevation = _airfield_elevation_m(self.game.theater, name)
-            if elevation is not None:
-                elevations[name] = elevation
-        return elevations
-
     def _briefing_sitrep(self) -> Optional[Sitrep]:
         """The SITREP to show on the briefing page, gated by the setting + non-empty
         (§29): None on turn 1, after a quiet turn, or when the toggle is off."""
@@ -254,13 +231,6 @@ class KneeboardGenerator(MissionInfoGenerator):
             getattr(self.game, "last_sitrep", None),
             self.game.settings.generate_sitrep_kneeboard,
         )
-
-    def _departure_atc(self, flight: FlightData) -> Optional[str]:
-        """Voice ATC's Ground and Tower for the departure page, when it runs there."""
-        if self.voice_atc is None:
-            return None
-        atc_field = self.voice_atc.fields.get(flight.departure.airfield_name)
-        return atc_lines(flight, atc_field) if atc_field else None
 
     def generate_task_page(self, flight: FlightData) -> Optional[KneeboardPage]:
         if flight.flight_type in (FlightType.DEAD, FlightType.SEAD):
@@ -300,7 +270,6 @@ class KneeboardGenerator(MissionInfoGenerator):
         bluf_lines = self._bluf_lines(flight, threat_cards)
 
         support_comms = list(self.comms)
-        atc = self.voice_atc.flight(flight.group_name) if self.voice_atc else None
 
         pages: List[KneeboardPage] = [
             BriefingPage(
@@ -320,7 +289,6 @@ class KneeboardGenerator(MissionInfoGenerator):
                 bullseye_anchor=self.game.coalition_for(
                     flight.friendly
                 ).bullseye_anchor_name,
-                atc_fields=self.voice_atc.fields if self.voice_atc else None,
             ),
             SupportPage(
                 flight,
@@ -410,23 +378,6 @@ class KneeboardGenerator(MissionInfoGenerator):
                 )
             )
 
-        if self.voice_atc is not None and atc is not None:
-            pages.append(
-                AtcPage(
-                    atc.callsign,
-                    self.voice_atc.fields.get(atc.departure or ""),
-                    self.voice_atc.fields.get(atc.arrival or ""),
-                    self.dark_kneeboard,
-                    divert=self.voice_atc.fields.get(atc.divert or ""),
-                    preset=lambda frequency: preset_name(flight, frequency),
-                    wind=self._briefed_wind(),
-                    altimeter=f"{self.game.conditions.weather.atmospheric.qnh.inches_hg:.2f}",
-                    elevations_m=self._atc_elevations(),
-                    spot=next(iter(atc.spots.values()), None),
-                    exit_name=atc.exit,
-                )
-            )
-
         # Previous turn's campaign SITREP (§29) on its own page: a busy turn's
         # POW/MIA list clipped at the Mission Info page edge (flown 2026-07-19).
         # Absent on turn 1 / a quiet turn / when the toggle is off.
@@ -487,7 +438,6 @@ class KneeboardGenerator(MissionInfoGenerator):
                     game=self.game,
                     weather=self.game.conditions.weather,
                     dark=self.dark_kneeboard,
-                    departure_atc=self._departure_atc(flight),
                 )
             )
 

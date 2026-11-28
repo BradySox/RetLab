@@ -83,8 +83,7 @@ def test_ai_groups_move_off_every_voice_bot_frequency() -> None:
     data.skyeye_frequency = MHz(251)
     data.strike_frequency = MHz(264)
     data.vacuum_frequency = MHz(270)
-    data.atc_frequencies = {"Kobuleti": (MHz(280), MHz(281))}
-    on_bots = [_group(f) for f in (251.0, 264.0, 270.0, 280.0, 281.0)]
+    on_bots = [_group(f) for f in (251.0, 264.0, 270.0)]
     player, other = _group(264.0, human=True), _group(124.0)
     country = SimpleNamespace(plane_group=[*on_bots, player], helicopter_group=[other])
     generator: Any = MissionGenerator.__new__(MissionGenerator)

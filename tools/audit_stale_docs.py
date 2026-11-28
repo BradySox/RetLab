@@ -570,6 +570,12 @@ REMOVED: tuple[Removed, ...] = (
         r"[Rr]eport cards?\b|graded report|grades each flight|Unsat, Below average"
         r"|[Ll]ocal chart base|tile_geotiff|Retribution/MapTiles",
     ),
+    Removed(
+        # S119. Not a bare "Tower" or "Ground": DCS's own ATC still has both.
+        "Voice ATC (S119)",
+        "2026-11-28",
+        r"Voice ATC|voice_atc|`voiceatc`|ATC card|F10 ATC menu",
+    ),
 )
 
 

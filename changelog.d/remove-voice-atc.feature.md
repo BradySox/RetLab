@@ -1,0 +1,1 @@
+* **[SkyEye]** Removed Voice ATC: the Ground, Tower, Departure and Approach bots, their frequencies, chart points and the ATC kneeboard card. Player flights preset each field's DCS tower again. The SkyEye AWACS, ABCCC and Vacuum stay. Old saves drop the setting.

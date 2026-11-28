@@ -977,11 +977,11 @@ FEATURES: tuple[Feature, ...] = (
         settings_fields=("vacuum_elint",),
     ),
     Feature(
+        # REMOVED 2026-11-28 on the DM's call: never switched on in his settings.
         "voice_atc",
         "Voice ATC",
         119,
-        plugin_id="voiceatc",
-        settings_fields=("voice_atc",),
+        retired=True,
     ),
     Feature(
         # A preference, not a campaign setting (qt_ui/liberation_install.py).

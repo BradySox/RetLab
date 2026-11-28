@@ -55,7 +55,6 @@ def _data() -> MissionData:
     data = MissionData()
     data.skyeye_frequency = MHz(251)
     data.vacuum_frequency = MHz(270)
-    data.atc_frequencies = {"Kobuleti": (MHz(255), MHz(256))}
     return data
 
 
@@ -63,7 +62,7 @@ def test_support_on_comm1_flight_and_atc_on_comm2() -> None:
     flight = _Flight()
     CommonRadioChannelAllocator(1, 2).assign_channels_for_flight(flight, _data())  # type: ignore[arg-type]
     assert _channels(flight, 1) == [MHz(140), MHz(251), MHz(270), MHz(264)]
-    assert _channels(flight, 2) == [MHz(140), MHz(255), MHz(256)]
+    assert _channels(flight, 2) == [MHz(140), MHz(262)]
 
 
 def test_a_vhf_comm2_keeps_uhf_towers_on_comm1() -> None:
@@ -71,18 +70,18 @@ def test_a_vhf_comm2_keeps_uhf_towers_on_comm1() -> None:
     flight = _Flight(vhf)
     CommonRadioChannelAllocator(1, 2).assign_channels_for_flight(flight, _data())  # type: ignore[arg-type]
     assert _channels(flight, 2) == [MHz(140)]
-    assert _channels(flight, 1)[-2:] == [MHz(255), MHz(256)]
+    assert _channels(flight, 1)[-1:] == [MHz(262)]
 
 
 def test_the_card_names_every_preset(tmp_path: Path) -> None:
     flight = _Flight()
     CommonRadioChannelAllocator(1, 2).assign_channels_for_flight(flight, _data())  # type: ignore[arg-type]
-    labels = {MHz(251): "Chainsaw", MHz(255): "Kobuleti Ground", MHz(140): "Colt 1"}
+    labels = {MHz(251): "Chainsaw", MHz(262): "Kobuleti Tower", MHz(140): "Colt 1"}
     rows = preset_rows(flight, labels)  # type: ignore[arg-type]
     # Ch 1 on both radios is the flight's own frequency.
     assert rows[0] == ["Colt 1\nVHF 140.000", "1", "Colt 1\nVHF 140.000"]
     assert rows[1][0] == "Chainsaw\nUHF 251.000"
-    assert rows[1][2] == "Kobuleti Ground\nUHF 255.000"
+    assert rows[1][2] == "Kobuleti Tower\nUHF 262.000"
     CommCardPage(flight, labels, False).write(tmp_path / "card.png")  # type: ignore[arg-type]
     assert (tmp_path / "card.png").exists()
 
@@ -116,7 +115,7 @@ def test_unused_presets_repeat_channel_1_instead_of_module_fillers() -> None:
     comm2_fill = sorted(c for r, c, f in set_calls if r == 2 and f == 140.0 and c > 3)
     assert comm2_fill == [4, 5, 6]
     # Fillers are not assignments, so the comm card leaves them blank.
-    assert _channels(flight, 2) == [MHz(140), MHz(255), MHz(256)]
+    assert _channels(flight, 2) == [MHz(140), MHz(262)]
 
 
 def _uhf() -> Any:
@@ -211,14 +210,14 @@ def test_the_card_heads_each_radio_as_the_other_pages_name_it() -> None:
     assert radio_name(flight, 2) == "COMM 2"  # type: ignore[arg-type]
 
 
-def test_ground_and_tower_sit_where_each_jet_can_tune_them(tmp_path: Path) -> None:
+def test_the_tower_sits_where_each_jet_can_tune_it(tmp_path: Path) -> None:
     from dcs.planes import F_14B, F_16C_50, F_4E_45MC
 
     from game import persistency
     from game.dcs.aircrafttype import AircraftType
 
     persistency.setup(str(tmp_path), prefer_liberation_payloads=False, port=16888)
-    atc = [MHz(255), MHz(256)]
+    atc = [MHz(262)]
     for dcs_type, radio in ((F_14B, 2), (F_16C_50, 1), (F_4E_45MC, 1)):
         aircraft = next(AircraftType.for_dcs_type(dcs_type))
         flight = _Flight()
@@ -236,7 +235,7 @@ def test_a_receive_only_radio_gets_listen_copies() -> None:
     # The F-4E: one radio to talk on, AUX to listen (receive only).
     CommonRadioChannelAllocator(1, 1, 2).assign_channels_for_flight(flight, data)  # type: ignore[arg-type]
     comm = _channels(flight, 1)
-    assert comm[:4] == [MHz(140), MHz(255), MHz(256), MHz(251)]
+    assert comm[:3] == [MHz(140), MHz(262), MHz(251)]
     assert MHz(270) in comm and MHz(266) in comm
     # Flight, AWACS, Vacuum (on both radios) and STRIKE; never ATC.
     assert _channels(flight, 2) == [MHz(140), MHz(251), MHz(270), MHz(266)]
@@ -258,9 +257,6 @@ def test_the_phantom_listens_on_aux() -> None:
 def _flight_order_data() -> MissionData:
     data = MissionData()
     data.vacuum_frequency = MHz(270)
-    data.atc_frequencies = {"Kobuleti": (MHz(255), MHz(256))}
-    data.departure_frequencies = {"Kobuleti": MHz(257)}
-    data.approach_frequencies = {"Kobuleti": MHz(258)}
     return data
 
 
@@ -278,13 +274,10 @@ def test_flight_order_puts_comm1_in_the_order_a_sortie_uses_it() -> None:
     # DCS puts the flight on Ch 1 of the first radio that tunes it.
     assert _channels(flight, 1) == [
         MHz(305),
-        MHz(255),
-        MHz(256),
-        MHz(257),
+        MHz(262),
         MHz(251),
         MHz(264),
         MHz(270),
-        MHz(258),
     ]
     assert _channels(flight, 2) == [MHz(305), MHz(306)]
 
@@ -296,7 +289,7 @@ def test_flight_order_leaves_a_vhf_flight_off_a_uhf_comm1() -> None:
     data = _flight_order_data()
     data.flights = [flight]  # type: ignore[list-item]
     CommonRadioChannelAllocator(1, 2, flight_order=True).assign_channels_for_flight(flight, data)  # type: ignore[arg-type]
-    assert _channels(flight, 1)[:3] == [MHz(255), MHz(256), MHz(257)]
+    assert _channels(flight, 1)[:1] == [MHz(262)]
     assert _channels(flight, 2) == [MHz(140)]
 
 
