@@ -16,7 +16,6 @@ from game.missiongenerator.kneeboard import (
     KneeboardPageWriter,
     SeadTaskPage,
 )
-from game.settings.settings import TargetIntelPrecision
 from game.theater.theatergroundobject import SamGroundObject
 
 
@@ -49,12 +48,11 @@ def _bullseye() -> Any:
     return SimpleNamespace(position=_DummyPosition("bullseye"))
 
 
-def _flight(flight_type: FlightType, precision: TargetIntelPrecision) -> Any:
-    settings = SimpleNamespace(target_intel_precision=precision)
+def _flight(flight_type: FlightType) -> Any:
     return SimpleNamespace(
         flight_type=flight_type,
         squadron=SimpleNamespace(
-            coalition=SimpleNamespace(game=SimpleNamespace(settings=settings))
+            coalition=SimpleNamespace(game=SimpleNamespace(settings=SimpleNamespace()))
         ),
         package=SimpleNamespace(target=None),
     )
@@ -69,10 +67,9 @@ def _target(location: str) -> Any:
 
 
 def test_dead_task_page_consolidates_to_single_site_cue() -> None:
-    # DEAD uses the cue view even with EXACT intel, but the cue is now ONE bullseye
-    # for the center of the site (not one per unit), so the per-unit table carries no
+    # DEAD uses the cue view, but the cue is ONE bullseye for the center of the site (not one per unit), so the per-unit table carries no
     # cue/coords column.
-    flight = _flight(FlightType.DEAD, TargetIntelPrecision.EXACT)
+    flight = _flight(FlightType.DEAD)
     flight.package.target = SimpleNamespace(position=_DummyPosition("site center"))
     page = SeadTaskPage(flight, _bullseye(), False)
 
@@ -81,7 +78,7 @@ def test_dead_task_page_consolidates_to_single_site_cue() -> None:
         page._bullseye_cue_for(flight.package.target.position) == "Bullseye 000 for 0"
     )
 
-    # target_info_row is the EXACT (SEAD) path now: steerpoint + coords, no cue.
+    # target_info_row is the SEAD path: steerpoint + coords, no cue.
     row = page.target_info_row(_target("N 35 00 00 E 36 00 00"), 3)
     assert row[0] == "3"
     assert row[1] == "SA-6 STR"
@@ -91,7 +88,7 @@ def test_dead_task_page_consolidates_to_single_site_cue() -> None:
 def _sead_flight_with_target(known: bool) -> Any:
     target = MagicMock(spec=SamGroundObject)
     target.known_for.return_value = known
-    flight = _flight(FlightType.SEAD, TargetIntelPrecision.EXACT)
+    flight = _flight(FlightType.SEAD)
     flight.package.target = target
     flight.friendly = object()
     flight.custom_name = None
@@ -122,7 +119,7 @@ def test_sead_area_view_lists_only_emitters_and_dedupes() -> None:
     # ALIC-coded emitters (radars / self-contained TELs) -- one row per type. The
     # launchers, command trucks and AAA guns that pad the group are hidden, so the
     # page no longer reveals the whole site composition + exact counts.
-    flight = _flight(FlightType.SEAD, TargetIntelPrecision.APPROXIMATE)
+    flight = _flight(FlightType.DEAD)
     flight.friendly = object()
     flight.callsign = "Pontiac 1"
     flight.custom_name = None
@@ -155,10 +152,8 @@ def test_sead_area_view_lists_only_emitters_and_dedupes() -> None:
     assert "KS-19" not in text  # AAA gun hidden
 
 
-def test_sead_task_page_keeps_exact_coords_with_exact_intel() -> None:
-    page = SeadTaskPage(
-        _flight(FlightType.SEAD, TargetIntelPrecision.EXACT), _bullseye(), False
-    )
+def test_sead_task_page_keeps_exact_coords() -> None:
+    page = SeadTaskPage(_flight(FlightType.SEAD), _bullseye(), False)
 
     row = page.target_info_row(_target("N 35 00 00 E 36 00 00"), 3)
 
@@ -170,7 +165,7 @@ def test_sead_exact_view_renames_stpt_header_to_keep_location_on_page() -> None:
     # Upstream PR #766: long SAM names pushed the DMS Location column off the
     # right edge of the exact view, so its table renders at a smaller font with
     # the "STPT" header shortened to "#". Pin the header rename.
-    flight = _flight(FlightType.SEAD, TargetIntelPrecision.EXACT)
+    flight = _flight(FlightType.SEAD)
     flight.friendly = object()
     flight.callsign = "Pontiac 1"
     flight.custom_name = None
@@ -201,7 +196,7 @@ def test_sead_exact_view_numbers_stpts_from_the_emitter_waypoint_list() -> None:
     # emitter list. Indexing the full roster (trucks included) walked off the end
     # of the shorter waypoint list and printed a blank STPT for every emitter
     # after the first support vehicle.
-    flight = _flight(FlightType.SEAD, TargetIntelPrecision.EXACT)
+    flight = _flight(FlightType.SEAD)
     flight.friendly = object()
     flight.callsign = "Pontiac 1"
     flight.custom_name = None

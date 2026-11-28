@@ -23,9 +23,8 @@ Upstream shows you the enemy laydown. The fork fogs it.
 - [TARPS](Fog-of-War-and-Reconnaissance) is a hand-fragged player task — the F-14 plus the Vietnam-era
   RF-101B Voodoo and RA-5C Vigilante.
 - A recon flight reveals only a hidden enemy command post within 3 NM of its target.
-- Optional **Approximate target area** mode removes perfect coordinates and offsets steerpoints,
-  so visual acquisition and talk-ons matter. Mobile short-range defences are kept off player
-  datalinks; larger SAM sites stay visible for deliberate SEAD/DEAD.
+- Mobile short-range defences are kept off player datalinks; larger SAM sites stay visible for
+  deliberate SEAD/DEAD.
 - **Reveal fog of war (overview)** in the map layers panel shows ground truth. It is a view
   toggle only — never saved, never changes the campaign, and never leaks into a generated
   mission.
@@ -64,8 +63,6 @@ Full detail: [Fog of War and Reconnaissance](Fog-of-War-and-Reconnaissance).
   picture. A per-flight DTC tab controls it.
 - **Strike packages are timed behind the SEAD** servicing their target instead of arriving
   early.
-- Optional per-side **auto-planner unpredictability** varies which offensive targets the enemy
-  services first.
 - Enemy air defences run on **Skynet-IADS**, the same engine as upstream, with two fork
   additions: a C2 node you destroyed stays destroyed on later turns, and a ground-starting
   AWACS joins the net once it is airborne.
@@ -81,8 +78,7 @@ Full detail: [Air Defense and the Air War](Air-Defense-and-the-Air-War).
   status ribbon and the SITREP, instead of grinding the map flat.
 - Campaigns can schedule **squadron arrivals**: new airframes land on announced turns, so the
   wing you start with is not the wing you end with.
-- Destroying enemy **command posts** degrades its target selection and thins its offensive
-  tempo.
+- Destroying enemy **command posts** thins its offensive tempo.
 - **GPS jamming** sites deny satellite guidance over an area — a JDAM released inside lands off
   the aimpoint until you kill the jammer.
 - Warships fire **cruise missile raids** from finite magazines that never rearm, and anti-ship

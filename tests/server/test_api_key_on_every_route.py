@@ -39,6 +39,10 @@ def test_the_app_serves_nothing_but_api_routes() -> None:
     assert len(list(asgi.http_routes())) > 60
 
 
+#: A map route that needs no campaign loaded.
+MAP_ROUTE = "/fog-of-war/reveal"
+
+
 @pytest.mark.parametrize("method, path", sorted(set(asgi.http_routes())))
 def test_no_route_answers_without_a_key(method: str, path: str) -> None:
     status, _ = asgi.request(asgi.concrete(path), method)
@@ -67,10 +71,10 @@ def test_the_maps_key_opens_no_ai_route() -> None:
 
 def test_the_maps_key_opens_a_map_route_by_header_or_query(tmp_path: Path) -> None:
     persistency.setup(str(tmp_path), prefer_liberation_payloads=False, port=16880)
-    assert asgi.request("/map-tiles/", headers=MAP_HEADER) == (200, "[]")
-    # A tile is an <img>: it can only carry the key in its URL.
+    assert asgi.request(MAP_ROUTE, headers=MAP_HEADER) == (200, "false")
+    # An <img> or a websocket can only carry the key in its URL.
     query = f"token={ApiKeyManager.MAP_KEY}"
-    assert asgi.request("/map-tiles/", query=query) == (200, "[]")
+    assert asgi.request(MAP_ROUTE, query=query) == (200, "false")
 
 
 def test_the_schema_is_keyed_and_its_browser_is_gone() -> None:
@@ -109,7 +113,7 @@ def test_a_client_built_with_the_key_keeps_the_map_routes_closed(
 ) -> None:
     ApiKeyManager.check_map_client(_client_build(tmp_path, 'e={"X-API-Key":t}'))
     assert ApiKeyManager.map_sends_key
-    assert asgi.request("/map-tiles/")[0] == 403
+    assert asgi.request(MAP_ROUTE)[0] == 403
 
 
 def test_a_client_built_before_the_key_still_gets_its_map(
@@ -122,7 +126,7 @@ def test_a_client_built_before_the_key_still_gets_its_map(
         ApiKeyManager.check_map_client(_client_build(tmp_path / "build", "old"))
     assert not ApiKeyManager.map_sends_key
     assert "Rebuild the client" in caplog.text
-    assert asgi.request("/map-tiles/")[0] == 200
+    assert asgi.request(MAP_ROUTE)[0] == 200
     ApiKeyManager.verify_map_websocket(_Socket(""))  # type: ignore[arg-type]
     # The AI's routes never open without the AI's key.
     assert asgi.request(f"{AI}capabilities")[0] == 403

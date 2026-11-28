@@ -55,8 +55,7 @@ Most of this is opt-in. Full list with toggles, defaults and known limitations:
   before it can be struck.
   The radar SAM network does not move.
 - TARPS is a player task (F-14, RF-101B, RA-5C), flown to locate command posts.
-- Also: approximate target-area mode, mobile SAMs hidden from player datalink, a fog reveal
-  toggle, DCS-accurate terrain charts as base map.
+- Also: mobile SAMs hidden from player datalink, a fog reveal toggle.
 
 ### Combat SAR and squadron missions
 
@@ -211,9 +210,6 @@ Most of this is opt-in. Full list with toggles, defaults and known limitations:
 - RetLab starts with its own splash. The briefing screen shows a card drawn for each
   mission: campaign, turn, date and time, weather, and your flights. To use your own picture,
   save it as `briefing.png` or `briefing.jpg` in `Saved Games\DCS\Retribution`.
-- The debrief grades each flight: on time at the target or not, the package target, kills,
-  shots and hits, losses, and your fuel on landing against the jet's reserve. Grades run Unsat, Below average,
-  Average, Above average, with the faults listed. Your flights come first.
 - A TARCAP in a package with SEAD or DEAD arrives with the suppression, not up to 20 minutes
   ahead of it over the target's SAMs. Part of the RetLab planner suite.
 - At a busy airfield, flights queue for the runway at 45 seconds per jet, and each flight
@@ -221,8 +217,7 @@ Most of this is opt-in. Full list with toggles, defaults and known limitations:
 - The mission starts up to 30 minutes before the turn's clock when a flight needs that long
   to make its TOT. TOTs and the campaign clock do not move, except that ASAP tankers, AWACS
   and the first CAP wave launch at the earlier start.
-- Also: overlapping BARCAP waves, ASAP tankers and AWACS, weighted off-mission combat resolution, per-side
-  planner unpredictability.
+- Also: overlapping BARCAP waves, ASAP tankers and AWACS, weighted off-mission combat resolution.
 
 ### Battlefield and world
 
@@ -313,9 +308,6 @@ Most of this is opt-in. Full list with toggles, defaults and known limitations:
   readback is checked. Off by default.
 - **Voice bots on Take Off.** File > Voice bots: Take off starts SRS, SkyEye and your SRS
   client, connected to your own server. SkyEye closes after the mission. Off by default.
-- **Record radios for Tacview.** SkyEye records the AWACS, STRIKE, Vacuum, Ground, Tower, Departure, Approach and
-  each player flight's own frequency, one WAV each, in Documents\Tacview. Tacview's Auto Load
-  Media add-on plays them with the replay, lined up by mission time. Off by default.
 
 ### Campaign systems
 
@@ -323,8 +315,7 @@ Most of this is opt-in. Full list with toggles, defaults and known limitations:
   wing you start with is not the wing you end with. Schedules follow air-campaign order:
   air superiority, SEAD/DEAD and enablers first, deep strike once the SAM belt is coming down.
   Operation Baltic Fury and Red Tide ship with schedules.
-- **Command-post strikes matter.** Destroying enemy command posts degrades its target selection
-  and thins its offensive tempo. Reactive defence is unaffected.
+- **Command-post strikes matter.** Destroying enemy command posts thins its offensive tempo. Reactive defence is unaffected.
 - **The front line behaves like a front line.** Five changes, each its own setting. Bases only
   rebuild their strength if supply can still reach them — a road or sea route back recovers in
   full, air resupply alone at a quarter, cut off at nothing. Winning a battle on the offensive

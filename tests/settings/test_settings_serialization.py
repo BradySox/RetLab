@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from game.settings.settings import NightMissions, Settings, TargetIntelPrecision
+from game.settings.settings import CivilAirTraffic, NightMissions, Settings
 
 
 def test_settings_enum_json_round_trip() -> None:
@@ -18,10 +18,10 @@ def test_settings_enum_json_round_trip() -> None:
 
 def test_campaign_style_enum_string_is_deserialized() -> None:
     restored = Settings.deserialize_state_dict(
-        {"target_intel_precision": "TargetIntelPrecision.APPROXIMATE"}
+        {"civil_air_traffic": "CivilAirTraffic.OFF"}
     )
 
-    assert restored["target_intel_precision"] is TargetIntelPrecision.APPROXIMATE
+    assert restored["civil_air_traffic"] is CivilAirTraffic.OFF
 
 
 @pytest.mark.parametrize(
@@ -45,10 +45,10 @@ def test_campaign_enum_wrong_type_falls_back_to_default() -> None:
     # is a stale/garbled save. It must not be assigned (and must never crash the
     # load); the field falls back to its default instead.
     restored = Settings.deserialize_state_dict(
-        {"target_intel_precision": "NightMissions.OnlyNight"}
+        {"civil_air_traffic": "NightMissions.OnlyNight"}
     )
 
-    assert restored["target_intel_precision"] is TargetIntelPrecision.EXACT
+    assert restored["civil_air_traffic"] is CivilAirTraffic.LIGHT
 
 
 def test_save_settings_survives_the_campaign_preseed_record() -> None:

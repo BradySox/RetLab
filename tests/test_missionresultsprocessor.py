@@ -49,7 +49,6 @@ COMMIT_STEPS = [
     "commit_cruise_missiles",
     "commit_naval_magazines",
     "commit_ship_damage",
-    "record_flight_cards",
     "record_sitrep",
 ]
 

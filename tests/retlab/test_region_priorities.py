@@ -38,12 +38,8 @@ def _target(owner: Airfield | None, distance: float = 10_000.0) -> SimpleNamespa
 
 
 def _settings(on: bool) -> SimpleNamespace:
-    # The unpredictability pair keeps shuffled_by_priority a no-op, so the task
-    # tests assert on order deterministically.
     return SimpleNamespace(
         region_priorities=on,
-        ownfor_planner_unpredictability=0,
-        opfor_planner_unpredictability=0,
         c2_decapitation_effects=False,
     )
 

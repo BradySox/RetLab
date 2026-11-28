@@ -90,7 +90,7 @@ One line each; the status is the note's own. Read the note, not this line, befor
   `retlab-autoplanner-upstream-divergence-audit.md`
   (the full fork-vs-upstream planner diff; read before reverting or carving planner behavior),
   `retlab-cruise-mach-notes.md` (built 2026-09-01; only the F/A-18C is authored),
-  `retlab-bullseye-notes.md` (§95), `retlab-flight-report-cards-notes.md` (§108, row B158),
+  `retlab-bullseye-notes.md` (§95),
   `retlab-coop-persistent-campaign-notes.md` (scoped, not built)
 - **Cockpit / data** — `retlab-dtc-cartridge-notes.md`, `retlab-weapon-dates-proposal.md`,
   `retlab-datalink-era-notes.md` (`DatalinkPolicy`, built 2026-08-16),

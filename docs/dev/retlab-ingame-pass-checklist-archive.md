@@ -6168,3 +6168,44 @@ engaged. The rest of the campaign check stands.
 - **Setup:** NEW "Afghanistan - Operation Enduring Resolve (COIN)" or "Iraq - Operation Inherent Resolve (COIN)" (`coin_harassment` preseeds on; the movers ride the existing `coin_dispersed_cells`/`coin_reinfiltration` preseeds). Fly (or time-accelerate over) a base within ~40 km of a live stronghold; separately, TARPS a dispersed-cell uncertainty circle twice a few minutes apart.
 - **Pass:** after the ~5-minute grace, a base near a stronghold draws occasional small impact clusters ("Incoming — insurgent indirect fire on {base}") that are noise/smoke pressure, not aircraft-killers; a player-spawn field is NEVER shelled (cold-start on the nearest base to a stronghold to prove it); a found dispersed cell is *moving* (not parked where the circle was an hour ago); the re-infiltration cell measurably creeps toward its target base over the mission; killing a mover stops its movement (no ghost routing errors in dcs.log).
 - **Fail signature:** a barrage lands on a field the player spawns at or recovers to (the exclusion walk missed a package type — check `excludedBases` in the emitted config); fire before the grace expires; barrages on a base with no living stronghold in reach (the 40 km gate broke); every base in the theater shelled (blue filter broke); cells sit motionless all mission (`cells`/`infiltrators` node missing — check the toggles emitted, or `mist.goRoute` errors in dcs.log); `COIN|: setup error` in dcs.log.
+### O1 — Local DCS chart base layer renders + aligns · §42 · ⊘ RETIRED (removed 2026-11-28, DM: no pass since July)
+
+**2026-11-28:** Local chart base layers (§42) were removed before this row was passed.
+
+**2026-09-16, line-by-line audit against the test history (tests 1–33, session `9148a88a`)** — **app-side; no capture can show the map layers panel.** Unchanged.
+
+**History:** built 2026-07-01; routes test-covered, tiles generated locally; needs an in-app pass + the CI client rebuild
+- **What CI covers:** the `/map-tiles` listing/serving routes (meta parse, malformed-meta skip, 404s,
+  traversal guard) are unit-tested, and the tiler ran clean over Flappie's Caucasus GeoTIFF. What CI cannot
+  adjudicate is the chart actually rendering in the app and *aligning* with the campaign overlays.
+- **Setup:** tiles installed at `Saved Games\Retribution\MapTiles\caucasus_flappie` (slice with
+  `tools/tile_geotiff.py` if absent); any **Caucasus** campaign loaded; a client build that includes the
+  base-map button.
+- **Pass:** a "DCS Caucasus chart" button appears in the map layers panel's base-map row; selecting it swaps
+  the basemap to the chart with no gray holes inside the theater at zooms ~6-12; control points / front
+  lines / TGO markers sit on the chart exactly where they sat on Esri imagery (spot-check an airfield: the
+  CP marker on its chart runway symbol); the choice survives a reload; on a machine/dir without tiles the
+  button simply doesn't appear.
+- **Fail signature:** markers visibly offset from the chart (georeference/tiling math bug — check one tile's
+  bounds against the TIFF's ModelTiepoint); gray tiles inside the theater (pyramid gaps — re-run the tiler);
+  the button never appears with tiles present (GET `/map-tiles/` — malformed `tileset.json` is skipped with
+  a server-log warning); the map goes blank after selecting (tile URL/port mismatch — the layer URL must ride
+  `HTTP_URL` like every other backend call).
+
+### B158 — The debrief grades each flight, and the grades match what happened · §108 · ⊘ RETIRED (removed 2026-11-28, DM: never flown)
+
+**2026-11-28:** Flight report cards (§108) were removed before this row was flown.
+
+Built 2026-09-29. Unit-tested (`test_flight_grades.py`); never read after a flown mission.
+
+- **Setup:** fly any turn with a player strike or SEAD flight and let a few AI packages fly.
+  Accept the results. Note your actual time at the target and what you hit.
+- **Pass:** the debrief has a Flight report cards box, your flight first. Your card's timing
+  matches when you reached the ingress point (within about a minute; the join point for an
+  escort, the station for a CAP), the package target count matches the map, and shots and
+  hits match what you released. A flight that fired Harpoons or HARMs from range is not
+  marked "Never reached".
+- **Fail signatures:** no box at all (no sortie records reached `state.json`, see §91); every
+  flight "Never reached the target area" (the TOT waypoint or mission start is off, check
+  §104's early start); timing out by exactly the early-start shift (planned TOT measured from
+  the wrong clock).

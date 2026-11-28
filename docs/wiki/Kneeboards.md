@@ -151,6 +151,6 @@ call-out, not its own page.
 ## See also
 
 - [Getting Started](Getting-Started) — opening the kneeboard in the cockpit
-- [Fog of War and Reconnaissance](Fog-of-War-and-Reconnaissance) — approximate-mode kneeboard pages
+- [Fog of War and Reconnaissance](Fog-of-War-and-Reconnaissance) — what the kneeboard withholds about an unengaged site
 - [Mission Planning](Mission-planning) — packages and comms that feed the deck
 - [Combat SAR](Combat-SAR) — the survivor beacon printed on every deck

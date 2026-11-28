@@ -32,11 +32,8 @@ def _sam(owner: Airfield, task: GroupTask = GroupTask.MERAD) -> SimpleNamespace:
 
 
 def _state(**lists: object) -> SimpleNamespace:
-    # Unpredictability 0 keeps shuffled_by_priority a no-op, so order is exact.
     settings = SimpleNamespace(
         region_priorities=False,
-        ownfor_planner_unpredictability=0,
-        opfor_planner_unpredictability=0,
         c2_decapitation_effects=False,
     )
     context = SimpleNamespace(

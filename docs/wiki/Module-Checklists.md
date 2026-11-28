@@ -185,10 +185,6 @@ Copy the source rather than the rendered view to preserve formatting in the bug.
   `tools/supply_route_geo.py` converts real road lat/lon to terrain XY on
   real-world-coordinate maps (see the supply-lines standard in
   [Campaign maintenance](Campaign-maintenance)).
-- [ ] **Optional — local chart base layer.** A locally-tiled chart of the DCS terrain
-  (e.g. a community GeoTIFF) can be added as a campaign-map base layer with
-  `tools/tile_geotiff.py`. Local only, never bundled or committed — community-chart
-  copyright (see [The Retribution UI](The-Retribution-UI)).
 - [ ] **Check parking before basing plans.** Slot dimensions decide what can actually
   base where (the Desert Storm lesson: the Iraq map has zero 60x60 heavy stands west of
   Baghdad, so big wings genuinely cannot base forward there). Campaigns on the new

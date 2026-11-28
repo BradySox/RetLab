@@ -16,7 +16,7 @@ pass checklist `§N` is unregistered, or this table drifts.
 | §2 | JAMMING flight type | `c130j` | — |
 | §3 | Recon intel fog | — | `recon_intel_fog`, `scar_command_post_intel` |
 | §4 | UI transparency | — | — |
-| §5 | Player target location precision | — | — |
+| §5 | Player target location precision _(retired)_ | — | — |
 | §6 | Air-defense planning rework | — | — |
 | §7 | Auto-hide mobile SAMs on MFD | — | — |
 | §8 | Robustness / crash fixes | — | `cap_tanker_trips` |
@@ -28,7 +28,7 @@ pass checklist `§N` is unregistered, or this table drifts.
 | §14 | Plugin Options UI | — | — |
 | §15 | SCAR — RESCAP "Sandy" rescue escort _(retired)_ | — | — |
 | §16 | Settings QOL audit | — | — |
-| §17 | Auto-planner target unpredictability | — | `ownfor_planner_unpredictability`, `opfor_planner_unpredictability` |
+| §17 | Auto-planner target unpredictability _(retired)_ | — | — |
 | §18 | Fog-of-war overview toggle | — | — |
 | §19 | Unified map layers panel | — | — |
 | §20 | Drop-spawn: map right-click unit placement _(retired)_ | — | — |
@@ -53,7 +53,7 @@ pass checklist `§N` is unregistered, or this table drifts.
 | §39 | Snake and nape (napalm CAS) | `vietnamops` | `vietnam_snake_and_nape` |
 | §40 | Campaign phases (inferred arc + planner emphasis) _(retired)_ | — | — |
 | §41 | High Digit SAMs Ultimate Compilation support | — | — |
-| §42 | Local DCS chart base layers (map tiles) | — | — |
+| §42 | Local DCS chart base layers (map tiles) _(retired)_ | — | — |
 | §43 | Per-aircraft flight defaults (save fuel + properties) | — | — |
 | §44 | Long-range carrier ops | — | `long_range_carrier_ops` |
 | §45 | Support-package F10 orbit markers | — | — |
@@ -119,7 +119,7 @@ pass checklist `§N` is unregistered, or this table drifts.
 | §105 | RetLab Iran Air Defense Pack (3rd Khordad, Bavar-373) | — | — |
 | §106 | Package route | — | — |
 | §107 | Briefing screen picture | — | — |
-| §108 | Flight report cards | — | — |
+| §108 | Flight report cards _(retired)_ | — | — |
 | §109 | Outside AI reads red's turn | — | — |
 | §110 | Ballistic missile call-for-fire _(retired)_ | — | — |
 | §111 | Sector war | — | `front_line_battles_along_border`, `sector_war` |
@@ -138,7 +138,7 @@ pass checklist `§N` is unregistered, or this table drifts.
 | §124 | Carry-over ship damage | — | `ship_damage_carry_over`, `ship_damage_repair_percent` |
 | §125 | Missile-site targets | — | — |
 | §126 | Runway line-up and departure hold | — | `player_runway_lineup`, `player_departure_hold` |
-| §127 | Record radios for Tacview | `radiorecord` | `record_radios_for_tacview` |
+| §127 | Record radios for Tacview _(retired)_ | — | — |
 | §128 | Saved loadouts | — | — |
 | §129 | Civilian air traffic | `civtraffic` | `civil_air_traffic` |
 | §130 | Fill support | — | — |

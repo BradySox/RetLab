@@ -209,6 +209,13 @@ def migrate_legacy_settings(state: dict[str, Any]) -> dict[str, Any]:
         "qra_comms_enabled",
         "auto_add_tarps_recon",
         "enable_package_code_words",
+        # Three options the DM never used, REMOVED 2026-11-28: §17 planner
+        # unpredictability, §5 Approximate target precision (the TargetIntelPrecision
+        # stub only exists so the old enum still unpickles), §127 radio recording.
+        "ownfor_planner_unpredictability",
+        "opfor_planner_unpredictability",
+        "target_intel_precision",
+        "record_radios_for_tacview",
         # COIN, REMOVED 2026-11-28 (DM call) with its two campaigns.
         "coin_insurgency",
         "coin_reinfiltration",

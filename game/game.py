@@ -58,7 +58,6 @@ from .weather.conditions import Conditions
 if TYPE_CHECKING:
     from game.radio.radios import RadioFrequency
     from .ato.airtaaskingorder import AirTaskingOrder
-    from .retlab.flight_grades import FlightCard
     from .factions.faction import Faction
     from .retlab.super_gaggle import SuperGaggleCommitment
     from .retlab.victory import VictoryBaseline
@@ -134,8 +133,6 @@ class Game:
         # shown on the next turn's kneeboard cover band. None until the first
         # mission is flown; persisted.
         self.last_sitrep: Optional[Sitrep] = None
-        #: §108: last mission's report cards, for the debrief.
-        self.last_flight_cards: list[FlightCard] = []
         #: §112: the targets HQ has asked the players to take out.
         self.hq_requests = HqRequests()
         #: §111 step 2: who holds each sector. Started on turn 0.
@@ -255,7 +252,8 @@ class Game:
         state.setdefault("voice_atc_frequencies", {})
         state.setdefault("voice_atc_approach_frequencies", {})
         state.setdefault("voice_atc_departure_frequencies", {})
-        state.setdefault("last_flight_cards", [])
+        # §108 flight report cards, REMOVED 2026-11-28.
+        state.pop("last_flight_cards", None)
         # §112 is on for new games only: a save from before it keeps playing as it was.
         if "hq_requests" not in state:
             if "settings" in state:
