@@ -554,6 +554,13 @@ REMOVED: tuple[Removed, ...] = (
         r"\bMooseSoundhandler\b|\bMooseMarkerOps\b|\bMooseAtis\b|Moose ATIS"
         r"|BigEye EWR|`bigeye`|LotATC Export|`lotatc`",
     ),
+    Removed(
+        # S108 and S42: never flown, and no pass since July.
+        "the flight report cards and the local chart base layers",
+        "2026-11-28",
+        r"[Rr]eport cards?\b|graded report|grades each flight|Unsat, Below average"
+        r"|[Ll]ocal chart base|tile_geotiff|Retribution/MapTiles",
+    ),
 )
 
 

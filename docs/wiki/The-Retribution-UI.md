@@ -77,9 +77,6 @@ dark-themed grouped panel.
   pilots stay on in every preset.
 - **Hide all overlays** turns every layer off.
 - **Choices persist** with the campaign and are restored between sessions.
-- **Local chart base maps** — tile sets in `Saved Games/Retribution/MapTiles/` appear as extra
-  base-map buttons beside Clarity/Firefly/Topographic, so the map can show a chart of the *DCS*
-  terrain instead of mismatched real-world imagery. Sliced with `tools/tile_geotiff.py`.
 
 ### Reveal fog of war
 
@@ -128,9 +125,7 @@ Three other dialogs surface planner reasoning rather than raw numbers:
   target.
 - **Debrief** — leads with **Mission Impact**: end-state, bases captured and lost, runway damage
   and loss counts, above the full casualty tables. Each side's lost units are listed side by
-  side, and a graded report card for every flight that flew runs down the right.
-
-![The debrief's Casualty report: Mission Impact, Campaign consequences and both sides' lost units on the left, flight report cards on the right](https://raw.githubusercontent.com/BradySox/RetLab/main/docs/wiki/img/debrief-mission-impact.png)
+  side.
 
 ---
 

@@ -291,7 +291,6 @@ linked design note.
 38. **FAC(A) willie-pete marking** — an OV-10 marks the enemy concentration *(Vietnam Ops)*.
 39. **Snake and nape** — napalm fire from a low fast release *(Vietnam Ops)*.
 41. **High Digit SAMs Ultimate Compilation** — S-400, S-300V4, SAMP/T, Pantsir-SM.
-42. **Local DCS chart base layers** — local tile pyramids as base maps.
 43. **Per-aircraft flight defaults** — saved fuel and cockpit properties.
 44. **Long-range carrier ops** — a standoff boat's package with its own tanker.
 45. **Support-package F10 markers** — tanker, AEW&C and CAP stations on the F10 map.
@@ -339,7 +338,6 @@ linked design note.
 105. **RetLab Iran Air Defense Pack** — support for RetLab's private mod.
 106. **Package route and map route editing** — routes edited on the map; package legs shared.
 107. **Briefing screen picture** — a per-mission card, or your own `briefing.png`.
-108. **Flight report cards** — debrief grades from §91. Never a reward.
 109. **Outside AI reads red's turn** — REST API under `/retribution-ai/*`; optionally plans red. Red only.
 111. **Sector war** — named sectors about 10 NM across; territory fill, a battle in every border sector, and (new games) sectors deciding the fight are built; the CAS card is agreed, not built.
 112. **HQ requests** — up to three targets a turn that the auto-planner left alone. No prize.
@@ -401,6 +399,8 @@ Kept numbered so old notes and saves stay readable. Details and rationale in the
 | 73 | Per-airframe default loadout for a task (and the user `UnitPayloads` folder) | Removed 2026-10-17 — saved fits replaced shipped presets by name in every campaign and pinned old weapons; RetLab reads only the shipped payloads |
 | 115 | Phone map (File > Phone link) and the ntfy turn ping | Removed 2026-10-21 — never flown; the map on a phone over home Wi-Fi was not wanted |
 | 121 | Radio discipline (Strict/Relaxed/Casual) | Removed 2026-10-26 — every voice bot accepts every call |
+| 42 | Local DCS chart base layers (map tiles) | Removed 2026-11-28 — no test pass since July |
+| 108 | Flight report cards | Removed 2026-11-28 — never flown; §91's records stay |
 
 Also removed: the blank-start campaign maker (2026-08-02), the SOF capture economy (2026-07-01),
 the MOOSE MANTIS IADS bridge with its MIST shim (removed 2026-09-12), and §50's convoy ambush
