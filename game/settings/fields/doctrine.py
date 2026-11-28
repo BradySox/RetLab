@@ -230,38 +230,6 @@ class DoctrineSettings:
             "while 100% would have the auto-planner completely ignore OWNFOR air defenses."
         ),
     )
-    ownfor_planner_unpredictability: int = bounded_int_option(
-        "OWNFOR auto-planner unpredictability (%)",
-        page=CAMPAIGN_DOCTRINE_PAGE,
-        section=GENERAL_SECTION,
-        default=0,
-        min=0,
-        max=100,
-        detail=(
-            "How much the OWNFOR auto-planner varies which opportunistic targets "
-            "(strikes, OCA, BAI, anti-ship, non-threatening SAMs) it services first. "
-            "0% keeps the deterministic, strict-priority planner; higher values let "
-            "it sometimes service a lower-priority target first so its offensive "
-            "target selection is less repetitive turn to turn. Reactive defensive "
-            "tasking is unaffected."
-        ),
-    )
-    opfor_planner_unpredictability: int = bounded_int_option(
-        "OPFOR auto-planner unpredictability (%)",
-        page=CAMPAIGN_DOCTRINE_PAGE,
-        section=GENERAL_SECTION,
-        default=0,
-        min=0,
-        max=100,
-        detail=(
-            "How much the OPFOR auto-planner varies which opportunistic targets "
-            "(strikes, OCA, BAI, anti-ship, non-threatening SAMs) it services first. "
-            "0% keeps the deterministic, strict-priority planner; higher values let "
-            "it sometimes service a lower-priority target first so red's offensive "
-            "target selection is less repetitive turn to turn. Reactive defensive "
-            "tasking is unaffected."
-        ),
-    )
     region_priorities: bool = boolean_option(
         "Region priorities (per-objective planning emphasis)",
         page=CAMPAIGN_DOCTRINE_PAGE,
@@ -318,12 +286,8 @@ class DoctrineSettings:
         section=GENERAL_SECTION,
         default=False,
         detail=(
-            "Destroying a side's IADS command centers makes its auto-planner "
-            "sloppier: as the command network is decapitated, its offensive target "
-            "selection gets progressively more unpredictable (the same lever as the "
-            "auto-planner unpredictability settings on the Air Doctrine page, scaled "
-            "by how many command posts are down), and its offensive tempo thins -- "
-            "a decapitated HQ frags fewer "
+            "Destroying a side's IADS command centers thins its auto-planner's "
+            "offensive tempo: as the command network is decapitated, it frags fewer "
             "offensive packages per turn (never zero; the floor keeps some pressure "
             "on). So bombing the enemy HQ is a strategic move, not just a strike "
             "checkbox. Reactive defensive tasking is never affected -- a headless "

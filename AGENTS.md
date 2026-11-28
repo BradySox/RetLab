@@ -257,7 +257,7 @@ linked design note.
 - **A plugin that runs a setting has no checkbox.** An unticked plugin silently kills its
   setting, so such a plugin is `skipUI`, always on (`LuaPlugin.enabled`), and the setting is
   the one switch: `base`, `intercept`, `opscsar`, `vietnamops`, `gpsjamming`, `cruisemissiles`,
-  `navalmagazines`, `briefing`, `redscramble`, `neutralborder`, `aifill`, `pkgcontrol`, `vacuum`, `voiceatc`, `radiorecord`, `civtraffic`. A test fails if one gains a
+  `navalmagazines`, `briefing`, `redscramble`, `neutralborder`, `aifill`, `pkgcontrol`, `vacuum`, `voiceatc`, `civtraffic`. A test fails if one gains a
   checkbox again.
 
 ### Live features
@@ -266,14 +266,12 @@ linked design note.
 2. **JAMMING flight type** — the C-130J as an EW + ISR platform (`c130j` plugin).
 3. **Recon intel fog** — a site is unknown until engaged or heard by Vacuum, then known for good; recon finds command posts.
 4. **UI transparency** — target intel panel, mission-impact debrief, package context bar.
-5. **Player target location precision** — `Approximate` mode offsets steerpoints.
 6. **Air-defense planning rework** — BARCAP waves; first wave, tankers and AWACS ASAP. Geometry is upstream's.
 7. **Auto-hide mobile SAMs on MFD** — SHORAD/AAA/MANPAD off datalink.
 8. **Robustness, crash fixes and refuelling** — the fix log; per-flight Refuel before the push / before station; AI CAPs tank on station.
 10. **CurrentHill Iran assets pack** — Shahed-136, IRGCN FAC, `[CH] Iran 2020`.
 14. **Plugin Options UI** — `descriptionInUI`, labels and defaults.
 16. **Settings QOL audit** — dead-field cleanup, the `AiRadioBehavior` enum.
-17. **Auto-planner target unpredictability** — opt-in reordering of opportunistic targets.
 18. **Fog-of-war overview toggle** — transient reveal, never saved, fenced out of missions.
 19. **Unified map layers panel** — one grouped control with presets.
 22. **Kneeboard space-utilisation + custom import** — per-campaign kneeboard images.
@@ -297,7 +295,7 @@ linked design note.
 45. **Support-package F10 markers** — tanker, AEW&C and CAP stations on the F10 map.
 47. **Continuous campaign clock & weather** — one marched clock; weather evolves.
 50. **Ambient supply convoys** — a few real supply columns on both sides' roads every turn.
-52. **Command-center decapitation** — a headless HQ plans worse and frags less.
+52. **Command-center decapitation** — a headless HQ frags fewer offensive packages.
 56. **Strikeable motorpool depots** — the reserve armor pool, bombable 1:1.
 58. **Mission-start briefing popup** — per-pilot slot-in cards.
 61. **Host red-interceptor scramble** — an F10 bandit spawner.
@@ -355,7 +353,6 @@ linked design note.
 124. **Carry-over ship damage** — a damaged ship starts the next mission damaged, through DCS's native set-life action; 34 points repaired a turn. Ships only.
 125. **Missile-site targets** — pick a target for your own SCUD site in its window; fog-gated, kept until it dies, else random.
 126. **Runway line-up and departure hold** — player flights get ALIGN on final (carriers on the angled deck) and hold straight out the runway. Never AI.
-127. **Record radios for Tacview** — SkyEye records the voice bot and player flight frequencies, one WAV each, named so Tacview plays them with the replay. Off by default.
 128. **Saved loadouts** — your own named fits for every campaign, in RetLab's own file; pick one per flight or make it a blue squadron's fit for a task. Never a preset name, never red.
 129. **Civilian air traffic** — real civil types fly all mission, a steady stream clear of the fronts and known SAM rings. Off / Light / Normal / Busy, default Light.
 130. **Fill support** — a package-window button adds a 2-ship escort and one SEAD flight where the route needs them; known SAM sites only.
@@ -401,6 +398,9 @@ Kept numbered so old notes and saves stay readable. Details and rationale in the
 | 73 | Per-airframe default loadout for a task (and the user `UnitPayloads` folder) | Removed 2026-10-17 — saved fits replaced shipped presets by name in every campaign and pinned old weapons; RetLab reads only the shipped payloads |
 | 115 | Phone map (File > Phone link) and the ntfy turn ping | Removed 2026-10-21 — never flown; the map on a phone over home Wi-Fi was not wanted |
 | 121 | Radio discipline (Strict/Relaxed/Casual) | Removed 2026-10-26 — every voice bot accepts every call |
+| 5 | Player target location precision (Approximate mode) | Removed 2026-11-28 — never switched on; targets are always exact |
+| 17 | Auto-planner target unpredictability | Removed 2026-11-28 — both sides ran at 0; §52 lost its sloppier-targeting half with it |
+| 127 | Record radios for Tacview (`radiorecord`) | Removed 2026-11-28 — never switched on |
 
 Also removed: the blank-start campaign maker (2026-08-02), the SOF capture economy (2026-07-01),
 the MOOSE MANTIS IADS bridge with its MIST shim (removed 2026-09-12), and §50's convoy ambush

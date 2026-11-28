@@ -14,7 +14,6 @@ from game.coordinates import (
 )
 from game.data.alic import AlicCodes
 from game.missiongenerator import f15ecc
-from game.settings.settings import TargetIntelPrecision
 from game.theater import TheaterGroundObject, TheaterUnit
 from game.theater.bullseye import Bullseye
 from game.theater.theatergroup import SceneryUnit
@@ -246,17 +245,8 @@ class SeadTaskPage(KneeboardPage):
         return target.known_for(self.flight.friendly)
 
     @property
-    def _approximate_target_intel(self) -> bool:
-        return (
-            self.flight.squadron.coalition.game.settings.target_intel_precision
-            is TargetIntelPrecision.APPROXIMATE
-        )
-
-    @property
     def _use_target_area_cues(self) -> bool:
-        return (
-            self._approximate_target_intel or self.flight.flight_type == FlightType.DEAD
-        )
+        return self.flight.flight_type == FlightType.DEAD
 
 
 class StrikeTaskPage(KneeboardPage):
@@ -304,8 +294,6 @@ class StrikeTaskPage(KneeboardPage):
 
         is_f15e = self.flight.units[0].unit_type == F_15ESE
         headers = ["STPT", "Description", "Location"]
-        if self._approximate_target_intel:
-            headers[2] = "Cue"
         writer.table(
             [
                 [
@@ -314,11 +302,7 @@ class StrikeTaskPage(KneeboardPage):
                         self._target_description(description, i, is_f15e),
                         self.WAYPOINT_DESC_MAX_LEN,
                     ),
-                    (
-                        "Search around target area waypoint"
-                        if self._approximate_target_intel
-                        else format_dms_suffix(position.latlng(), decimals=2)
-                    ),
+                    format_dms_suffix(position.latlng(), decimals=2),
                 ]
                 for i, (number, description, position) in enumerate(self.aimpoints)
             ],
@@ -342,10 +326,3 @@ class StrikeTaskPage(KneeboardPage):
             if slot is not None:
                 return f"{display_name} (CC {slot[0]}/{slot[1]})"
         return display_name
-
-    @property
-    def _approximate_target_intel(self) -> bool:
-        return (
-            self.flight.squadron.coalition.game.settings.target_intel_precision
-            is TargetIntelPrecision.APPROXIMATE
-        )

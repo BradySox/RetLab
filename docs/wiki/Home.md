@@ -34,7 +34,7 @@ and quality-of-life work on top of upstream.
   carrier ops.
 - [IADS Engine: Skynet](IADS-Engine-Skynet) — the runtime air-defence brain.
 - [Fog of War and Reconnaissance](Fog-of-War-and-Reconnaissance) — intel fog, hidden command posts,
-  TARPS, approximate targeting.
+  TARPS.
 - [Electronic Warfare and ISR](Electronic-Warfare-and-ISR) — the C-130J JAMMING platform.
 - [Combat SAR](Combat-SAR) — rescuing a downed pilot.
 - [Vietnam Ops](Vietnam-Ops) — opt-in period mechanics and the Vietnam campaign doctrine.

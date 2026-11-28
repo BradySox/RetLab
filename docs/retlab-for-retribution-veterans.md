@@ -17,7 +17,6 @@ Everything below is on top of upstream; we still pull upstream fixes, so you los
 | CAS packages spawning with no TARCAP; forward DEAD/BAI flying unescorted | Escort/TARCAP reach fixed — front-line packages get their **A2A + SEAD escort** |
 | QRA ramp-scrambling (and occasionally clawing off the runway) | **Distributed alert interceptors** with a base-defense posture — they screen their field instead of charging the FLOT |
 | Mobile SHORAD/AAA/MANPADs showing up on the datalink/MFD | Mobile SAMs **hidden from the datalink**; standalone MERAD/LORAD stay visible for SEAD |
-| Red hitting the same targets every turn | Optional **auto-planner unpredictability** — red's opportunistic targets shuffle, threat response stays deterministic |
 | Kneeboard package/airfield lists running off the page | **Pagination** — long lists spill onto continuation pages instead of clipping |
 | A surviving jet logged as lost when you despawn/jump seat | Player-despawn **loss accounting fixed** — real shootdowns and ejections still count |
 | Deep strikes sent through a SAM belt on an optimistic "it'll be clear" | **DEAD reachability gate** — the deep strike waits until the belt is actually down |
@@ -42,9 +41,6 @@ you hit the wrong convoy. (Optional commander-capture + SOF/CSAR loop on top.)
 
 **C-130J electronic warfare / ISR.** A player-flyable EC-130H/RC-130H — area/spot jamming,
 missile spoofing, ELINT/SIGINT, passive detection. A whole mission role stock doesn't have.
-
-**Approximate target locations.** Optionally offset player steerpoints and hide exact
-coords so you have to *visually acquire* the target instead of flying to a perfect mark.
 
 ---
 

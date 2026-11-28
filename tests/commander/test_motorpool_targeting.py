@@ -367,12 +367,10 @@ def test_motorpool_attack_precondition_fails_when_rendered_groups_are_empty() ->
 def test_attack_battle_positions_prioritizes_motorpools_before_control_points() -> None:
     tgo = _motorpool_target(4)
     control_point = MagicMock(is_fleet=False)
-    # The fork's AttackBattlePositions reads the planner context (shuffle, §93).
+    # The fork's AttackBattlePositions reads the planner context (§93).
     context = SimpleNamespace(
         settings=SimpleNamespace(
             region_priorities=False,
-            ownfor_planner_unpredictability=0,
-            opfor_planner_unpredictability=0,
             c2_decapitation_effects=False,
         ),
         coalition=SimpleNamespace(player=Player.BLUE),
