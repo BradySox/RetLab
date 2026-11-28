@@ -157,8 +157,7 @@ REMOVED: tuple[Removed, ...] = (
         allow=("removed", "no longer exists", "historical"),
     ),
     Removed(
-        # S36. Not a bare "harassment": the COIN insurgent indirect fire
-        # (coin_harassment) is live and its pages use the word.
+        # S36. Not a bare "harassment": the word stays common in the docs.
         "airbase harassment and the artillery mode (S36)",
         "2026-09-16",
         r"vietnam_airbase_harassment|artillery_base_harassment"
@@ -553,6 +552,15 @@ REMOVED: tuple[Removed, ...] = (
         "2026-11-16",
         r"\bMooseSoundhandler\b|\bMooseMarkerOps\b|\bMooseAtis\b|Moose ATIS"
         r"|BigEye EWR|`bigeye`|LotATC Export|`lotatc`",
+    ),
+    Removed(
+        # COIN and its two campaigns. "Inherent Resolve" alone is the real operation,
+        # which a campaign description can name; the campaign's own title cannot.
+        "COIN and the Enduring Resolve and Inherent Resolve campaigns",
+        "2026-11-28",
+        r"Operation Enduring Resolve|Enduring Resolve|coin_enduring_resolve"
+        r"|iraq_inherent_resolve|Operation Inherent Resolve \(|\bcoin_(insurgency|ied|hvt)"
+        r"|COIN campaign|roadside IEDs?|HVT convoy",
     ),
 )
 

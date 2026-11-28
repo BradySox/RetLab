@@ -128,11 +128,10 @@ def _game(
     cps: list[_CP],
     turn: int = 3,
     fronts: list[Any] | None = None,
-    coin: bool = False,
 ) -> Any:
     front_list = fronts if fronts is not None else [SimpleNamespace(position=_Pos(0.0))]
     return SimpleNamespace(
-        settings=SimpleNamespace(ambient_supply_convoys=on, coin_insurgency=coin),
+        settings=SimpleNamespace(ambient_supply_convoys=on),
         turn=turn,
         blue=_coalition(BLUE_PLAYER),
         red=_coalition(RED_PLAYER),
@@ -423,14 +422,13 @@ class _GarrisonTgo:
     def __init__(self, *group_sizes: int, category: str = "armor") -> None:
         self.category = category
         self.groups = [_Group(n) for n in group_sizes]
-        self.coin_spawned = False
         self.invalidations = 0
 
     def invalidate_threat_poly(self) -> None:
         self.invalidations += 1
 
 
-def test_blue_garrison_skim_fallback_builds_the_coin_column(
+def test_blue_garrison_skim_fallback_builds_a_column(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """COIN blue holds its whole force as TGO garrisons (Base.armor = 0), which

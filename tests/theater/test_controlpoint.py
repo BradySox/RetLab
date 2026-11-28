@@ -415,23 +415,6 @@ def test_a_group_beside_an_enemy_base_is_reported() -> None:
     assert violations[0].control_point == "Enemy"
 
 
-def test_a_team_spawned_beside_an_enemy_base_on_purpose_is_not() -> None:
-    """A COIN cell infiltrates beside the base it is working on, owned by a red
-    stronghold far away. That is the feature, not a mis-bound marker."""
-    terrain = MagicMock(spec=Terrain)
-    owner = _cp_with_motorpool_tgos(
-        Point(0.0, 0.0, terrain),
-        [("Team", Point(75_000.0, 0.0, terrain))],
-        name="Owner",
-    )
-    owner.ground_objects[0].coin_spawned = True
-    enemy = _cp_with_motorpool_tgos(Point(82_000.0, 0.0, terrain), [], name="Enemy")
-    enemy.captured = MagicMock()
-    enemy.captured.is_blue = False
-
-    assert ground_objects_beside_an_enemy_base([owner, enemy]) == []
-
-
 def test_a_group_far_from_its_parent_but_ringed_by_friends_is_not() -> None:
     """SKUNK, same campaign: 107 km from its own field and 9 km from a friendly one.
     Odd authoring, not a problem -- flagging it teaches the reader to ignore the box."""

@@ -73,14 +73,14 @@ enemy threat by the configured buffer (`aewc_threat_buffer_min_distance`,
 ## Long-range carrier ops
 
 *Toggle: **Carrier operations** (`long_range_carrier_ops`, Campaign Management) — default off;
-pre-seeded by campaigns that park the boat far out (Operation Enduring Resolve).*
+no shipped campaign pre-seeds it.*
 
 Some campaigns stand the carrier hundreds of miles offshore — the real OEF Arabian-Sea cycle put
 the boat ~400+ NM from the fight, which is past the stock planner's range gate, so every carrier
 squadron just sat on deck. With this on, the boat joins the war deterministically:
 
 - **One carrier package a turn**, fragged from the boat's own squadrons before the main planner
-  runs: a 2-ship **strike** section (aimed at the nearest legal target, preferring ammo caches),
+  runs: a 2-ship **strike** section (aimed at the nearest legal target, preferring ammo depots),
   an **A-6E buddy tanker** holding a real orbit off the boat for launch/recovery gas, and an
   **E-2** on AEW&C station — proper flight plans, shared TOT, forced through the range gate.
 - **Everything from the boat tanks from the boat.** Any other carrier flight the commander frags
@@ -90,9 +90,7 @@ squadron just sat on deck. With this on, the boat joins the war deterministicall
 - Campaigns pair the toggle with a wider `max_mission_range_planes` so the carrier squadrons are
   assignable to normal tasking at that range at all.
 
-No carrier, no capable jets, or no legal target ⇒ silent no-op. Blue-side only. The shipped
-example is the COIN campaign `coin_enduring_resolve`. *(Engine-verified; awaiting its first
-flown campaign — checklist P2.)*
+No carrier, no capable jets, or no legal target ⇒ silent no-op. Blue-side only.
 
 ## Mobile SAMs hidden from the MFD
 

@@ -3,7 +3,7 @@ import "./MapLegend.css";
 import { CSSProperties, useState } from "react";
 
 // A compact, collapsible key for the map's colour/shape semantics. The many overlays
-// reuse a small set of meanings (allegiance, suspected activity) that
+// reuse a small set of meanings (allegiance, neutral airspace) that
 // aren't otherwise decodable. The dashed family renders its REAL stroke signature
 // (mapStrokes: pattern + dark contrast casing) as a mini SVG preview, so the legend
 // swatch is literally what the map draws — an area, a zone, a hazard, and a person
@@ -74,11 +74,6 @@ const ROWS: Row[] = [
     label: "Radar detection ring: enemy",
   },
   { color: mapColors.flot, kind: "line", label: "Front line (FLOT)" },
-  {
-    color: mapColors.suspected,
-    signature: mapStrokes.suspectedArea,
-    label: "Suspected area — engage it to pin it down",
-  },
   {
     color: mapColors.airspaceHostileNeutral,
     signature: mapStrokes.airspaceEnforced,

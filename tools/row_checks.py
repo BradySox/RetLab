@@ -27,8 +27,6 @@ Check = Callable[[], list[str]]
 CARRIER_CAMPAIGN = "syria_TheLongRoadToH3"
 #: Airfields on both sides close together, flyable jets on each.
 PARKING_CAMPAIGN = "syria_TheLongRoadToH3"
-#: Afghanistan owns the Stennis's hull channel (74X), the case B156 is about.
-MAP_OWNED_TACAN_CAMPAIGN = "coin_enduring_resolve"
 
 
 def _replan(game: Any) -> None:
@@ -41,133 +39,6 @@ def _replan(game: Any) -> None:
 def _tasks(game: Any, coalition: str) -> list[str]:
     ato = getattr(game, coalition).ato
     return [p.primary_task.value for p in ato.packages if p.primary_task]
-
-
-def check_p4() -> list[str]:
-    """COIN IEDs: two on distinct roads, fogged; struck one clears, the rest go off."""
-    import random
-
-    import game.persistency as persistency
-    from game.retlab import coin_ied
-    from game.sim import GameUpdateEvents
-    from game.theater.player import Player
-
-    persistency.autosave = lambda game: None
-    messages: list[tuple[int, str]] = []
-    coin_ied._announce = lambda game, text: messages.append((game.turn, text))
-    game = build_game("coin_enduring_resolve")
-
-    def site(record: dict[str, Any]) -> Any:
-        return next(
-            t for t in game.theater.ground_objects if str(t.id) == record["tgo_id"]
-        )
-
-    rows = []
-    struck = None
-    for turn in range(1, 7):
-        random.seed(turn)
-        game.pass_turn()
-        ieds = game.coin_state["ieds"]
-        assert len(ieds) == coin_ied.MAX_ACTIVE_IEDS, f"turn {game.turn}: {len(ieds)}"
-        roads = [tuple(i["road"]) for i in ieds]
-        assert len(set(roads)) == len(roads), f"turn {game.turn}: two on one road"
-        for record in ieds:
-            seen = site(record).visibility_for(Player.BLUE).name
-            assert seen == "UNKNOWN", f"turn {game.turn}: {record['kind']} {seen}"
-        rows.append(
-            f"turn {game.turn}: "
-            + ", ".join(
-                f"{i['kind']} near {i['where']} armed {i['armed']}" for i in ieds
-            )
-        )
-        if struck is None and game.turn == 2:
-            struck = next(i for i in ieds if i["kind"] == "ied")
-            for group in site(struck).groups:
-                for unit in group.units:
-                    unit.kill(GameUpdateEvents())
-    said = [text for _, text in messages]
-    assert any("cleared" in m for m in said), "the struck IED was never cleared"
-    assert any("IED detonation" in m for m in said), "no IED went off"
-    assert any("VBIED reached" in m for m in said), "no VBIED arrived"
-    return rows + [f"turn {n}: {text}" for n, text in messages if n > 1]
-
-
-def check_p6() -> list[str]:
-    """COIN field cells: up to 3, one per stronghold, off every base; killed or coalesced."""
-    import random
-
-    import game.persistency as persistency
-    from game.retlab import coin_dispersed
-    from game.sim import GameUpdateEvents
-    from game.theater.player import Player
-    from game.utils import meters
-
-    persistency.autosave = lambda game: None
-    messages: list[tuple[int, str]] = []
-    coin_dispersed._announce = lambda game, text: messages.append((game.turn, text))
-    game = build_game("coin_enduring_resolve")
-    events = GameUpdateEvents()
-
-    def tgo(record: dict[str, Any]) -> Any:
-        return next(
-            t for t in game.theater.ground_objects if str(t.id) == record["tgo_id"]
-        )
-
-    def home(record: dict[str, Any]) -> Any:
-        return next(
-            cp for cp in game.theater.controlpoints if str(cp.id) == record["home_id"]
-        )
-
-    rows = []
-    killed = cache = None
-    for turn in range(1, 6):
-        random.seed(turn)
-        game.pass_turn()
-        cells = game.coin_state["field_cells"]
-        assert 0 < len(cells) <= coin_dispersed.MAX_FIELD_CELLS, f"{len(cells)} cells"
-        homes = [c["home_id"] for c in cells]
-        assert len(set(homes)) == len(homes), "two cells from one stronghold"
-        for cell in cells:
-            site = tgo(cell)
-            assert site.control_point.captured is Player.RED, "a cell is not red"
-            assert (
-                site.visibility_for(Player.BLUE).name != "KNOWN"
-            ), "a cell is not fogged"
-            near = min(
-                meters(site.position.distance_to_point(cp.position)).meters
-                for cp in game.theater.controlpoints
-            )
-            assert (
-                near >= coin_dispersed.MIN_FIELD_DIST_M
-            ), f"cell {near:.0f} m off a base"
-        rows.append(
-            f"turn {game.turn}: "
-            + ", ".join(
-                f"cell from {home(c).name} age {c.get('age', 0)}" for c in cells
-            )
-        )
-        if game.turn == 1:
-            # Kill one cell; empty an ammo cache at another cell's home and let it mature.
-            killed = cells[0]
-            for unit in tgo(killed).units:
-                unit.kill(events)
-            keeper = next(
-                (
-                    c
-                    for c in cells[1:]
-                    if any(t.category == "ammo" for t in home(c).ground_objects)
-                ),
-                None,
-            )
-            assert keeper is not None, "no cell's stronghold has an ammo cache"
-            cache = next(t for t in home(keeper).ground_objects if t.category == "ammo")
-            for unit in cache.units:
-                unit.kill(events)
-    said = [text for _, text in messages]
-    assert any("eliminated" in m for m in said), "the killed cell was not reported"
-    assert any("cache is back in operation" in m for m in said), said
-    assert cache is not None and all(u.alive for u in cache.units), "cache still dead"
-    return rows + [f"turn {n}: {text}" for n, text in messages if n > 1]
 
 
 def check_b6() -> list[str]:
@@ -280,24 +151,6 @@ def check_b19() -> list[str]:
         evidence.append(f"{side} clear or setting off: {stock[side]}")
         evidence.append(f"{side} thunderstorm, setting on: {stormy[side]}")
     return evidence
-
-
-def _generate(game: Any) -> None:
-    """Generate the turn's mission to a temp file, as Take Off does.
-
-    Straight through ``MissionGenerator``: ``MissionSimulation.generate_miz`` would
-    also drop a copy in the user's mission archive.
-    """
-    import tempfile
-    from pathlib import Path
-
-    from game.missiongenerator import MissionGenerator
-    from game.sim.missionsimulation import MissionSimulation
-
-    sim = MissionSimulation(game)
-    sim.begin_simulation()
-    with tempfile.TemporaryDirectory() as folder:
-        MissionGenerator(game, sim.time).generate_miz(Path(folder) / "row_check.miz")
 
 
 def check_b65() -> list[str]:
@@ -416,32 +269,6 @@ def check_b92() -> list[str]:
         f"{len(spawned)} of them spawn in the mission under {side}",
         f"{far.name} keeps, outside the 35 km bound: {kept or 'none'}",
     ]
-
-
-def check_b156() -> list[str]:
-    """A carrier keeps its TACAN across generations where the map owns its hull channel."""
-    from game.data.carrier_comms import CARRIER_COMMS_PLANS
-
-    game = build_game(MAP_OWNED_TACAN_CAMPAIGN)
-    boats = [cp for cp in game.theater.controlpoints if cp.is_fleet]
-    runs = []
-    for _ in range(3):
-        _generate(game)
-        runs.append({cp.name: str(cp.tacan) for cp in boats})
-    assert runs[0] == runs[1] == runs[2], f"TACAN changed between generations: {runs}"
-    displaced = []
-    for cp in boats:
-        for unit in (
-            u for tgo in cp.ground_objects for g in tgo.groups for u in g.units
-        ):
-            kind = unit.unit_type.dcs_unit_type.id if unit.unit_type else None
-            plan = CARRIER_COMMS_PLANS.get(kind) if kind else None
-            if plan is not None and str(plan.tacan) != str(cp.tacan):
-                displaced.append(
-                    f"{cp.name}: hull channel {plan.tacan}, got {cp.tacan}"
-                )
-    assert displaced, "no boat here has a map-owned hull channel; the case is not shown"
-    return [f"three generations, every boat the same: {runs[0]}", *displaced]
 
 
 def _miz_payloads(
@@ -907,13 +734,10 @@ def check_b188() -> list[str]:
 
 CHECKS: dict[str, Check] = {
     "B6": check_b6,
-    "P4": check_p4,
-    "P6": check_p6,
     "B92": check_b92,
     "B19": check_b19,
     "B20": check_b20,
     "B65": check_b65,
-    "B156": check_b156,
     "B161": check_b161,
     "B180": check_b180,
     "B282": check_b282,

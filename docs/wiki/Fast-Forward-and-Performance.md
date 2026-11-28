@@ -66,8 +66,8 @@ as written. See [IADS Engine: Skynet](IADS-Engine-Skynet) for detail.
 
 ## Squadron MP event loadout (host checklist)
 
-For a big multiplayer event night on a dense campaign (Red Tide deep into a war, a heavy COIN
-turn), set these **in the campaign save before generating the mission**. Where the frames
+For a big multiplayer event night on a dense campaign (Red Tide deep into a war, a busy
+front), set these **in the campaign save before generating the mission**. Where the frames
 actually go: **server stutter** comes from thinking ground units (each armed unit runs sensors
 and targeting every frame), **client FPS** comes from particle effects (smoke, fires) and unit
 draw, and in multiplayer every scripted explosion or shot is also a network event for every

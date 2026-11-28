@@ -61,10 +61,9 @@ MAX_AMBIENT_CONVOYS = 3
 AMBIENT_CONVOY_UNITS = 8
 
 #: Garrison-skim fallback floors (BLUE only; the 2026-07-18 audit's §50 call).
-#: COIN blue laydowns hold their whole force as TGO garrisons (``Base.armor`` = 0),
-#: which silently disabled ambient blue columns on the two COIN campaigns
-#: (measured: ZERO blue convoys in 33
-#: self-played turns on ER/IR). When the stock skim comes up empty, a few garrison
+#: A blue laydown that holds its whole force as TGO garrisons (``Base.armor`` = 0)
+#: silently disables ambient blue columns (measured on the removed COIN campaigns:
+#: ZERO blue convoys in 33 self-played turns). When the stock skim comes up empty, a few garrison
 #: vehicles move INTO the base's stock so the normal skim path can run: real units,
 #: conservation exact (a mapped unit leaves its group as a stock unit appears), and
 #: the base stays defensible — the CP keeps at least this many garrison vehicles...
@@ -154,15 +153,12 @@ def _garrison_to_stock(cp: "ControlPoint", needed: int) -> int:
     group (despawned WITHOUT a kill — it drove off to form the column, it did
     not die) as one stock unit of the same type appears. Guards keep the base
     defensible: the CP keeps ≥ ``GARRISON_SKIM_FLOOR`` garrison vehicles in
-    total, every group keeps ≥ ``GARRISON_SKIM_GROUP_KEEP`` alive, and
-    ``coin_spawned`` groups are never touched. Unmapped unit
+    total and every group keeps ≥ ``GARRISON_SKIM_GROUP_KEEP`` alive. Unmapped unit
     types (no ``GroundUnitType``) are skipped."""
     eligible: list[tuple[Any, Any, Any]] = []
     total_alive = 0
     for tgo in getattr(cp, "connected_objectives", None) or ():
         if getattr(tgo, "category", None) != "armor":
-            continue
-        if getattr(tgo, "coin_spawned", False):
             continue
         for group in getattr(tgo, "groups", []):
             alive = [

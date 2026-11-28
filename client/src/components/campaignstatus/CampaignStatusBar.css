@@ -67,16 +67,6 @@
   border-radius: 4px;
 }
 
-/* COIN HVT window countdown: amber = a live, expiring opportunity. */
-.campaign-status-hvt {
-  color: #f0dcae;
-  background: #5a4413;
-  font-size: 12px;
-  font-weight: 600;
-  padding: 2px 8px;
-  border-radius: 4px;
-}
-
 /* The app-side SITREP panel ("LAST TURN" chip): the kneeboard band's digest,
    rendered under the ribbon so the between-turns host reads losses / POWs /
    MIA / rescues without opening a cockpit kneeboard. */

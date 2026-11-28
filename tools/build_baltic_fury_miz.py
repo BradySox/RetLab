@@ -28,9 +28,9 @@ source of truth, and `main()` REFUSES to run when the miz exists unless you pass
 --force no longer reproduces the original bootstrap either: it rebuilds from
 `red_tide.miz`, which has moved on since (road-snapped supply routes + a Haina ammo
 depot, 2026-08-02). If the laydown ever needs regenerating, convert to the
-Enduring/Inherent Resolve decorate-a-base pattern first -- commit the hand-authored
-miz as `operation_baltic_fury_base.miz` and reduce this tool to an additive pass over
-it (see tools/build_iraq_inherent_resolve_miz.py for the reference implementation).
+decorate-a-base pattern first -- commit the hand-authored miz as
+`operation_baltic_fury_base.miz` and reduce this tool to an additive pass over it
+(the Marianas build tool works that way).
 
 Usage: python tools/build_baltic_fury_miz.py   (refuses unless --force)
 """
@@ -313,7 +313,7 @@ def add_gps_jamming_markers() -> None:
 
     `main()` refuses to run once the miz has been edited in the Mission Editor,
     which it now has -- so the jamming sites ship as an additive pass (the
-    Inherent Resolve / Marianas pattern) rather than a regeneration that would
+    Marianas pattern) rather than a regeneration that would
     discard the DM's laydown. Idempotent: re-running adds nothing.
 
     They are EWR-band markers because the `GPS Jamming Site (Red)` preset is

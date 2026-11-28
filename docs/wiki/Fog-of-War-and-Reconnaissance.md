@@ -93,19 +93,6 @@ low-priority Armed Recon fallback. **1968 Yankee Station** fields them at Da Nan
 
 ---
 
-## Uncertainty circles
-
-One class of contact gets no exact marker: the insurgent spawns on the COIN campaign — roadside
-IEDs and VBIEDs, HVT convoys, dispersed cells. Those draw a dashed amber "somewhere in here" circle
-offset from the true position, because localising them is the point of that campaign. A roadside
-IED's circle slides along its highway rather than off into the fields: you know what road it is on,
-not which stretch.
-
-The circle clicks and right-clicks like a marker, so you can plan against the suspected area.
-Engaging snaps the contact to its real symbol. Ordinary enemy sites are never circled.
-
----
-
 ## Approximate target area
 
 The **target location precision** setting (`EXACT` / `APPROXIMATE`) changes how much help your

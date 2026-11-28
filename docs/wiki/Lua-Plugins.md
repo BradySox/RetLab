@@ -85,7 +85,6 @@ setting off costs nothing at runtime.
 
 | Plugin | Default | What it does |
 |---|---|---|
-| `coin` | on | The COIN insurgency layer's movers and ambient pressure. Inert unless a COIN campaign. |
 | `vietnamops` | always | The Vietnam Ops suite (Arc Light, flak gauntlet, naval gunfire, convoy interdiction, Super Gaggle, FAC(A), snake-and-nape). Inert unless one of the Vietnam Ops settings is on. |
 
 ### Naval and carrier

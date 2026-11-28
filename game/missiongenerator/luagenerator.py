@@ -30,7 +30,6 @@ from .csarbeacon import sar_beacon_hz
 from .briefingluadata import populate_briefing_lua
 from .caprefuel import configure as cap_refuel_config
 from .samtransitdefense import configure as sam_transit_config
-from .coinluadata import populate_coin_lua
 from .interceptluadata import (
     QRA_DEFENSE_DEPTH_NM,
     DefensePolygonEntry,
@@ -514,11 +513,6 @@ class LuaGenerator:
         # airframes no flight already flies (§37).
         plan_super_gaggle(self.game)
         populate_vietnam_ops_lua(lua_data, self.game, self.mission_data)
-
-        # COIN in-mission movement -- emits dcsRetribution.coin only when a live HVT
-        # convoy and/or mobile VBIED exists; the coin plugin drives them at runtime
-        # (the kill/fuse consequence stays in the turn-boundary force model).
-        populate_coin_lua(lua_data, self.game, self.mission_data)
 
         # GPS jamming (§85) -- emits dcsRetribution.gpsJamming only when the
         # setting is on and a live GPS-jamming ground site exists; the gpsjamming
