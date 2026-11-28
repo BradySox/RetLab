@@ -91,6 +91,10 @@ class CombatResolutionMethod(Enum):
 
 @unique
 class TargetIntelPrecision(Enum):
+    """Save-compat stub. The Player target location precision setting (§5)
+    persisted this enum in saves; it is kept only so they unpickle, and the
+    migration drops the value. Removed 2026-11-28: targets are always exact."""
+
     EXACT = "Exact target coordinates"
     APPROXIMATE = "Approximate target area"
 

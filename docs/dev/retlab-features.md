@@ -805,7 +805,7 @@ design: a killed-but-not-reconned concealed site keeps its circle until BDA conf
 recon loop), and auto-planned routes still bend around SAMs the map claims are un-located
 (threat math is ground truth — the standing §3 rule, just more visible now). Known accepted
 leak: a package planned against a concealed TGO puts its steerpoint at the true position
-(that IS the localization mission; §5 Approximate precision covers player steerpoints).
+(that IS the localization mission).
 Implementation: `concealed_uncertainty`/`_concealed_radius` in `game/server/tgos/models.py`
 (both the `/game` pull and the SSE `updated_tgos` path go through it),
 `client/src/components/tgos/Tgo.tsx` (`ConcealedTgo`), `Tgo.uncertainty_radius_m` in the API
@@ -1202,8 +1202,7 @@ data several times; a single-home-per-datum pass fixes it, each change condition
   Info and a near-empty spill page; the package targets **map** stays as the spatial complement.
 - The standalone **SEAD/Strike Target Info** page is suppressed when the recon **Detail** page
   covers the same target — that page already lists the emitters + role + HARM **ALIC** over a
-  satellite view — **but only in EXACT intel** (the recon page shows exact coords while the task
-  page intentionally fuzzes them in Approximate mode, §5, so the fold never leaks a fuzzed target).
+  satellite view.
 The wiring lives in `KneeboardGenerator.generate_flight_kneeboard`. Visual change → in-game pass
 **H8 ☑ VERIFIED 2026-06-26**.
 
@@ -1438,38 +1437,21 @@ row is superseded by these retirements; H12 tracks the reworked deck's in-game p
 
 ---
 
-## 5. Player target location precision
+## 5. Player target location precision — REMOVED (2026-11-28)
 
-`TargetIntelPrecision` enum (`EXACT` / `APPROXIMATE`) in `game/settings/enums.py`
-controls four behaviors together when set to Approximate:
+**Removed 2026-11-28 (DM call).** The Approximate mode was never switched on. It offset player
+target steerpoints 1–3 NM into a `TARGET AREA`, gave SEAD and DEAD one fuzzed area waypoint
+instead of per-emitter points, suppressed the objective F10 marks and dropped coordinates from
+the Strike and SEAD kneeboards. Targets are now always exact. The `TargetIntelPrecision` enum
+stays as a stub so old saves unpickle; `migrate_legacy_settings` drops `target_intel_precision`.
 
-- Player-only target steerpoints are offset to a randomised area within 1–3 NM of
-  the real target rather than placed exactly on it. The waypoint is renamed
-  `TARGET AREA`. AI attack logic is unaffected.
-  (`game/ato/flightplans/waypointbuilder.py` `_player_visible_target_area_position()`)
-- DEAD and SEAD flights drop the per-emitter `TARGET_POINT` waypoints entirely and
-  fly a single fuzzed target-area waypoint instead — mobile SAMs relocate between
-  intel updates, so handing the player an exact fix per launcher/radar defeats the
-  "go find it" intent. The `Builder.layout()` of both flight types passes the
-  per-unit list only under Exact intel, falling back to the area waypoint otherwise
-  (`game/ato/flightplans/dead.py`, `sead.py`). **Strike is deliberately exempt**:
-  its targets are fixed installations (buildings, bunkers, bridges) whose
-  coordinates are reliable, so `strike_point()` always emits exact per-unit points
-  regardless of the setting (`waypointbuilder.py` `_target_point(..., approximate=False)`).
-- Objective F10 map marks are suppressed even if `generate_marks` is on.
-  (`game/missiongenerator/triggergenerator.py`)
-- Strike / SEAD / DEAD kneeboard target pages omit exact coordinates. The Strike
-  page cues the player to search the target area; the SEAD/DEAD page (`SeadTaskPage`)
-  in **cue mode** (DEAD always, or Approximate intel) shows **one consolidated cue**:
-  a heading line with a single **rough bullseye** for the **center of the site**
-  (`Bullseye <brg> for <nm>`, ~1 NM accurate) plus the single **target-area STPT** (the
-  per-target waypoint nearest the site center), then a `Description | ALIC` table of the
-  site's emitters. This replaced a per-unit bullseye on every row, which was cluttered.
-  In **exact** mode (SEAD with Exact intel) the page keeps the per-emitter
-  `STPT | Description | ALIC | Location` table with precise coords; that STPT pairs each
-  target to its `TARGET_POINT` waypoint **by order** (not position), so it stays
-  populated even when Approximate intel offsets the waypoint.
-  (`game/missiongenerator/kneeboard/`)
+The SEAD/DEAD target page and SEAD steerpoint rules below were built alongside it and stay:
+
+- **Cue mode is DEAD only.** `SeadTaskPage` shows DEAD one consolidated cue: a heading line with
+  a single rough bullseye for the center of the site plus the target-area STPT, then a
+  `Description | ALIC` table of the emitters. SEAD keeps the per-emitter
+  `STPT | Description | ALIC | Location` table; that STPT pairs each target to its `TARGET_POINT`
+  waypoint by order, not position.
 - **Emitters only, not the whole site.** Both tables list only the **HARM-targetable emitters**
   — units with an **ALIC** code (radars and self-contained TELs) via `_emitter_units` — not the
   launchers, command trucks and AAA guns that pad `strike_targets`. The cue table additionally
@@ -2803,41 +2785,15 @@ handoff lives in [`docs/dev/settings-qol-audit.md`](settings-qol-audit.md).
 
 ---
 
-## 17. Auto-planner target unpredictability
+## 17. Auto-planner target unpredictability — REMOVED (2026-11-28)
 
-The theater commander's HTN (`game/commander/theatercommander.py`) is a deterministic,
-strict-priority planner: given the same campaign state it picks the same targets in the
-same order every turn, which reads as "scripted" in game (the enemy hits the same things
-on the same cadence). This feature adds an opt-in, tunable amount of randomness to which
-*opportunistic* offensive targets get serviced first, without ever deferring a real
-defensive threat response.
-
-- **The lever** is `game/commander/tasks/targetorder.py` `shuffled_by_priority(items, state)`.
-  It takes an already-priority-sorted candidate list and reorders it with
-  Efraimidis–Spirakis weighted sampling (weight `decay**rank`, `decay = strength/100`). At
-  strength 0 it returns the list unchanged (strict priority); as strength rises, lower-rank
-  targets become progressively more likely to be picked first, while the top target stays
-  the single most likely pick at any non-extreme setting.
-- **Two settings** (`game/settings/`, Campaign Doctrine / General):
-  `ownfor_planner_unpredictability` and `opfor_planner_unpredictability` (0–100, **default 0**).
-  The helper reads the knob for the planning coalition's side. Default 0 preserves the exact
-  deterministic planner, so existing campaigns and tests are unchanged.
-- **Wired into the opportunistic compound tasks only**: `AttackBuildings` (strike),
-  `AttackShips` (anti-ship), `AttackAirInfrastructure` (OCA), `AttackBattlePositions` (BAI),
-  and the **non-threatening** tiers of `DegradeIads` (detector suppression first, then
-  opportunistic DEAD — detectors lead since 2026-09-15, because a Skynet-held SAM stays dark
-  until its target is in the kill zone and AI fires HARMs only at an emitter, so the EWR
-  covering a site has to die before an AI DEAD at that site can shoot; test 32, doctrine
-  note row 8, `tests/test_dead_net_order.py`). The reactive `DegradeIads` tier (`state.threatening_air_defenses` — SAMs
-  actually threatening a planned target) is left strictly deterministic on purpose, as are
-  BARCAP wave scheduling, escort sizing, and the QRA dispatcher. Variety never delays a
-  threat response.
-- **Tests**: `tests/test_planner_unpredictability.py` (identity at 0, correct-side knob,
-  permutation invariant, top-priority favored).
-
-This is the low-risk, in-Python alternative to a runtime MOOSE `Ops.Chief` rewrite of red
-planning: it makes red's offensive target selection feel less repetitive while keeping the
-campaign economy, attrition, and BDA coupling intact and unit-testable.
+**Removed 2026-11-28 (DM call).** Two doctrine settings, `ownfor_planner_unpredictability` and
+`opfor_planner_unpredictability` (0–100, default 0), fed `shuffled_by_priority` in
+`game/commander/tasks/targetorder.py`, which reordered the opportunistic offensive targets
+(strike, anti-ship, OCA, BAI, the non-threatening DEAD tiers) with weighted randomness. The DM ran
+both at 0. §52's sloppier-targeting half used the same shuffler and went with it; its package
+throttle stays. The compound tasks iterate their candidates in plain priority order again, as
+upstream does. `migrate_legacy_settings` drops both keys.
 
 ---
 
@@ -5583,6 +5539,10 @@ SAM-autonomy graph — killing it made SAMs go autonomous, but red's **planning*
 "bomb the enemy HQ" was a strike checkbox, not a strategic move. Now a side's auto-planner quality is
 coupled to its own command-network health.
 
+**The sloppier-targeting half went with §17 on 2026-11-28 (DM call).** It added up to 60 points of
+§17's planner unpredictability as the command centers died. What stays is the A2 package
+throttle: a decapitated side frags fewer offensive packages.
+
 ### How it works
 
 `game/retlab/c2_decapitation.py`:
@@ -5592,21 +5552,11 @@ coupled to its own command-network health.
   uses). With a `viewer`, posts hidden from that side's map are skipped; the planner never passes one.
 - `c2_health` → the alive fraction (1.0 when the side fields no command centers — a C2-less campaign is
   unaffected).
-- `unpredictability_bonus(coalition, theater, settings)` → `round((1 − health) × MAX_DECAP_UNPREDICTABILITY)`
-  (60 pts at full decapitation), or **0** when the feature is off or the network is intact.
 
-The bonus is read at plan time in `game/commander/tasks/targetorder.py` `_unpredictability_for`, added
-on top of the side's base `*_planner_unpredictability` (§17) and clamped to the shuffler's 0–100 domain.
-So as a side's HQs die, `shuffled_by_priority` progressively loosens its **opportunistic offensive**
-target order — it services lower-priority strikes/OCA/BAI/anti-ship it wouldn't have before, and hits
-the same things less reliably turn to turn.
+### Reactive tasking is never throttled
 
-### The §17 boundary (inviolable)
-
-Only the offensive/opportunistic tiers pass through `shuffled_by_priority`; **reactive defensive tasking
-stays strictly deterministic**. A decapitated enemy still defends itself — it just plans worse *offense*.
-This is the same boundary §17 (auto-planner unpredictability) established; §52 rides the exact same lever,
-just sourced from C2 health instead of a static slider.
+Only the HTN's offensive middle is capped; **reactive defensive tasking is untouched**. A decapitated
+enemy still defends itself; it just plans less *offense*.
 
 ### Legibility
 
@@ -5638,11 +5588,11 @@ bare `hidden_on_player_map`, so the reveal overview cannot change the count.
 
 | Area | Path |
 |---|---|
-| Core | `game/retlab/c2_decapitation.py` (`c2_health`, `unpredictability_bonus`, `offensive_package_cap`, `c2_status_line`) |
-| Planner hooks | `game/commander/tasks/targetorder.py` `_unpredictability_for` (adds the bonus, clamps to 100); `game/commander/tasks/compound/nextaction.py` `_offensive_tempo_exhausted` (the A2 throttle gate on the offensive middle) |
+| Core | `game/retlab/c2_decapitation.py` (`c2_health`, `offensive_package_cap`, `c2_status_line`) |
+| Planner hooks | `game/commander/tasks/compound/nextaction.py` `_offensive_tempo_exhausted` (the A2 throttle gate on the offensive middle) |
 | Legibility | `game/sitrep.py` (`red_c2_status`), `game/sim/missionresultsprocessor.py` `record_sitrep`, `game/server/game/models.py` (`red_c2`), `client/src/components/campaignstatus/CampaignStatusBar.tsx`, `game/retlab/pre_turn_briefing.py` `_consequence_items` |
 | Setting | `game/settings/` (`c2_decapitation_effects`, Air Doctrine, default **OFF**) |
-| Tests | `tests/retlab/test_c2_decapitation.py` (health/bonus/status/gates, hidden posts excluded from the line but counted by `c2_health`, the overview cannot change the line, + the A2 cap math and HTN gating); `tests/test_planner_unpredictability.py` (the shuffler coupling + intact/off determinism); `tests/test_sitrep.py` (the band line, rides-along); `tests/retlab/test_pre_turn_briefing.py` (the brief asks for red's network) |
+| Tests | `tests/retlab/test_c2_decapitation.py` (health/status/gates, hidden posts excluded from the line but counted by `c2_health`, the overview cannot change the line, + the A2 cap math and HTN gating); `tests/test_sitrep.py` (the band line, rides-along); `tests/retlab/test_pre_turn_briefing.py` (the brief asks for red's network) |
 
 ### Gotchas / deferred
 
@@ -12381,37 +12331,15 @@ repaired per turn (%)** (34), Campaign Management.
 | Tests | `tests/retlab/test_ship_damage.py`, `tests/lua/test_dcs_retribution_runtime.py` |
 | In-game pass | B296 |
 
-## §127 — Record radios for Tacview
+## §127 — Record radios for Tacview — REMOVED (2026-11-28)
 
-With **Record radios for Tacview (SkyEye)** on (Mission Generator > SkyEye voice bots, off by
-default), SkyEye records the frequencies the voice bots and the player flights talk on, one WAV
-file per frequency, for Tacview's synchronized audio. Ideas from A.R.E.S. only, no code (user
-call, 2026-10-29).
-
-- **What is recorded:** SkyEye's AWACS frequency, STRIKE, Vacuum's frequency, each player field's
-  Ground, Tower, Departure and Approach (the Voice ATC plan), then each blue player flight's intra-flight frequency.
-  Each frequency once, a bot's first. `recorded_frequencies` in `game/retlab/radio_record.py`.
-- **A flight's own frequency is record-only** (user call, 2026-10-29): SkyEye never passes a call
-  heard there to speech recognition, so nothing on it is answered. Player flights only.
-- **The link:** the `radiorecord` plugin sends `{"type":"record","frequencies":[{frequency,
-  label, recordOnly}]}` 5 s in and every 60 s, so a SkyEye started late still records. A plugin
-  with no checkbox: the setting is the one switch.
-- **SkyEye side** (BradySox/skyeye #25, `pkg/radiorecord`): every call heard or spoken on a
-  recorded frequency, short ones included, placed by mission time with silence between calls.
-  The file name carries the mission time of its first sample (`SkyEye_<label> <freq>_
-  YYYYMMDDTHHMMSSZ.wav`), from the Tacview stream's `ReferenceTime`, so a 1991 mission lines up.
-  Folder `recording-dir`, default `Documents/Tacview`: the Auto Load Media add-on only finds
-  audio next to the `.acmi`. A sender with SRS recording consent off is left out.
-- **Limits:** one speaker per frequency at a time (the first to key wins, as SkyEye listens).
-  About 115 MB per frequency per hour (16 kHz mono 16-bit). Tacview plays 8 files at once.
-
-| Area | Path |
-|---|---|
-| Campaign side | `game/retlab/radio_record.py` |
-| Lua | `resources/plugins/radiorecord/radiorecord-config.lua` |
-| Setting | `record_radios_for_tacview` (`game/settings/fields/missiongenerator.py`) |
-| Tests | `tests/retlab/test_radio_record.py`, `tests/lua/test_radiorecord_runtime.py` |
-| In-game pass | B301 |
+**Removed 2026-11-28 (DM call), never switched on.** With the setting on, the `radiorecord`
+plugin asked SkyEye over its mission link to record the AWACS, STRIKE, Vacuum, each player
+field's ATC frequencies and each player flight's own frequency, one WAV per frequency in
+`Documents/Tacview` for Tacview's Auto Load Media add-on. Built 2026-10-29 (ideas from A.R.E.S.,
+no code); row B301 never flown. The plugin, `game/retlab/radio_record.py` and their tests are
+gone; `migrate_legacy_settings` drops `record_radios_for_tacview`. The SkyEye fork's
+`pkg/radiorecord` is left in place there; it does nothing without the plugin.
 
 ## §128 — Saved loadouts
 

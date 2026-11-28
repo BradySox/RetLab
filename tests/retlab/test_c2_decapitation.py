@@ -1,8 +1,7 @@
 """Command-center decapitation -> degraded enemy planning (§52, Features A1+A2).
 
-Locks the coupling: a side's dead command centers scale its planner
-unpredictability up (0 when off / intact), the health fraction is exact, the SITREP
-status line reads the enemy network, and a C2-less campaign is a no-op. A2 locks
+Locks the coupling: the health fraction is exact, the SITREP status line reads
+the enemy network, and a C2-less campaign is a no-op. A2 locks
 the offensive package-count throttle: the cap shrinks with C2 health (floored,
 None when off/intact), and the HTN root stops offering the offensive middle once
 the side's planned offensive packages reach it -- reactive prefix and recovery
@@ -18,12 +17,10 @@ from game.ato.flighttype import FlightType
 from game.commander.tasks.compound.nextaction import PlanNextAction
 from game.retlab.c2_decapitation import (
     FULL_OFFENSIVE_PACKAGE_CAP,
-    MAX_DECAP_UNPREDICTABILITY,
     MIN_OFFENSIVE_PACKAGES,
     c2_health,
     c2_status_line,
     offensive_package_cap,
-    unpredictability_bonus,
 )
 from game.theater import Player
 
@@ -75,31 +72,6 @@ def test_health_is_the_alive_fraction_of_own_command_centers() -> None:
 def test_no_command_centers_is_full_health() -> None:
     theater = _theater([_cp(Player.RED, [_tgo("aa", True)])])
     assert c2_health(cast(Any, RED), cast(Any, theater)) == 1.0
-
-
-def test_bonus_scales_with_the_dead_fraction() -> None:
-    intact = _theater([_cp(Player.RED, [_tgo("commandcenter", True)])])
-    half = _theater(
-        [_cp(Player.RED, [_tgo("commandcenter", True), _tgo("commandcenter", False)])]
-    )
-    dead = _theater([_cp(Player.RED, [_tgo("commandcenter", False)])])
-
-    assert unpredictability_bonus(cast(Any, RED), cast(Any, intact), _settings()) == 0
-    assert unpredictability_bonus(
-        cast(Any, RED), cast(Any, half), _settings()
-    ) == round(0.5 * MAX_DECAP_UNPREDICTABILITY)
-    assert (
-        unpredictability_bonus(cast(Any, RED), cast(Any, dead), _settings())
-        == MAX_DECAP_UNPREDICTABILITY
-    )
-
-
-def test_bonus_is_zero_when_the_feature_is_off() -> None:
-    dead = _theater([_cp(Player.RED, [_tgo("commandcenter", False)])])
-    assert (
-        unpredictability_bonus(cast(Any, RED), cast(Any, dead), _settings(on=False))
-        == 0
-    )
 
 
 def _game(theater: Any, on: bool = True) -> Any:

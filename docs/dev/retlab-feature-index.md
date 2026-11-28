@@ -16,7 +16,7 @@ pass checklist `§N` is unregistered, or this table drifts.
 | §2 | JAMMING flight type | `c130j` | — |
 | §3 | Recon intel fog | — | `recon_intel_fog`, `scar_command_post_intel` |
 | §4 | UI transparency | — | — |
-| §5 | Player target location precision | — | — |
+| §5 | Player target location precision _(retired)_ | — | — |
 | §6 | Air-defense planning rework | — | — |
 | §7 | Auto-hide mobile SAMs on MFD | — | — |
 | §8 | Robustness / crash fixes | — | `cap_tanker_trips` |
@@ -28,7 +28,7 @@ pass checklist `§N` is unregistered, or this table drifts.
 | §14 | Plugin Options UI | — | — |
 | §15 | SCAR — RESCAP "Sandy" rescue escort _(retired)_ | — | — |
 | §16 | Settings QOL audit | — | — |
-| §17 | Auto-planner target unpredictability | — | `ownfor_planner_unpredictability`, `opfor_planner_unpredictability` |
+| §17 | Auto-planner target unpredictability _(retired)_ | — | — |
 | §18 | Fog-of-war overview toggle | — | — |
 | §19 | Unified map layers panel | — | — |
 | §20 | Drop-spawn: map right-click unit placement _(retired)_ | — | — |
@@ -138,7 +138,7 @@ pass checklist `§N` is unregistered, or this table drifts.
 | §124 | Carry-over ship damage | — | `ship_damage_carry_over`, `ship_damage_repair_percent` |
 | §125 | Missile-site targets | — | — |
 | §126 | Runway line-up and departure hold | — | `player_runway_lineup`, `player_departure_hold` |
-| §127 | Record radios for Tacview | `radiorecord` | `record_radios_for_tacview` |
+| §127 | Record radios for Tacview _(retired)_ | — | — |
 | §128 | Saved loadouts | — | — |
 | §129 | Civilian air traffic | `civtraffic` | `civil_air_traffic` |
 | §130 | Fill support | — | — |

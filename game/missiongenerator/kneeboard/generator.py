@@ -13,7 +13,6 @@ from game.coordinates import (
     coordinate_format,
 )
 from game.dcs.aircrafttype import AircraftType
-from game.settings.settings import TargetIntelPrecision
 from game.sitrep import Sitrep, sitrep_for_kneeboard
 from game.theater import TheaterGroundObject
 from game.radio.radios import RadioFrequency
@@ -454,23 +453,18 @@ class KneeboardGenerator(MissionInfoGenerator):
         # The SEAD/Strike Target Info page is superseded by the recon Detail page, which
         # already lists the same emitters + role + HARM ALIC over a satellite view. When
         # that detail page will be generated for this target, drop the standalone task
-        # page -- but keep it in APPROXIMATE intel (the recon page shows exact coords,
-        # while the task page intentionally fuzzes them; §5), so we only fold in EXACT.
+        # page.
         target = getattr(flight.package, "target", None)
         recon_detail_covers_target = (
             recon_on
             and flight.flight_type in _FLIGHT_TYPES_WITH_RECON
             and isinstance(target, TheaterGroundObject)
         )
-        exact_intel = (
-            self.game.settings.target_intel_precision is TargetIntelPrecision.EXACT
-        )
         target_page = self.generate_task_page(flight)
-        folds_into_recon = (
-            recon_detail_covers_target
-            and exact_intel
-            and flight.flight_type
-            in (FlightType.SEAD, FlightType.DEAD, FlightType.STRIKE)
+        folds_into_recon = recon_detail_covers_target and flight.flight_type in (
+            FlightType.SEAD,
+            FlightType.DEAD,
+            FlightType.STRIKE,
         )
         if target_page is not None and not folds_into_recon:
             pages.append(target_page)

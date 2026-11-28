@@ -20,7 +20,6 @@ from ..enums import (
     DatalinkPolicy,
     DefaultPlayerLaserCode,
     FastForwardStopCondition,
-    TargetIntelPrecision,
 )
 from ..layout import GAMEPLAY_SECTION, KNEEBOARD_SECTION, MISSION_GENERATOR_PAGE
 
@@ -138,21 +137,6 @@ class MissionGeneratorSettings:
             "from, or ahead of the carrier on its course, at the doctrine's hold "
             "distance. The usual hold is kept when that point is inside an enemy "
             "threat ring. AI flights keep the usual hold."
-        ),
-    )
-    target_intel_precision: TargetIntelPrecision = choices_option(
-        "Player target location precision",
-        MISSION_GENERATOR_PAGE,
-        GAMEPLAY_SECTION,
-        choices={
-            "Exact target coordinates": TargetIntelPrecision.EXACT,
-            "Approximate target area": TargetIntelPrecision.APPROXIMATE,
-        },
-        default=TargetIntelPrecision.EXACT,
-        detail=(
-            "Approximate mode offsets player-facing target steerpoints into a nearby "
-            "search area, suppresses objective F10 map marks, and removes exact "
-            "target coordinates from strike/SEAD kneeboards."
         ),
     )
     datalink_policy: DatalinkPolicy = choices_option(
@@ -534,21 +518,6 @@ class MissionGeneratorSettings:
             "Every airfield and FARP on the map, any side, starts the mission with "
             "its DCS tower in silent mode: it makes no radio calls and answers none. "
             "Carriers keep their tower. AI flights still take off and land as before."
-        ),
-    )
-    record_radios_for_tacview: bool = boolean_option(
-        "Record radios for Tacview (SkyEye)",
-        page=MISSION_GENERATOR_PAGE,
-        section=GAMEPLAY_SECTION,
-        default=False,
-        detail=(
-            "SkyEye records the AWACS, STRIKE, Vacuum, each player field's Ground, "
-            "Tower and Approach, and each player flight's own frequency: one WAV file per frequency "
-            "in your Documents Tacview folder, named so Tacview plays it with the "
-            "replay. SkyEye "
-            "never answers on a flight's own frequency. A player who turned recording "
-            "off in SRS is left out. About 115 MB per frequency per hour. Needs SkyEye "
-            "running with its mission link."
         ),
     )
     use_ai_combat_landing: bool = boolean_option(

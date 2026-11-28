@@ -99,9 +99,9 @@ settings:
   desired_barcap_mission_duration: 45
   # §52 command-center decapitation -- red's advanced-IADS command network (the 9 co-located
   # Command Center cells wired here by advanced_iads range mode) now feeds red's *planning*,
-  # not just its SAM autonomy: as the player bombs those HQs, red's offensive target selection
-  # gets sloppier (the §17 planner unpredictability is scaled up in proportion to the dead
-  # fraction). "Break him before he can consolidate" made mechanical. Reactive defense is
+  # not just its SAM autonomy: as the player bombs those HQs, red frags fewer offensive
+  # packages, in proportion to the dead fraction. "Break him before he can consolidate"
+  # made mechanical. Reactive defense is
   # untouched -- a decapitated red still defends. Default OFF; preseeded ON here because this
   # laydown is one of the very few with a real, per-base, destroyable command network to key on.
   c2_decapitation_effects: true

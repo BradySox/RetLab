@@ -554,6 +554,14 @@ REMOVED: tuple[Removed, ...] = (
         r"\bMooseSoundhandler\b|\bMooseMarkerOps\b|\bMooseAtis\b|Moose ATIS"
         r"|BigEye EWR|`bigeye`|LotATC Export|`lotatc`",
     ),
+    Removed(
+        # S17, S5 and S127: three options the DM never used.
+        "planner unpredictability, Approximate target precision and radio recording",
+        "2026-11-28",
+        r"planner unpredictability|planner_unpredictability|Approximate target area"
+        r"|target_intel_precision|[Tt]arget location precision"
+        r"|Record radios for Tacview|record_radios_for_tacview|`radiorecord`",
+    ),
 )
 
 

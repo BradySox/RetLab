@@ -223,8 +223,7 @@ Most of this is opt-in. Full list with toggles, defaults and known limitations:
 - The mission starts up to 30 minutes before the turn's clock when a flight needs that long
   to make its TOT. TOTs and the campaign clock do not move, except that ASAP tankers, AWACS
   and the first CAP wave launch at the earlier start.
-- Also: overlapping BARCAP waves, ASAP tankers and AWACS, weighted off-mission combat resolution, per-side
-  planner unpredictability.
+- Also: overlapping BARCAP waves, ASAP tankers and AWACS, weighted off-mission combat resolution.
 
 ### Battlefield and world
 
@@ -315,9 +314,6 @@ Most of this is opt-in. Full list with toggles, defaults and known limitations:
   readback is checked. Off by default.
 - **Voice bots on Take Off.** File > Voice bots: Take off starts SRS, SkyEye and your SRS
   client, connected to your own server. SkyEye closes after the mission. Off by default.
-- **Record radios for Tacview.** SkyEye records the AWACS, STRIKE, Vacuum, Ground, Tower, Departure, Approach and
-  each player flight's own frequency, one WAV each, in Documents\Tacview. Tacview's Auto Load
-  Media add-on plays them with the replay, lined up by mission time. Off by default.
 
 ### Campaign systems
 

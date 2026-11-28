@@ -106,22 +106,6 @@ Engaging snaps the contact to its real symbol. Ordinary enemy sites are never ci
 
 ---
 
-## Approximate target area
-
-The **target location precision** setting (`EXACT` / `APPROXIMATE`) changes how much help your
-steerpoints and kneeboards give you. In **Approximate**:
-
-- Player target steerpoints are offset to a randomised area **1–3 NM** from the real target and
-  renamed `TARGET AREA`. You fly there and visually acquire. AI attack logic is unaffected.
-- **DEAD and SEAD** drop per-emitter target points for a single fuzzed target-area waypoint.
-- Objective F10 map marks are suppressed.
-- Kneeboards omit exact coordinates. The SEAD/DEAD page gives one consolidated cue — a rough
-  bullseye for the site centre (about 1 NM) plus the target-area steerpoint, then a
-  description/ALIC table of the emitters.
-
-**Strike is deliberately exempt.** Its targets are fixed installations with reliable coordinates,
-so Strike always gets exact per-unit points.
-
 ## Mobile SAMs hidden from the datalink
 
 SHORAD, AAA and MANPADS are hidden from the MFD datalink picture, including escort SAMs riding
@@ -145,7 +129,6 @@ remember.
 |---|---|---|
 | `recon_intel_fog` | ON | Master switch. Hides an un-engaged site's composition and rings |
 | Hidden enemy command posts | ON | Hides enemy command posts entirely until recon finds them |
-| Target location precision | EXACT | Offsets steerpoints, hides marks and coords, consolidates the DEAD bullseye |
 | Reveal fog of war (map toggle) | OFF, never saved | Short-circuits all fog to ground truth |
 
 ## Caveats
