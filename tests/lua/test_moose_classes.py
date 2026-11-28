@@ -62,3 +62,49 @@ def test_the_scan_sees_the_classes_qra_needs() -> None:
         assert name in defined, f"{name} not found in Moose.lua"
     qra = _code(PLUGINS / "intercept" / "intercept-config.lua")
     assert "EASYGCICAP" in set(_USED.findall(qra))
+
+
+# A method is defined when any file declares ``function X:Name`` or ``X.Name =
+# function``, or an FSM adds it as a transition (MOOSE then also makes ``__Name``).
+_METHOD_DEF = re.compile(r"function\s+[A-Za-z_][\w.]*[:.]([A-Za-z_]\w*)\s*\(")
+_FIELD_DEF = re.compile(r"\.([A-Za-z_]\w*)\s*=\s*function\b")
+_TRANSITION = re.compile(r"AddTransition\(\s*\"[^\"]*\"\s*,\s*\"([A-Za-z_]\w*)\"")
+_CLASS_CALL = re.compile(r"(?<![\w.])([A-Z][A-Z0-9_]{2,})\s*:\s*([A-Za-z_]\w*)\s*\(")
+_OVERRIDE = re.compile(r"function\s+[a-z_]\w*\s*:\s*(_[A-Za-z]\w*)\s*\(")
+
+
+def _methods(code: str) -> set[str]:
+    names = set(_METHOD_DEF.findall(code)) | set(_FIELD_DEF.findall(code))
+    events = set(_TRANSITION.findall(code))
+    return names | events | {f"__{e}" for e in events}
+
+
+def test_every_moose_method_a_plugin_calls_on_a_class_is_defined() -> None:
+    """``EASYGCICAP:New(...)`` style calls: a bundle bump can drop a method too."""
+    moose = _code(MOOSE)
+    classes = set(_ASSIGNED.findall(moose))
+    defined = _methods(moose)
+    missing: dict[str, list[str]] = {}
+    for path in _plugin_files():
+        code = _code(path)
+        own = _methods(code)
+        for cls, method in _CLASS_CALL.findall(code):
+            if cls in classes and method not in defined and method not in own:
+                missing.setdefault(f"{cls}:{method}", []).append(path.name)
+    assert not missing, f"plugins call MOOSE methods the bundle lacks: {missing}"
+
+
+def test_every_private_moose_override_still_has_a_target() -> None:
+    """The QRA plugin replaces EASYGCICAP's ``_AddSquadron`` and friends on its
+    instance. If a bundle renames one, the override silently stops applying."""
+    defined = set(_METHOD_DEF.findall(_code(MOOSE)))
+    orphans: dict[str, list[str]] = {}
+    for path in _plugin_files():
+        for name in _OVERRIDE.findall(_code(path)):
+            if name not in defined:
+                orphans.setdefault(name, []).append(path.name)
+    assert (
+        not orphans
+    ), f"overrides of MOOSE methods the bundle no longer has: {orphans}"
+    qra = _code(PLUGINS / "intercept" / "intercept-config.lua")
+    assert "_AssignIntercept" in _OVERRIDE.findall(qra), "the override scan is inert"
