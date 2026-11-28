@@ -732,6 +732,134 @@ def check_b188() -> list[str]:
     ]
 
 
+def check_b334() -> list[str]:
+    """No transit leg runs straight through a known ring it could bend round."""
+    from shapely.geometry import LineString
+
+    from game.flightplan.samdetour import detour, sam_rings
+
+    game = build_game(CARRIER_CAMPAIGN)
+    rings = sam_rings(game.blue)
+    assert rings, "blue knows no SAM site on this campaign"
+    theater = game.theater
+    bent = straight = helos = 0
+    for package in game.blue.ato.packages:
+        target = package.target.position
+        for flight in package.flights:
+            points = [
+                w.position
+                for w in flight.flight_plan.iter_waypoints()
+                if w.waypoint_type.name != "BULLSEYE"
+            ]
+            if flight.is_helo:
+                helos += 1
+                continue
+            for start, end in zip(points, points[1:]):
+                leg = LineString([(start.x, start.y), (end.x, end.y)])
+                if not any(leg.intersects(r.shape) for r in rings):
+                    continue
+                extra = detour(theater, start, end, rings, [target])
+                label = f"{package.primary_task.value} {flight.flight_type.value}"
+                assert not extra, f"{label}: a leg crosses a ring with a way round"
+                straight += 1
+            names = [w.name for w in flight.flight_plan.iter_waypoints()]
+            bent += names.count("NAV") > 0
+    return [
+        f"{len(rings)} known rings; {bent} flights carry NAV bends",
+        f"{straight} legs still cross a ring, each with no way round inside 1.5x",
+        f"{helos} helicopter flights skipped",
+    ]
+
+
+def check_b348() -> list[str]:
+    """Red's attack packages land in 2 or 3 waves, suppression first, before the end."""
+    from datetime import timedelta
+
+    from game.ato.flighttype import FlightType
+    from game.ato.traveltime import TotEstimator
+    from game.commander.missionscheduler import MissionScheduler
+
+    game = build_game(CARRIER_CAMPAIGN)
+    start = game.conditions.start_time
+    end = start + game.settings.desired_player_mission_duration
+    movable = [
+        p
+        for p in game.red.ato.packages
+        if p.primary_task in MissionScheduler.RED_WAVE_TYPES
+        and not p.auto_asap
+        and not p.has_players
+    ]
+    # A package that cannot arrive before the end makes no wave and keeps its TOT.
+    late = [p for p in movable if TotEstimator(p).earliest_tot(start) > end]
+    attacks = [p for p in movable if p not in late]
+    assert len(attacks) >= 4, f"red planned {len(attacks)} attack packages"
+    tots = sorted(p.time_over_target for p in attacks)
+    groups: list[list] = [[tots[0]]]
+    for tot in tots[1:]:
+        if tot - groups[-1][-1] <= timedelta(minutes=4):
+            groups[-1].append(tot)
+        else:
+            groups.append([tot])
+    assert 2 <= len(groups) <= 3, f"{len(groups)} groups: {[len(g) for g in groups]}"
+    assert (
+        tots[-1] <= end
+    ), f"last raid {tots[-1] - start} after start, mission ends at {end - start}"
+    for package in attacks:
+        if package.primary_task in (FlightType.SEAD, FlightType.DEAD):
+            continue
+        group = next(g for g in groups if package.time_over_target in g)
+        firsts = [
+            p.time_over_target
+            for p in attacks
+            if p.primary_task in (FlightType.SEAD, FlightType.DEAD)
+            and p.time_over_target in group
+        ]
+        assert all(
+            f <= package.time_over_target for f in firsts
+        ), f"a {package.primary_task.value} lands ahead of its wave's suppression"
+    return [
+        f"{len(attacks)} red attack packages in {len(groups)} waves: "
+        + ", ".join(f"{len(g)} at +{(g[0] - start).seconds // 60} min" for g in groups),
+        f"mission ends at +{(end - start).seconds // 60} min; "
+        f"{len(late)} more cannot arrive before it and keep their own TOT",
+    ]
+
+
+def check_b197() -> list[str]:
+    """ASAP tankers, AWACS and first CAPs launch at an early mission start."""
+    from datetime import timedelta
+
+    from game.sim.missionstart import launches_with_mission, settle_mission_start
+
+    game = build_game(CARRIER_CAMPAIGN)
+    turn = game.conditions.start_time
+    start = settle_mission_start(game)
+    support = []
+    for coalition in (game.blue, game.red):
+        for package in coalition.ato.packages:
+            if not launches_with_mission(package):
+                continue
+            first = min(f.flight_plan.startup_time() for f in package.flights)
+            assert first <= start + timedelta(
+                minutes=2
+            ), f"{package.primary_task.value} starts {first - start} after the mission"
+            support.append(package.primary_task.value)
+    assert support, "no ASAP support package on this campaign"
+    late = [
+        f
+        for c in (game.blue, game.red)
+        for p in c.ato.packages
+        for f in p.flights
+        if f.flight_plan.startup_time() < start
+    ]
+    assert not late, f"{len(late)} flights start before the mission and fly late"
+    return [
+        f"mission starts {(turn - start).seconds // 60} min before the turn clock",
+        f"{len(support)} ASAP support packages launch with it: {sorted(set(support))}",
+        "no flight starts before the mission",
+    ]
+
+
 CHECKS: dict[str, Check] = {
     "B6": check_b6,
     "B92": check_b92,
@@ -743,6 +871,9 @@ CHECKS: dict[str, Check] = {
     "B282": check_b282,
     "B319": check_b319,
     "B188": check_b188,
+    "B197": check_b197,
+    "B334": check_b334,
+    "B348": check_b348,
 }
 
 
