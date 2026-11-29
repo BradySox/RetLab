@@ -60,7 +60,8 @@ victory:
     - label: "Frankfurt falls"
       lose_cps: [Frankfurt]
 # Half strength (DM call, 2026-11-29: DCS ran slowly at real strength): a Soviet regiment
-# 18, a USAF squadron 12, a Luftwaffe wing 18. The rear units went with their bases.
+# 18, a USAF squadron 12, a Luftwaffe wing 18. One unit per aircraft type per side,
+# except at the front bases and JaBoG 35's Phantoms (DM calls, same day).
 # Sources and the stand-ins: docs/dev/design/retlab-central-front-1989-campaign-notes.md
 squadrons:
   # --- USAFE -------------------------------------------------------------------
@@ -75,58 +76,23 @@ squadrons:
       aircraft:
         - 23rd FS
       size: 12
-    - primary: BAI
-      secondary: any
-      aircraft:
-        - 480th FS
-      size: 12
   Bitburg:
     - primary: BARCAP
       secondary: air-to-air
       aircraft:
         - 22nd Tactical Fighter Squadron
       size: 12
-    - primary: Escort
-      secondary: air-to-air
-      aircraft:
-        - 53rd Tactical Fighter Squadron
-      size: 12
-    - primary: Fighter sweep
-      secondary: air-to-air
-      aircraft:
-        - 525th Tactical Fighter Squadron
-      size: 12
   Ramstein:
-    - primary: Strike
-      secondary: any
-      aircraft:
-        - 512th Tactical Fighter Squadron 1989
-      size: 12
-    - primary: BAI
-      secondary: any
-      aircraft:
-        - 526th Tactical Fighter Squadron 1989
-      size: 12
     # The 43rd ECS flew from Sembach, which has one stand a C-130 fits.
     - primary: Jamming
       aircraft:
         - 43rd Electronic Combat Squadron
       size: 2
   Hahn:
-    - primary: CAS
-      secondary: any
-      aircraft:
-        - 10th Tactical Fighter Squadron
-      size: 12
     - primary: BARCAP
       secondary: any
       aircraft:
         - 313th Tactical Fighter Squadron
-      size: 12
-    - primary: OCA/Runway
-      secondary: any
-      aircraft:
-        - 496th Tactical Fighter Squadron
       size: 12
   # A-10 forward operating locations of the 81st TFW from Bentwaters.
   Ahlhorn:
@@ -135,23 +101,12 @@ squadrons:
       aircraft:
         - 510th Tactical Fighter Squadron
       size: 4
-  Sembach:
-    - primary: CAS
-      secondary: air-to-ground
-      aircraft:
-        - 92nd Tactical Fighter Squadron
-      size: 4
   Norvenich:
     - primary: Strike
       secondary: any
       aircraft:
         - Jagdbombergeschwader 31 Boelcke
       size: 18
-    - primary: CAS
-      secondary: air-to-ground
-      aircraft:
-        - 78th Tactical Fighter Squadron
-      size: 4
   # Geilenkirchen is off the map; Cologne is the closest field an E-3 fits. Mendig
   # has two stands a CH-53 fits, so its regiment flies from Cologne too.
   Cologne:
@@ -174,12 +129,6 @@ squadrons:
         - 18th Air Refueling Squadron
       size: 2
   # --- Luftwaffe -----------------------------------------------------------------
-  Buchel:
-    - primary: Strike
-      secondary: any
-      aircraft:
-        - Jagdbombergeschwader 33
-      size: 18
   Pferdsfeld:
     - primary: BAI
       secondary: any
@@ -208,16 +157,6 @@ squadrons:
       aircraft:
         - 409 Tactical Fighter Squadron
       size: 9
-    - primary: BAI
-      secondary: any
-      aircraft:
-        - 421 Tactical Fighter Squadron
-      size: 9
-    - primary: Escort
-      secondary: any
-      aircraft:
-        - 439 Tactical Fighter Squadron
-      size: 9
   # --- Army aviation -----------------------------------------------------------------
   Fulda:
     - primary: CAS
@@ -236,30 +175,11 @@ squadrons:
         - 3rd Squadron, 4th Cavalry
       size: 4
   # --- 16th Air Army -------------------------------------------------------------
-  Wittstock:
-    - primary: BARCAP
-      secondary: air-to-air
-      aircraft:
-        - 33rd Fighter Aviation Regiment (MiG-29)
-      size: 18
-  Falkenberg:
-    - primary: BARCAP
-      secondary: air-to-air
-      aircraft:
-        - 31st Guards Aviation Regiment
-      size: 18
   Merseburg:
     - primary: BARCAP
       secondary: air-to-air
       aircraft:
         - 85th Guards Fighter Aviation Regiment
-      size: 18
-  # No source gives the 35th's 1989 type; it keeps its MiG-23s.
-  Zerbst:
-    - primary: Escort
-      secondary: air-to-air
-      aircraft:
-        - 35th Fighter Aviation Regiment
       size: 18
   Kothen:
     - primary: BARCAP
@@ -267,41 +187,11 @@ squadrons:
       aircraft:
         - 73rd Guards Fighter Aviation Regiment
       size: 18
-  Altes Lager:
-    - primary: Escort
-      secondary: air-to-air
-      aircraft:
-        - 833rd Fighter Aviation Regiment
-      size: 18
   Larz:
     - primary: BAI
       secondary: air-to-ground
       aircraft:
         - 19th Guards Fighter-Bomber Aviation Regiment
-      size: 18
-  Templin:
-    - primary: BAI
-      secondary: air-to-ground
-      aircraft:
-        - 20th Guards Fighter-Bomber Aviation Regiment
-      size: 18
-  Neuruppin:
-    - primary: Strike
-      secondary: air-to-ground
-      aircraft:
-        - 730th Fighter-Bomber Aviation Regiment
-      size: 18
-  Brand:
-    - primary: BAI
-      secondary: air-to-ground
-      aircraft:
-        - 911th Fighter-Bomber Aviation Regiment
-      size: 18
-  Finsterwalde:
-    - primary: Strike
-      secondary: air-to-ground
-      aircraft:
-        - 559th Fighter-Bomber Aviation Regiment
       size: 18
   Allstedt:
     - primary: BAI
@@ -314,12 +204,6 @@ squadrons:
       secondary: air-to-ground
       aircraft:
         - 357th Assault Aviation Regiment
-      size: 18
-  Tutow:
-    - primary: CAS
-      secondary: air-to-ground
-      aircraft:
-        - 368th Assault Aviation Regiment
       size: 18
   # --- Army helicopter regiments -----------------------------------------------------
   Haina:

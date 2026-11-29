@@ -92,7 +92,8 @@ def test_the_whole_map_is_at_war(loaded: tuple[Campaign, ConflictTheater]) -> No
     campaign, _ = loaded
     with_squadrons = set(campaign.data["squadrons"])
     assert blue | red == with_squadrons
-    assert len(blue) == 15 and len(red) == 18
+    # One unit per aircraft type per side, except at the front bases (2026-11-29).
+    assert len(blue) == 13 and len(red) == 9
     assert not {"Tegel", "Kastrup", "Hannover", "Kluczewo"} & (blue | red)
     # Sweden stays out of it.
     assert not {"Sturup", "Revinge", "Tagra", "Sjobo"} & (blue | red)
@@ -124,7 +125,7 @@ def test_every_road_leaves_its_bases_off_road() -> None:
         for group in country.vehicle_group
         if group.units[0].type == "M-113"
     ]
-    assert len(roads) >= 40
+    assert len(roads) >= 25
     for group in roads:
         assert group.points[0].action.value == "Off Road", group.name
         assert group.points[-1].action.value == "Off Road", group.name
@@ -177,7 +178,7 @@ def test_every_sam_site_stays_on_its_own_side(
             elif name.startswith(pact):
                 assert cp.starting_coalition.is_red, (name, cp.name)
     # Rear sites trimmed to about 100 (DM call, 2026-11-29: DCS ran slowly).
-    assert 90 <= count <= 110
+    assert 80 <= count <= 110
 
 
 def test_no_base_oversubscribes_a_stand_class(
@@ -231,8 +232,8 @@ def test_half_strength(loaded: tuple[Campaign, ConflictTheater]) -> None:
     total = {True: 0, False: 0}
     for cp, squadrons in config.by_location.items():
         total[cp.starting_coalition.is_blue] += sum(s.max_size for s in squadrons)
-    assert 250 <= total[True] <= 325
-    assert 250 <= total[False] <= 325
+    assert 130 <= total[True] <= 170
+    assert 130 <= total[False] <= 170
 
 
 def test_every_rail_line_runs_beside_a_road(

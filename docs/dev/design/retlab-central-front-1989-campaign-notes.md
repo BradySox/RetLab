@@ -11,7 +11,7 @@ Owner: this note. CI lock: `tests/retlab/test_central_front_1989.py`.
 | Files | `resources/campaigns/central_front_1989.yaml` + `.miz` |
 | `.miz` | Built by `tools/build_central_front_1989_miz.py` from `red_tide.miz`. Once the DM saves it in the Mission Editor, his save is the record and the tool is deleted |
 | Factions | `NATO Central Front 1989`, `Warsaw Pact Germany 1989` (both new, stock DCS) |
-| Squadrons | 50 squadrons at half strength, about 280 NATO and 305 Pact aircraft; 53 new presets named `* 1989.yaml` (the cut units keep theirs) |
+| Squadrons | 29 squadrons at half strength, about 153 NATO and 142 Pact aircraft; 53 new presets named `* 1989.yaml` (the cut units keep theirs) |
 | Checklist row | see `docs/dev/checklist-rows/` (Central Front 1989) |
 
 ## Why it exists
@@ -47,6 +47,15 @@ map allows, performance ignored, with real SAM sites and real order-of-battle un
   air defense and its support trucks, so the rear SAM sites went too (DM call, same day):
   a site stays within 50 miles of a front road or 10 miles of a base, or if it is an SA-10
   or the SA-5. About 100 sites; the turn-1 mission spawns 1,883 vehicles.
+- **One unit per aircraft type per side** (same day: "no need for so many multiples of the
+  same aircraft"). Kept: the 81st (F-4E Weasel stand-in) and 23rd TFS (F-16C) at
+  Spangdahlem, the 22nd TFS (F-15C), the 313th (F-16A), JaBoG 31 (Tornado), 409 Squadron
+  (CF-18), the 43rd ECS, the airlift, tanker and E-3; the 85th (MiG-29), 73rd (MiG-23), 19th
+  (MiG-27), 357th (Su-25) and JG-1 (MiG-21). The front bases keep all theirs (Gutersloh's two
+  Harrier squadrons, Ahlhorn's A-10s, the army helicopters at Fulda, Schweinfurt, Haina,
+  Mahlwinkel and Stendal, Allstedt's Su-17s), and JaBoG 35's F-4Es stay at Pferdsfeld as a
+  second Phantom unit to fly (DM call). Bases left empty went: 22 remain (13 NATO, 9 Pact).
+  A headless turn-1 mission spawns 158 aircraft and 1,757 vehicles.
 - **SA-10s**: there was one, the NVA's S-300PMU battalion of 1989 in the 43rd SAM Brigade,
   at or beside the Retschow S-75 site (exact spot never confirmed). The DM asked for more.
   The two S-200 sites nearest NATO, Sanitz and Magdeburg, became SA-10s on their pads.
@@ -54,7 +63,7 @@ map allows, performance ignored, with real SAM sites and real order-of-battle un
   entire map"). Eckolstadt keeps Fulda's SA-2 conversion.
 ## The laydown
 
-**Ownership.** 15 NATO fields and 18 Pact fields, every one with squadrons. Every other
+**Ownership.** 13 NATO fields and 9 Pact fields, every one with squadrons. Every other
 field stays neutral with dynamic spawn off. Every red field carries the invert flag. The
 FARP and FOB machinery (`FARP_FIELDS`, `NG_FOBS`) is in the build tool with nothing in it:
 Red Tide's pads at H FRG 20, 09 and 12 and Bienenfarm, and Northern Guardian's FOBs at
@@ -67,7 +76,7 @@ Fehmarn, Schwerin, Schwaan and Usadel, were bases for an hour and went as empty 
 Meiningen, Suhl, Erfurt and Weimar). Every road traces real towns in driving order; the
 tables are in the build tool.
 
-**Air defense, about 100 sites.** In this order, each skipped within 1,500 m of an earlier site of
+**Air defense, about 90 sites.** In this order, each skipped within 1,500 m of an earlier site of
 the same type:
 
 1. Fulda Gap 1985's and Northern Shield 1988's `FIXED` sites, as the DM edited them.

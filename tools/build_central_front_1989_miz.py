@@ -87,14 +87,13 @@ SAME_SITE_M = 1500.0
 #: Retribution's largest campaign (about 1,100 aircraft), then every base left empty
 #: went, the West Berlin pocket, Denmark and the FARPs among them.
 BLUE_FIELDS = [
-    "Spangdahlem", "Bitburg", "Ramstein", "Hahn", "Sembach", "Pferdsfeld", "Buchel",
-    "Norvenich", "Cologne", "Frankfurt", "Fulda", "Schweinfurt", "Baden-Soellingen",
-    "Gutersloh", "Ahlhorn",
+    "Spangdahlem", "Bitburg", "Ramstein", "Hahn", "Pferdsfeld", "Norvenich", "Cologne",
+    "Frankfurt", "Fulda", "Schweinfurt", "Baden-Soellingen", "Gutersloh", "Ahlhorn",
 ]  # fmt: skip
+#: One unit per aircraft type per side, except at the front bases (DM call, same day).
 RED_FIELDS = [
-    "Wittstock", "Larz", "Templin", "Neuruppin", "Tutow", "Stendal", "Mahlwinkel",
-    "Zerbst", "Kothen", "Merseburg", "Allstedt", "Haina", "Brandis", "Falkenberg",
-    "Holzdorf", "Altes Lager", "Brand", "Finsterwalde",
+    "Larz", "Stendal", "Mahlwinkel", "Kothen", "Merseburg", "Allstedt", "Haina",
+    "Brandis", "Holzdorf",
 ]  # fmt: skip
 #: FARP fields and FOBs: none left (each was empty). The machinery stays for a base
 #: that gets helicopters again.
@@ -233,15 +232,14 @@ ROADS: list[tuple[str, str, list[str]]] = [
     ("Spangdahlem", "Bitburg", []),
     ("Spangdahlem", "Hahn", ["Wittlich", "Kirchberg"]),
     ("Spangdahlem", "Ramstein", ["Trier", "Homburg", "Landstuhl"]),
-    ("Ramstein", "Sembach", ["Kaiserslautern"]),
-    ("Hahn", "Buchel", ["Kirchberg", "Cochem"]),
     ("Hahn", "Pferdsfeld", ["Simmern"]),
-    ("Buchel", "Cologne", ["Mayen", "Koblenz", "Bonn"]),
+    ("Hahn", "Cologne", ["Kirchberg", "Cochem", "Mayen", "Koblenz", "Bonn"]),
     ("Cologne", "Norvenich", ["Duren"]),
     ("Cologne", "Frankfurt", ["Bonn", "Diez"]),
     ("Pferdsfeld", "Frankfurt", ["Bad Kreuznach", "Mainz", "Wiesbaden"]),
-    ("Sembach", "Frankfurt", ["Worms", "Darmstadt"]),
-    ("Sembach", "Baden-Soellingen", ["Mannheim", "Bruchsal", "Karlsruhe", "Rastatt"]),
+    ("Ramstein", "Frankfurt", ["Kaiserslautern", "Alzey", "Mainz"]),
+    ("Ramstein", "Baden-Soellingen",
+     ["Kaiserslautern", "Mannheim", "Bruchsal", "Karlsruhe", "Rastatt"]),
     # Fulda's Frankfurt-Fulda rail line needs a road between the same two bases, or
     # the map's supply-route layer raises (front_is_active) and the game never loads.
     ("Frankfurt", "Fulda", ["Hanau", "Gelnhausen", "Schluchtern"]),
@@ -251,26 +249,13 @@ ROADS: list[tuple[str, str, list[str]]] = [
     ("Gutersloh", "Ahlhorn", ["Osnabruck", "Cloppenburg"]),
     # Pact
     ("Stendal", "Mahlwinkel", ["Tangerhutte"]),
-    ("Stendal", "Wittstock", ["Perleberg", "Pritzwalk"]),
-    ("Wittstock", "Larz", []),
-    ("Wittstock", "Neuruppin", []),
-    ("Larz", "Templin", ["Mirow", "Furstenberg"]),
-    ("Larz", "Tutow", ["Waren", "Malchin", "Demmin"]),
-    ("Templin", "Tutow", ["Neustrelitz", "Neubrandenburg", "Altentreptow"]),
-    ("Neuruppin", "Altes Lager", ["Kremmen", "Nauen", "Potsdam", "Luckenwalde"]),
-    ("Mahlwinkel", "Zerbst", ["Burg"]),
+    ("Stendal", "Larz", ["Perleberg", "Pritzwalk", "Wittstock"]),
     ("Mahlwinkel", "Kothen", ["Magdeburg", "Stassfurt", "Bernburg"]),
-    ("Zerbst", "Kothen", ["Dessau"]),
-    ("Zerbst", "Altes Lager", ["Belzig"]),
     ("Kothen", "Merseburg", ["Halle"]),
     ("Merseburg", "Allstedt", []),
     ("Merseburg", "Brandis", ["Leipzig"]),
-    ("Brandis", "Falkenberg", ["Wurzen", "Torgau"]),
-    ("Falkenberg", "Holzdorf", ["Herzberg"]),
-    ("Holzdorf", "Altes Lager", ["Juterbog"]),
-    ("Altes Lager", "Brand", ["Luckau"]),
-    ("Brand", "Finsterwalde", ["Luckau"]),
-    ("Finsterwalde", "Falkenberg", []),
+    ("Brandis", "Holzdorf", ["Wurzen", "Torgau", "Herzberg"]),
+    ("Holzdorf", "Kothen", ["Wittenberg", "Dessau"]),
     ("Allstedt", "Haina", ["Weimar", "Erfurt", "Gotha"]),
     # The fronts: the North German Plain, the Helmstedt autobahn, the Fulda Gap and
     # the Meiningen road.
