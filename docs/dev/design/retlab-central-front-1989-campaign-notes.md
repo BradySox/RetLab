@@ -1,7 +1,7 @@
 # Germany — Central Front 1989
 
-**Status: BUILT 2026-11-29; headless-verified (a fresh turn 0 builds in about 80 s and plans
-53 blue and 76 red packages). Not flown. New game required.**
+**Status: BUILT 2026-11-29; headless-verified (a fresh turn 0 stocks 562 NATO and 572 Pact
+aircraft and plans 56 blue and 45 red packages). Not flown. New game required.**
 
 Owner: this note. CI lock: `tests/retlab/test_central_front_1989.py`.
 
