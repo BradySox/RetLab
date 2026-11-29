@@ -1,9 +1,8 @@
 """Headless runtime check for the briefing plugin (briefing-config.lua).
 
 Pins the "script errors and the feature silently never starts" invariant plus the
-behaviour contract: a pilot who slots in gets a briefing card after the slot-in
-delay, then a taxi card DURATION s later, each with a beep (mutable), keyed to the
-group id; the birth handler and the mission-start sweep dedupe to one sequence; an
+behaviour contract: a pilot who slots in gets one briefing card after the slot-in
+delay with a beep (mutable), keyed to the group id; the birth handler and the mission-start sweep dedupe to one sequence; an
 AI birth or an unknown group is ignored; and a mission with no briefing node is a
 clean no-op.
 """
@@ -101,34 +100,26 @@ def test_birth_and_sweep_do_not_double_show() -> None:
     h.assert_no_lua_errors()
 
 
-def test_taxi_card_flashes_after_the_briefing_card() -> None:
+def test_no_second_card_follows_the_briefing_card() -> None:
+    # The startup/taxi card was dropped 2026-11-29: only the briefing card shows.
     h = DcsPluginHarness()
     h.add_group(_player_group("Enfield 1-1", 42))
-    # Short delay + duration so the sequence (card at t=1, taxi at t=1+3=4) runs quickly.
     h.lua.globals().dcsRetribution = h.to_lua(
         _briefing_config(durationS=3, startGraceS=99, startDelayS=1)
     )
     h.load_plugin_script(PLUGIN)
 
     h.fire_birth("Enfield 1-1")
-    h.advance_to(2)  # only the briefing card so far (t=1)
-    assert len(h.records("texts")) == 1
-    h.advance_to(5)  # taxi card (t=4) has flashed
+    h.advance_to(10)  # well past where the old taxi card fired (t=4)
 
     texts = h.records("texts")
-    assert len(texts) == 2
-    briefing, taxi = texts[0], texts[1]
-    assert "Callsign:" in briefing["text"]  # first card is the briefing
-    # The second card: addressed to the callsign, the taxi instruction + the freq.
-    assert taxi["groupId"] == 42
-    assert taxi["duration"] == 3
-    assert "Enfield11" in taxi["text"]
-    assert "Contact ground @ 249.50 when ready to taxi" in taxi["text"]
-    assert "Callsign:" not in taxi["text"]  # it's the taxi card, not the briefing
+    assert len(texts) == 1
+    assert "Callsign:" in texts[0]["text"]
+    assert all("Contact ground" not in t["text"] for t in texts)
     h.assert_no_lua_errors()
 
 
-def test_beep_plays_with_each_card() -> None:
+def test_beep_plays_with_the_card() -> None:
     h = DcsPluginHarness()
     h.add_group(_player_group("Enfield 1-1", 42))
     h.lua.globals().dcsRetribution = h.to_lua(
@@ -139,10 +130,10 @@ def test_beep_plays_with_each_card() -> None:
     h.fire_birth("Enfield 1-1")
     h.advance_to(2)  # briefing card + its beep (t=1)
     assert len(h.records("sounds")) == 1
-    h.advance_to(5)  # taxi card + its beep (t=4)
+    h.advance_to(10)
 
     sounds = h.records("sounds")
-    assert len(sounds) == 2  # one beep per card
+    assert len(sounds) == 1  # one beep, one card
     assert all(s["groupId"] == 42 for s in sounds)
     # The archive path matters: DCS resolves an in-miz sound ONLY via its l10n/DEFAULT/
     # path -- the bare basename fails silently (the flown Red Tide M1 dead-beep bug).
@@ -160,26 +151,8 @@ def test_beep_can_be_disabled() -> None:
 
     h.fire_birth("Enfield 1-1")
     h.advance_to(5)
-    assert len(h.records("texts")) == 2  # both cards still show
+    assert len(h.records("texts")) == 1  # the card still shows
     assert h.records("sounds") == []  # but no beep
-    h.assert_no_lua_errors()
-
-
-def test_ground_freq_option_overrides_the_taxi_freq() -> None:
-    h = DcsPluginHarness()
-    h.add_group(_player_group("Enfield 1-1", 42))
-    h.lua.globals().dcsRetribution = h.to_lua(
-        _briefing_config(
-            durationS=3, startGraceS=99, startDelayS=1, groundFreq="305.00"
-        )
-    )
-    h.load_plugin_script(PLUGIN)
-
-    h.fire_birth("Enfield 1-1")
-    h.advance_to(5)
-    taxi = h.records("texts")[1]
-    assert "Contact ground @ 305.00 when ready to taxi" in taxi["text"]
-    assert "249.50" not in taxi["text"]
     h.assert_no_lua_errors()
 
 
@@ -212,7 +185,7 @@ def test_ai_birth_shows_nothing() -> None:
     h.assert_no_lua_errors()
 
 
-def test_card_and_taxi_fires_are_logged() -> None:
+def test_card_fire_is_logged() -> None:
     # The M1 no-show hunt found zero per-card logging -- dcs.log could not tell "card
     # sent but unseen" from "card never sent". Each fire must now leave a log line.
     h = DcsPluginHarness()
@@ -223,10 +196,10 @@ def test_card_and_taxi_fires_are_logged() -> None:
     h.load_plugin_script(PLUGIN)
 
     h.fire_birth("Enfield 1-1")
-    h.advance_to(5)  # card at t=1, taxi at t=4
+    h.advance_to(5)  # card at t=1
     infos = h.records("infos")
     assert any("BRIEFING|: card -> Enfield 1-1 gid=42" in i for i in infos), infos
-    assert any("BRIEFING|: taxi -> Enfield 1-1 gid=42" in i for i in infos), infos
+    assert not any("BRIEFING|: taxi ->" in i for i in infos), infos
     h.assert_no_lua_errors()
 
 
