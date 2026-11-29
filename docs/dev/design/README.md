@@ -74,7 +74,7 @@ One line each; the status is the note's own. Read the note, not this line, befor
 - **Civil air traffic** — `retlab-civil-traffic-notes.md` (§129; the DM's 2026-11-09 picks,
   the steady stream and the war airspace, row B323)
 - **Server campaign export** — `retlab-server-campaign-notes.md` (§133; the DM's
-  2026-11-29 picks, MOOSE only, why the export is one-way; step 1 of 4 built)
+  2026-11-29 picks, MOOSE only, why the export is one-way; steps 1 and 2 of 4 built)
 - **Neutral factions** — `retlab-neutral-border-defense-notes.md` (§98; why a true neutral
   cannot fire, and the DM-locked rules), `retlab-national-postures-notes.md` (the posture
   table; consent moved to airbases 2026-08-26; the measured country-per-map table)

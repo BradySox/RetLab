@@ -1,8 +1,9 @@
 """Writes a campaign's laydown as a .miz for a persistent server (§133).
 
-Only the war's fixed parts go in: bases with their owners, every ground object
-as RetLab places it, and a capture zone per land base. No flights, no turn
-scripts and no debrief state: on the server, the war script runs the war.
+The war's fixed parts go in: bases with their owners, every ground object as
+RetLab places it, a capture zone per land base, and the MOOSE forces (forces.py).
+No fragged flights, no turn scripts and no debrief state: on the server, the war
+script runs the war.
 """
 
 from __future__ import annotations
@@ -12,7 +13,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from dcs.action import DoScript
+from dcs.action import DoScript, DoScriptFile
 from dcs.lua import dumps
 from dcs.translation import String
 from dcs.triggers import TriggerStart
@@ -23,6 +24,7 @@ from game.missiongenerator.missiongenerator import MissionGenerator
 from game.missiongenerator.motorpoolpopulator import MotorpoolPopulator
 from game.missiongenerator.tgogenerator import TgoGenerator
 from game.missiongenerator.triggergenerator import TriggerGenerator
+from game.servercampaign.forces import ForcesBuilder
 from game.servercampaign.laydown import (
     build_laydown,
     exported_bases,
@@ -37,6 +39,10 @@ if TYPE_CHECKING:
     from game.game import Game
 
 LAYDOWN_GLOBAL = "RETLAB_SERVER_LAYDOWN"
+SCRIPTS = (
+    Path("resources/plugins/base/Moose.lua"),
+    Path("resources/plugins/base/servercampaign_war.lua"),
+)
 
 
 class ServerCampaignGenerator(MissionGenerator):
@@ -69,6 +75,7 @@ class ServerCampaignGenerator(MissionGenerator):
             self.unit_map,
             self.mission_data,
         ).generate()
+        forces = ForcesBuilder(self).build()
 
         # Owners and skill only: Retribution's own capture triggers report to
         # its turn scripts, which a server campaign does not load.
@@ -81,10 +88,17 @@ class ServerCampaignGenerator(MissionGenerator):
         self.setup_combined_arms()
 
         self.laydown = build_laydown(self.game, self.mission, self.unit_map)
-        trigger = TriggerStart(comment="RetLab server campaign laydown")
+        self.laydown.update(forces.to_lua())
+        trigger = TriggerStart(comment="RetLab server campaign")
         trigger.add_action(
             DoScript(String(f"{LAYDOWN_GLOBAL} = " + dumps(self.laydown)))
         )
+        for script in SCRIPTS:
+            trigger.add_action(
+                DoScriptFile(
+                    self.mission.map_resource.add_resource_file(script.resolve())
+                )
+            )
         self.mission.triggerrules.triggers.append(trigger)
 
         namegen.reset_numbers()

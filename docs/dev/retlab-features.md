@@ -12331,9 +12331,21 @@ in-mission war script runs the war instead of Retribution's turns (Brady's picks
 - **Step 1, built:** *Developer tools > Export Server Campaign (preview)*. It writes the
   current turn's bases and owners, every ground object as RetLab places it, a capture zone
   per airfield and FOB (`Zone: <base>`, 3,000 m), and the table `RETLAB_SERVER_LAYDOWN`
-  (bases, their DCS group names, links, fronts, squadrons). No flights, no turn scripts.
-- **Not yet:** the MOOSE war script (step 2) and capture re-staffing with a restart save
-  file (step 3). Until they land, the exported mission has no AI war.
+  (bases, their DCS group names, links, fronts, squadrons). No fragged flights, no turn
+  scripts.
+- **Step 2, built:** the MOOSE war (Brady's picks, 2026-11-29). The export adds:
+  - a hidden warehouse static per air wing and brigade, clear of runway bands and stands;
+  - one late-activation template per squadron task, with RetLab's loadout for it
+    (BARCAP, CAS, Strike, OCA/Runway, SEAD, Refueling, AEW&C);
+  - up to three platoon templates per side from the faction's frontline armor.
+  `servercampaign_war.lua` builds a CHIEF per side (total war), an OPSZONE per land
+  base, an AIRWING per owned airfield, a BRIGADE of endless armor at each base linked to
+  another side's, and CAP, tanker and AWACS stations from the fronts.
+  - At most 6 attack flights per side at once; CAP, tanker, AWACS and ground pushes
+    do not count.
+  - Every strike, BAI, CAS and SEAD flight asks for one or two fighter escorts.
+- **Not yet:** capture re-staffing and a restart save file (step 3). A captured
+  airfield gets no new air wing, and a server restart starts the war over.
 - The export changes nothing in the save beyond the motorpool refresh every mission
   generation already makes.
 
@@ -12341,9 +12353,11 @@ in-mission war script runs the war instead of Retribution's turns (Brady's picks
 |---|---|
 | Generator | `game/servercampaign/generator.py` |
 | Laydown table | `game/servercampaign/laydown.py` |
+| Forces (warehouses, templates, stations) | `game/servercampaign/forces.py` |
+| War script | `resources/plugins/base/servercampaign_war.lua` |
 | Menu | `qt_ui/windows/QLiberationWindow.py` (`exportServerCampaign`) |
-| Tests | `tests/servercampaign/test_server_campaign_export.py` |
-| In-game pass | B351 |
+| Tests | `tests/servercampaign/test_server_campaign_export.py`, `tests/lua/test_servercampaign_war_runtime.py` |
+| In-game pass | B351, B352 |
 
 ## COIN insurgency — REMOVED (2026-11-28)
 
