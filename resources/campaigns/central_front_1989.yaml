@@ -5,10 +5,11 @@ authors: RetLab
 recommended_player_faction: NATO Central Front 1989
 recommended_enemy_faction: Warsaw Pact Germany 1989
 description:
-  <p><strong>Note -</strong> The whole map at summer 1989 strength. Every flying unit is
-  at the field it flew from that summer, at about its real size, and every air-defense
-  site stands on a real revetment. Every unit is stock DCS. It is the biggest campaign
-  RetLab ships, so each turn takes minutes to plan. SAM sites from S3ntry's Germany CW
+  <p><strong>Note -</strong> The whole map in summer 1989. The front-line flying units
+  are at the fields they flew from that summer, at about their real size; the rear ones
+  are left out, which keeps it near the size of stock Retribution's largest campaign.
+  Every air-defense site stands on a real revetment. Every unit is stock DCS. Each turn
+  takes minutes to plan. SAM sites from S3ntry's Germany CW
   Template and Carsten's Cold War Germany Framework.</p>
   <p>In the summer of 1989 the Warsaw Pact was coming apart. Hungary had opened its
   border, Poland had voted, and the crowds in Leipzig grew every Monday. In Moscow, the
@@ -19,7 +20,7 @@ description:
   to Coburg.</p>
   <p>Both sides go to war from where they stood that morning. Five Soviet armies and two
   East German ones face eight NATO corps from the Baltic to Bavaria. The 16th Air Army
-  has twenty regiments in the air, and the East German air defense rings Berlin and
+  has fourteen regiments in the air, and the East German air defense rings Berlin and
   the coast with SA-2, SA-3, SA-5 and its first SA-10s. West Berlin is cut off. NATO
   has the Eagles at Bitburg, the Weasels and Falcons at Spangdahlem, Ramstein and Hahn,
   the Luftwaffe's Tornados and Phantoms, the RAF's Harriers at Gutersloh and the
@@ -57,8 +58,9 @@ victory:
   lose_when:
     - label: "Frankfurt or Hanover falls"
       lose_cps: [Frankfurt, Hannover]
-# Real strength (DM call, 2026-11-29): a Soviet or East German regiment 36, a USAF
-# squadron 24, a Luftwaffe wing 36. Helicopter units are cut to company size.
+# Real strength (DM call, 2026-11-29): a Soviet regiment 36, a USAF squadron 24, a
+# Luftwaffe wing 36. Helicopter units are cut to company size. The rear units went with
+# their bases to match stock Retribution's largest campaign, about 1,100 aircraft.
 # Sources and the stand-ins: docs/dev/design/retlab-central-front-1989-campaign-notes.md
 squadrons:
   # --- USAFE -------------------------------------------------------------------
@@ -216,16 +218,6 @@ squadrons:
       aircraft:
         - 439 Tactical Fighter Squadron
       size: 18
-  Lahr:
-    - primary: Transport
-      aircraft:
-        - 444 Tactical Helicopter Squadron
-      size: 8
-  Vaerlose:
-    - primary: Transport
-      aircraft:
-        - Eskadrille 721
-      size: 3
   # --- Army aviation -----------------------------------------------------------------
   Fulda:
     - primary: CAS
@@ -237,88 +229,12 @@ squadrons:
       aircraft:
         - 11th Armored Cavalry Aviation
       size: 6
-  Wiesbaden:
-    - primary: CAS
-      secondary: any
-      aircraft:
-        - 6th Battalion, 229th Aviation
-      size: 18
-    - primary: Air Assault
-      aircraft:
-        - 5th Battalion, 158th Aviation
-      size: 12
-    - primary: CAS
-      secondary: any
-      aircraft:
-        - 2nd Battalion, 227th Aviation
-      size: 12
-  # Gelnhausen stands the 3rd Armored's Apaches six at a time; its Cobras fly from
-  # Wiesbaden.
-  Gelnhausen:
-    - primary: CAS
-      secondary: any
-      aircraft:
-        - 3rd Battalion, 227th Aviation
-      size: 6
-  Mainz Finthen:
-    - primary: CAS
-      secondary: any
-      aircraft:
-        - 2nd Battalion, 4th Aviation
-      size: 12
-    - primary: Air Assault
-      aircraft:
-        - Company B, 6th Battalion, 158th Aviation
-      size: 12
   Schweinfurt:
     - primary: CAS
       secondary: any
       aircraft:
         - 3rd Squadron, 4th Cavalry
       size: 8
-  Giebelstadt:
-    - primary: CAS
-      secondary: any
-      aircraft:
-        - 2nd Battalion, 3rd Aviation
-      size: 12
-    - primary: Air Assault
-      aircraft:
-        - 3rd Infantry Division Aviation
-      size: 8
-  Stuttgart:
-    - primary: Air Assault
-      aircraft:
-        - 4th Battalion, 159th Aviation
-      size: 12
-  Tempelhof:
-    - primary: Transport
-      aircraft:
-        - Berlin Brigade Aviation Detachment
-      size: 4
-  Fassberg:
-    - primary: Air Assault
-      aircraft:
-        - Heeresfliegerregiment 10
-      size: 16
-  Celle:
-    - primary: CAS
-      secondary: any
-      aircraft:
-        - Heeresfliegerregiment 16
-      size: 16
-  Fritzlar:
-    - primary: CAS
-      secondary: any
-      aircraft:
-        - Heeresfliegerregiment 36
-      size: 16
-  Hildesheim:
-    - primary: CAS
-      secondary: any
-      aircraft:
-        - 1st Regiment Army Air Corps
-      size: 12
   # --- 16th Air Army -------------------------------------------------------------
   Wittstock:
     - primary: BARCAP
@@ -326,23 +242,6 @@ squadrons:
       aircraft:
         - 33rd Fighter Aviation Regiment (MiG-29)
       size: 36
-  Damgarten:
-    - primary: BARCAP
-      secondary: air-to-air
-      aircraft:
-        - 773rd Fighter Aviation Regiment (MiG-23)
-      size: 36
-  Finow:
-    - primary: BARCAP
-      secondary: air-to-air
-      aircraft:
-        - 787th Fighter Aviation Regiment
-      size: 24
-    - primary: Intercept
-      secondary: air-to-air
-      aircraft:
-        - 787th Fighter Aviation Regiment (MiG-25)
-      size: 12
   Falkenberg:
     - primary: BARCAP
       secondary: air-to-air
@@ -410,12 +309,6 @@ squadrons:
       aircraft:
         - 294th Reconnaissance Aviation Regiment
       size: 24
-  Werneuchen:
-    - primary: Strike
-      secondary: air-to-ground
-      aircraft:
-        - 931st Guards Reconnaissance Aviation Regiment
-      size: 22
   Brandis:
     - primary: CAS
       secondary: air-to-ground
@@ -428,15 +321,6 @@ squadrons:
       aircraft:
         - 368th Assault Aviation Regiment
       size: 36
-  Sperenberg:
-    - primary: Transport
-      aircraft:
-        - 226th Composite Aviation Regiment
-      size: 12
-    - primary: Air Assault
-      aircraft:
-        - 226th Composite Aviation Regiment (Mi-8)
-      size: 8
   # --- Army helicopter regiments -----------------------------------------------------
   Haina:
     - primary: CAS
@@ -460,73 +344,3 @@ squadrons:
       aircraft:
         - Combat Helicopter Regiment, Stendal
       size: 24
-  Parchim:
-    - primary: CAS
-      secondary: any
-      aircraft:
-        - Combat Helicopter Regiment, Parchim
-      size: 24
-  Oranienburg:
-    - primary: Air Assault
-      aircraft:
-        - 239th Independent Helicopter Regiment
-      size: 16
-    - primary: CAS
-      secondary: any
-      aircraft:
-        - 239th Independent Helicopter Regiment (Mi-24)
-      size: 16
-  # --- National People's Army ------------------------------------------------------
-  Peenemunde:
-    - primary: BARCAP
-      secondary: air-to-air
-      aircraft:
-        - Jagdfliegergeschwader 9
-      size: 36
-  Neubrandenburg:
-    - primary: BARCAP
-      secondary: air-to-air
-      aircraft:
-        - Jagdfliegergeschwader 2
-      size: 36
-  Holzdorf:
-    - primary: BARCAP
-      secondary: air-to-air
-      aircraft:
-        - Jagdfliegergeschwader 1
-      size: 36
-  Marxwalde:
-    - primary: BARCAP
-      secondary: air-to-air
-      aircraft:
-        - Jagdfliegergeschwader 8
-      size: 36
-  Laage:
-    - primary: BAI
-      secondary: air-to-ground
-      aircraft:
-        - Jagdbombenfliegergeschwader 77
-      size: 24
-    - primary: Anti-ship
-      secondary: air-to-ground
-      aircraft:
-        - Marinefliegergeschwader 28
-      size: 24
-  Briest:
-    - primary: Air Assault
-      aircraft:
-        - Transporthubschraubergeschwader 34
-      size: 6
-  # --- Western Poland ------------------------------------------------------------------
-  Kluczewo:
-    - primary: BARCAP
-      secondary: air-to-air
-      aircraft:
-        - 159th Guards Fighter Aviation Regiment
-      size: 36
-  Szczecin-Goleniow:
-    - primary: BARCAP
-      secondary: air-to-air
-      aircraft:
-        - 2nd Fighter Aviation Regiment Krakow
-      size: 36

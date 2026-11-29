@@ -109,6 +109,23 @@ RED_FIELDS = [
     "Kolobrzeg-Bagicz",
 ]  # fmt: skip
 
+#: Cut to stock Retribution's largest campaign, about 1,100 aircraft (DM call,
+#: 2026-11-29): the rear units go with their bases. Hildesheim, Fritzlar and Tempelhof
+#: hold fronts, and Oranienburg holds Berlin's northern SAM sites (without it they bind to
+#: Tegel), so those stay as bases and only their squadrons go.
+CUT = {
+    # NATO army aviation, Lahr, Denmark
+    "Wiesbaden", "Mainz Finthen", "Stuttgart", "Lahr", "Giebelstadt", "Gelnhausen",
+    "Celle", "Fassberg", "Vaerlose",
+    # Pact: the Baltic coast, east Brandenburg, rear helicopter regiments, Poland
+    "Damgarten", "Laage", "Peenemunde", "Neubrandenburg", "Parchim",
+    "Finow", "Werneuchen", "Marxwalde", "Sperenberg", "Briest", "Holzdorf",
+    "Szczecin-Goleniow", "Kluczewo", "Chojna", "Makowice", "Sniatowo",
+    "Kolobrzeg-Bagicz",
+}  # fmt: skip
+BLUE_FIELDS = [f for f in BLUE_FIELDS if f not in CUT]
+RED_FIELDS = [f for f in RED_FIELDS if f not in CUT]
+
 #: Helipad fields whose FARP pads Red Tide and Crossing the Rubicon drew (DM ask,
 #: 2026-11-29: Retribution has a system for FARPs).
 FARP_FIELDS = {"H FRG 20": "blue", "H FRG 09": "blue", "H FRG 12": "blue",
@@ -147,7 +164,7 @@ TOWNS: dict[str, tuple[float, float]] = {
     "Kassel": (51.312, 9.479), "Witzenhausen": (51.341, 9.857),
     "Eschwege": (51.188, 10.053), "Bad Hersfeld": (50.869, 9.708),
     "Hunfeld": (50.672, 9.767),
-    "Fulda": (50.554, 9.678),
+    "Fulda": (50.554, 9.678), "Gelnhausen": (50.202, 9.188),
     "Heiligenhafen": (54.370, 10.980), "Oldenburg in Holstein": (54.290, 10.880),
     "Nauen": (52.605, 12.880), "Schluchtern": (50.348, 9.525),
     "Hanau": (50.132, 8.917), "Aschaffenburg": (49.977, 9.153),
@@ -388,6 +405,35 @@ ROADS: list[tuple[str, str, list[str]]] = [
     ),  # VII Corps
     ("Tempelhof", "Schonefeld", []),  # Berlin
 ]
+
+#: The roads that replace the cut bases' links.
+REROUTES: list[tuple[str, str, list[str]]] = [
+    ("Pferdsfeld", "Frankfurt", ["Bad Kreuznach", "Mainz", "Wiesbaden"]),
+    ("Heidelberg", "Baden-Soellingen", ["Bruchsal", "Karlsruhe", "Rastatt"]),
+    ("Langenselbold", "Fulda", ["Gelnhausen", "Schluchtern"]),
+    ("Frankfurt", "Schweinfurt", ["Aschaffenburg", "Wurzburg", "Kitzingen"]),
+    ("Hannover", "Uelzen", ["Celle"]),
+    ("FOB Schwaan", "Barth", ["Rostock", "Ribnitz"]),
+    ("Barth", "Tutow", ["Stralsund", "Greifswald"]),
+    ("FOB Schwaan", "Tutow", ["Gustrow", "Teterow", "Demmin"]),
+    ("Wismar", "FOB Schwaan", ["Bad Doberan"]),
+    ("Tutow", "Garz", ["Anklam", "Wolgast"]),
+    ("Tutow", "Roadbase Usadel", ["Altentreptow", "Neubrandenburg"]),
+    ("Roadbase Usadel", "Dedelow", ["Prenzlau"]),
+    ("Roadbase Usadel", "Larz", ["Neustrelitz", "Mirow"]),
+    ("Roadbase Usadel", "Templin", ["Neustrelitz", "Furstenberg"]),
+    ("Pinnow", "Kammermark", ["Parchim", "Pritzwalk"]),
+    ("Pinnow", "Larz", ["Parchim", "Waren"]),
+    ("Templin", "Schonefeld", ["Eberswalde", "Bernau", "Karlshorst"]),
+    ("Neuruppin", "Bienenfarm", ["Kremmen", "Nauen"]),
+    ("Bienenfarm", "Zerbst", ["Brandenburg", "Belzig"]),
+    ("Bienenfarm", "Mahlwinkel", ["Brandenburg", "Genthin", "Burg"]),
+    ("Schonefeld", "Altes Lager", ["Zossen", "Luckenwalde", "Juterbog"]),
+    ("Schonefeld", "Brand", ["Konigs Wusterhausen", "Lubben"]),
+    ("Falkenberg", "Altes Lager", ["Herzberg", "Juterbog"]),
+    ("Dessau", "Altes Lager", ["Wittenberg", "Juterbog"]),
+]
+ROADS = [r for r in ROADS if r[0] not in CUT and r[1] not in CUT] + REROUTES
 
 #: (from, to, waypoints as (lat, lon)): HandyWind sea lanes.
 SEA_LANES: list[tuple[str, str, list[tuple[float, float]]]] = [

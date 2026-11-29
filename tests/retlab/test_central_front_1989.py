@@ -93,11 +93,12 @@ def test_the_whole_map_is_at_war(loaded: tuple[Campaign, ConflictTheater]) -> No
     _, theater = loaded
     blue = {cp.name for cp in theater.controlpoints if cp.starting_coalition.is_blue}
     red = {cp.name for cp in theater.controlpoints if cp.starting_coalition.is_red}
-    # 51 and 49 fields, plus the FARP fields and Northern Guardian's FOBs (DM ask,
-    # 2026-11-29: Retribution has a system for FARPs).
-    assert len(blue) == 55 and len(red) == 53
+    # The FARP fields and Northern Guardian's FOBs are bases (DM ask, 2026-11-29);
+    # the rear bases were cut to stock Retribution's largest campaign the same day.
+    assert len(blue) == 46 and len(red) == 36
     assert {"Tegel", "Gatow", "Tempelhof", "Kastrup", "Bornholm"} <= blue
-    assert {"Schonefeld", "Kluczewo", "Szczecin-Goleniow", "Wittstock"} <= red
+    assert {"Schonefeld", "Oranienburg", "Wittstock"} <= red
+    assert not {"Kluczewo", "Szczecin-Goleniow", "Wiesbaden", "Laage"} & (blue | red)
     assert {"H FRG 09", "H FRG 12", "H FRG 20", "FOB Fehmarn"} <= blue
     assert {"Bienenfarm", "FOB Schwerin", "FOB Schwaan", "Roadbase Usadel"} <= red
     fobs = {cp.name for cp in theater.controlpoints if isinstance(cp, Fob)}
@@ -230,11 +231,12 @@ def test_every_squadron_flies_a_type_in_its_sides_faction(
 
 
 def test_real_strength(loaded: tuple[Campaign, ConflictTheater]) -> None:
-    """The DM's call, 2026-11-29: real-size regiments and squadrons."""
+    """Real-size units, about as many as stock Retribution's largest campaign
+    (Sinai - Operation Desert Sabre, about 1,100): the DM's calls, 2026-11-29."""
     campaign, theater = loaded
     config = campaign.load_air_wing_config(theater)
     total = {True: 0, False: 0}
     for cp, squadrons in config.by_location.items():
         total[cp.starting_coalition.is_blue] += sum(s.max_size for s in squadrons)
-    assert total[True] >= 700
-    assert total[False] >= 1000
+    assert 500 <= total[True] <= 650
+    assert 500 <= total[False] <= 650

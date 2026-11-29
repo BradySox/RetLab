@@ -10,7 +10,7 @@ Owner: this note. CI lock: `tests/retlab/test_central_front_1989.py`.
 | Files | `resources/campaigns/central_front_1989.yaml` + `.miz` |
 | `.miz` | Built by `tools/build_central_front_1989_miz.py` from `red_tide.miz`. Once the DM saves it in the Mission Editor, his save is the record and the tool is deleted |
 | Factions | `NATO Central Front 1989`, `Warsaw Pact Germany 1989` (both new, stock DCS) |
-| Squadrons | 85 squadrons, about 750 NATO and 1,000 Pact aircraft; 54 new presets named `* 1989.yaml` |
+| Squadrons | 59 squadrons, about 560 NATO and 575 Pact aircraft; 54 new presets named `* 1989.yaml` (the cut units keep theirs) |
 | Checklist row | see `docs/dev/checklist-rows/` (Central Front 1989) |
 
 ## Why it exists
@@ -28,6 +28,15 @@ map allows, performance ignored, with real SAM sites and real order-of-battle un
 - **Real strength**: a Soviet or East German regiment 36 aircraft, a USAF squadron 24, a
   Luftwaffe wing 36. Helicopter units are cut to company size (8 to 24), or the count
   would have passed 2,000.
+- **Cut to stock Retribution's largest campaign** (same day). Sinai - Operation Desert Sabre
+  starts about 1,100 aircraft (Caucasus - Full about 1,090). The rear units went, with their
+  bases: NATO's army aviation at Wiesbaden, Mainz Finthen, Gelnhausen, Giebelstadt,
+  Stuttgart, Celle and Fassberg, Lahr, and Denmark's Vaerlose; the Pact's Baltic coast
+  (Damgarten, Laage, Peenemunde, Neubrandenburg), east Brandenburg (Finow, Werneuchen,
+  Marxwalde), Parchim, Sperenberg, Briest, Holzdorf and all six Polish fields. That takes
+  every East German squadron with it. Hildesheim, Fritzlar and Tempelhof hold fronts and
+  Oranienburg holds Berlin's northern SAM sites, so they stay as bases with no squadrons.
+  The roads that ran through cut bases are rerouted (`REROUTES` in the build tool).
 - **SA-10s**: there was one, the NVA's S-300PMU battalion of 1989 in the 43rd SAM Brigade,
   at or beside the Retschow S-75 site (exact spot never confirmed). The DM asked for more.
   The two S-200 sites nearest NATO, Sanitz and Magdeburg, became SA-10s on their pads.
@@ -38,9 +47,8 @@ map allows, performance ignored, with real SAM sites and real order-of-battle un
 
 ## The laydown
 
-**Ownership.** 51 NATO fields (West Germany's military and main civil fields, West Berlin,
-Denmark) and 49 Pact fields (every East German military field on the map and six in
-western Poland). Other helipads, race tracks and small civil strips stay neutral with
+**Ownership.** 42 NATO fields (West Germany's military and main civil fields, West Berlin,
+Denmark) and 32 Pact fields (East German military fields), after the cut above. Other helipads, race tracks and small civil strips stay neutral with
 dynamic spawn off. Every red field and FOB carries the invert flag.
 
 **FARPs and FOBs** (DM ask, 2026-11-29). Red Tide's FARP pads (Crossing the Rubicon draws the
@@ -48,7 +56,7 @@ same ones) make bases of the helipad fields they stand on: H FRG 20 in the Harz,
 Wolfsburg and H FRG 12 by Ratzeburg for NATO, Bienenfarm by Nauen for the Pact. Northern
 Guardian's FOBs come with their pads, by their 1989 side: Fehmarn for NATO; Schwerin, Schwaan
 and the Usadel road base for the Pact. Each is joined by road to its nearest base of the same
-side, so none is a front. 108 bases in all. H FRG 20 costs the Brocken comms tower: it is
+side, so none is a front. 82 bases in all. H FRG 20 costs the Brocken comms tower: it is
 nearer than any Pact base, so the tower would have changed sides.
 
 **Fronts.** One road across the border per corps sector, north to south: Lubeck–Wismar
@@ -112,11 +120,8 @@ note: two lines ran away from their next station).
 ## Not confirmed
 
 - The 35th IAP at Zerbst: no source gives its 1989 type; it keeps its MiG-23s.
-- The army helicopter regiments at Parchim and Stendal, and the 337th at Mahlwinkel: base and
-  number from memory.
-- Western Poland: the 159th Guards IAP's Su-27s at Kluczewo are undated; the Polish 2nd
-  Fighter Regiment at Goleniow is from memory. Chojna, Bagicz, Makowice and Sniatowo hold no
-  squadron (a Su-24 regiment from memory was dropped: no Chojna stand takes a Su-24).
+- The army helicopter regiment at Stendal and the 337th at Mahlwinkel: base and number from
+  memory. (Parchim's, and the Polish fields' Su-27s and MiG-21s, went with the cut.)
 - The 1989 NVA garrisons (1st, 4th, 8th, 9th, 11th divisions) are from memory.
 
 ## Stand-ins
