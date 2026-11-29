@@ -10,6 +10,7 @@ from game.theater.iadsnetwork.iadsnetwork import (
     IadsNetwork,
     IadsNetworkNode,
     is_bypassed_power_link,
+    is_gun_radar_group,
 )
 
 
@@ -30,6 +31,8 @@ class IadsConnectionJs(BaseModel):
         tgo_id: UUID, network: IadsNetwork, viewer: Player = Player.BLUE
     ) -> list[IadsConnectionJs]:
         for node in network.nodes:
+            if is_gun_radar_group(node.group):
+                continue
             if node.group.ground_object.id == tgo_id:
                 return IadsConnectionJs.connections_for_node(node, viewer)
         return []
@@ -44,6 +47,8 @@ class IadsConnectionJs(BaseModel):
             return iads_connections
         for id, connection in network_node.connections.items():
             if is_bypassed_power_link(network_node, connection):
+                continue
+            if is_gun_radar_group(connection):
                 continue
             connected_tgo = connection.ground_object
             if connected_tgo.hidden_on_player_map(
@@ -96,6 +101,8 @@ class IadsNetworkJs(BaseModel):
         for connection in network.nodes:
             if not connection.group.iads_role.participate:
                 continue  # Skip
+            if is_gun_radar_group(connection.group):
+                continue
             iads_connections.extend(
                 IadsConnectionJs.connections_for_node(connection, viewer)
             )

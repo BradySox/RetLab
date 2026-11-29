@@ -24,7 +24,10 @@ from pydantic import BaseModel
 
 from game.income import Income
 from game.theater.player import Player
-from game.theater.iadsnetwork.iadsnetwork import is_bypassed_power_link
+from game.theater.iadsnetwork.iadsnetwork import (
+    is_bypassed_power_link,
+    is_gun_radar_group,
+)
 from game.utils import meters, mps
 
 if TYPE_CHECKING:
@@ -1130,6 +1133,8 @@ def build_iads(game: Game, side: str) -> IadsView:
     for node in network.nodes:
         tgo = node.group.ground_object
         if tgo.is_friendly(player) or not node.group.iads_role.participate:
+            continue
+        if is_gun_radar_group(node.group):
             continue
         depends = {
             str(conn.ground_object.id)
