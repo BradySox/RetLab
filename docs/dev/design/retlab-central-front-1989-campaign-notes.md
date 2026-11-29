@@ -40,8 +40,16 @@ map allows, performance ignored, with real SAM sites and real order-of-battle un
 
 **Ownership.** 51 NATO fields (West Germany's military and main civil fields, West Berlin,
 Denmark) and 49 Pact fields (every East German military field on the map and six in
-western Poland). Helipads, race tracks and small civil strips stay neutral with dynamic
-spawn off. Every red field carries the invert flag.
+western Poland). Other helipads, race tracks and small civil strips stay neutral with
+dynamic spawn off. Every red field and FOB carries the invert flag.
+
+**FARPs and FOBs** (DM ask, 2026-11-29). Red Tide's FARP pads (Crossing the Rubicon draws the
+same ones) make bases of the helipad fields they stand on: H FRG 20 in the Harz, H FRG 09 by
+Wolfsburg and H FRG 12 by Ratzeburg for NATO, Bienenfarm by Nauen for the Pact. Northern
+Guardian's FOBs come with their pads, by their 1989 side: Fehmarn for NATO; Schwerin, Schwaan
+and the Usadel road base for the Pact. Each is joined by road to its nearest base of the same
+side, so none is a front. 108 bases in all. H FRG 20 costs the Brocken comms tower: it is
+nearer than any Pact base, so the tower would have changed sides.
 
 **Fronts.** One road across the border per corps sector, north to south: Lubeck–Wismar
 (LANDJUT), Luneburg–Pinnow, Uelzen–Gardelegen (I NL Corps), Braunschweig–Mahlwinkel over the
@@ -60,9 +68,8 @@ the same type:
 3. Carsten's Cold War Germany Framework.
 
 A site or marker on the far side of the border from its nearest base is left out, because it
-would bind to that base and change sides. The build prints the list: on 2026-11-29 the SA-3s
-at Zachow (Potsdam) and Meiningen, the S-60 at Potsdam, one other SA-3, one AAA site and
-seven EWRs. Placed markers go the same way: Tegel's SHORAD and Tempelhof's depot (outside
+would bind to that base and change sides. The build prints the list: on 2026-11-29 the SA-3
+at Meiningen, the S-60 at Potsdam, the Brocken comms tower, one AAA site and five EWRs. Placed markers go the same way: Tegel's SHORAD and Tempelhof's depot (outside
 the Wall), the garrisons at Potsdam, Krampnitz and Karlshorst and the Potsdam comms tower
 (they bind to West Berlin fields), and the NVA 8th division at Gadebusch (it binds to Lubeck).
 Red Tide scenery sets on the wrong side go the same way; Hotensleben's border
@@ -76,7 +83,7 @@ and power plants) and their strike statics. Northern Shield's Swedish objects ar
 **Statics from the other Germany campaigns** (DM ask, 2026-11-29): Red Tide's, Baltic Fury's,
 Crossing the Rubicon's and Northern Guardian's depots, motor pools, factories and Baltic
 Fury's Rostock, Szczecin and Peenemunde C2 cells, each skipped within 500 m of one already
-there. Their FARPs stay out (each would be a new base), and so does Baltic Fury's Copenhagen
+there. Their FARP pads are above. Baltic Fury's Copenhagen
 C2 cell: it would bind to Kastrup and give NATO an IADS node. S3ntry's template adds 21 Pact
 command centres at the real air-defense brigade, division and army headquarters (the 43rd
 FRBr at Sanitz, the 3rd LVD at Trollenhagen, the Soviet SA-4 brigades, Strausberg); they are

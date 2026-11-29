@@ -539,8 +539,9 @@ Most of this is opt-in. Full list with toggles, defaults and known limitations:
   units only.
 
 - **Central Front 1989** — fictional: the Group of Soviet Forces in Germany and the East
-  German army attack on 1 August 1989. The whole map is at war: 51 NATO fields including West
-  Berlin and Denmark against 49 Pact fields including western Poland, nine fronts from Lubeck
+  German army attack on 1 August 1989. The whole map is at war: 55 NATO bases including West
+  Berlin and Denmark against 53 Pact bases including western Poland, with FARPs and FOBs from
+  the other Germany campaigns, nine fronts from Lubeck
   to the Meiningen road. Every flying unit is at its real 1989 field at about its real size,
   about 1,750 aircraft, and about 200 SAM and radar sites stand where S3ntry's Germany CW
   Template and Carsten's framework put the real ones, with one SA-5 at Badingen and three

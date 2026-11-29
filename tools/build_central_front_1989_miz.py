@@ -109,6 +109,15 @@ RED_FIELDS = [
     "Kolobrzeg-Bagicz",
 ]  # fmt: skip
 
+#: Helipad fields whose FARP pads Red Tide and Crossing the Rubicon drew (DM ask,
+#: 2026-11-29: Retribution has a system for FARPs).
+FARP_FIELDS = {"H FRG 20": "blue", "H FRG 09": "blue", "H FRG 12": "blue",
+               "Bienenfarm": "red"}  # fmt: skip
+#: Northern Guardian's FOBs and road base, with their FARP pads, by 1989 side.
+NG_FOBS = {"FOB Schwerin": "red", "FOB Schwaan": "red", "Roadbase Usadel": "red",
+           "FOB Fehmarn": "blue"}  # fmt: skip
+FARP_SOURCES = [CAMPAIGNS / "red_tide.miz", CAMPAIGNS / "Northern Guardian.miz"]
+
 # --- places ---------------------------------------------------------------------
 
 #: Real towns, (lat, lon), for road corridors, garrisons and IADS nodes.
@@ -138,7 +147,9 @@ TOWNS: dict[str, tuple[float, float]] = {
     "Kassel": (51.312, 9.479), "Witzenhausen": (51.341, 9.857),
     "Eschwege": (51.188, 10.053), "Bad Hersfeld": (50.869, 9.708),
     "Hunfeld": (50.672, 9.767),
-    "Fulda": (50.554, 9.678), "Schluchtern": (50.348, 9.525),
+    "Fulda": (50.554, 9.678),
+    "Heiligenhafen": (54.370, 10.980), "Oldenburg in Holstein": (54.290, 10.880),
+    "Nauen": (52.605, 12.880), "Schluchtern": (50.348, 9.525),
     "Hanau": (50.132, 8.917), "Aschaffenburg": (49.977, 9.153),
     "Wurzburg": (49.792, 9.953), "Veitshochheim": (49.833, 9.882),
     "Kitzingen": (49.736, 10.165), "Bad Kissingen": (50.200, 10.078),
@@ -289,6 +300,15 @@ ROADS: list[tuple[str, str, list[str]]] = [
     ("Avno", "Lolland-Falster", ["Vordingborg", "Nykobing"]),
     ("Tegel", "Tempelhof", []),
     ("Tempelhof", "Gatow", []),
+    # FARP fields and Northern Guardian's FOBs
+    ("H FRG 12", "Lubeck", []),
+    ("Braunschweig", "H FRG 09", ["Wolfsburg"]),
+    ("Hildesheim", "H FRG 20", ["Goslar", "Bad Harzburg"]),
+    ("Lubeck", "FOB Fehmarn", ["Oldenburg in Holstein", "Heiligenhafen"]),
+    ("Bienenfarm", "Oranienburg", ["Nauen", "Kremmen"]),
+    ("FOB Schwerin", "Pinnow", []),
+    ("FOB Schwaan", "Laage", []),
+    ("Roadbase Usadel", "Neubrandenburg", []),
     # Pact: Mecklenburg and Pomerania
     ("Wismar", "Pinnow", []),
     ("Pinnow", "Parchim", []),
@@ -818,7 +838,8 @@ def main(argv: Optional[list[str]] = None) -> int:
     assert isinstance(terrain, GermanyColdWar)
 
     # 1) Ownership. Red points carry the invert flag; neutral fields never spawn.
-    blue, red = set(BLUE_FIELDS), set(RED_FIELDS)
+    blue = set(BLUE_FIELDS) | {f for f, s in FARP_FIELDS.items() if s == "blue"}
+    red = set(RED_FIELDS) | {f for f, s in FARP_FIELDS.items() if s == "red"}
     names = {ap.name for ap in terrain.airport_list()}
     assert blue <= names and red <= names, (blue | red) - names
     for ap in terrain.airport_list():
@@ -852,11 +873,23 @@ def main(argv: Optional[list[str]] = None) -> int:
     # from it (East Berlin's plants next to Tempelhof) would hand red's targets to
     # blue, so it goes.
     side_of = border_sides(terrain, args.s3ntry)
-    owned = [
-        (ap.position.x, ap.position.y, "blue" if ap.name in blue else "red")
+    fob_groups = {
+        g["name"]: g
+        for g in drawn_groups(CAMPAIGNS / "Northern Guardian.miz")
+        if g["name"] in NG_FOBS
+    }
+    assert set(fob_groups) == set(NG_FOBS), set(NG_FOBS) - set(fob_groups)
+    blue |= {f for f, s in NG_FOBS.items() if s == "blue"}
+    red |= {f for f, s in NG_FOBS.items() if s == "red"}
+    base_xy = {
+        ap.name: (ap.position.x, ap.position.y)
         for ap in terrain.airport_list()
         if ap.name in blue or ap.name in red
-    ]
+    }
+    base_xy |= {
+        n: (g["units"][0]["x"], g["units"][0]["y"]) for n, g in fob_groups.items()
+    }
+    owned = [(x, y, "blue" if n in blue else "red") for n, (x, y) in base_xy.items()]
     m.triggers._zones = drop_cross_border_scenery(m.triggers._zones, owned, side_of)
 
     country_for = {"blue": cjtf_blue, "red": cjtf_red}
@@ -948,6 +981,36 @@ def main(argv: Optional[list[str]] = None) -> int:
             else:
                 add_site(m, country, name, g["units"])
             carried += 1
+
+    # 2a) Northern Guardian's FOBs (the block declares the owner) and every FARP pad
+    #     drawn in Red Tide (Crossing the Rubicon's are the same pads) and Northern
+    #     Guardian; a pad joins its nearest base.
+    for name, g in fob_groups.items():
+        u = g["units"][0]
+        fob = m.vehicle_group(
+            country_for[NG_FOBS[name]],
+            unique(name),
+            _vehicle_type(u["type"]),
+            Point(u["x"], u["y"], terrain),
+            heading=math.degrees(u["heading"]),
+        )
+        # Late activation is a FOB's invert flag: red ones change hands inverted.
+        fob.late_activation = NG_FOBS[name] == "red"
+    pads = 0
+    for path in FARP_SOURCES:
+        for g in drawn_groups(path):
+            u = g["units"][0]
+            if g["cat"] != "static" or u["type"] not in ("Invisible FARP", "FARP"):
+                continue
+            side = nearest_side(u["x"], u["y"])
+            m.farp(
+                country_for[side],
+                unique(f"CF89 FARP {pads + 1}"),
+                Point(u["x"], u["y"], terrain),
+                heading=math.degrees(u["heading"]),
+                farp_type=u["type"],
+            )
+            pads += 1
 
     # 2b) Statics from the other Germany campaigns (DM ask, 2026-11-29): depots,
     #     motor pools, factories and Baltic Fury's C2 cells. Their FARPs would be
@@ -1098,14 +1161,14 @@ def main(argv: Optional[list[str]] = None) -> int:
 
     # 5) Roads, sea lanes and the rail lines, all in CJTF Blue (the loader reads them there).
     for a, b, towns in ROADS:
-        points = [(airports[a].position.x, airports[a].position.y)]
+        points = [base_xy[a]]
         points += [_xy(terrain, *TOWNS[t]) for t in towns]
-        points.append((airports[b].position.x, airports[b].position.y))
+        points.append(base_xy[b])
         draw_path(m, cjtf_blue, "route", f"CF89 Road {a} - {b}", points)
     for a, b, waypoints in SEA_LANES:
-        points = [(airports[a].position.x, airports[a].position.y)]
+        points = [base_xy[a]]
         points += [_xy(terrain, lat, lon) for lat, lon in waypoints]
-        points.append((airports[b].position.x, airports[b].position.y))
+        points.append(base_xy[b])
         draw_path(m, cjtf_blue, "lane", f"CF89 Lane {a} - {b}", points)
     fulda = dcs.Mission()
     fulda.load_file(str(FULDA_MIZ))

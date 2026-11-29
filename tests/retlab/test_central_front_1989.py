@@ -26,7 +26,7 @@ from game.campaignloader.campaign import Campaign
 from game.dcs.aircrafttype import AircraftType
 from game.factions import FACTIONS
 from game.theater import ConflictTheater
-from game.theater.controlpoint import Airfield
+from game.theater.controlpoint import Airfield, Fob
 from game.theater.start_generator import ModSettings
 
 YAML = Path("resources/campaigns/central_front_1989.yaml")
@@ -93,10 +93,15 @@ def test_the_whole_map_is_at_war(loaded: tuple[Campaign, ConflictTheater]) -> No
     _, theater = loaded
     blue = {cp.name for cp in theater.controlpoints if cp.starting_coalition.is_blue}
     red = {cp.name for cp in theater.controlpoints if cp.starting_coalition.is_red}
-    assert len(blue) == 51 and len(red) == 49
+    # 51 and 49 fields, plus the FARP fields and Northern Guardian's FOBs (DM ask,
+    # 2026-11-29: Retribution has a system for FARPs).
+    assert len(blue) == 55 and len(red) == 53
     assert {"Tegel", "Gatow", "Tempelhof", "Kastrup", "Bornholm"} <= blue
     assert {"Schonefeld", "Kluczewo", "Szczecin-Goleniow", "Wittstock"} <= red
-    assert all(isinstance(cp, Airfield) for cp in theater.controlpoints)
+    assert {"H FRG 09", "H FRG 12", "H FRG 20", "FOB Fehmarn"} <= blue
+    assert {"Bienenfarm", "FOB Schwerin", "FOB Schwaan", "Roadbase Usadel"} <= red
+    fobs = {cp.name for cp in theater.controlpoints if isinstance(cp, Fob)}
+    assert fobs == {"FOB Fehmarn", "FOB Schwerin", "FOB Schwaan", "Roadbase Usadel"}
     # Sweden stays out of it.
     assert not {"Sturup", "Revinge", "Tagra", "Sjobo"} & (blue | red)
 
