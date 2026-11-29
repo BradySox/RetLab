@@ -222,28 +222,7 @@ class FlightGroupSpawner:
         return group
 
     def _arm_alert_template(self, group: FlyingGroup[Any]) -> None:
-        """Give an alert template the fit its flight would carry in the ATO.
-
-        The template never passes through FlightGroupConfigurator, so it kept the
-        payload pydcs picks for the type's default task: practice bombs on an F-15E,
-        empty pylons on a Mirage F1 (test 56). Every scramble clone copies it.
-        """
-        game = self.flight.coalition.game
-        for unit, member in zip(group.units, self.flight.iter_members()):
-            loadout = member.loadout
-            if game.settings.restrict_weapons_by_date:
-                loadout = loadout.degrade_for_date(
-                    self.flight.unit_type, game.date, self.flight.coalition.faction
-                )
-            weapons = {n: w for n, w in loadout.pylons.items() if w is not None}
-            if not weapons:
-                # No preset for this airframe: the pydcs default beats nothing.
-                continue
-            unit.pylons.clear()
-            for pylon_number, weapon in weapons.items():
-                Pylon.for_aircraft(self.flight.unit_type, pylon_number).equip(
-                    unit, weapon, loadout.pylon_settings.get(pylon_number)
-                )
+        arm_template(group, self.flight)
 
     @property
     def start_type(self) -> StartType:
@@ -789,3 +768,28 @@ class FlightGroupSpawner:
             return DcsStartType.Runway
         else:
             return self.dcs_start_type()
+
+
+def arm_template(group: FlyingGroup[Any], flight: Flight) -> None:
+    """Give a late-activation template the fit its flight would carry in the ATO.
+
+    The template never passes through FlightGroupConfigurator, so it kept the
+    payload pydcs picks for the type's default task: practice bombs on an F-15E,
+    empty pylons on a Mirage F1 (test 56). Every clone copies it.
+    """
+    game = flight.coalition.game
+    for unit, member in zip(group.units, flight.iter_members()):
+        loadout = member.loadout
+        if game.settings.restrict_weapons_by_date:
+            loadout = loadout.degrade_for_date(
+                flight.unit_type, game.date, flight.coalition.faction
+            )
+        weapons = {n: w for n, w in loadout.pylons.items() if w is not None}
+        if not weapons:
+            # No preset for this airframe: the pydcs default beats nothing.
+            continue
+        unit.pylons.clear()
+        for pylon_number, weapon in weapons.items():
+            Pylon.for_aircraft(flight.unit_type, pylon_number).equip(
+                unit, weapon, loadout.pylon_settings.get(pylon_number)
+            )

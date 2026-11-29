@@ -31,8 +31,25 @@ war. Nothing comes back into the `.retribution` save.
    The mission carries `RETLAB_SERVER_LAYDOWN`: bases (kind, side, position, zone,
    airbase name, DCS group names with their TGO category), links, fronts and squadrons
    (type, count, base, auto-assignable tasks). Behind *Developer tools* until step 2 lands.
-2. **War script: not started.** Reads `RETLAB_SERVER_LAYDOWN`; builds the chiefs, zones
-   and air wings from it, with payloads from RetLab's loadouts.
+2. **War script: built.** Picks (Brady, 2026-11-29): endless faction armor for ground
+   capture, not the campaign's base armor; CAP, CAS and strike, SEAD and escorts, tanker
+   and AWACS; at most 6 attack flights per side at once.
+   - `forces.py` places what MOOSE cannot make at run time. A LEGION is a WAREHOUSE and
+     needs a static or unit; MOOSE binds it to the nearest airbase within 5 km. The air
+     wing's static uses the QRA anchor search (`qra_anchor_position`); the brigade's uses
+     the same rings and `clear_of_field`, so neither sits in a runway band or on a stand.
+   - Payload templates: one late-activation group per squadron task, armed by
+     `arm_template` (the QRA template arming), air-started over the base so no
+     template takes a parking spot. MOOSE copies only the type, fit and livery.
+   - The war script is a CHIEF per side in TOTALWAR (attack whatever its agents see;
+     the other strategies need border and conflict zone sets). Agents are every ground
+     and airplane group of the side.
+   - A CHIEF's target missions go straight to the legions and skip COMMANDER's escort
+     recruiting, so the script asks for escorts in `OnAfterMissionAssign`.
+   - MOOSE's mission limit "Total" counts every mission, CAP and ground pushes
+     included, so the attack-flight cap is the script's own `_CheckMissionLimit`.
+   - Every strategic zone gets occupied resource CASENHANCED + ONGUARD, empty resource
+     ONGUARD; front bases have priority 10, rear 50.
 3. **Capture and restart: not started.** A captured airfield gets an air wing for its new
    owner. MOOSE keeps nothing across a restart, so owners, surviving groups and aircraft
    counts go to a save file in Saved Games and are rebuilt on start.

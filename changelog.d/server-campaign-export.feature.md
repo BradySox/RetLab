@@ -1,1 +1,1 @@
-* **[Developer Tools]** Export Server Campaign (preview) writes a campaign's bases, owners, ground objects and capture zones into a .miz for a persistent server. The war script that runs the war is not built yet.
+* **[Developer Tools]** Export Server Campaign (preview) writes a campaign's bases, owners, ground objects and capture zones into a .miz for a persistent server, where MOOSE runs the war: each side's squadrons fly CAP, CAS, strikes, SEAD, escorts, tankers and AWACS, and endless armor pushes on the bases. A server restart starts the war over.

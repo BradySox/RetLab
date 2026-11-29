@@ -142,7 +142,7 @@ QRA_ANCHOR_OBJECT_CLEARANCE_M = 150.0
 QRA_ANCHOR_STAND_CLEARANCE_M = 300.0
 
 
-def _clear_of_field(airport: Any, x: float, y: float) -> bool:
+def clear_of_field(airport: Any, x: float, y: float) -> bool:
     # The band runs the whole extended centreline: nothing under an approach.
     for _, perp in _runway_offsets(airport, x, y):
         if abs(perp) < RUNWAY_STRIP_HALF_WIDTH_M:
@@ -185,7 +185,7 @@ def qra_anchor_position(
             bearing = math.radians(step * 30.0)
             x = airport.position.x + radius * math.cos(bearing)
             y = airport.position.y + radius * math.sin(bearing)
-            if not _clear_of_field(airport, x, y):
+            if not clear_of_field(airport, x, y):
                 continue
             if any(
                 math.hypot(x - ox, y - oy) < QRA_ANCHOR_OBJECT_CLEARANCE_M
