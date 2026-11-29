@@ -291,35 +291,9 @@ RAIL_FROM_FULDA = ("Frankfurt-Fulda Rail",)
 
 # --- garrisons: division headquarters, summer 1989 -------------------------------
 
-#: (side, label, town). Armor-group markers; the faction fills them.
-GARRISONS = [
-    # Group of Soviet Forces in Germany
-    ("red", "16 GTD", "Neustrelitz"), ("red", "21 MRD", "Perleberg"),
-    ("red", "94 GMRD", "Schwerin"), ("red", "207 MRD", "Stendal"),
-    ("red", "7 GTD", "Dessau"), ("red", "10 GTD", "Altengrabow"),
-    ("red", "12 GTD", "Neuruppin"), ("red", "47 GTD", "Hillersleben"),
-    ("red", "27 GMRD", "Halle"), ("red", "39 GMRD", "Ohrdruf"),
-    ("red", "57 GMRD", "Naumburg"), ("red", "79 GTD", "Jena"),
-    ("red", "25 TD", "Vogelsang"), ("red", "32 GTD", "Juterbog"),
-    ("red", "35 MRD", "Krampnitz"), ("red", "90 GTD", "Bernau"),
-    ("red", "9 TD", "Riesa"), ("red", "20 GMRD", "Grimma"),
-    ("red", "6 GMRB", "Karlshorst"),
-    # Nationale Volksarmee
-    ("red", "NVA 1 MSD", "Potsdam"), ("red", "NVA 4 MSD", "Erfurt"),
-    ("red", "NVA 8 MSD", "Gadebusch"), ("red", "NVA 9 PD", "Eggesin"),
-    ("red", "NVA 11 MSD", "Weissenfels"),
-    # NATO
-    ("blue", "6 PzGrenDiv", "Neumunster"), ("blue", "3 PzDiv", "Buxtehude"),
-    ("blue", "1 PzDiv", "Hannover"), ("blue", "11 PzGrenDiv", "Oldenburg"),
-    ("blue", "7 PzDiv", "Unna"), ("blue", "2 PzGrenDiv", "Kassel"),
-    ("blue", "5 PzDiv", "Diez"), ("blue", "12 PzDiv", "Veitshochheim"),
-    ("blue", "1 (BR) Armd Div", "Verden"), ("blue", "3 (BR) Armd Div", "Soest"),
-    ("blue", "4 (BR) Armd Div", "Herford"), ("blue", "41 (NL) Armd Bde", "Seedorf"),
-    ("blue", "16 (BE) Armd Div", "Neheim"), ("blue", "17 (BE) Armd Bde", "Siegen"),
-    ("blue", "3 (US) Armd Div", "Frankfurt"), ("blue", "8 (US) Inf Div", "Bad Kreuznach"),
-    ("blue", "11 ACR", "Fulda"), ("blue", "3 (US) Inf Div", "Wurzburg"),
-    ("blue", "Berlin Brigade", "West Berlin"), ("blue", "4 CMBG", "Offenburg"),
-]  # fmt: skip
+#: (side, label, town). The 1989 division headquarters garrisons were dropped (DM call,
+#: 2026-11-29: DCS ran slowly); the front bases keep theirs.
+GARRISONS: list[tuple[str, str, str]] = []
 
 # --- IADS nodes beyond the two campaigns' own -----------------------------------
 

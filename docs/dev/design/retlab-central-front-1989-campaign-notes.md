@@ -11,7 +11,7 @@ Owner: this note. CI lock: `tests/retlab/test_central_front_1989.py`.
 | Files | `resources/campaigns/central_front_1989.yaml` + `.miz` |
 | `.miz` | Built by `tools/build_central_front_1989_miz.py` from `red_tide.miz`. Once the DM saves it in the Mission Editor, his save is the record and the tool is deleted |
 | Factions | `NATO Central Front 1989`, `Warsaw Pact Germany 1989` (both new, stock DCS) |
-| Squadrons | 50 squadrons, about 560 NATO and 610 Pact aircraft; 53 new presets named `* 1989.yaml` (the cut units keep theirs) |
+| Squadrons | 50 squadrons at half strength, about 280 NATO and 305 Pact aircraft; 53 new presets named `* 1989.yaml` (the cut units keep theirs) |
 | Checklist row | see `docs/dev/checklist-rows/` (Central Front 1989) |
 
 ## Why it exists
@@ -40,6 +40,11 @@ map allows, performance ignored, with real SAM sites and real order-of-battle un
   front ends, West Berlin, Denmark, the FARP fields and Northern Guardian's FOBs. 33 bases.
   Hanover went with them, so the lose condition is Frankfurt alone. Denmark and Poland hold
   no base, so `neutral_border_postures` pins them NATO and Pact.
+- **Half strength** (same day). At full strength the turn-1 mission spawned 568 aircraft and
+  2,118 vehicles and DCS ran slowly. Every unit is halved (a regiment 18, a USAF squadron 12),
+  and the armor garrisons at the 1989 division headquarters went; the front bases keep
+  theirs. The SAM sites stay (the DM's pick). A headless turn-1 mission now spawns 291
+  aircraft; the 2,690 vehicles are mostly air defense and its support trucks.
 - **SA-10s**: there was one, the NVA's S-300PMU battalion of 1989 in the 43rd SAM Brigade,
   at or beside the Retschow S-75 site (exact spot never confirmed). The DM asked for more.
   The two S-200 sites nearest NATO, Sanitz and Magdeburg, became SA-10s on their pads.
@@ -91,7 +96,7 @@ the IADS's command nodes. Its NATO command centres and its parked static aircraf
 **Placed by job** (`tools/campaign_placement.py`, ground read in DCS by the DM's check run):
 a SHORAD marker at every base that has none, a garrison and an ammo depot at every front
 base (Ahlhorn's, Gutersloh's, Stendal's and Allstedt's wait for a ground check of their
-spots; the build writes the check mission), an armor garrison at every 1989 division headquarters town, two more IADS command
+spots; the build writes the check mission), two more IADS command
 centres (GSFG at Wunsdorf, 2nd Guards Tank Army at Furstenberg), eight comms towers, two power plants and nine factories.
 
 **Rail.** Fulda's probed Frankfurt–Fulda line, beside the Frankfurt–Fulda road (a rail line

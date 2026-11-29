@@ -223,16 +223,15 @@ def test_every_squadron_flies_a_type_in_its_sides_faction(
             assert kind in fielded, f"{cp.name}: the faction has no {kind}"
 
 
-def test_real_strength(loaded: tuple[Campaign, ConflictTheater]) -> None:
-    """Real-size units, about as many as stock Retribution's largest campaign
-    (Sinai - Operation Desert Sabre, about 1,100): the DM's calls, 2026-11-29."""
+def test_half_strength(loaded: tuple[Campaign, ConflictTheater]) -> None:
+    """Half-size units: DCS ran slowly at real strength (the DM's call, 2026-11-29)."""
     campaign, theater = loaded
     config = campaign.load_air_wing_config(theater)
     total = {True: 0, False: 0}
     for cp, squadrons in config.by_location.items():
         total[cp.starting_coalition.is_blue] += sum(s.max_size for s in squadrons)
-    assert 500 <= total[True] <= 650
-    assert 500 <= total[False] <= 650
+    assert 250 <= total[True] <= 325
+    assert 250 <= total[False] <= 325
 
 
 def test_every_rail_line_runs_beside_a_road(
