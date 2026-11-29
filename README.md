@@ -458,7 +458,7 @@ Most of this is opt-in. Full list with toggles, defaults and known limitations:
 | Red Bear 1985 | Afghanistan | USAF F-4Es against the Soviet 40th Army across the top of the map, in winter |
 | Fulda Gap 1985 | Germany | The 52nd TFW's Phantoms at Spangdahlem against the 8th Guards Army and the 16th Air Army |
 | Northern Shield 1988 | Germany | Red Tide from the north: NATO across the Baltic takes the East German coast by air assault |
-| Central Front 1989 | Germany | The whole map on Day 1 of a Pact attack: every 1989 unit at its real field, nine fronts |
+| Central Front 1989 | Germany | Day 1 of a Pact attack: the 1989 squadrons at their real fields, four fronts |
 | Eastern Reach 2025 | Persian Gulf | Marines at Jask drive up the highway to Kerman; every deep strike needs a tanker |
 
 - **Red Tide** — the Pact overran the Fulda Gap, took Hamburg and seized Copenhagen; the thrust
@@ -539,13 +539,12 @@ Most of this is opt-in. Full list with toggles, defaults and known limitations:
   units only.
 
 - **Central Front 1989** — fictional: the Group of Soviet Forces in Germany and the East
-  German army attack on 1 August 1989. The whole map is at war: 46 NATO bases including West
-  Berlin and Denmark against 37 Pact bases, with FARPs and FOBs from the other Germany
-  campaigns, nine fronts from Lubeck to the Meiningen road. Every front-line flying unit is at
-  its real 1989 field at about its real size, about 1,170 aircraft, and about 200 SAM and radar sites stand where S3ntry's Germany CW
-  Template and Carsten's framework put the real ones, with one SA-5 at Badingen and three
-  SA-10s. Take Erfurt and Magdeburg to win, lose Frankfurt or Hanover and you lose. Stock DCS
-  units only; each turn takes minutes to plan.
+  German army attack on 1 August 1989. 15 NATO and 18 Pact bases, every one with its real
+  1989 squadrons at about their real size, about 1,170 aircraft, across four fronts: the North
+  German Plain, the Helmstedt autobahn, the Fulda Gap and the Meiningen road. About 175 SAM
+  and radar sites stand where S3ntry's Germany CW Template and Carsten's framework put the
+  real ones, with one SA-5 at Badingen and three SA-10s. Take Gotha, Allstedt and Magdeburg
+  to win, lose Frankfurt and you lose. Stock DCS units only.
 
 The Vietnam campaign layer also changes how the enemy fights: Hanoi answers the campaign clock
 by surging the Trail or opening a Tet-style ground push on a scheduled window, and its MiGs fly

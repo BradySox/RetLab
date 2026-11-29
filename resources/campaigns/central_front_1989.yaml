@@ -22,11 +22,10 @@ description:
   East German ones face eight NATO corps from the Baltic to Bavaria. The 16th Air Army
   has fourteen regiments in the air and the East Germans their MiG-21s at Holzdorf.
   The East German air defense rings Berlin and the coast with SA-2, SA-3, SA-5 and its
-  first SA-10s. West Berlin is cut off. NATO
-  has the Eagles at Bitburg, the Weasels and Falcons at Spangdahlem, Ramstein and Hahn,
+  first SA-10s. NATO has the Eagles at Bitburg, the Weasels and Falcons at Spangdahlem, Ramstein and Hahn,
   the Luftwaffe's Tornados and Phantoms, the RAF's Harriers at Gutersloh and the
   Canadians at Baden-Soellingen.</p>
-  <p>Hold Frankfurt and Hanover. Then go east and take Erfurt and Magdeburg.</p>
+  <p>Hold Frankfurt. Then go east and take Gotha, Allstedt and Magdeburg.</p>
 miz: central_front_1989.miz
 performance: 3
 recommended_start_date: 1989-08-01
@@ -42,8 +41,11 @@ settings:
   plugins:
     skynetiads: true
 # Who the neighbours sided with in August 1989. Austria, Switzerland and Sweden stay
-# neutral. France was outside NATO's command but on its side.
+# neutral. France was outside NATO's command but on its side. Denmark and Poland hold
+# no base in this laydown, so they are pinned too.
 neutral_border_postures:
+  Denmark: blue
+  Poland: red
   Belgium: blue
   The Netherlands: blue
   France: blue
@@ -52,13 +54,13 @@ neutral_border_postures:
   Slovakia: red
   Hungary: red
 victory:
-  description: "Hold Frankfurt and Hanover. Take Erfurt and Magdeburg."
+  description: "Hold Frankfurt. Take Gotha, Allstedt and Magdeburg."
   win_when:
-    - label: "Erfurt and Magdeburg are taken"
-      capture_cps: [Bindersleben, Cochstedt, Mahlwinkel]
+    - label: "Thuringia and Magdeburg are taken"
+      capture_cps: [Haina, Allstedt, Mahlwinkel]
   lose_when:
-    - label: "Frankfurt or Hanover falls"
-      lose_cps: [Frankfurt, Hannover]
+    - label: "Frankfurt falls"
+      lose_cps: [Frankfurt]
 # Real strength (DM call, 2026-11-29): a Soviet regiment 36, a USAF squadron 24, a
 # Luftwaffe wing 36. Helicopter units are cut to company size. The rear units went with
 # their bases to match stock Retribution's largest campaign, about 1,100 aircraft.

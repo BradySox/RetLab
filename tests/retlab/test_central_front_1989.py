@@ -26,7 +26,7 @@ from game.campaignloader.campaign import Campaign
 from game.dcs.aircrafttype import AircraftType
 from game.factions import FACTIONS
 from game.theater import ConflictTheater
-from game.theater.controlpoint import Airfield, Fob
+from game.theater.controlpoint import Airfield
 from game.theater.start_generator import ModSettings
 
 YAML = Path("resources/campaigns/central_front_1989.yaml")
@@ -34,19 +34,15 @@ MIZ = Path("resources/campaigns/central_front_1989.miz")
 
 NATO = "NATO Central Front 1989"
 PACT = "Warsaw Pact Germany 1989"
-#: One road across the border per corps sector, and Berlin (the DM's call, 2026-11-29).
+#: Between the bases that have squadrons (the DM's call, 2026-11-29): the North
+#: German Plain, the Helmstedt autobahn, the Fulda Gap and the Meiningen road.
 FRONTS = {
     frozenset(pair)
     for pair in (
-        ("Lubeck", "Wismar"),
-        ("Luneburg", "Pinnow"),
-        ("Uelzen", "Gardelegen"),
-        ("Braunschweig", "Mahlwinkel"),
-        ("Hildesheim", "Cochstedt"),
-        ("Fritzlar", "Obermehler Schlotheim"),
+        ("Ahlhorn", "Stendal"),
+        ("Gutersloh", "Mahlwinkel"),
         ("Fulda", "Haina"),
-        ("Schweinfurt", "Bindersleben"),
-        ("Tempelhof", "Schonefeld"),
+        ("Schweinfurt", "Allstedt"),
     )
 }
 
@@ -90,19 +86,14 @@ def test_both_factions_are_stock(tmp_path: Path) -> None:
 
 
 def test_the_whole_map_is_at_war(loaded: tuple[Campaign, ConflictTheater]) -> None:
-    _, theater = loaded
-    blue = {cp.name for cp in theater.controlpoints if cp.starting_coalition.is_blue}
-    red = {cp.name for cp in theater.controlpoints if cp.starting_coalition.is_red}
-    # The FARP fields and Northern Guardian's FOBs are bases (DM ask, 2026-11-29);
-    # the rear bases were cut to stock Retribution's largest campaign the same day.
-    assert len(blue) == 46 and len(red) == 37
-    assert {"Tegel", "Gatow", "Tempelhof", "Kastrup", "Bornholm"} <= blue
-    assert {"Schonefeld", "Oranienburg", "Wittstock"} <= red
-    assert not {"Kluczewo", "Szczecin-Goleniow", "Wiesbaden", "Laage"} & (blue | red)
-    assert {"H FRG 09", "H FRG 12", "H FRG 20", "FOB Fehmarn"} <= blue
-    assert {"Bienenfarm", "FOB Schwerin", "FOB Schwaan", "Roadbase Usadel"} <= red
-    fobs = {cp.name for cp in theater.controlpoints if isinstance(cp, Fob)}
-    assert fobs == {"FOB Fehmarn", "FOB Schwerin", "FOB Schwaan", "Roadbase Usadel"}
+    blue = {cp.name for cp in loaded[1].controlpoints if cp.starting_coalition.is_blue}
+    red = {cp.name for cp in loaded[1].controlpoints if cp.starting_coalition.is_red}
+    # Every base has squadrons (DM call, 2026-11-29): the empty ones went.
+    campaign, _ = loaded
+    with_squadrons = set(campaign.data["squadrons"])
+    assert blue | red == with_squadrons
+    assert len(blue) == 15 and len(red) == 18
+    assert not {"Tegel", "Kastrup", "Hannover", "Kluczewo"} & (blue | red)
     # Sweden stays out of it.
     assert not {"Sturup", "Revinge", "Tagra", "Sjobo"} & (blue | red)
 
@@ -133,7 +124,7 @@ def test_every_road_leaves_its_bases_off_road() -> None:
         for group in country.vehicle_group
         if group.units[0].type == "M-113"
     ]
-    assert len(roads) >= 90
+    assert len(roads) >= 40
     for group in roads:
         assert group.points[0].action.value == "Off Road", group.name
         assert group.points[-1].action.value == "Off Road", group.name
@@ -185,7 +176,7 @@ def test_every_sam_site_stays_on_its_own_side(
                 assert cp.starting_coalition.is_blue, (name, cp.name)
             elif name.startswith(pact):
                 assert cp.starting_coalition.is_red, (name, cp.name)
-    assert count >= 180
+    assert count >= 170
 
 
 def test_no_base_oversubscribes_a_stand_class(

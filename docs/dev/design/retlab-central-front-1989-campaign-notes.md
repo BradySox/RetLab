@@ -1,7 +1,8 @@
 # Germany — Central Front 1989
 
-**Status: BUILT 2026-11-29; headless-verified (a fresh turn 0 stocks 562 NATO and 572 Pact
-aircraft and plans 56 blue and 45 red packages). Not flown. New game required.**
+**Status: BUILT 2026-11-29; headless-verified (a fresh turn 0 builds in about 40 s, stocks 562
+NATO and 608 Pact aircraft and plans 34 blue and 16 red packages). Not flown. New game
+required.**
 
 Owner: this note. CI lock: `tests/retlab/test_central_front_1989.py`.
 
@@ -10,7 +11,7 @@ Owner: this note. CI lock: `tests/retlab/test_central_front_1989.py`.
 | Files | `resources/campaigns/central_front_1989.yaml` + `.miz` |
 | `.miz` | Built by `tools/build_central_front_1989_miz.py` from `red_tide.miz`. Once the DM saves it in the Mission Editor, his save is the record and the tool is deleted |
 | Factions | `NATO Central Front 1989`, `Warsaw Pact Germany 1989` (both new, stock DCS) |
-| Squadrons | 60 squadrons, about 560 NATO and 610 Pact aircraft; 54 new presets named `* 1989.yaml` (the cut units keep theirs) |
+| Squadrons | 50 squadrons, about 560 NATO and 610 Pact aircraft; 53 new presets named `* 1989.yaml` (the cut units keep theirs) |
 | Checklist row | see `docs/dev/checklist-rows/` (Central Front 1989) |
 
 ## Why it exists
@@ -23,51 +24,43 @@ map allows, performance ignored, with real SAM sites and real order-of-battle un
 - **Summer 1989** (start 1 August), over the 1985 recommended for his squadron's F-4Es.
   USAFE flies F-16Cs; DCS's is a Block 50, a 1991 jet, so it stands in.
 - **The whole map**: both Germanies, West Berlin, Denmark and western Poland. Sweden,
-  Austria and Switzerland stay neutral; France sides with NATO.
+  Austria and Switzerland stay neutral; France sides with NATO. Trimmed later the same day
+  to the bases that fly (below).
 - **Day 1 of the Pact attack**: both sides start in their peacetime garrisons.
 - **Real strength**: a Soviet or East German regiment 36 aircraft, a USAF squadron 24, a
   Luftwaffe wing 36. Helicopter units are cut to company size (8 to 24), or the count
   would have passed 2,000.
 - **Cut to stock Retribution's largest campaign** (same day). Sinai - Operation Desert Sabre
-  starts about 1,100 aircraft (Caucasus - Full about 1,090). The rear units went, with their
-  bases: NATO's army aviation at Wiesbaden, Mainz Finthen, Gelnhausen, Giebelstadt,
-  Stuttgart, Celle and Fassberg, Lahr, and Denmark's Vaerlose; the Pact's Baltic coast
-  (Damgarten, Laage, Peenemunde, Neubrandenburg), east Brandenburg (Finow, Werneuchen,
-  Marxwalde), Parchim, Sperenberg, Briest and all six Polish fields. Holzdorf's JG-1
-  MiG-21s stay, the one East German squadron left (DM call, same day). Hildesheim, Fritzlar and Tempelhof hold fronts and
-  Oranienburg holds Berlin's northern SAM sites, so they stay as bases with no squadrons.
-  The roads that ran through cut bases are rerouted (`REROUTES` in the build tool).
+  starts about 1,100 aircraft (Caucasus - Full about 1,090). The rear units went: NATO's
+  army aviation at Wiesbaden, Mainz Finthen, Gelnhausen, Giebelstadt, Stuttgart, Celle and
+  Fassberg, Lahr and Denmark's Vaerlose; the Pact's Baltic coast, east Brandenburg,
+  Parchim, Sperenberg, Briest and the Polish fields. Holzdorf's JG-1 MiG-21s stay, the one
+  East German squadron (DM call, same day).
+- **Only bases with squadrons** (same day). Every empty base went: the civil fields, the old
+  front ends, West Berlin, Denmark, the FARP fields and Northern Guardian's FOBs. 33 bases.
+  Hanover went with them, so the lose condition is Frankfurt alone. Denmark and Poland hold
+  no base, so `neutral_border_postures` pins them NATO and Pact.
 - **SA-10s**: there was one, the NVA's S-300PMU battalion of 1989 in the 43rd SAM Brigade,
   at or beside the Retschow S-75 site (exact spot never confirmed). The DM asked for more.
   The two S-200 sites nearest NATO, Sanitz and Magdeburg, became SA-10s on their pads.
 - **One SA-5**, at Badingen, the site farthest from NATO ("can't have S-200 cover the
   entire map"). Eckolstadt keeps Fulda's SA-2 conversion.
-- **West Berlin** is a cut-off NATO pocket: Tegel, Gatow and Tempelhof, one road to
-  Schonefeld and no supply line to the west.
-
 ## The laydown
 
-**Ownership.** 42 NATO fields (West Germany's military and main civil fields, West Berlin,
-Denmark) and 33 Pact fields (East German military fields), after the cut above. Other helipads, race tracks and small civil strips stay neutral with
-dynamic spawn off. Every red field and FOB carries the invert flag.
+**Ownership.** 15 NATO fields and 18 Pact fields, every one with squadrons. Every other
+field stays neutral with dynamic spawn off. Every red field carries the invert flag. The
+FARP and FOB machinery (`FARP_FIELDS`, `NG_FOBS`) is in the build tool with nothing in it:
+Red Tide's pads at H FRG 20, 09 and 12 and Bienenfarm, and Northern Guardian's FOBs at
+Fehmarn, Schwerin, Schwaan and Usadel, were bases for an hour and went as empty bases.
 
-**FARPs and FOBs** (DM ask, 2026-11-29). Red Tide's FARP pads (Crossing the Rubicon draws the
-same ones) make bases of the helipad fields they stand on: H FRG 20 in the Harz, H FRG 09 by
-Wolfsburg and H FRG 12 by Ratzeburg for NATO, Bienenfarm by Nauen for the Pact. Northern
-Guardian's FOBs come with their pads, by their 1989 side: Fehmarn for NATO; Schwerin, Schwaan
-and the Usadel road base for the Pact. Each is joined by road to its nearest base of the same
-side, so none is a front. 83 bases in all. H FRG 20 costs the Brocken comms tower: it is
-nearer than any Pact base, so the tower would have changed sides.
+**Fronts.** Four, along real roads between bases that fly: the North German Plain
+(Ahlhorn–Stendal through Verden, Soltau, Uelzen and Salzwedel), the Helmstedt autobahn
+(Gutersloh–Mahlwinkel through Hanover, Braunschweig and Magdeburg), the Fulda Gap
+(Fulda–Haina through Eisenach) and the Meiningen road (Schweinfurt–Allstedt through
+Meiningen, Suhl, Erfurt and Weimar). Every road traces real towns in driving order; the
+tables are in the build tool.
 
-**Fronts.** One road across the border per corps sector, north to south: Lubeck–Wismar
-(LANDJUT), Luneburg–Pinnow, Uelzen–Gardelegen (I NL Corps), Braunschweig–Mahlwinkel over the
-Helmstedt autobahn (I GE Corps), Hildesheim–Cochstedt through Goslar and Halberstadt (I BR
-Corps), Fritzlar–Obermehler through Eschwege (I BE / III GE Corps), Fulda–Haina up the Fulda
-Gap (V Corps), Schweinfurt–Bindersleben over the Meiningen road (VII Corps), and
-Tempelhof–Schonefeld in Berlin. Every road traces real towns in driving order; the tables are
-in the build tool.
-
-**Air defense, 200 sites.** In this order, each skipped within 1,500 m of an earlier site of
+**Air defense, about 175 sites.** In this order, each skipped within 1,500 m of an earlier site of
 the same type:
 
 1. Fulda Gap 1985's and Northern Shield 1988's `FIXED` sites, as the DM edited them.
@@ -76,12 +69,11 @@ the same type:
 3. Carsten's Cold War Germany Framework.
 
 A site or marker on the far side of the border from its nearest base is left out, because it
-would bind to that base and change sides. The build prints the list: on 2026-11-29 the SA-3
-at Meiningen, the S-60 at Potsdam, the Brocken comms tower, one AAA site and five EWRs. Placed markers go the same way: Tegel's SHORAD and Tempelhof's depot (outside
-the Wall), the garrisons at Potsdam, Krampnitz and Karlshorst and the Potsdam comms tower
-(they bind to West Berlin fields), and the NVA 8th division at Gadebusch (it binds to Lubeck).
-Red Tide scenery sets on the wrong side go the same way; Hotensleben's border
-checkpoint is within the line's error and stays with Braunschweig.
+would bind to that base and change sides; so is a NATO system (Hawk, Patriot, Roland, Rapier)
+whose nearest base is a Pact one, or the reverse. The build prints the list. With only 33
+bases this takes the Danish Hawks, most of Schleswig-Holstein's and Hamburg's sites and
+radars (their nearest base is Pact), the Kassel Hawk and the Brocken comms tower. Red Tide
+scenery sets on the wrong side go the same way.
 
 **Carried from Fulda and Northern Shield.** Their markers (base SHORAD and guns, garrisons,
 depots, the Weimar Scud), their IADS statics (the 8th Guards Army HQ at Weimar, the 3rd Air
@@ -91,18 +83,20 @@ and power plants) and their strike statics. Northern Shield's Swedish objects ar
 **Statics from the other Germany campaigns** (DM ask, 2026-11-29): Red Tide's, Baltic Fury's,
 Crossing the Rubicon's and Northern Guardian's depots, motor pools, factories and Baltic
 Fury's Rostock, Szczecin and Peenemunde C2 cells, each skipped within 500 m of one already
-there. Their FARP pads are above. Baltic Fury's Copenhagen
-C2 cell: it would bind to Kastrup and give NATO an IADS node. S3ntry's template adds 21 Pact
+there. Baltic Fury's Copenhagen C2 cell stays out: NATO has no IADS nodes. S3ntry's template adds 21 Pact
 command centres at the real air-defense brigade, division and army headquarters (the 43rd
 FRBr at Sanitz, the 3rd LVD at Trollenhagen, the Soviet SA-4 brigades, Strausberg); they are
 the IADS's command nodes. Its NATO command centres and its parked static aircraft stay out.
 
 **Placed by job** (`tools/campaign_placement.py`, ground read in DCS by the DM's check run):
 a SHORAD marker at every base that has none, a garrison and an ammo depot at every front
-base, an armor garrison at every 1989 division headquarters town, two more IADS command
+base (Ahlhorn's, Gutersloh's, Stendal's and Allstedt's wait for a ground check of their
+spots; the build writes the check mission), an armor garrison at every 1989 division headquarters town, two more IADS command
 centres (GSFG at Wunsdorf, 2nd Guards Tank Army at Furstenberg), eight comms towers, two power plants and nine factories.
 
-**Rail.** Fulda's two probed lines out of Frankfurt. New lines need a probe first (Fulda's
+**Rail.** Fulda's probed Frankfurt–Fulda line, beside the Frankfurt–Fulda road (a rail line
+between bases with no road made the map's supply-route layer raise, 2026-11-29). Its
+Frankfurt–Fritzlar line went with Fritzlar. New lines need a probe first (Fulda's
 note: two lines ran away from their next station).
 
 ## Sources

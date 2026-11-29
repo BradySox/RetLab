@@ -43,7 +43,13 @@ REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(REPO / "tools"))
 
-from campaign_placement import Job, NeedsCheck, Placer  # noqa: E402
+from campaign_placement import (  # noqa: E402
+    Job,
+    NeedsCheck,
+    Placer,
+    default_check_dir,
+    write_check_mission,
+)
 from campaign_routes import draw as draw_path  # noqa: E402
 
 CAMPAIGNS = REPO / "resources" / "campaigns"
@@ -51,6 +57,8 @@ BASE_MIZ = CAMPAIGNS / "red_tide.miz"
 FULDA_MIZ = CAMPAIGNS / "fulda_gap_1985.miz"
 SHIELD_MIZ = CAMPAIGNS / "northern_shield_1988.miz"
 DST = CAMPAIGNS / "central_front_1989.miz"
+NATO_KINDS = {"Hawk", "Patriot", "Roland", "Rapier"}
+PACT_KINDS = {"SA-2", "SA-3", "SA-5", "SA-6", "SA-8", "SA-10"}
 IADS_STATICS = {".Command Center", "Comms tower M", "GeneratorF"}
 OTHER_GERMANY_MIZ = [
     CAMPAIGNS / "red_tide.miz",
@@ -71,71 +79,24 @@ SAME_SITE_M = 1500.0
 
 # --- ownership ------------------------------------------------------------------
 
+#: Only bases with squadrons (DM calls, 2026-11-29): the rear units were cut to stock
+#: Retribution's largest campaign (about 1,100 aircraft), then every base left empty
+#: went, the West Berlin pocket, Denmark and the FARPs among them.
 BLUE_FIELDS = [
-    # USAFE, Luftwaffe, US Army and civil, Rhineland-Palatinate and Saarland
-    "Spangdahlem", "Bitburg", "Ramstein", "Hahn", "Zweibrucken", "Sembach",
-    "Pferdsfeld", "Buchel", "Mendig",
-    # Hesse, Baden-Wurttemberg, Franconia
-    "Wiesbaden", "Frankfurt", "Mainz Finthen", "Heidelberg", "Stuttgart",
-    "Baden-Soellingen", "Lahr", "Giebelstadt", "Schweinfurt", "Fulda", "Fritzlar",
-    "Langenselbold", "Gelnhausen",
-    # North Rhine-Westphalia
-    "Cologne", "Dusseldorf", "Norvenich", "Gutersloh",
-    # Lower Saxony, Bremen, Hamburg, Schleswig-Holstein
-    "Buckeburg", "Wunstorf", "Hannover", "Celle", "Fassberg", "Hildesheim",
-    "Braunschweig", "Uelzen", "Luneburg", "Ahlhorn", "Oldenburg", "Bremen",
-    "Nordholz", "Hamburg", "Uetersen", "Kiel", "Lubeck",
-    # West Berlin
-    "Tegel", "Gatow", "Tempelhof",
-    # Denmark
-    "Kastrup", "Vaerlose", "Avno", "Lolland-Falster", "Bornholm",
+    "Spangdahlem", "Bitburg", "Ramstein", "Hahn", "Sembach", "Pferdsfeld", "Buchel",
+    "Norvenich", "Cologne", "Frankfurt", "Fulda", "Schweinfurt", "Baden-Soellingen",
+    "Gutersloh", "Ahlhorn",
 ]  # fmt: skip
-
 RED_FIELDS = [
-    # Mecklenburg and Pomerania
-    "Damgarten", "Barth", "Laage", "Peenemunde", "Garz", "Tutow", "Neubrandenburg",
-    "Wismar", "Pinnow", "Parchim", "Larz", "Templin", "Dedelow", "Kammermark",
-    "Wittstock",
-    # Brandenburg and Berlin
-    "Neuruppin", "Oranienburg", "Finow", "Werneuchen", "Marxwalde", "Schonefeld",
-    "Sperenberg", "Altes Lager", "Brand", "Briest", "Holzdorf", "Falkenberg",
-    "Finsterwalde",
-    # Saxony-Anhalt
-    "Stendal", "Gardelegen", "Mahlwinkel", "Zerbst", "Cochstedt", "Hasselfelde",
-    "Dessau", "Kothen", "Merseburg", "Allstedt",
-    # Saxony and Thuringia
-    "Brandis", "Leipzig Mockau", "Obermehler Schlotheim", "Haina", "Bindersleben",
-    # Western Poland
-    "Szczecin-Goleniow", "Kluczewo", "Chojna", "Makowice", "Sniatowo",
-    "Kolobrzeg-Bagicz",
+    "Wittstock", "Larz", "Templin", "Neuruppin", "Tutow", "Stendal", "Mahlwinkel",
+    "Zerbst", "Kothen", "Merseburg", "Allstedt", "Haina", "Brandis", "Falkenberg",
+    "Holzdorf", "Altes Lager", "Brand", "Finsterwalde",
 ]  # fmt: skip
-
-#: Cut to stock Retribution's largest campaign, about 1,100 aircraft (DM call,
-#: 2026-11-29): the rear units go with their bases. Hildesheim, Fritzlar and Tempelhof
-#: hold fronts, and Oranienburg holds Berlin's northern SAM sites (without it they bind to
-#: Tegel), so those stay as bases and only their squadrons go.
-CUT = {
-    # NATO army aviation, Lahr, Denmark
-    "Wiesbaden", "Mainz Finthen", "Stuttgart", "Lahr", "Giebelstadt", "Gelnhausen",
-    "Celle", "Fassberg", "Vaerlose",
-    # Pact: the Baltic coast, east Brandenburg, rear helicopter regiments, Poland.
-    # Holzdorf stays: the one East German squadron left (DM call, same day).
-    "Damgarten", "Laage", "Peenemunde", "Neubrandenburg", "Parchim",
-    "Finow", "Werneuchen", "Marxwalde", "Sperenberg", "Briest",
-    "Szczecin-Goleniow", "Kluczewo", "Chojna", "Makowice", "Sniatowo",
-    "Kolobrzeg-Bagicz",
-}  # fmt: skip
-BLUE_FIELDS = [f for f in BLUE_FIELDS if f not in CUT]
-RED_FIELDS = [f for f in RED_FIELDS if f not in CUT]
-
-#: Helipad fields whose FARP pads Red Tide and Crossing the Rubicon drew (DM ask,
-#: 2026-11-29: Retribution has a system for FARPs).
-FARP_FIELDS = {"H FRG 20": "blue", "H FRG 09": "blue", "H FRG 12": "blue",
-               "Bienenfarm": "red"}  # fmt: skip
-#: Northern Guardian's FOBs and road base, with their FARP pads, by 1989 side.
-NG_FOBS = {"FOB Schwerin": "red", "FOB Schwaan": "red", "Roadbase Usadel": "red",
-           "FOB Fehmarn": "blue"}  # fmt: skip
-FARP_SOURCES = [CAMPAIGNS / "red_tide.miz", CAMPAIGNS / "Northern Guardian.miz"]
+#: FARP fields and FOBs: none left (each was empty). The machinery stays for a base
+#: that gets helicopters again.
+FARP_FIELDS: dict[str, str] = {}
+NG_FOBS: dict[str, str] = {}
+FARP_SOURCES: list[Path] = []
 
 # --- places ---------------------------------------------------------------------
 
@@ -167,7 +128,8 @@ TOWNS: dict[str, tuple[float, float]] = {
     "Eschwege": (51.188, 10.053), "Bad Hersfeld": (50.869, 9.708),
     "Hunfeld": (50.672, 9.767),
     "Fulda": (50.554, 9.678), "Gelnhausen": (50.202, 9.188),
-    "Heiligenhafen": (54.370, 10.980), "Oldenburg in Holstein": (54.290, 10.880),
+    "Heiligenhafen": (54.370, 10.980), "Osnabruck": (52.279, 8.047),
+    "Cloppenburg": (52.847, 8.045), "Oldenburg in Holstein": (54.290, 10.880),
     "Nauen": (52.605, 12.880), "Schluchtern": (50.348, 9.525),
     "Hanau": (50.132, 8.917), "Aschaffenburg": (49.977, 9.153),
     "Wurzburg": (49.792, 9.953), "Veitshochheim": (49.833, 9.882),
@@ -263,188 +225,69 @@ TOWNS: dict[str, tuple[float, float]] = {
 
 #: (from, to, towns in driving order). Every pair is one M-113 route.
 ROADS: list[tuple[str, str, list[str]]] = [
-    # NATO: the Eifel and the Palatinate
-    ("Bitburg", "Spangdahlem", []),
+    # NATO
+    ("Spangdahlem", "Bitburg", []),
     ("Spangdahlem", "Hahn", ["Wittlich", "Kirchberg"]),
     ("Spangdahlem", "Ramstein", ["Trier", "Homburg", "Landstuhl"]),
-    ("Ramstein", "Zweibrucken", ["Landstuhl", "Homburg"]),
     ("Ramstein", "Sembach", ["Kaiserslautern"]),
     ("Hahn", "Buchel", ["Kirchberg", "Cochem"]),
-    ("Buchel", "Mendig", ["Mayen"]),
-    ("Mendig", "Cologne", ["Koblenz", "Bonn"]),
-    ("Cologne", "Norvenich", ["Duren"]),
-    ("Cologne", "Dusseldorf", []),
     ("Hahn", "Pferdsfeld", ["Simmern"]),
-    ("Pferdsfeld", "Mainz Finthen", ["Bad Kreuznach"]),
-    ("Sembach", "Mainz Finthen", ["Alzey"]),
-    ("Mainz Finthen", "Wiesbaden", ["Mainz"]),
-    ("Wiesbaden", "Frankfurt", []),
-    ("Sembach", "Heidelberg", ["Worms", "Mannheim"]),
-    ("Heidelberg", "Frankfurt", ["Darmstadt"]),
-    ("Heidelberg", "Stuttgart", ["Bruchsal", "Pforzheim"]),
-    ("Stuttgart", "Baden-Soellingen", ["Pforzheim", "Karlsruhe", "Rastatt"]),
-    ("Baden-Soellingen", "Lahr", ["Offenburg"]),
-    ("Frankfurt", "Langenselbold", ["Hanau"]),
-    ("Langenselbold", "Gelnhausen", []),
-    ("Gelnhausen", "Fulda", ["Schluchtern"]),
-    ("Frankfurt", "Giebelstadt", ["Aschaffenburg", "Wurzburg"]),
-    ("Giebelstadt", "Schweinfurt", ["Kitzingen"]),
-    ("Frankfurt", "Fritzlar", ["Giessen", "Marburg"]),
-    ("Fulda", "Fritzlar", ["Bad Hersfeld", "Homberg"]),
-    # NATO: the north
-    ("Dusseldorf", "Gutersloh", ["Essen", "Dortmund", "Hamm"]),
-    ("Fritzlar", "Gutersloh", ["Kassel", "Paderborn"]),
-    ("Fritzlar", "Hildesheim", ["Kassel", "Gottingen"]),
-    ("Gutersloh", "Buckeburg", ["Bielefeld", "Herford", "Minden"]),
-    ("Buckeburg", "Wunstorf", []),
-    ("Wunstorf", "Hannover", []),
-    ("Hannover", "Hildesheim", []),
-    ("Hildesheim", "Braunschweig", ["Salzgitter"]),
-    ("Hannover", "Celle", []),
-    ("Celle", "Fassberg", []),
-    ("Fassberg", "Uelzen", []),
-    ("Uelzen", "Luneburg", []),
-    ("Luneburg", "Hamburg", []),
-    ("Hamburg", "Uetersen", ["Pinneberg"]),
-    ("Hamburg", "Lubeck", ["Bad Oldesloe"]),
-    ("Lubeck", "Kiel", ["Bad Segeberg", "Neumunster"]),
-    ("Hannover", "Bremen", ["Walsrode", "Verden"]),
-    ("Bremen", "Hamburg", ["Bremervorde", "Buxtehude"]),
-    ("Bremen", "Nordholz", ["Bremerhaven"]),
-    ("Bremen", "Oldenburg", ["Delmenhorst"]),
-    ("Oldenburg", "Ahlhorn", []),
-    # Denmark and West Berlin
-    ("Kastrup", "Vaerlose", ["Copenhagen"]),
-    ("Kastrup", "Avno", ["Koge", "Naestved"]),
-    ("Avno", "Lolland-Falster", ["Vordingborg", "Nykobing"]),
-    ("Tegel", "Tempelhof", []),
-    ("Tempelhof", "Gatow", []),
-    # FARP fields and Northern Guardian's FOBs
-    ("H FRG 12", "Lubeck", []),
-    ("Braunschweig", "H FRG 09", ["Wolfsburg"]),
-    ("Hildesheim", "H FRG 20", ["Goslar", "Bad Harzburg"]),
-    ("Lubeck", "FOB Fehmarn", ["Oldenburg in Holstein", "Heiligenhafen"]),
-    ("Bienenfarm", "Oranienburg", ["Nauen", "Kremmen"]),
-    ("FOB Schwerin", "Pinnow", []),
-    ("FOB Schwaan", "Laage", []),
-    ("Roadbase Usadel", "Neubrandenburg", []),
-    # Pact: Mecklenburg and Pomerania
-    ("Wismar", "Pinnow", []),
-    ("Pinnow", "Parchim", []),
-    ("Wismar", "Laage", ["Bad Doberan", "Rostock"]),
-    ("Laage", "Damgarten", ["Rostock", "Ribnitz"]),
-    ("Damgarten", "Barth", []),
-    ("Damgarten", "Tutow", ["Stralsund", "Greifswald"]),
-    ("Laage", "Tutow", ["Teterow", "Demmin"]),
-    ("Tutow", "Peenemunde", ["Anklam", "Wolgast"]),
-    ("Peenemunde", "Garz", []),
-    ("Tutow", "Neubrandenburg", ["Altentreptow"]),
-    ("Neubrandenburg", "Dedelow", ["Prenzlau"]),
-    ("Neubrandenburg", "Larz", ["Neustrelitz", "Mirow"]),
-    ("Larz", "Wittstock", []),
-    ("Parchim", "Larz", ["Waren"]),
-    ("Parchim", "Kammermark", ["Pritzwalk"]),
-    ("Kammermark", "Wittstock", []),
-    ("Wittstock", "Neuruppin", []),
-    ("Neubrandenburg", "Templin", ["Neustrelitz", "Furstenberg"]),
-    ("Templin", "Dedelow", ["Prenzlau"]),
-    ("Templin", "Finow", ["Eberswalde"]),
-    # Pact: Brandenburg
-    ("Neuruppin", "Oranienburg", ["Kremmen"]),
-    ("Oranienburg", "Finow", ["Bernau", "Eberswalde"]),
-    ("Finow", "Werneuchen", []),
-    ("Werneuchen", "Marxwalde", ["Strausberg"]),
-    ("Werneuchen", "Schonefeld", ["Bernau", "Karlshorst"]),
-    ("Schonefeld", "Sperenberg", ["Zossen"]),
-    ("Sperenberg", "Altes Lager", ["Luckenwalde", "Juterbog"]),
-    ("Sperenberg", "Brand", ["Wunsdorf", "Lubben"]),
-    ("Brand", "Finsterwalde", ["Luckau"]),
-    ("Finsterwalde", "Falkenberg", []),
-    ("Falkenberg", "Holzdorf", ["Herzberg"]),
-    ("Holzdorf", "Altes Lager", ["Juterbog"]),
-    ("Schonefeld", "Briest", ["Potsdam", "Brandenburg"]),
-    ("Briest", "Zerbst", ["Belzig"]),
-    ("Briest", "Mahlwinkel", ["Genthin", "Burg"]),
-    # Pact: Saxony-Anhalt, Saxony, Thuringia
-    ("Kammermark", "Stendal", ["Perleberg"]),
-    ("Stendal", "Gardelegen", []),
-    ("Stendal", "Mahlwinkel", ["Tangerhutte"]),
-    ("Mahlwinkel", "Cochstedt", ["Wolmirstedt", "Magdeburg"]),
-    ("Cochstedt", "Hasselfelde", ["Quedlinburg"]),
-    ("Cochstedt", "Kothen", ["Stassfurt", "Bernburg"]),
-    ("Zerbst", "Dessau", []),
-    ("Dessau", "Kothen", []),
-    ("Kothen", "Merseburg", ["Halle"]),
-    ("Merseburg", "Leipzig Mockau", ["Leipzig"]),
-    ("Leipzig Mockau", "Brandis", []),
-    ("Brandis", "Falkenberg", ["Wurzen", "Torgau"]),
-    ("Dessau", "Holzdorf", ["Wittenberg"]),
-    ("Merseburg", "Allstedt", ["Sangerhausen"]),
-    ("Allstedt", "Bindersleben", ["Weimar"]),
-    ("Obermehler Schlotheim", "Bindersleben", []),
-    ("Haina", "Bindersleben", ["Gotha"]),
-    # Pact: western Poland
-    ("Garz", "Szczecin-Goleniow", ["Wolin"]),
-    ("Dedelow", "Szczecin-Goleniow", ["Penkun", "Szczecin"]),
-    ("Marxwalde", "Chojna", ["Bad Freienwalde", "Cedynia"]),
-    ("Chojna", "Kluczewo", ["Pyrzyce", "Stargard"]),
-    ("Szczecin-Goleniow", "Kluczewo", ["Stargard"]),
-    ("Szczecin-Goleniow", "Sniatowo", ["Kamien Pomorski"]),
-    ("Kluczewo", "Makowice", ["Ploty"]),
-    ("Makowice", "Kolobrzeg-Bagicz", ["Gryfice"]),
-    # The eight fronts: each corps sector's main road across the border
-    ("Lubeck", "Wismar", ["Schonberg", "Grevesmuhlen"]),  # LANDJUT
-    ("Luneburg", "Pinnow", ["Lauenburg", "Boizenburg", "Hagenow", "Schwerin"]),
-    ("Uelzen", "Gardelegen", ["Wittingen", "Salzwedel"]),  # I (NL) Corps
-    ("Braunschweig", "Mahlwinkel", ["Helmstedt", "Magdeburg"]),  # I (GE) Corps
-    ("Hildesheim", "Cochstedt", ["Goslar", "Halberstadt"]),  # I (BR) Corps
-    ("Fritzlar", "Obermehler Schlotheim", ["Kassel", "Eschwege", "Muhlhausen"]),
-    ("Fulda", "Haina", ["Hunfeld", "Vacha", "Bad Salzungen", "Eisenach"]),  # V Corps
-    (
-        "Schweinfurt",
-        "Bindersleben",
-        ["Bad Neustadt", "Mellrichstadt", "Meiningen", "Suhl", "Arnstadt"],
-    ),  # VII Corps
-    ("Tempelhof", "Schonefeld", []),  # Berlin
-]
-
-#: The roads that replace the cut bases' links.
-REROUTES: list[tuple[str, str, list[str]]] = [
+    ("Buchel", "Cologne", ["Mayen", "Koblenz", "Bonn"]),
+    ("Cologne", "Norvenich", ["Duren"]),
+    ("Cologne", "Frankfurt", ["Bonn", "Diez"]),
     ("Pferdsfeld", "Frankfurt", ["Bad Kreuznach", "Mainz", "Wiesbaden"]),
-    ("Heidelberg", "Baden-Soellingen", ["Bruchsal", "Karlsruhe", "Rastatt"]),
+    ("Sembach", "Frankfurt", ["Worms", "Darmstadt"]),
+    ("Sembach", "Baden-Soellingen", ["Mannheim", "Bruchsal", "Karlsruhe", "Rastatt"]),
     # Fulda's Frankfurt-Fulda rail line needs a road between the same two bases, or
     # the map's supply-route layer raises (front_is_active) and the game never loads.
     ("Frankfurt", "Fulda", ["Hanau", "Gelnhausen", "Schluchtern"]),
     ("Frankfurt", "Schweinfurt", ["Aschaffenburg", "Wurzburg", "Kitzingen"]),
-    ("Hannover", "Uelzen", ["Celle"]),
-    ("FOB Schwaan", "Barth", ["Rostock", "Ribnitz"]),
-    ("Barth", "Tutow", ["Stralsund", "Greifswald"]),
-    ("FOB Schwaan", "Tutow", ["Gustrow", "Teterow", "Demmin"]),
-    ("Wismar", "FOB Schwaan", ["Bad Doberan"]),
-    ("Tutow", "Garz", ["Anklam", "Wolgast"]),
-    ("Tutow", "Roadbase Usadel", ["Altentreptow", "Neubrandenburg"]),
-    ("Roadbase Usadel", "Dedelow", ["Prenzlau"]),
-    ("Roadbase Usadel", "Larz", ["Neustrelitz", "Mirow"]),
-    ("Roadbase Usadel", "Templin", ["Neustrelitz", "Furstenberg"]),
-    ("Pinnow", "Kammermark", ["Parchim", "Pritzwalk"]),
-    ("Pinnow", "Larz", ["Parchim", "Waren"]),
-    ("Templin", "Schonefeld", ["Eberswalde", "Bernau", "Karlshorst"]),
-    ("Neuruppin", "Bienenfarm", ["Kremmen", "Nauen"]),
-    ("Bienenfarm", "Zerbst", ["Brandenburg", "Belzig"]),
-    ("Bienenfarm", "Mahlwinkel", ["Brandenburg", "Genthin", "Burg"]),
-    ("Schonefeld", "Altes Lager", ["Zossen", "Luckenwalde", "Juterbog"]),
-    ("Schonefeld", "Brand", ["Konigs Wusterhausen", "Lubben"]),
-]
-ROADS = [r for r in ROADS if r[0] not in CUT and r[1] not in CUT] + REROUTES
+    ("Frankfurt", "Gutersloh", ["Giessen", "Marburg", "Kassel", "Paderborn"]),
+    ("Cologne", "Gutersloh", ["Dusseldorf", "Essen", "Dortmund", "Hamm"]),
+    ("Gutersloh", "Ahlhorn", ["Osnabruck", "Cloppenburg"]),
+    # Pact
+    ("Stendal", "Mahlwinkel", ["Tangerhutte"]),
+    ("Stendal", "Wittstock", ["Perleberg", "Pritzwalk"]),
+    ("Wittstock", "Larz", []),
+    ("Wittstock", "Neuruppin", []),
+    ("Larz", "Templin", ["Mirow", "Furstenberg"]),
+    ("Larz", "Tutow", ["Waren", "Malchin", "Demmin"]),
+    ("Templin", "Tutow", ["Neustrelitz", "Neubrandenburg", "Altentreptow"]),
+    ("Neuruppin", "Altes Lager", ["Kremmen", "Nauen", "Potsdam", "Luckenwalde"]),
+    ("Mahlwinkel", "Zerbst", ["Burg"]),
+    ("Mahlwinkel", "Kothen", ["Magdeburg", "Stassfurt", "Bernburg"]),
+    ("Zerbst", "Kothen", ["Dessau"]),
+    ("Zerbst", "Altes Lager", ["Belzig"]),
+    ("Kothen", "Merseburg", ["Halle"]),
+    ("Merseburg", "Allstedt", []),
+    ("Merseburg", "Brandis", ["Leipzig"]),
+    ("Brandis", "Falkenberg", ["Wurzen", "Torgau"]),
+    ("Falkenberg", "Holzdorf", ["Herzberg"]),
+    ("Holzdorf", "Altes Lager", ["Juterbog"]),
+    ("Altes Lager", "Brand", ["Luckau"]),
+    ("Brand", "Finsterwalde", ["Luckau"]),
+    ("Finsterwalde", "Falkenberg", []),
+    ("Allstedt", "Haina", ["Weimar", "Erfurt", "Gotha"]),
+    # The fronts: the North German Plain, the Helmstedt autobahn, the Fulda Gap and
+    # the Meiningen road.
+    ("Ahlhorn", "Stendal",
+     ["Wildeshausen", "Verden", "Walsrode", "Soltau", "Uelzen", "Salzwedel",
+      "Gardelegen"]),
+    ("Gutersloh", "Mahlwinkel",
+     ["Bielefeld", "Herford", "Minden", "Hannover", "Braunschweig", "Helmstedt",
+      "Magdeburg"]),
+    ("Fulda", "Haina", ["Hunfeld", "Vacha", "Bad Salzungen", "Eisenach"]),
+    ("Schweinfurt", "Allstedt",
+     ["Bad Neustadt", "Mellrichstadt", "Meiningen", "Suhl", "Arnstadt", "Erfurt",
+      "Weimar"]),
+]  # fmt: skip
 
 #: (from, to, waypoints as (lat, lon)): HandyWind sea lanes.
-SEA_LANES: list[tuple[str, str, list[tuple[float, float]]]] = [
-    ("Kiel", "Lolland-Falster", [(54.48, 10.30), (54.60, 11.00)]),
-    ("Kastrup", "Bornholm", [(55.50, 12.90), (55.25, 14.00)]),
-]
+SEA_LANES: list[tuple[str, str, list[tuple[float, float]]]] = []  # Denmark is gone
 
 #: Fulda Gap 1985's probed rail lines (2026-10-24), drawn again as they are.
-RAIL_FROM_FULDA = ("Frankfurt-Fulda Rail", "Frankfurt-Fritzlar Rail")
+#: Fritzlar is gone, so its line would end at no base.
+RAIL_FROM_FULDA = ("Frankfurt-Fulda Rail",)
 
 # --- garrisons: division headquarters, summer 1989 -------------------------------
 
@@ -993,6 +836,12 @@ def main(argv: Optional[list[str]] = None) -> int:
         if wrong_side(first["x"], first["y"]):
             cross_border.append(name)
             return
+        # Off the border file's polygons (Amager, the islands) only the system says
+        # whose site it is; a NATO Hawk binding to a Pact base would change sides.
+        owner = "blue" if kind in NATO_KINDS else "red" if kind in PACT_KINDS else side
+        if nearest_side(first["x"], first["y"]) != owner:
+            cross_border.append(name)
+            return
         taken_sites.append((kind, first["x"], first["y"]))
         add_site(m, country_for[side], unique(name), units)
 
@@ -1154,6 +1003,18 @@ def main(argv: Optional[list[str]] = None) -> int:
     for side, kind, town in ECONOMY:
         x, y = _xy(terrain, *TOWNS[town])
         placer.request(f"CF89-{side}-{kind}-{town}", Job.DEPOT, x, y)
+    # A request on ground the DM's check never read waits for the next check run.
+    unread_requests = [
+        r.name
+        for r in placer.requests
+        if any(placer.cache.get(c.x, c.y) is None for c in placer._usable(r))
+    ]
+    if unread_requests:
+        check = default_check_dir() / "central_front_1989_placement.miz"
+        write_check_mission(terrain, "central_front_1989", placer.unread(), check)
+        print(f"{len(unread_requests)} markers wait for a ground check: run {check}")
+    if not args.no_placement:
+        placer.requests = [r for r in placer.requests if r.name not in unread_requests]
     try:
         placements = placer.resolve()
     except NeedsCheck as needed:
@@ -1239,6 +1100,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     print(f"sites: {json.dumps(counts, sort_keys=True)}; carried {carried} groups")
     print(f"S3ntry usable {len(s3)}, Carsten {len(cg)}; unplaced markers: {unplaced}")
     print(f"left out, across the border from their nearest base: {cross_border}")
+    print(f"waiting for a ground check: {unread_requests}")
     return 0
 
 
