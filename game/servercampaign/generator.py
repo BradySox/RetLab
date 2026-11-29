@@ -1,0 +1,112 @@
+"""Writes a campaign's laydown as a .miz for a persistent server (§133).
+
+Only the war's fixed parts go in: bases with their owners, every ground object
+as RetLab places it, and a capture zone per land base. No flights, no turn
+scripts and no debrief state: on the server, the war script runs the war.
+"""
+
+from __future__ import annotations
+
+import logging
+from datetime import datetime
+from pathlib import Path
+from typing import TYPE_CHECKING, Any
+
+from dcs.action import DoScript
+from dcs.lua import dumps
+from dcs.translation import String
+from dcs.triggers import TriggerStart
+
+from game.naming import namegen
+from game.missiongenerator.environmentgenerator import EnvironmentGenerator
+from game.missiongenerator.missiongenerator import MissionGenerator
+from game.missiongenerator.motorpoolpopulator import MotorpoolPopulator
+from game.missiongenerator.tgogenerator import TgoGenerator
+from game.missiongenerator.triggergenerator import TriggerGenerator
+from game.servercampaign.laydown import (
+    build_laydown,
+    exported_bases,
+    is_capturable,
+    zone_name,
+)
+from game.theater.controlpoint import TRIGGER_RADIUS_CAPTURE
+from game.theater.fogofwar import fog_intact
+from game.unitmap import UnitMap
+
+if TYPE_CHECKING:
+    from game.game import Game
+
+LAYDOWN_GLOBAL = "RETLAB_SERVER_LAYDOWN"
+
+
+class ServerCampaignGenerator(MissionGenerator):
+    def __init__(self, game: Game, time: datetime | None = None) -> None:
+        super().__init__(game, time or game.conditions.start_time)
+        self.laydown: dict[str, Any] = {}
+
+    def generate_miz(self, output: Path) -> UnitMap:
+        with fog_intact():
+            return self._generate_server_miz(output)
+
+    def _generate_server_miz(self, output: Path) -> UnitMap:
+        if self.generation_started:
+            raise RuntimeError("Server campaign has already been generated.")
+        self.generation_started = True
+
+        self.setup_mission_coalitions()
+        self.add_airfields_to_unit_map()
+        self.initialize_registries()
+        EnvironmentGenerator(
+            self.mission, self.game.conditions, self.time, False
+        ).generate()
+
+        MotorpoolPopulator(self.game).populate()
+        TgoGenerator(
+            self.mission,
+            self.game,
+            self.radio_registry,
+            self.tacan_registry,
+            self.unit_map,
+            self.mission_data,
+        ).generate()
+
+        # Owners and skill only: Retribution's own capture triggers report to
+        # its turn scripts, which a server campaign does not load.
+        triggers = TriggerGenerator(self.mission, self.game)
+        triggers._set_skill("blue", "red")
+        triggers._set_allegiances("blue", "red")
+
+        self._add_capture_zones()
+        self._configure_airfields()
+        self.setup_combined_arms()
+
+        self.laydown = build_laydown(self.game, self.mission, self.unit_map)
+        trigger = TriggerStart(comment="RetLab server campaign laydown")
+        trigger.add_action(
+            DoScript(String(f"{LAYDOWN_GLOBAL} = " + dumps(self.laydown)))
+        )
+        self.mission.triggerrules.triggers.append(trigger)
+
+        namegen.reset_numbers()
+        output.parent.mkdir(parents=True, exist_ok=True)
+        logging.info("Server campaign: saving mission to %s", output)
+        self.mission.save(output)
+        return self.unit_map
+
+    def _add_capture_zones(self) -> None:
+        for cp in exported_bases(self.game):
+            if is_capturable(cp):
+                self.mission.triggers.add_triggerzone(
+                    cp.position,
+                    radius=TRIGGER_RADIUS_CAPTURE,
+                    hidden=False,
+                    name=zone_name(cp),
+                )
+
+    def _configure_airfields(self) -> None:
+        # Players join a server through dynamic slots; there are no fragged flights.
+        settings = self.game.settings
+        for airport in self.mission.terrain.airports.values():
+            airport.dynamic_spawn = settings.dynamic_slots
+            airport.allow_hot_start = settings.dynamic_slots_hot
+            airport.dynamic_cargo = settings.dynamic_cargo

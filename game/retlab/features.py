@@ -1058,6 +1058,7 @@ FEATURES: tuple[Feature, ...] = (
         132,
         settings_fields=("silence_ai_atc",),
     ),
+    Feature("server_campaign_export", "Server campaign export", 133),
     # Always-on engine plugins — major RetLab machinery documented in design notes
     # rather than a numbered "Features at a Glance" entry.
     Feature("skynet_iads", "Skynet IADS engine", plugin_id="skynetiads"),
