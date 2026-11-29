@@ -1,7 +1,7 @@
 ---------------------------------------------------------------------------------------------------
 -- Mission-start briefing popup (§58). Design is in docs/dev/retlab-features.md §58.
 --
--- Per-pilot slot-in card plus a taxi-instruction card. Reads dcsRetribution.briefing
+-- Per-pilot slot-in card. Reads dcsRetribution.briefing
 -- (game/missiongenerator/briefingluadata.py); inert when absent. Display only --
 -- no gameplay model, no spawns, nothing persisted.
 --
@@ -24,11 +24,10 @@ end
 local data = dcsRetribution.briefing
 
 -- Defaults. Overridable via the plugin options (dcsRetribution.plugins.briefing).
-local DURATION = 12 -- s each card stays on screen
+local DURATION = 12 -- s the card stays on screen
 local GRACE = 2 -- s before the mission-start sweep
-local START_DELAY = 5 -- s after slot-in before the first card + beep (don't slam it up instantly)
-local GROUND_FREQ = "249.50" -- the ground/startup freq on the taxi card (a fixed squadron freq)
-local PLAY_SOUND = true -- play the beep as each card flashes
+local START_DELAY = 5 -- s after slot-in before the card + beep (don't slam it up instantly)
+local PLAY_SOUND = true -- play the beep as the card flashes
 -- An ORIGINAL beep bundled with the plugin (otherResourceFiles), NOT copied from any campaign.
 -- The wav lands in the miz at l10n/DEFAULT/, and DCS resolves in-miz sounds ONLY with that
 -- archive-path prefix -- a bare basename fails SILENTLY (the flown Red Tide M1 dead-beep bug).
@@ -40,9 +39,6 @@ if dcsRetribution.plugins and dcsRetribution.plugins.briefing then
     GRACE = tonumber(o.startGraceS) or GRACE -- not on the options page since 2026-10-15; tests set it
     if tonumber(o.startDelayS) ~= nil then
         START_DELAY = tonumber(o.startDelayS)
-    end
-    if o.groundFreq ~= nil and tostring(o.groundFreq) ~= "" then
-        GROUND_FREQ = tostring(o.groundFreq)
     end
     if o.playSound ~= nil then
         PLAY_SOUND = o.playSound == true or o.playSound == "true"
@@ -108,16 +104,6 @@ local function buildCard(rec)
     return table.concat(lines, "\n")
 end
 
--- The second card: the startup/taxi instruction, addressed to the pilot's callsign.
-local function buildTaxiCard(rec)
-    local lines = {
-        str(rec.callsign, "-"),
-        "",
-        "Get started up, Contact ground @ " .. GROUND_FREQ .. " when ready to taxi.",
-    }
-    return table.concat(lines, "\n")
-end
-
 local shownAt = {} -- unit name -> last mission time the card was shown
 
 -- Show the card to the group of a player unit, unless we just showed it (debounce).
@@ -156,10 +142,9 @@ showFor = function(unit, retried)
     shownAt[uname] = timer.getTime()
     local gname = grp:getName()
     local card = buildCard(rec)
-    local taxi = buildTaxiCard(rec)
-    -- Wait START_DELAY s after slot-in before the first card + beep (don't slam it up the instant
-    -- the pilot takes the seat); the taxi card follows DURATION s after that. Both re-fetch the
-    -- group by name at fire time so a pilot who left their seat is skipped. Each fire is logged --
+    -- Wait START_DELAY s after slot-in before the card + beep (don't slam it up the instant the
+    -- pilot takes the seat). It re-fetches the group by name at fire time so a pilot who left
+    -- their seat is skipped. Each fire is logged --
     -- the M1 no-show hunt found the plugin had zero per-card logging, so dcs.log couldn't tell
     -- "card sent but unseen" from "card never sent"; the env.info lines are that discriminator.
     timer.scheduleFunction(function()
@@ -171,22 +156,6 @@ showFor = function(unit, retried)
                 string.format("BRIEFING|: card -> %s gid=%s t=%.0f", gname, tostring(gid), timer.getTime())
             )
             beep(gid)
-            timer.scheduleFunction(function()
-                local g2 = Group.getByName(gname)
-                if g2 and g2:isExist() then
-                    trigger.action.outTextForGroup(g2:getID(), taxi, DURATION, false)
-                    env.info(
-                        string.format(
-                            "BRIEFING|: taxi -> %s gid=%s t=%.0f",
-                            gname,
-                            tostring(g2:getID()),
-                            timer.getTime()
-                        )
-                    )
-                    beep(g2:getID())
-                end
-                return nil
-            end, {}, timer.getTime() + DURATION)
         else
             -- The pilot left before the card fired: it never showed, so don't let the debounce
             -- eat their next slot-in.

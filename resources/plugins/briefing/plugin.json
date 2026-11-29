@@ -1,30 +1,25 @@
 {
     "nameInUI": "Mission-start briefing popup",
-    "descriptionInUI": "Runs the 'Mission-start briefing popup' setting. When a pilot slots in, a card shows the campaign, mission, date, time, callsign, aircraft, task and field, then a second card gives the startup and taxi call. Display only.",
+    "descriptionInUI": "Runs the 'Mission-start briefing popup' setting. When a pilot slots in, a card shows the campaign, mission, date, time, callsign, aircraft, task and field. Display only.",
     "defaultValue": true,
     "skipUI": true,
     "specificOptions": [
         {
-            "nameInUI": "Seconds each card stays on screen",
+            "nameInUI": "Seconds the card stays on screen",
             "mnemonic": "durationS",
             "defaultValue": 12,
             "maximumValue": 60,
             "minimumValue": 3
         },
         {
-            "nameInUI": "Delay after slot-in before the first card (seconds)",
+            "nameInUI": "Delay after slot-in before the card (seconds)",
             "mnemonic": "startDelayS",
             "defaultValue": 5,
             "minimumValue": 0,
             "maximumValue": 60
         },
         {
-            "nameInUI": "Ground frequency on the taxi card",
-            "mnemonic": "groundFreq",
-            "defaultValue": "249.50"
-        },
-        {
-            "nameInUI": "Beep as each card shows",
+            "nameInUI": "Beep as the card shows",
             "mnemonic": "playSound",
             "defaultValue": true
         }

@@ -5916,10 +5916,8 @@ Both settings are swept as obsolete keys, so an old save loads. In git history a
 
 The professional DCS campaigns greet a pilot who slots in with a short on-screen card — campaign,
 mission, time, date, callsign, field — so you always know what you are flying before you have opened
-a kneeboard. This brings that to the dynamic campaign, then flashes a **second card** right after
-(held the same duration): the startup/taxi instruction, `<callsign> — Get started up, Contact ground
-@ 249.50 when ready to taxi` (249.50 is a fixed squadron freq — a plugin option). A **short beep
-plays as each card flashes** (`outSoundForGroup` — which, unlike `outPicture*`, DOES have a per-group
+a kneeboard. This brings that to the dynamic campaign. A **short beep
+plays as the card flashes** (`outSoundForGroup` — which, unlike `outPicture*`, DOES have a per-group
 variant, so the beep is per-pilot on the slot-in), from an **original** `briefing-beep.wav` bundled
 with the plugin via `otherResourceFiles` — a synthesized two-blip chirp, NOT lifted from any paid
 campaign (a `playSound` option mutes it). **Display only:** no gameplay-model change, no `.miz`
@@ -5975,24 +5973,23 @@ catch the same slotting exactly once) that is still short enough that a genuine 
 re-shows the card. `trigger.action.outTextForGroup(groupId, card, DURATION, false)` shows the card to
 the pilot's group; `groupId` is read live from `unit:getGroup():getID()`, so only names need
 emitting. The whole sequence is delayed **`startDelayS` s (default 5) after slot-in** (a nested
-`timer.scheduleFunction`) so it doesn't slam up the instant the pilot takes the seat; then the **taxi
-card** (`buildTaxiCard` — the callsign + `Get started up, Contact ground @ <groundFreq> when ready to
-taxi`) follows **`DURATION` s after the briefing card**, each re-fetching the group by name at fire
-time so a pilot who left their seat is skipped. Symmetric in
+`timer.scheduleFunction`) so it doesn't slam up the instant the pilot takes the seat; it re-fetches the
+group by name at fire time so a pilot who left their seat is skipped. *(A second **taxi card**,
+`<callsign> — Get started up, Contact ground @ 249.50 when ready to taxi`, followed `DURATION` s
+later until 2026-11-29, when the DM dropped it along with its `groundFreq` option.)* Symmetric in
 code, but effectively BLUE-only (players are blue). pcall-guarded throughout.
 
 **Harness.** The headless Lua harness gained `trigger.action.outTextForGroup`,
 `UnitFake:getGroup()` / `getPlayerName()` (a per-unit `playerName` spec models a human slot), and a
 `Harness.fireBirth(groupName)` helper (Python `fire_birth`). Tests
-`tests/lua/test_briefing_runtime.py` (birth shows the briefing card with every field, the **taxi
-card flashes `DURATION` s later** with the callsign + `groundFreq`, the freq option overrides it, the
-sweep catches a seated player, an AI birth / unknown group / absent node show nothing) +
+`tests/lua/test_briefing_runtime.py` (birth shows the briefing card with every field and
+nothing follows it, the sweep catches a seated player, an AI birth / unknown group / absent node show nothing) +
 `tests/missiongenerator/test_briefingluadata.py` (header with the raw-turn mission number + one record
 per player flight, AI-only flights excluded, gated off).
 
 Gated `mission_briefing_popup` (Mission Generation → Battlefield life, default **ON**; the plugin's
 own `defaultValue` is also ON). Card duration, the startup grace, the **slot-in delay** (`startDelayS`,
-default 5), the taxi **ground frequency** (`groundFreq`, default "249.50"), and the **beep toggle**
+default 5), and the **beep toggle**
 (`playSound`, default true) are plugin options. The headless harness gained an `outSoundForGroup` stub
 (a `sounds` records list). **In-game pass ☑ VERIFIED 2026-07-15 (checklist B10)** — the reworked
 cards + beep confirmed working by user report ("just fine, no issues"). One by-design limitation from
@@ -6009,7 +6006,7 @@ their own card; the plugin header now documents this contract); **(2) the beep w
 — `outSoundForGroup` got the bare basename `briefing-beep.wav`, but an in-miz sound resolves ONLY
 via its `l10n/DEFAULT/` archive path, and a wrong path fails with no error, so the one attention
 cue that would make heads-down pilots look up never sounded. Fixes (same session): the beep path
-prefixed; **per-card logging** (`BRIEFING|: card -> <group> gid=<id> t=<t>`, + `taxi ->` /
+prefixed; **per-card logging** (`BRIEFING|: card -> <group> gid=<id> t=<t>`, +
 `card skipped (group gone)`) so dcs.log now discriminates "sent but unseen" from "never sent" —
 the hunt's blocking blind spot; a skipped fire clears the debounce so the pilot's next slot-in
 still shows; and a nil `getPlayerName` at the BIRTH instant in a briefing-listed group gets one
