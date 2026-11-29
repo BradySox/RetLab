@@ -17,12 +17,18 @@ from dcs.mapping import Point
 from dcs.vehicles import AirDefence, Unarmed
 
 from game import persistency
+from game.armedforces.armedforces import ArmedForces
 from game.campaignloader.campaign import Campaign
 from game.campaignloader.mizcampaignloader import MizCampaignLoader
 from game.data.groups import GroupTask
 from game.factions import FACTIONS
 from game.settings import Settings
-from game.theater.exactsite import LAUNCHER_CLASSES, RADAR_CLASSES, classify
+from game.theater.exactsite import (
+    LAUNCHER_CLASSES,
+    RADAR_CLASSES,
+    classify,
+    faction_group_for,
+)
 from game.theater.iadsnetwork.iadsrole import IadsRole
 from game.theater.start_generator import GameGenerator, GeneratorSettings, ModSettings
 from game.theater.theatergroundobject import TheaterGroundObject
@@ -266,3 +272,24 @@ def test_single_unit_systems_classify_by_unit_class() -> None:
     assert classify([AirDefence.x_1L13_EWR]) is GroupTask.EARLY_WARNING_RADAR
     assert classify([AirDefence.Osa_9A33_ln]) is GroupTask.SHORAD
     assert classify([Unarmed.Ural_375]) is None
+
+
+def test_a_shared_search_radar_does_not_pick_the_fitted_system(game: Any) -> None:
+    # An SA-2 site's P-19 is also in SA-6; Russia 2010 fields no SA-2, so any of
+    # its MERAD systems may take the spots, not SA-6 every time.
+    sa2 = [AirDefence.p_19_s_125_sr, AirDefence.SNR_75V, AirDefence.S_75M_Volhov]
+    forces = ArmedForces(FACTIONS["Russia 2010"])
+    picked = {
+        group.name
+        for _ in range(40)
+        if (group := faction_group_for(forces, GroupTask.MERAD, sa2))
+    }
+    assert len(picked) > 1
+
+
+def test_a_shared_launcher_picks_the_matching_system(game: Any) -> None:
+    sa11 = [unit_type for unit_type, *_ in SA11]
+    forces = ArmedForces(FACTIONS["Russia 2010"])
+    for _ in range(10):
+        group = faction_group_for(forces, GroupTask.MERAD, sa11)
+        assert group is not None and group.name == "SA-11"
