@@ -29,13 +29,14 @@ What I read afterwards: no `mist` or MOOSE errors and the MOOSE build line (B326
 `Intercept: configuring QRA` (B335); red's raids arriving in 2 or 3 groups in Tacview (B348);
 the Skynet debug lines for B270.
 
-## Flight 2 · a campaign with a red KS-19 site and a CTLD transport (about 30 min)
+## Flight 2 · any campaign with a CTLD transport (about 30 min)
 
-1. **Fly within 19 NM of a KS-19 site** with the red IADS F10 status open. (B303: the Fire Can
-   shows contacts.)
-2. **Let an AI helicopter air assault or C-130 paradrop fly.** (B329: troops on the ground
+No campaign plans an Air Assault on turn 1: frag one by hand (a helo flight to a base you can
+capture) before Take Off.
+
+1. **Let an AI helicopter air assault or C-130 paradrop fly.** (B329: troops on the ground
    walking to the target.)
-3. **Have a JTAC drone up** and drop one laser bomb on its code. (B328.)
+2. **Have a JTAC drone up** and drop one laser bomb on its code. (B328.)
 
 ## Not on this card
 

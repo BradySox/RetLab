@@ -22,8 +22,6 @@ from tests.lua.harness import REPO_ROOT, DcsPluginHarness
 ENGINE = "resources/plugins/skynetiads/skynet-iads-compiled.lua"
 
 RADAR_CLASSES = {
-    # A gun site's Fire Can goes to Skynet as that site's EWR (AAA -> IadsRole.EWR).
-    UnitClass.AAA_RADAR,
     UnitClass.EARLY_WARNING_RADAR,
     UnitClass.SEARCH_RADAR,
     UnitClass.SEARCH_TRACK_RADAR,
@@ -41,6 +39,9 @@ NOT_FOR_SKYNET = {
     "ELM2084_MMR_AD_RT": "Iron Dome and David's Sling have no Skynet profile yet",
     "ELM2084_MMR_AD_SC": "Iron Dome and David's Sling have no Skynet profile yet",
 }
+
+#: The KS-19's Fire Can stays out of the network (2026-11-28); a gun radar is never
+#: a Skynet radar, so the class is left out of RADAR_CLASSES above.
 
 KNOWN_IDS = """
 (function()

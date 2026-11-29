@@ -99,6 +99,22 @@ class IadsNode:
 SkynetNode = IadsNode
 
 
+def is_gun_radar_group(group: IadsGroundGroup) -> bool:
+    """A flak group laid by its own gun radar (the KS-19's SON-9 Fire Can).
+
+    It stays out of the network: a gun-laying radar tracks one target for its own
+    guns and fed no SAM regiment (DM call 2026-11-28; it had reported nothing to
+    Skynet until 2026-11-02 anyway).
+    """
+    if group.iads_role is not IadsRole.EWR:
+        return False
+    for unit in group.units:
+        unit_type = getattr(unit, "unit_type", None)
+        if unit_type is not None and unit_type.unit_class is UnitClass.AAA_RADAR:
+            return True
+    return False
+
+
 class IadsNetworkNode:
     """IadsNetworkNode which particicpates to the IADS Network and has connections to Power Sources, Comms or Point Defenses. A network node can be a SAM System, EWR or Command Center"""
 
@@ -112,7 +128,11 @@ class IadsNetworkNode:
     def add_connection_for_tgo(self, tgo: TheaterGroundObject) -> None:
         """Add all possible connections for the given TGO to the node"""
         for group in tgo.groups:
-            if isinstance(group, IadsGroundGroup) and group.iads_role.participate:
+            if (
+                isinstance(group, IadsGroundGroup)
+                and group.iads_role.participate
+                and not is_gun_radar_group(group)
+            ):
                 self.add_connection_for_group(group)
 
     def add_connection_for_group(self, group: IadsGroundGroup) -> None:
@@ -164,6 +184,9 @@ class IadsNetwork:
             # §131: a battery packed for the road is off the network until it arrives.
             if getattr(node.group.ground_object, "in_transit", False):
                 continue
+            # A save built before 2026-11-28 still holds its KS-19 sites as nodes.
+            if is_gun_radar_group(node.group):
+                continue
 
             # A destroyed C2 node must STAY in the exported graph. The runtime reads
             # each SAM's comms/power dependency (and the coalition's command-centre
@@ -191,6 +214,8 @@ class IadsNetwork:
                 if is_bypassed_power_link(node, connection):
                     continue
                 if getattr(connection.ground_object, "in_transit", False):
+                    continue
+                if is_gun_radar_group(connection):
                     continue
                 if (
                     not any([x.alive for x in connection.units])
@@ -326,7 +351,11 @@ class IadsNetwork:
             # TODO Cleanup
             if isinstance(group, IadsGroundGroup) and group.alive_units() > 0:
                 # The first IadsGroundGroup is always the primary Group
-                if not node and group.iads_role.participate:
+                if (
+                    not node
+                    and group.iads_role.participate
+                    and not is_gun_radar_group(group)
+                ):
                     # Primary Node
                     node = self.node_for_group(group)
                 elif node and group.iads_role == IadsRole.POINT_DEFENSE:
