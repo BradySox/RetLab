@@ -1058,6 +1058,11 @@ def main(argv: Optional[list[str]] = None) -> int:
         if p.x is None or p.y is None:
             unplaced.append(name)
             continue
+        # Potsdam's garrisons and anything outside West Berlin's wall would bind to
+        # a West Berlin field, Gadebusch's to Lubeck.
+        if wrong_side(p.x, p.y):
+            cross_border.append(name)
+            continue
         pos = Point(p.x, p.y, terrain)
         side = "blue" if any(f"-{f}-" in name for f in BLUE_FIELDS) else "red"
         if name.endswith("-blue") or "-blue-" in name:

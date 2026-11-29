@@ -1,7 +1,7 @@
 # Germany — Central Front 1989
 
-**Status: BUILT 2026-11-29; headless-verified (a fresh turn 0 builds in about 90 s and plans
-56 blue and 85 red packages). Not flown. New game required.**
+**Status: BUILT 2026-11-29; headless-verified (a fresh turn 0 builds in about 80 s and plans
+53 blue and 76 red packages). Not flown. New game required.**
 
 Owner: this note. CI lock: `tests/retlab/test_central_front_1989.py`.
 
@@ -62,7 +62,10 @@ the same type:
 A site or marker on the far side of the border from its nearest base is left out, because it
 would bind to that base and change sides. The build prints the list: on 2026-11-29 the SA-3s
 at Zachow (Potsdam) and Meiningen, the S-60 at Potsdam, one other SA-3, one AAA site and
-seven EWRs. Red Tide scenery sets on the wrong side go the same way; Hotensleben's border
+seven EWRs. Placed markers go the same way: Tegel's SHORAD and Tempelhof's depot (outside
+the Wall), the garrisons at Potsdam, Krampnitz and Karlshorst and the Potsdam comms tower
+(they bind to West Berlin fields), and the NVA 8th division at Gadebusch (it binds to Lubeck).
+Red Tide scenery sets on the wrong side go the same way; Hotensleben's border
 checkpoint is within the line's error and stays with Braunschweig.
 
 **Carried from Fulda and Northern Shield.** Their markers (base SHORAD and guns, garrisons,
