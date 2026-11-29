@@ -10,7 +10,7 @@ Owner: this note. CI lock: `tests/retlab/test_central_front_1989.py`.
 | Files | `resources/campaigns/central_front_1989.yaml` + `.miz` |
 | `.miz` | Built by `tools/build_central_front_1989_miz.py` from `red_tide.miz`. Once the DM saves it in the Mission Editor, his save is the record and the tool is deleted |
 | Factions | `NATO Central Front 1989`, `Warsaw Pact Germany 1989` (both new, stock DCS) |
-| Squadrons | 59 squadrons, about 560 NATO and 575 Pact aircraft; 54 new presets named `* 1989.yaml` (the cut units keep theirs) |
+| Squadrons | 60 squadrons, about 560 NATO and 610 Pact aircraft; 54 new presets named `* 1989.yaml` (the cut units keep theirs) |
 | Checklist row | see `docs/dev/checklist-rows/` (Central Front 1989) |
 
 ## Why it exists
@@ -33,8 +33,8 @@ map allows, performance ignored, with real SAM sites and real order-of-battle un
   bases: NATO's army aviation at Wiesbaden, Mainz Finthen, Gelnhausen, Giebelstadt,
   Stuttgart, Celle and Fassberg, Lahr, and Denmark's Vaerlose; the Pact's Baltic coast
   (Damgarten, Laage, Peenemunde, Neubrandenburg), east Brandenburg (Finow, Werneuchen,
-  Marxwalde), Parchim, Sperenberg, Briest, Holzdorf and all six Polish fields. That takes
-  every East German squadron with it. Hildesheim, Fritzlar and Tempelhof hold fronts and
+  Marxwalde), Parchim, Sperenberg, Briest and all six Polish fields. Holzdorf's JG-1
+  MiG-21s stay, the one East German squadron left (DM call, same day). Hildesheim, Fritzlar and Tempelhof hold fronts and
   Oranienburg holds Berlin's northern SAM sites, so they stay as bases with no squadrons.
   The roads that ran through cut bases are rerouted (`REROUTES` in the build tool).
 - **SA-10s**: there was one, the NVA's S-300PMU battalion of 1989 in the 43rd SAM Brigade,
@@ -48,7 +48,7 @@ map allows, performance ignored, with real SAM sites and real order-of-battle un
 ## The laydown
 
 **Ownership.** 42 NATO fields (West Germany's military and main civil fields, West Berlin,
-Denmark) and 32 Pact fields (East German military fields), after the cut above. Other helipads, race tracks and small civil strips stay neutral with
+Denmark) and 33 Pact fields (East German military fields), after the cut above. Other helipads, race tracks and small civil strips stay neutral with
 dynamic spawn off. Every red field and FOB carries the invert flag.
 
 **FARPs and FOBs** (DM ask, 2026-11-29). Red Tide's FARP pads (Crossing the Rubicon draws the
@@ -56,7 +56,7 @@ same ones) make bases of the helipad fields they stand on: H FRG 20 in the Harz,
 Wolfsburg and H FRG 12 by Ratzeburg for NATO, Bienenfarm by Nauen for the Pact. Northern
 Guardian's FOBs come with their pads, by their 1989 side: Fehmarn for NATO; Schwerin, Schwaan
 and the Usadel road base for the Pact. Each is joined by road to its nearest base of the same
-side, so none is a front. 82 bases in all. H FRG 20 costs the Brocken comms tower: it is
+side, so none is a front. 83 bases in all. H FRG 20 costs the Brocken comms tower: it is
 nearer than any Pact base, so the tower would have changed sides.
 
 **Fronts.** One road across the border per corps sector, north to south: Lubeck–Wismar

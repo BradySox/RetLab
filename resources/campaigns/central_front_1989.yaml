@@ -20,8 +20,9 @@ description:
   to Coburg.</p>
   <p>Both sides go to war from where they stood that morning. Five Soviet armies and two
   East German ones face eight NATO corps from the Baltic to Bavaria. The 16th Air Army
-  has fourteen regiments in the air, and the East German air defense rings Berlin and
-  the coast with SA-2, SA-3, SA-5 and its first SA-10s. West Berlin is cut off. NATO
+  has fourteen regiments in the air and the East Germans their MiG-21s at Holzdorf.
+  The East German air defense rings Berlin and the coast with SA-2, SA-3, SA-5 and its
+  first SA-10s. West Berlin is cut off. NATO
   has the Eagles at Bitburg, the Weasels and Falcons at Spangdahlem, Ramstein and Hahn,
   the Luftwaffe's Tornados and Phantoms, the RAF's Harriers at Gutersloh and the
   Canadians at Baden-Soellingen.</p>
@@ -344,3 +345,10 @@ squadrons:
       aircraft:
         - Combat Helicopter Regiment, Stendal
       size: 24
+  # --- National People's Army ------------------------------------------------------
+  Holzdorf:
+    - primary: BARCAP
+      secondary: air-to-air
+      aircraft:
+        - Jagdfliegergeschwader 1
+      size: 36

@@ -117,9 +117,10 @@ CUT = {
     # NATO army aviation, Lahr, Denmark
     "Wiesbaden", "Mainz Finthen", "Stuttgart", "Lahr", "Giebelstadt", "Gelnhausen",
     "Celle", "Fassberg", "Vaerlose",
-    # Pact: the Baltic coast, east Brandenburg, rear helicopter regiments, Poland
+    # Pact: the Baltic coast, east Brandenburg, rear helicopter regiments, Poland.
+    # Holzdorf stays: the one East German squadron left (DM call, same day).
     "Damgarten", "Laage", "Peenemunde", "Neubrandenburg", "Parchim",
-    "Finow", "Werneuchen", "Marxwalde", "Sperenberg", "Briest", "Holzdorf",
+    "Finow", "Werneuchen", "Marxwalde", "Sperenberg", "Briest",
     "Szczecin-Goleniow", "Kluczewo", "Chojna", "Makowice", "Sniatowo",
     "Kolobrzeg-Bagicz",
 }  # fmt: skip
@@ -430,8 +431,6 @@ REROUTES: list[tuple[str, str, list[str]]] = [
     ("Bienenfarm", "Mahlwinkel", ["Brandenburg", "Genthin", "Burg"]),
     ("Schonefeld", "Altes Lager", ["Zossen", "Luckenwalde", "Juterbog"]),
     ("Schonefeld", "Brand", ["Konigs Wusterhausen", "Lubben"]),
-    ("Falkenberg", "Altes Lager", ["Herzberg", "Juterbog"]),
-    ("Dessau", "Altes Lager", ["Wittenberg", "Juterbog"]),
 ]
 ROADS = [r for r in ROADS if r[0] not in CUT and r[1] not in CUT] + REROUTES
 

@@ -95,7 +95,7 @@ def test_the_whole_map_is_at_war(loaded: tuple[Campaign, ConflictTheater]) -> No
     red = {cp.name for cp in theater.controlpoints if cp.starting_coalition.is_red}
     # The FARP fields and Northern Guardian's FOBs are bases (DM ask, 2026-11-29);
     # the rear bases were cut to stock Retribution's largest campaign the same day.
-    assert len(blue) == 46 and len(red) == 36
+    assert len(blue) == 46 and len(red) == 37
     assert {"Tegel", "Gatow", "Tempelhof", "Kastrup", "Bornholm"} <= blue
     assert {"Schonefeld", "Oranienburg", "Wittstock"} <= red
     assert not {"Kluczewo", "Szczecin-Goleniow", "Wiesbaden", "Laage"} & (blue | red)
