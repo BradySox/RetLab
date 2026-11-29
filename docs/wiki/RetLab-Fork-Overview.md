@@ -135,7 +135,7 @@ Full detail: [Air Defense and the Air War](Air-Defense-and-the-Air-War).
 
 - **Built campaigns**: Red Tide (Germany 1988), 1968 Yankee Station (Vietnam), Red Flag 81-2 (Nevada 1981), Umm al-Ma'arik (Desert Storm 1991), Desert Aladeen: The H-3 Front (Iraq 2012), Second Island Chain (Marianas 2027),
   Operation Baltic Fury, Anatolian Reach (Syria 2004), Northern Flank 1985 (Kola), Operation
-  Corporate 1982 and Mount Pleasant 2032 (Falklands), Red Bear 1985 (Afghanistan), Fulda Gap 1985 and Northern Shield 1988 (Germany), Eastern Reach 2025 (Persian Gulf). Briefing
+  Corporate 1982 and Mount Pleasant 2032 (Falklands), Red Bear 1985 (Afghanistan), Fulda Gap 1985, Northern Shield 1988 and Central Front 1989 (Germany), Eastern Reach 2025 (Persian Gulf). Briefing
   packs for several are in the
   Campaigns section of [Home](Home).
 - **Mod integration**: CurrentHill Iran (Shahed-136, IRGCN FAC, `[CH] Iran 2020` faction), High

@@ -1,0 +1,237 @@
+---
+name: Germany - Central Front 1989
+theater: GermanyCW
+authors: RetLab
+recommended_player_faction: NATO Central Front 1989
+recommended_enemy_faction: Warsaw Pact Germany 1989
+description:
+  <p><strong>Note -</strong> Summer 1989. The front-line flying units are at the fields
+  they flew from that summer, at half their real size; the rear ones are left out. Every
+  air-defense site stands on a real revetment. Every unit is stock DCS. SAM sites from
+  S3ntry's Germany CW Template and Carsten's Cold War Germany Framework.</p>
+  <p>In the summer of 1989 the Warsaw Pact was coming apart. Hungary had opened its
+  border, Poland had voted, and the crowds in Leipzig grew every Monday. In Moscow, the
+  men who had planned the war in Germany for forty years decided they would not get
+  another chance. On the night of 1 August, without the usual autumn exercise to hide
+  behind, the Group of Soviet Forces in Germany and the National People's Army moved
+  out of their barracks and crossed the inner German border on every road from Lubeck
+  to Coburg.</p>
+  <p>Both sides go to war from where they stood that morning. Five Soviet armies and two
+  East German ones face eight NATO corps from the Baltic to Bavaria. The 16th Air Army
+  has fourteen regiments in the air and the East Germans their MiG-21s at Holzdorf.
+  The East German air defense rings Berlin and the coast with SA-2, SA-3, SA-5 and its
+  first SA-10s. NATO has the Eagles at Bitburg, the Weasels and Falcons at Spangdahlem, Ramstein and Hahn,
+  the Luftwaffe's Tornados and Phantoms, the RAF's Harriers at Gutersloh and the
+  Canadians at Baden-Soellingen.</p>
+  <p>Hold Frankfurt. Then go east and take Gotha, Allstedt and Magdeburg.</p>
+miz: central_front_1989.miz
+performance: 3
+recommended_start_date: 1989-08-01
+version: "10.9"
+# The Soviet net is wired by range from the .miz's command centres, comms towers and
+# power sources. NATO has no nodes.
+advanced_iads: true
+settings:
+  squadron_start_full: true
+  # 1989: AIM-9M, AIM-7M, HARM, Maverick yes; AMRAAM and AIM-9X no.
+  restrict_weapons_by_date: true
+  restrict_props_by_date: true
+  plugins:
+    skynetiads: true
+# Who the neighbours sided with in August 1989. Austria, Switzerland and Sweden stay
+# neutral. France was outside NATO's command but on its side. Denmark and Poland hold
+# no base in this laydown, so they are pinned too.
+neutral_border_postures:
+  Denmark: blue
+  Poland: red
+  Belgium: blue
+  The Netherlands: blue
+  France: blue
+  Luxembourg: blue
+  Czech Republic: red
+  Slovakia: red
+  Hungary: red
+victory:
+  description: "Hold Frankfurt. Take Gotha, Allstedt and Magdeburg."
+  win_when:
+    - label: "Thuringia and Magdeburg are taken"
+      capture_cps: [Haina, Allstedt, Mahlwinkel]
+  lose_when:
+    - label: "Frankfurt falls"
+      lose_cps: [Frankfurt]
+# Half strength (DM call, 2026-11-29: DCS ran slowly at real strength): a Soviet regiment
+# 18, a USAF squadron 12, a Luftwaffe wing 18. One unit per aircraft type per side,
+# except at the front bases and JaBoG 35's Phantoms (DM calls, same day).
+# Sources and the stand-ins: docs/dev/design/retlab-central-front-1989-campaign-notes.md
+squadrons:
+  # --- USAFE -------------------------------------------------------------------
+  Spangdahlem:
+    - primary: SEAD
+      secondary: any
+      aircraft:
+        - 81st Tactical Fighter Squadron (1985)
+      size: 12
+    - primary: SEAD Escort
+      secondary: any
+      aircraft:
+        - 23rd FS
+      size: 12
+  Bitburg:
+    - primary: BARCAP
+      secondary: air-to-air
+      aircraft:
+        - 22nd Tactical Fighter Squadron
+      size: 12
+  Ramstein:
+    # The 43rd ECS flew from Sembach, which has one stand a C-130 fits.
+    - primary: Jamming
+      aircraft:
+        - 43rd Electronic Combat Squadron
+      size: 2
+  Hahn:
+    - primary: BARCAP
+      secondary: any
+      aircraft:
+        - 313th Tactical Fighter Squadron
+      size: 12
+  # A-10 forward operating locations of the 81st TFW from Bentwaters.
+  Ahlhorn:
+    - primary: CAS
+      secondary: air-to-ground
+      aircraft:
+        - 510th Tactical Fighter Squadron
+      size: 4
+  Norvenich:
+    - primary: Strike
+      secondary: any
+      aircraft:
+        - Jagdbombergeschwader 31 Boelcke
+      size: 18
+  # Geilenkirchen is off the map; Cologne is the closest field an E-3 fits. Mendig
+  # has two stands a CH-53 fits, so its regiment flies from Cologne too.
+  Cologne:
+    - primary: AEW&C
+      aircraft:
+        - NATO E-3A Component
+      size: 1
+    - primary: Air Assault
+      aircraft:
+        - Heeresfliegerregiment 35
+      size: 6
+  Frankfurt:
+    - primary: Transport
+      aircraft:
+        - 37th Tactical Airlift Squadron
+      size: 8
+    # The tankers flew from England; Rhein-Main stands in.
+    - primary: Refueling
+      aircraft:
+        - 18th Air Refueling Squadron
+      size: 2
+  # --- Luftwaffe -----------------------------------------------------------------
+  Pferdsfeld:
+    - primary: BAI
+      secondary: any
+      aircraft:
+        - Jagdbombergeschwader 35
+      size: 18
+  # --- RAF Germany and Canada ------------------------------------------------------
+  Gutersloh:
+    - primary: CAS
+      secondary: air-to-ground
+      aircraft:
+        - No. 3 (Fighter) Squadron RAF
+      size: 8
+    - primary: BAI
+      secondary: air-to-ground
+      aircraft:
+        - IV (AC) Squadron RAF
+      size: 8
+    - primary: Air Assault
+      aircraft:
+        - No. 18 (Bomber) Squadron RAF
+      size: 6
+  Baden-Soellingen:
+    - primary: BARCAP
+      secondary: any
+      aircraft:
+        - 409 Tactical Fighter Squadron
+      size: 9
+  # --- Army aviation -----------------------------------------------------------------
+  Fulda:
+    - primary: CAS
+      secondary: any
+      aircraft:
+        - 4th Squadron, 11th Armored Cavalry
+      size: 8
+    - primary: Air Assault
+      aircraft:
+        - 11th Armored Cavalry Aviation
+      size: 3
+  Schweinfurt:
+    - primary: CAS
+      secondary: any
+      aircraft:
+        - 3rd Squadron, 4th Cavalry
+      size: 4
+  # --- 16th Air Army -------------------------------------------------------------
+  Merseburg:
+    - primary: BARCAP
+      secondary: air-to-air
+      aircraft:
+        - 85th Guards Fighter Aviation Regiment
+      size: 18
+  Kothen:
+    - primary: BARCAP
+      secondary: air-to-air
+      aircraft:
+        - 73rd Guards Fighter Aviation Regiment
+      size: 18
+  Larz:
+    - primary: BAI
+      secondary: air-to-ground
+      aircraft:
+        - 19th Guards Fighter-Bomber Aviation Regiment
+      size: 18
+  Allstedt:
+    - primary: BAI
+      secondary: air-to-ground
+      aircraft:
+        - 294th Reconnaissance Aviation Regiment
+      size: 12
+  Brandis:
+    - primary: CAS
+      secondary: air-to-ground
+      aircraft:
+        - 357th Assault Aviation Regiment
+      size: 18
+  # --- Army helicopter regiments -----------------------------------------------------
+  Haina:
+    - primary: CAS
+      secondary: any
+      aircraft:
+        - 336th Independent Combat Helicopter Regiment
+      size: 12
+    - primary: Air Assault
+      aircraft:
+        - 336th Independent Combat Helicopter Regiment (Mi-8)
+      size: 4
+  Mahlwinkel:
+    - primary: CAS
+      secondary: any
+      aircraft:
+        - 337th Independent Combat Helicopter Regiment
+      size: 12
+  Stendal:
+    - primary: CAS
+      secondary: any
+      aircraft:
+        - Combat Helicopter Regiment, Stendal
+      size: 12
+  # --- National People's Army ------------------------------------------------------
+  Holzdorf:
+    - primary: BARCAP
+      secondary: air-to-air
+      aircraft:
+        - Jagdfliegergeschwader 1
+      size: 18

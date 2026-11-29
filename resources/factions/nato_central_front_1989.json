@@ -1,0 +1,84 @@
+{
+  "country": "USA",
+  "name": "NATO Central Front 1989",
+  "authors": "RetLab",
+  "description": "<p>NATO's Central Front in summer 1989: USAFE Eagles, F-16s and Weasel Phantoms, Luftwaffe Tornados and Phantoms, RAF Germany Harriers, Canadian Hornets, US and German army aviation, and the NATO corps on the inner German border. Stock DCS units only. Stand-ins: F-16CM for the F-16C Block 25 and 30, F-4E for the F-4G and F-4F, AV-8B for the Harrier GR5, F/A-18C for the CF-18, AH-1J for the AH-1F, CH-53E for the CH-53G, Gazelle for the PAH-1, M1A2 for the M1A1, Challenger 2 for the Challenger 1.</p>",
+  "locales": [
+    "en_US"
+  ],
+  "aircrafts": [
+    "A-10A Thunderbolt II",
+    "AH-1J SeaCobra",
+    "AH-64A Apache",
+    "AV-8B Harrier II Night Attack",
+    "C-130J-30",
+    "CH-47D",
+    "CH-53E",
+    "F-15C Eagle",
+    "F-16A",
+    "F-16CM Fighting Falcon (Block 50)",
+    "F-4E-45MC Phantom II",
+    "F/A-18C Hornet (Lot 20)",
+    "Gazelle AH.1",
+    "SA 342M Gazelle",
+    "Tornado IDS",
+    "UH-1H Iroquois",
+    "UH-60A"
+  ],
+  "awacs": [
+    "E-3A"
+  ],
+  "tankers": [
+    "KC-135 Stratotanker"
+  ],
+  "frontline_units": [
+    "M1A2 Abrams",
+    "M2A2 Bradley",
+    "M60A3 \"Patton\"",
+    "M113",
+    "Leopard 1A3",
+    "Leopard 2A4",
+    "Marder 1A3",
+    "TPz Fuchs",
+    "Chieftain Mk.3",
+    "FV4034 Challenger 2",
+    "FV510 Warrior",
+    "M163 Vulcan Air Defense System",
+    "Flakpanzer Gepard"
+  ],
+  "artillery_units": [
+    "M109A6 Paladin",
+    "M270 Multiple Launch Rocket System"
+  ],
+  "logistics_units": [
+    "Truck M818 6x6",
+    "Refueler M978 HEMTT"
+  ],
+  "infantry_units": [
+    "Infantry M249",
+    "Infantry M4",
+    "MANPADS Stinger"
+  ],
+  "missiles": [],
+  "preset_groups": [
+    "Hawk",
+    "Patriot",
+    "Rapier",
+    "Roland"
+  ],
+  "naval_units": [],
+  "air_defense_units": [
+    "EWR AN/FPS-117 Radar",
+    "M163 Vulcan Air Defense System",
+    "M48 Chaparral",
+    "Flakpanzer Gepard",
+    "Roland 2 (Marder Chassis)",
+    "EWR AN/FPS-117 Control Shelter",
+    "C2 Fire Control Bunker"
+  ],
+  "carrier_names": [],
+  "helicopter_carrier_names": [],
+  "requirements": {},
+  "has_jtac": false,
+  "doctrine": "coldwar"
+}
