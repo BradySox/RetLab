@@ -62,6 +62,7 @@ TANKER_BACK_M = 40 * 1852.0
 AWACS_BACK_M = 60 * 1852.0
 BRIGADE_RINGS_M = (1200.0, 1800.0, 2400.0, 3000.0, 3600.0)
 STATIC_SPACING_M = 150.0
+DEPOT_STATIC = Fortification.Container_brown
 
 
 @dataclass
@@ -69,12 +70,18 @@ class ServerForces:
     air_wings: list[dict[str, Any]] = field(default_factory=list)
     brigades: list[dict[str, Any]] = field(default_factory=list)
     stations: dict[str, dict[str, Any]] = field(default_factory=dict)
+    #: A cleared spot per airfield for the air wing a capturing side builds there.
+    depots: dict[str, dict[str, int]] = field(default_factory=dict)
+    countries: dict[str, int] = field(default_factory=dict)
 
     def to_lua(self) -> dict[str, Any]:
         return {
             "airwings": self.air_wings,
             "brigades": self.brigades,
             "stations": self.stations,
+            "depots": self.depots,
+            "countries": self.countries,
+            "depot_type": DEPOT_STATIC.id,
         }
 
 
@@ -144,6 +151,7 @@ class ForcesBuilder:
 
     def build(self) -> ServerForces:
         forces = ServerForces()
+        forces.countries = {"blue": self.gen.p_country.id, "red": self.gen.e_country.id}
         for cp in exported_bases(self.game):
             if isinstance(cp, Airfield) and side_of(cp) != "neutral":
                 wing = self._air_wing(cp)
@@ -161,6 +169,12 @@ class ForcesBuilder:
                 brigade = self._brigade(cp, templates)
                 if brigade is not None:
                     forces.brigades.append(brigade)
+        for cp in exported_bases(self.game):
+            if isinstance(cp, Airfield):
+                spot = self._free_spot(cp)
+                if spot is not None:
+                    self.taken.append(spot)
+                    forces.depots[cp.name] = {"x": round(spot[0]), "y": round(spot[1])}
         return forces
 
     def _country(self, side: str) -> Country:
@@ -170,7 +184,7 @@ class ForcesBuilder:
         group = self.mission.static_group(
             country=self._country(side),
             name=name,
-            _type=Fortification.Container_brown,
+            _type=DEPOT_STATIC,
             position=Point(x, y, self.mission.terrain),
             heading=0,
             hidden=True,

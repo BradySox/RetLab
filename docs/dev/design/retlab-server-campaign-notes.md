@@ -50,9 +50,22 @@ war. Nothing comes back into the `.retribution` save.
      included, so the attack-flight cap is the script's own `_CheckMissionLimit`.
    - Every strategic zone gets occupied resource CASENHANCED + ONGUARD, empty resource
      ONGUARD; front bases have priority 10, rear 50.
-3. **Capture and restart: not started.** A captured airfield gets an air wing for its new
-   owner. MOOSE keeps nothing across a restart, so owners, surviving groups and aircraft
-   counts go to a save file in Saved Games and are rebuilt on start.
+3. **Capture and restart: built.** Picks (Brady, 2026-11-29): the capturing side's
+   nearest squadron moves in; save every 5 minutes; remember owners, dead ground units
+   and aircraft left.
+   - A captured field needs a warehouse for the new owner. The export pre-clears a depot
+     spot per airfield, and the script spawns a container there with
+     `coalition.addStaticObject`. A warehouse is a building, not a fighting unit, so
+     this does not break the phantom-unit rule.
+   - Payloads belong to an air wing, not a squadron, so a moving squadron's payload
+     templates are added to its new wing.
+   - The save file is named after the campaign and the export time, so two exports of
+     one campaign never read each other's war.
+   - Restore order matters: dead units first, then owners (OPSZONE start owner and the
+     DCS airbase), then chiefs, then squadrons at their saved bases, then brigades only
+     where their side still holds the base.
+   - Not saved: ground platoons in the field, and in-flight aircraft (they count as
+     assets left).
 4. **Test and docs: not started.** The menu item moves to File, with a wiki page.
 
 ## Known limits
