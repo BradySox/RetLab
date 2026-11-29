@@ -1,0 +1,235 @@
+"""Germany - Central Front 1989 laydown guards.
+
+The whole Cold War Germany map, summer 1989, Day 1 of the Pact attack. What these pin is
+what fails silently:
+
+* a red control point without the invert flag stays red in an inverted game;
+* a road drawn to the wrong control point moves a front line;
+* a SAM site binds to its nearest base, so one across the border changes sides;
+* both factions are stock DCS, so the campaign needs no mod box ticked;
+* DCS stands are nested, so a base's slot count is not the constraint.
+
+Design note: docs/dev/design/retlab-central-front-1989-campaign-notes.md
+"""
+
+import copy
+from collections import defaultdict
+from pathlib import Path
+from typing import Any
+
+import pytest
+import yaml
+from dcs.mission import Mission
+
+from game import persistency
+from game.campaignloader.campaign import Campaign
+from game.dcs.aircrafttype import AircraftType
+from game.factions import FACTIONS
+from game.theater import ConflictTheater
+from game.theater.controlpoint import Airfield
+from game.theater.start_generator import ModSettings
+
+YAML = Path("resources/campaigns/central_front_1989.yaml")
+MIZ = Path("resources/campaigns/central_front_1989.miz")
+
+NATO = "NATO Central Front 1989"
+PACT = "Warsaw Pact Germany 1989"
+#: One road across the border per corps sector, and Berlin (the DM's call, 2026-11-29).
+FRONTS = {
+    frozenset(pair)
+    for pair in (
+        ("Lubeck", "Wismar"),
+        ("Luneburg", "Pinnow"),
+        ("Uelzen", "Gardelegen"),
+        ("Braunschweig", "Mahlwinkel"),
+        ("Hildesheim", "Cochstedt"),
+        ("Fritzlar", "Obermehler Schlotheim"),
+        ("Fulda", "Haina"),
+        ("Schweinfurt", "Bindersleben"),
+        ("Tempelhof", "Schonefeld"),
+    )
+}
+
+
+def _preset_types() -> dict[str, str]:
+    """Squadron preset name -> aircraft type, the first file to claim a name."""
+    presets: dict[str, str] = {}
+    for path in Path("resources/squadrons").rglob("*.yaml"):
+        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+        presets.setdefault(str(data["name"]), str(data["aircraft"]))
+    return presets
+
+
+def _miz() -> Mission:
+    mission = Mission()
+    mission.load_file(str(MIZ))
+    return mission
+
+
+@pytest.fixture(scope="module")
+def loaded(tmp_path_factory: Any) -> tuple[Campaign, ConflictTheater]:
+    persistency.setup(str(tmp_path_factory.mktemp("central-front-1989")), False, 0)
+    campaign = Campaign.from_file(YAML)
+    return campaign, campaign.load_theater(campaign.advanced_iads)
+
+
+def test_the_date(loaded: tuple[Campaign, ConflictTheater]) -> None:
+    campaign, _ = loaded
+    start = campaign.recommended_start_date
+    assert start is not None
+    assert (start.year, start.month) == (1989, 8)
+
+
+def test_both_factions_are_stock(tmp_path: Path) -> None:
+    persistency.setup(str(tmp_path), False, 0)
+    for name in (NATO, PACT):
+        faction = copy.deepcopy(FACTIONS[name])
+        before = {a.display_name for a in faction.aircraft}
+        faction.apply_mod_settings(ModSettings.all_off())
+        assert {a.display_name for a in faction.aircraft} == before, name
+
+
+def test_the_whole_map_is_at_war(loaded: tuple[Campaign, ConflictTheater]) -> None:
+    _, theater = loaded
+    blue = {cp.name for cp in theater.controlpoints if cp.starting_coalition.is_blue}
+    red = {cp.name for cp in theater.controlpoints if cp.starting_coalition.is_red}
+    assert len(blue) == 51 and len(red) == 49
+    assert {"Tegel", "Gatow", "Tempelhof", "Kastrup", "Bornholm"} <= blue
+    assert {"Schonefeld", "Kluczewo", "Szczecin-Goleniow", "Wittstock"} <= red
+    assert all(isinstance(cp, Airfield) for cp in theater.controlpoints)
+    # Sweden stays out of it.
+    assert not {"Sturup", "Revinge", "Tagra", "Sjobo"} & (blue | red)
+
+
+def test_every_red_point_inverts_and_no_blue_one_does(
+    loaded: tuple[Campaign, ConflictTheater],
+) -> None:
+    _, theater = loaded
+    for cp in theater.controlpoints:
+        assert cp.captured_invert is cp.starting_coalition.is_red, cp.name
+
+
+def test_the_fronts(loaded: tuple[Campaign, ConflictTheater]) -> None:
+    _, theater = loaded
+    opposed = set()
+    for cp in theater.controlpoints:
+        for other in cp.connected_points:
+            if cp.starting_coalition != other.starting_coalition:
+                opposed.add(frozenset((cp.name, other.name)))
+    assert opposed == FRONTS
+
+
+def test_every_road_leaves_its_bases_off_road() -> None:
+    """An On Road first leg the editor cannot path crashes it (dcs.log, 2026-10-20)."""
+    roads = [
+        group
+        for country in _miz().coalition["blue"].countries.values()
+        for group in country.vehicle_group
+        if group.units[0].type == "M-113"
+    ]
+    assert len(roads) >= 100
+    for group in roads:
+        assert all(p.action.value == "On Road" for p in group.points[1:-1]), group.name
+
+
+def test_the_long_range_sams(loaded: tuple[Campaign, ConflictTheater]) -> None:
+    """One SA-5, at Badingen; SA-10s at Retschow, Sanitz and Magdeburg (2026-11-29)."""
+    _, theater = loaded
+    sites = {
+        site.original_name: cp
+        for cp in theater.controlpoints
+        for site in cp.preset_locations.exact_air_defenses
+    }
+    sa5 = {n for n in sites if n.startswith("FIXED SA-5")}
+    sa10 = {n for n in sites if n.startswith("FIXED SA-10")}
+    assert sa5 == {"FIXED SA-5 Badingen"}
+    assert sa10 == {
+        "FIXED SA-10 Retschow",
+        "FIXED SA-10 Sanitz",
+        "FIXED SA-10 Magdeburg",
+    }
+    for name in sa5 | sa10:
+        assert sites[name].starting_coalition.is_red, name
+    assert "FIXED SA-2 Eckolstadt" in sites
+    for site in (
+        s
+        for cp in theater.controlpoints
+        for s in cp.preset_locations.exact_air_defenses
+    ):
+        if site.original_name in sa10:
+            launchers = [u for u in site.units if u.type_id.startswith("S-300PS 5P85")]
+            assert 6 <= len(launchers) <= 12, site.original_name
+
+
+def test_every_sam_site_stays_on_its_own_side(
+    loaded: tuple[Campaign, ConflictTheater],
+) -> None:
+    """NATO's systems bind to NATO bases, the Pact's to Pact bases."""
+    _, theater = loaded
+    nato = ("FIXED Hawk", "FIXED Patriot", "FIXED Roland", "FIXED Rapier")
+    pact = ("FIXED SA-", "FIXED S-60", "FIXED AAA")
+    count = 0
+    for cp in theater.controlpoints:
+        for site in cp.preset_locations.exact_air_defenses:
+            name = site.original_name
+            count += 1
+            if name.startswith(nato):
+                assert cp.starting_coalition.is_blue, (name, cp.name)
+            elif name.startswith(pact):
+                assert cp.starting_coalition.is_red, (name, cp.name)
+    assert count >= 180
+
+
+def test_no_base_oversubscribes_a_stand_class(
+    loaded: tuple[Campaign, ConflictTheater],
+) -> None:
+    """Hall's condition over the nested stand classes (see test_iron_gate)."""
+    campaign, theater = loaded
+    config = campaign.load_air_wing_config(theater)
+    presets = _preset_types()
+    for cp, squadrons in config.by_location.items():
+        assert isinstance(cp, Airfield), cp.name
+        airport = cp.airport
+        wanted: dict[int, int] = defaultdict(int)
+        for squadron in squadrons:
+            (named,) = squadron.aircraft
+            aircraft = AircraftType.named(presets.get(named, named))
+            fits = len(airport.free_parking_slots(aircraft.dcs_unit_type))
+            assert fits > 0, f"{cp.name}: no stand takes a {aircraft.display_name}"
+            wanted[fits] += squadron.max_size
+        assert sum(wanted.values()) <= len(airport.parking_slots), cp.name
+        for capacity in sorted(wanted):
+            needed = sum(n for fits, n in wanted.items() if fits <= capacity)
+            assert needed <= capacity, (
+                f"{cp.name}: {needed} aircraft need a stand of class {capacity} "
+                f"or smaller, but only {capacity} such stands exist"
+            )
+
+
+def test_every_squadron_flies_a_type_in_its_sides_faction(
+    loaded: tuple[Campaign, ConflictTheater],
+) -> None:
+    presets = _preset_types()
+    campaign, theater = loaded
+    config = campaign.load_air_wing_config(theater)
+    rosters = {True: FACTIONS[NATO], False: FACTIONS[PACT]}
+    for cp, squadrons in config.by_location.items():
+        fielded = {
+            a.display_name for a in rosters[cp.starting_coalition.is_blue].all_aircrafts
+        }
+        for squadron in squadrons:
+            (named,) = squadron.aircraft
+            assert named in presets, f"{cp.name}: no preset named {named}"
+            kind = AircraftType.named(presets[named]).display_name
+            assert kind in fielded, f"{cp.name}: the faction has no {kind}"
+
+
+def test_real_strength(loaded: tuple[Campaign, ConflictTheater]) -> None:
+    """The DM's call, 2026-11-29: real-size regiments and squadrons."""
+    campaign, theater = loaded
+    config = campaign.load_air_wing_config(theater)
+    total = {True: 0, False: 0}
+    for cp, squadrons in config.by_location.items():
+        total[cp.starting_coalition.is_blue] += sum(s.max_size for s in squadrons)
+    assert total[True] >= 700
+    assert total[False] >= 1000

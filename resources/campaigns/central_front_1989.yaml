@@ -1,0 +1,532 @@
+---
+name: Germany - Central Front 1989
+theater: GermanyCW
+authors: RetLab
+recommended_player_faction: NATO Central Front 1989
+recommended_enemy_faction: Warsaw Pact Germany 1989
+description:
+  <p><strong>Note -</strong> The whole map at summer 1989 strength. Every flying unit is
+  at the field it flew from that summer, at about its real size, and every air-defense
+  site stands on a real revetment. Every unit is stock DCS. It is the biggest campaign
+  RetLab ships, so each turn takes minutes to plan. SAM sites from S3ntry's Germany CW
+  Template and Carsten's Cold War Germany Framework.</p>
+  <p>In the summer of 1989 the Warsaw Pact was coming apart. Hungary had opened its
+  border, Poland had voted, and the crowds in Leipzig grew every Monday. In Moscow, the
+  men who had planned the war in Germany for forty years decided they would not get
+  another chance. On the night of 1 August, without the usual autumn exercise to hide
+  behind, the Group of Soviet Forces in Germany and the National People's Army moved
+  out of their barracks and crossed the inner German border on every road from Lubeck
+  to Coburg.</p>
+  <p>Both sides go to war from where they stood that morning. Five Soviet armies and two
+  East German ones face eight NATO corps from the Baltic to Bavaria. The 16th Air Army
+  has twenty regiments in the air, and the East German air defense rings Berlin and
+  the coast with SA-2, SA-3, SA-5 and its first SA-10s. West Berlin is cut off. NATO
+  has the Eagles at Bitburg, the Weasels and Falcons at Spangdahlem, Ramstein and Hahn,
+  the Luftwaffe's Tornados and Phantoms, the RAF's Harriers at Gutersloh and the
+  Canadians at Baden-Soellingen.</p>
+  <p>Hold Frankfurt and Hanover. Then go east and take Erfurt and Magdeburg.</p>
+miz: central_front_1989.miz
+performance: 3
+recommended_start_date: 1989-08-01
+version: "10.9"
+# The Soviet net is wired by range from the .miz's command centres, comms towers and
+# power sources. NATO has no nodes.
+advanced_iads: true
+settings:
+  squadron_start_full: true
+  # 1989: AIM-9M, AIM-7M, HARM, Maverick yes; AMRAAM and AIM-9X no.
+  restrict_weapons_by_date: true
+  restrict_props_by_date: true
+  plugins:
+    skynetiads: true
+# Who the neighbours sided with in August 1989. Austria, Switzerland and Sweden stay
+# neutral. France was outside NATO's command but on its side.
+neutral_border_postures:
+  Belgium: blue
+  The Netherlands: blue
+  France: blue
+  Luxembourg: blue
+  Czech Republic: red
+  Slovakia: red
+  Hungary: red
+victory:
+  description: "Hold Frankfurt and Hanover. Take Erfurt and Magdeburg."
+  win_when:
+    - label: "Erfurt and Magdeburg are taken"
+      capture_cps: [Bindersleben, Cochstedt, Mahlwinkel]
+  lose_when:
+    - label: "Frankfurt or Hanover falls"
+      lose_cps: [Frankfurt, Hannover]
+# Real strength (DM call, 2026-11-29): a Soviet or East German regiment 36, a USAF
+# squadron 24, a Luftwaffe wing 36. Helicopter units are cut to company size.
+# Sources and the stand-ins: docs/dev/design/retlab-central-front-1989-campaign-notes.md
+squadrons:
+  # --- USAFE -------------------------------------------------------------------
+  Spangdahlem:
+    - primary: SEAD
+      secondary: any
+      aircraft:
+        - 81st Tactical Fighter Squadron (1985)
+      size: 24
+    - primary: SEAD Escort
+      secondary: any
+      aircraft:
+        - 23rd FS
+      size: 24
+    - primary: BAI
+      secondary: any
+      aircraft:
+        - 480th FS
+      size: 24
+  Bitburg:
+    - primary: BARCAP
+      secondary: air-to-air
+      aircraft:
+        - 22nd Tactical Fighter Squadron
+      size: 24
+    - primary: Escort
+      secondary: air-to-air
+      aircraft:
+        - 53rd Tactical Fighter Squadron
+      size: 24
+    - primary: Fighter sweep
+      secondary: air-to-air
+      aircraft:
+        - 525th Tactical Fighter Squadron
+      size: 24
+  Ramstein:
+    - primary: Strike
+      secondary: any
+      aircraft:
+        - 512th Tactical Fighter Squadron 1989
+      size: 24
+    - primary: BAI
+      secondary: any
+      aircraft:
+        - 526th Tactical Fighter Squadron 1989
+      size: 24
+    # The 43rd ECS flew from Sembach, which has one stand a C-130 fits.
+    - primary: Jamming
+      aircraft:
+        - 43rd Electronic Combat Squadron
+      size: 4
+  Hahn:
+    - primary: CAS
+      secondary: any
+      aircraft:
+        - 10th Tactical Fighter Squadron
+      size: 24
+    - primary: BARCAP
+      secondary: any
+      aircraft:
+        - 313th Tactical Fighter Squadron
+      size: 24
+    - primary: OCA/Runway
+      secondary: any
+      aircraft:
+        - 496th Tactical Fighter Squadron
+      size: 24
+  # A-10 forward operating locations of the 81st TFW from Bentwaters.
+  Ahlhorn:
+    - primary: CAS
+      secondary: air-to-ground
+      aircraft:
+        - 510th Tactical Fighter Squadron
+      size: 8
+  Sembach:
+    - primary: CAS
+      secondary: air-to-ground
+      aircraft:
+        - 92nd Tactical Fighter Squadron
+      size: 8
+  Norvenich:
+    - primary: Strike
+      secondary: any
+      aircraft:
+        - Jagdbombergeschwader 31 Boelcke
+      size: 36
+    - primary: CAS
+      secondary: air-to-ground
+      aircraft:
+        - 78th Tactical Fighter Squadron
+      size: 8
+  # Geilenkirchen is off the map; Cologne is the closest field an E-3 fits. Mendig
+  # has two stands a CH-53 fits, so its regiment flies from Cologne too.
+  Cologne:
+    - primary: AEW&C
+      aircraft:
+        - NATO E-3A Component
+      size: 2
+    - primary: Air Assault
+      aircraft:
+        - Heeresfliegerregiment 35
+      size: 12
+  Frankfurt:
+    - primary: Transport
+      aircraft:
+        - 37th Tactical Airlift Squadron
+      size: 16
+    # The tankers flew from England; Rhein-Main stands in.
+    - primary: Refueling
+      aircraft:
+        - 18th Air Refueling Squadron
+      size: 4
+  # --- Luftwaffe -----------------------------------------------------------------
+  Buchel:
+    - primary: Strike
+      secondary: any
+      aircraft:
+        - Jagdbombergeschwader 33
+      size: 36
+  Pferdsfeld:
+    - primary: BAI
+      secondary: any
+      aircraft:
+        - Jagdbombergeschwader 35
+      size: 36
+  # --- RAF Germany and Canada ------------------------------------------------------
+  Gutersloh:
+    - primary: CAS
+      secondary: air-to-ground
+      aircraft:
+        - No. 3 (Fighter) Squadron RAF
+      size: 16
+    - primary: BAI
+      secondary: air-to-ground
+      aircraft:
+        - IV (AC) Squadron RAF
+      size: 16
+    - primary: Air Assault
+      aircraft:
+        - No. 18 (Bomber) Squadron RAF
+      size: 12
+  Baden-Soellingen:
+    - primary: BARCAP
+      secondary: any
+      aircraft:
+        - 409 Tactical Fighter Squadron
+      size: 18
+    - primary: BAI
+      secondary: any
+      aircraft:
+        - 421 Tactical Fighter Squadron
+      size: 18
+    - primary: Escort
+      secondary: any
+      aircraft:
+        - 439 Tactical Fighter Squadron
+      size: 18
+  Lahr:
+    - primary: Transport
+      aircraft:
+        - 444 Tactical Helicopter Squadron
+      size: 8
+  Vaerlose:
+    - primary: Transport
+      aircraft:
+        - Eskadrille 721
+      size: 3
+  # --- Army aviation -----------------------------------------------------------------
+  Fulda:
+    - primary: CAS
+      secondary: any
+      aircraft:
+        - 4th Squadron, 11th Armored Cavalry
+      size: 16
+    - primary: Air Assault
+      aircraft:
+        - 11th Armored Cavalry Aviation
+      size: 6
+  Wiesbaden:
+    - primary: CAS
+      secondary: any
+      aircraft:
+        - 6th Battalion, 229th Aviation
+      size: 18
+    - primary: Air Assault
+      aircraft:
+        - 5th Battalion, 158th Aviation
+      size: 12
+    - primary: CAS
+      secondary: any
+      aircraft:
+        - 2nd Battalion, 227th Aviation
+      size: 12
+  # Gelnhausen stands the 3rd Armored's Apaches six at a time; its Cobras fly from
+  # Wiesbaden.
+  Gelnhausen:
+    - primary: CAS
+      secondary: any
+      aircraft:
+        - 3rd Battalion, 227th Aviation
+      size: 6
+  Mainz Finthen:
+    - primary: CAS
+      secondary: any
+      aircraft:
+        - 2nd Battalion, 4th Aviation
+      size: 12
+    - primary: Air Assault
+      aircraft:
+        - Company B, 6th Battalion, 158th Aviation
+      size: 12
+  Schweinfurt:
+    - primary: CAS
+      secondary: any
+      aircraft:
+        - 3rd Squadron, 4th Cavalry
+      size: 8
+  Giebelstadt:
+    - primary: CAS
+      secondary: any
+      aircraft:
+        - 2nd Battalion, 3rd Aviation
+      size: 12
+    - primary: Air Assault
+      aircraft:
+        - 3rd Infantry Division Aviation
+      size: 8
+  Stuttgart:
+    - primary: Air Assault
+      aircraft:
+        - 4th Battalion, 159th Aviation
+      size: 12
+  Tempelhof:
+    - primary: Transport
+      aircraft:
+        - Berlin Brigade Aviation Detachment
+      size: 4
+  Fassberg:
+    - primary: Air Assault
+      aircraft:
+        - Heeresfliegerregiment 10
+      size: 16
+  Celle:
+    - primary: CAS
+      secondary: any
+      aircraft:
+        - Heeresfliegerregiment 16
+      size: 16
+  Fritzlar:
+    - primary: CAS
+      secondary: any
+      aircraft:
+        - Heeresfliegerregiment 36
+      size: 16
+  Hildesheim:
+    - primary: CAS
+      secondary: any
+      aircraft:
+        - 1st Regiment Army Air Corps
+      size: 12
+  # --- 16th Air Army -------------------------------------------------------------
+  Wittstock:
+    - primary: BARCAP
+      secondary: air-to-air
+      aircraft:
+        - 33rd Fighter Aviation Regiment (MiG-29)
+      size: 36
+  Damgarten:
+    - primary: BARCAP
+      secondary: air-to-air
+      aircraft:
+        - 773rd Fighter Aviation Regiment (MiG-23)
+      size: 36
+  Finow:
+    - primary: BARCAP
+      secondary: air-to-air
+      aircraft:
+        - 787th Fighter Aviation Regiment
+      size: 24
+    - primary: Intercept
+      secondary: air-to-air
+      aircraft:
+        - 787th Fighter Aviation Regiment (MiG-25)
+      size: 12
+  Falkenberg:
+    - primary: BARCAP
+      secondary: air-to-air
+      aircraft:
+        - 31st Guards Aviation Regiment
+      size: 36
+  Merseburg:
+    - primary: BARCAP
+      secondary: air-to-air
+      aircraft:
+        - 85th Guards Fighter Aviation Regiment
+      size: 36
+  # No source gives the 35th's 1989 type; it keeps its MiG-23s.
+  Zerbst:
+    - primary: Escort
+      secondary: air-to-air
+      aircraft:
+        - 35th Fighter Aviation Regiment
+      size: 36
+  Kothen:
+    - primary: BARCAP
+      secondary: air-to-air
+      aircraft:
+        - 73rd Guards Fighter Aviation Regiment
+      size: 36
+  Altes Lager:
+    - primary: Escort
+      secondary: air-to-air
+      aircraft:
+        - 833rd Fighter Aviation Regiment
+      size: 36
+  Larz:
+    - primary: BAI
+      secondary: air-to-ground
+      aircraft:
+        - 19th Guards Fighter-Bomber Aviation Regiment
+      size: 36
+  Templin:
+    - primary: BAI
+      secondary: air-to-ground
+      aircraft:
+        - 20th Guards Fighter-Bomber Aviation Regiment
+      size: 36
+  Neuruppin:
+    - primary: Strike
+      secondary: air-to-ground
+      aircraft:
+        - 730th Fighter-Bomber Aviation Regiment
+      size: 36
+  Brand:
+    - primary: BAI
+      secondary: air-to-ground
+      aircraft:
+        - 911th Fighter-Bomber Aviation Regiment
+      size: 36
+  Finsterwalde:
+    - primary: Strike
+      secondary: air-to-ground
+      aircraft:
+        - 559th Fighter-Bomber Aviation Regiment
+      size: 36
+  Allstedt:
+    - primary: BAI
+      secondary: air-to-ground
+      aircraft:
+        - 294th Reconnaissance Aviation Regiment
+      size: 24
+  Werneuchen:
+    - primary: Strike
+      secondary: air-to-ground
+      aircraft:
+        - 931st Guards Reconnaissance Aviation Regiment
+      size: 22
+  Brandis:
+    - primary: CAS
+      secondary: air-to-ground
+      aircraft:
+        - 357th Assault Aviation Regiment
+      size: 36
+  Tutow:
+    - primary: CAS
+      secondary: air-to-ground
+      aircraft:
+        - 368th Assault Aviation Regiment
+      size: 36
+  Sperenberg:
+    - primary: Transport
+      aircraft:
+        - 226th Composite Aviation Regiment
+      size: 12
+    - primary: Air Assault
+      aircraft:
+        - 226th Composite Aviation Regiment (Mi-8)
+      size: 8
+  # --- Army helicopter regiments -----------------------------------------------------
+  Haina:
+    - primary: CAS
+      secondary: any
+      aircraft:
+        - 336th Independent Combat Helicopter Regiment
+      size: 24
+    - primary: Air Assault
+      aircraft:
+        - 336th Independent Combat Helicopter Regiment (Mi-8)
+      size: 8
+  Mahlwinkel:
+    - primary: CAS
+      secondary: any
+      aircraft:
+        - 337th Independent Combat Helicopter Regiment
+      size: 24
+  Stendal:
+    - primary: CAS
+      secondary: any
+      aircraft:
+        - Combat Helicopter Regiment, Stendal
+      size: 24
+  Parchim:
+    - primary: CAS
+      secondary: any
+      aircraft:
+        - Combat Helicopter Regiment, Parchim
+      size: 24
+  Oranienburg:
+    - primary: Air Assault
+      aircraft:
+        - 239th Independent Helicopter Regiment
+      size: 16
+    - primary: CAS
+      secondary: any
+      aircraft:
+        - 239th Independent Helicopter Regiment (Mi-24)
+      size: 16
+  # --- National People's Army ------------------------------------------------------
+  Peenemunde:
+    - primary: BARCAP
+      secondary: air-to-air
+      aircraft:
+        - Jagdfliegergeschwader 9
+      size: 36
+  Neubrandenburg:
+    - primary: BARCAP
+      secondary: air-to-air
+      aircraft:
+        - Jagdfliegergeschwader 2
+      size: 36
+  Holzdorf:
+    - primary: BARCAP
+      secondary: air-to-air
+      aircraft:
+        - Jagdfliegergeschwader 1
+      size: 36
+  Marxwalde:
+    - primary: BARCAP
+      secondary: air-to-air
+      aircraft:
+        - Jagdfliegergeschwader 8
+      size: 36
+  Laage:
+    - primary: BAI
+      secondary: air-to-ground
+      aircraft:
+        - Jagdbombenfliegergeschwader 77
+      size: 24
+    - primary: Anti-ship
+      secondary: air-to-ground
+      aircraft:
+        - Marinefliegergeschwader 28
+      size: 24
+  Briest:
+    - primary: Air Assault
+      aircraft:
+        - Transporthubschraubergeschwader 34
+      size: 6
+  # --- Western Poland ------------------------------------------------------------------
+  Kluczewo:
+    - primary: BARCAP
+      secondary: air-to-air
+      aircraft:
+        - 159th Guards Fighter Aviation Regiment
+      size: 36
+  Szczecin-Goleniow:
+    - primary: BARCAP
+      secondary: air-to-air
+      aircraft:
+        - 2nd Fighter Aviation Regiment Krakow
+      size: 36

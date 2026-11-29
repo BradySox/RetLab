@@ -458,6 +458,7 @@ Most of this is opt-in. Full list with toggles, defaults and known limitations:
 | Red Bear 1985 | Afghanistan | USAF F-4Es against the Soviet 40th Army across the top of the map, in winter |
 | Fulda Gap 1985 | Germany | The 52nd TFW's Phantoms at Spangdahlem against the 8th Guards Army and the 16th Air Army |
 | Northern Shield 1988 | Germany | Red Tide from the north: NATO across the Baltic takes the East German coast by air assault |
+| Central Front 1989 | Germany | The whole map on Day 1 of a Pact attack: every 1989 unit at its real field, nine fronts |
 | Eastern Reach 2025 | Persian Gulf | Marines at Jask drive up the highway to Kerman; every deep strike needs a tanker |
 
 - **Red Tide** — the Pact overran the Fulda Gap, took Hamburg and seized Copenhagen; the thrust
@@ -536,6 +537,15 @@ Most of this is opt-in. Full list with toggles, defaults and known limitations:
   clear Barth's garrison and take it by air assault, then drive south through the SA-2 and SA-3
   sites where Carsten's Cold War Germany Framework puts them, with an SA-5 at Magdeburg and its SA-2 belt behind them. Take Neubrandenburg and Templin to win, lose Copenhagen and you lose. Stock DCS
   units only.
+
+- **Central Front 1989** — fictional: the Group of Soviet Forces in Germany and the East
+  German army attack on 1 August 1989. The whole map is at war: 51 NATO fields including West
+  Berlin and Denmark against 49 Pact fields including western Poland, nine fronts from Lubeck
+  to the Meiningen road. Every flying unit is at its real 1989 field at about its real size,
+  about 1,750 aircraft, and about 200 SAM and radar sites stand where S3ntry's Germany CW
+  Template and Carsten's framework put the real ones, with one SA-5 at Badingen and three
+  SA-10s. Take Erfurt and Magdeburg to win, lose Frankfurt or Hanover and you lose. Stock DCS
+  units only; each turn takes minutes to plan.
 
 The Vietnam campaign layer also changes how the enemy fights: Hanoi answers the campaign clock
 by surging the Trail or opening a Tet-style ground push on a scheduled window, and its MiGs fly
