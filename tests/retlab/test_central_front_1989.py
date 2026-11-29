@@ -176,7 +176,8 @@ def test_every_sam_site_stays_on_its_own_side(
                 assert cp.starting_coalition.is_blue, (name, cp.name)
             elif name.startswith(pact):
                 assert cp.starting_coalition.is_red, (name, cp.name)
-    assert count >= 170
+    # Rear sites trimmed to about 100 (DM call, 2026-11-29: DCS ran slowly).
+    assert 90 <= count <= 110
 
 
 def test_no_base_oversubscribes_a_stand_class(

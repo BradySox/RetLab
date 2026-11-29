@@ -74,6 +74,10 @@ CARSTEN_MIZ = (
     / "d43f8b29-CG_Cold_War_Germany_Framework_1_1.miz"
 )
 
+#: How near the war a SAM site must stand to stay: 50 miles of a front road, 10 miles of
+#: a base.
+FRONT_REACH_M = 80_000.0
+BASE_REACH_M = 16_000.0
 #: A site this close to an earlier one is the same site.
 SAME_SITE_M = 1500.0
 
@@ -755,6 +759,21 @@ def main(argv: Optional[list[str]] = None) -> int:
         n: (g["units"][0]["x"], g["units"][0]["y"]) for n, g in fob_groups.items()
     }
     owned = [(x, y, "blue" if n in blue else "red") for n, (x, y) in base_xy.items()]
+    # Rear SAM sites go (DM call, 2026-11-29: DCS ran slowly): a site stays within
+    # FRONT_REACH_M of a front road or BASE_REACH_M of a base, or if it is an SA-10 or
+    # the SA-5.
+    front_points = []
+    for a, b, towns in ROADS:
+        if (a in blue) != (b in blue):
+            front_points += [base_xy[a], base_xy[b]]
+            front_points += [_xy(terrain, *TOWNS[t]) for t in towns]
+    rear_sites: list[str] = []
+
+    def near_the_war(x: float, y: float) -> bool:
+        return any(
+            math.hypot(x - px, y - py) < FRONT_REACH_M for px, py in front_points
+        ) or any(math.hypot(x - bx, y - by) < BASE_REACH_M for bx, by, _ in owned)
+
     m.triggers._zones = drop_cross_border_scenery(m.triggers._zones, owned, side_of)
 
     country_for = {"blue": cjtf_blue, "red": cjtf_red}
@@ -815,6 +834,9 @@ def main(argv: Optional[list[str]] = None) -> int:
         owner = "blue" if kind in NATO_KINDS else "red" if kind in PACT_KINDS else side
         if nearest_side(first["x"], first["y"]) != owner:
             cross_border.append(name)
+            return
+        if kind not in ("SA-10", "SA-5") and not near_the_war(first["x"], first["y"]):
+            rear_sites.append(name)
             return
         taken_sites.append((kind, first["x"], first["y"]))
         add_site(m, country_for[side], unique(name), units)
@@ -1075,6 +1097,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     print(f"S3ntry usable {len(s3)}, Carsten {len(cg)}; unplaced markers: {unplaced}")
     print(f"left out, across the border from their nearest base: {cross_border}")
     print(f"waiting for a ground check: {unread_requests}")
+    print(f"rear sites left out: {len(rear_sites)}")
     return 0
 
 

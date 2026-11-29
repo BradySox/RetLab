@@ -541,8 +541,8 @@ Most of this is opt-in. Full list with toggles, defaults and known limitations:
 - **Central Front 1989** — fictional: the Group of Soviet Forces in Germany and the East
   German army attack on 1 August 1989. 15 NATO and 18 Pact bases, every one with its real
   1989 squadrons at half their real size, about 590 aircraft, across four fronts: the North
-  German Plain, the Helmstedt autobahn, the Fulda Gap and the Meiningen road. About 175 SAM
-  and radar sites stand where S3ntry's Germany CW Template and Carsten's framework put the
+  German Plain, the Helmstedt autobahn, the Fulda Gap and the Meiningen road. About 100 SAM
+  and radar sites near the fronts stand where S3ntry's Germany CW Template and Carsten's framework put the
   real ones, with one SA-5 at Badingen and three SA-10s. Take Gotha, Allstedt and Magdeburg
   to win, lose Frankfurt and you lose. Stock DCS units only.
 

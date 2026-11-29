@@ -43,8 +43,10 @@ map allows, performance ignored, with real SAM sites and real order-of-battle un
 - **Half strength** (same day). At full strength the turn-1 mission spawned 568 aircraft and
   2,118 vehicles and DCS ran slowly. Every unit is halved (a regiment 18, a USAF squadron 12),
   and the armor garrisons at the 1989 division headquarters went; the front bases keep
-  theirs. The SAM sites stay (the DM's pick). A headless turn-1 mission now spawns 291
-  aircraft; the 2,690 vehicles are mostly air defense and its support trucks.
+  theirs. A headless turn-1 mission spawned 291 aircraft and 2,690 vehicles, most of them
+  air defense and its support trucks, so the rear SAM sites went too (DM call, same day):
+  a site stays within 50 miles of a front road or 10 miles of a base, or if it is an SA-10
+  or the SA-5. About 100 sites; the turn-1 mission spawns 1,883 vehicles.
 - **SA-10s**: there was one, the NVA's S-300PMU battalion of 1989 in the 43rd SAM Brigade,
   at or beside the Retschow S-75 site (exact spot never confirmed). The DM asked for more.
   The two S-200 sites nearest NATO, Sanitz and Magdeburg, became SA-10s on their pads.
@@ -65,7 +67,7 @@ Fehmarn, Schwerin, Schwaan and Usadel, were bases for an hour and went as empty 
 Meiningen, Suhl, Erfurt and Weimar). Every road traces real towns in driving order; the
 tables are in the build tool.
 
-**Air defense, about 175 sites.** In this order, each skipped within 1,500 m of an earlier site of
+**Air defense, about 100 sites.** In this order, each skipped within 1,500 m of an earlier site of
 the same type:
 
 1. Fulda Gap 1985's and Northern Shield 1988's `FIXED` sites, as the DM edited them.
