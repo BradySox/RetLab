@@ -242,3 +242,17 @@ def test_real_strength(loaded: tuple[Campaign, ConflictTheater]) -> None:
         total[cp.starting_coalition.is_blue] += sum(s.max_size for s in squadrons)
     assert 500 <= total[True] <= 650
     assert 500 <= total[False] <= 650
+
+
+def test_every_rail_line_runs_beside_a_road(
+    loaded: tuple[Campaign, ConflictTheater],
+) -> None:
+    """A rail line between two bases with no road between them made the map's
+    supply-route layer raise, and the new game never loaded (2026-11-29)."""
+    _, theater = loaded
+    rails = 0
+    for cp in theater.controlpoints:
+        for other in cp.rail_lines:
+            rails += 1
+            assert other in cp.connected_points, (cp.name, other.name)
+    assert rails

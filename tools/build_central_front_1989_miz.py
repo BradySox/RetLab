@@ -412,7 +412,9 @@ ROADS: list[tuple[str, str, list[str]]] = [
 REROUTES: list[tuple[str, str, list[str]]] = [
     ("Pferdsfeld", "Frankfurt", ["Bad Kreuznach", "Mainz", "Wiesbaden"]),
     ("Heidelberg", "Baden-Soellingen", ["Bruchsal", "Karlsruhe", "Rastatt"]),
-    ("Langenselbold", "Fulda", ["Gelnhausen", "Schluchtern"]),
+    # Fulda's Frankfurt-Fulda rail line needs a road between the same two bases, or
+    # the map's supply-route layer raises (front_is_active) and the game never loads.
+    ("Frankfurt", "Fulda", ["Hanau", "Gelnhausen", "Schluchtern"]),
     ("Frankfurt", "Schweinfurt", ["Aschaffenburg", "Wurzburg", "Kitzingen"]),
     ("Hannover", "Uelzen", ["Celle"]),
     ("FOB Schwaan", "Barth", ["Rostock", "Ribnitz"]),
