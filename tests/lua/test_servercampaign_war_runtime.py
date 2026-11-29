@@ -214,3 +214,150 @@ def test_strikes_get_one_escort_request_and_tankers_none() -> None:
 def test_no_laydown_is_a_no_op() -> None:
     harness = _run(None)
     assert not _calls(harness, "CHIEF", "New")
+
+
+_WORLD = """
+static_spawns = {}
+airbase_owner = {}
+destroyed = {}
+files = {}
+coalition.addStaticObject = function(country, data)
+    table.insert(static_spawns, { country = country, name = data.name, x = data.x })
+end
+StaticObject.getByName = function(name) return nil end
+local function unit(name)
+    return { isExist = function() return true end,
+             destroy = function() table.insert(destroyed, name) end }
+end
+Unit.getByName = function(name)
+    if name == "gone" then return nil end
+    return unit(name)
+end
+Airbase = Airbase or {}
+Airbase.getByName = function(name)
+    return { setCoalition = function(self, side) airbase_owner[name] = side end }
+end
+lfs = { writedir = function() return "C:/SG/" end, mkdir = function() end }
+io = { open = function(path, mode)
+    if mode == "r" then
+        local text = files[path]
+        if not text then return nil end
+        return { read = function() return text end, close = function() end }
+    end
+    local chunks = {}
+    return { write = function(_, s) table.insert(chunks, s) end,
+             close = function() files[path] = table.concat(chunks) end }
+end }
+"""
+
+SAVE_PATH = "C:/SG/Missions/Saves/RetLab Server/Test 2026.lua"
+
+PERSISTENT: dict[str, Any] = {
+    **LAYDOWN,
+    "save_name": "Test 2026",
+    "countries": {"blue": 0, "red": 81},
+    "depots": {"Maykop": {"x": 100, "y": 200}},
+    "bases": [
+        {
+            "name": "Anapa",
+            "side": "blue",
+            "kind": "airfield",
+            "zone": "Zone: Anapa",
+            "airbase": "Anapa-Vityazevo",
+            "x": 0,
+            "y": 0,
+            "groups": [{"name": "SAM", "static": False, "units": ["u1", "gone"]}],
+        },
+        {
+            "name": "Maykop",
+            "side": "red",
+            "kind": "airfield",
+            "zone": "Zone: Maykop",
+            "airbase": "Maykop-Khanskaya",
+            "x": 1000,
+            "y": 0,
+            "groups": [],
+        },
+    ],
+}
+
+
+def _run_persistent(save: str | None = None) -> DcsPluginHarness:
+    harness = DcsPluginHarness()
+    harness.lua.execute(_FAKE_MOOSE)
+    harness.lua.execute(_WORLD)
+    if save is not None:
+        harness.lua.globals().files[SAVE_PATH] = save
+    harness.lua.globals().RETLAB_SERVER_LAYDOWN = harness.to_lua(PERSISTENT)
+    harness.load_plugin_script(SCRIPT)
+    harness.assert_no_lua_errors()
+    return harness
+
+
+def test_the_war_saves_every_five_minutes() -> None:
+    harness = _run_persistent()
+    files = harness.lua.globals().files
+    assert files[SAVE_PATH] is None
+    harness.lua.execute(
+        "for _, e in pairs(RETLAB_SERVER.squadrons) do"
+        " e.cohort.CountAssets = function() return 4 end end"
+        " RETLAB_SERVER.opszones.Anapa.GetOwner = function() return 2 end"
+        " RETLAB_SERVER.opszones.Maykop.GetOwner = function() return 1 end"
+    )
+    harness.advance_to(301)
+    saved = harness.to_python(
+        harness.lua.eval(f'loadstring("return " .. files["{SAVE_PATH}"])()')
+    )
+    assert saved["owners"] == {"Anapa": "blue", "Maykop": "red"}
+    assert saved["squadrons"] == {"VF-1 (1)": {"base": "Anapa", "assets": 4}}
+    assert saved["dead"] == ["gone"]
+
+
+def test_a_restart_restores_owners_jets_and_the_dead() -> None:
+    save = """{
+        owners = { Anapa = "blue", Maykop = "blue" },
+        squadrons = { ["VF-1 (1)"] = { base = "Maykop", assets = 2 } },
+        dead = { "u1" },
+    }"""
+    harness = _run_persistent(save)
+    g = harness.lua.globals()
+    assert harness.to_python(g.destroyed) == ["u1"]
+    opszones = _calls(harness, "OPSZONE", "New")
+    assert [z[1] for z in opszones] == [2, 2]
+    # Maykop is blue now: its airfield is handed over and the squadron lives there.
+    assert harness.to_python(g.airbase_owner) == {"Maykop-Khanskaya": 2}
+    assert _calls(harness, "SQUADRON", "New")[0][1] == 2
+    spawns = harness.to_python(g.static_spawns)
+    assert spawns == [{"country": 0, "name": "Air Wing Maykop blue", "x": 100}]
+    # Red lost its only base, so its brigade there is not rebuilt.
+    assert not _calls(harness, "BRIGADE", "New")
+
+
+def test_a_captured_airfield_gets_the_nearest_squadron() -> None:
+    harness = _run_persistent()
+    harness.lua.execute("""
+        relocated = {}
+        for _, e in pairs(RETLAB_SERVER.squadrons) do
+            e.cohort.CountAssets = function() return 3 end
+        end
+        RETLAB_SERVER.airwings.blue.Anapa.RelocateCohort = function(self, cohort, wing)
+            table.insert(relocated, "moved")
+        end
+        local zone = { GetName = function() return "Zone: Maykop" end }
+        RETLAB_SERVER.chiefs.blue:OnAfterZoneCaptured("a", "b", "c", zone)
+        """)
+    g = harness.lua.globals()
+    assert harness.to_python(g.relocated) == ["moved"]
+    assert g.RETLAB_SERVER.squadrons["VF-1 (1)"].base == "Maykop"
+    assert harness.to_python(g.airbase_owner) == {"Maykop-Khanskaya": 2}
+    assert g.RETLAB_SERVER.owners["Maykop"] == "blue"
+
+
+def test_a_sanitized_server_runs_the_war_without_saving() -> None:
+    harness = DcsPluginHarness()
+    harness.lua.execute(_FAKE_MOOSE)
+    harness.lua.execute("lfs = nil io = nil")
+    harness.lua.globals().RETLAB_SERVER_LAYDOWN = harness.to_lua(PERSISTENT)
+    harness.load_plugin_script(SCRIPT)
+    harness.assert_no_lua_errors()
+    assert len(_calls(harness, "CHIEF", "New")) == 2

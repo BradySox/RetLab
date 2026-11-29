@@ -355,7 +355,7 @@ linked design note.
 130. **Fill support** — a package-window button adds a 2-ship escort and one SEAD flight where the route needs them; known SAM sites only.
 131. **Ground movement** — supply convoys drive 120 road miles (60 off-road) a turn and keep their place; armor groups, base reserves and SAM batteries move on your order (red's only through the outside AI), some batteries fighting on the road. On for new games.
 132. **Silence AI ATC** — every airfield and FARP tower starts the mission silent; carriers keep theirs. On by default.
-133. **Server campaign export** — a campaign's laydown as a mission for a persistent server, the war run by MOOSE chiefs; no restart save yet. Developer tools only.
+133. **Server campaign export** — a campaign's laydown as a mission for a persistent server, the war run by MOOSE chiefs and saved across restarts. Developer tools only.
 
 ### Retired, removed or shelved — do not restore
 

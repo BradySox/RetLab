@@ -12344,8 +12344,17 @@ in-mission war script runs the war instead of Retribution's turns (Brady's picks
   - At most 6 attack flights per side at once; CAP, tanker, AWACS and ground pushes
     do not count.
   - Every strike, BAI, CAS and SEAD flight asks for one or two fighter escorts.
-- **Not yet:** capture re-staffing and a restart save file (step 3). A captured
-  airfield gets no new air wing, and a server restart starts the war over.
+- **Step 3, built:** captures and restarts (Brady's picks, 2026-11-29).
+  - A side that captures an airfield builds an air wing there on a hidden static at the
+    field's pre-cleared depot spot, and its nearest squadron with jets left re-bases to
+    it (MOOSE `RelocateCohort`). Support-only squadrons (tankers, AWACS) stay put.
+  - Every 5 minutes, and at mission end, the war goes to
+    `Saved Games\DCS\Missions\Saves\RetLab Server\<campaign> <export time>.lua`:
+    zone owners, each squadron's base and assets left, and the laydown units that are
+    dead. The next start reads it back: dead units are removed, airfields handed to their
+    owners, squadrons rebuilt where they were with what they had.
+  - Saving needs a de-sanitized server (`io`, `lfs`). Without it the war runs and is not
+    saved. Ground platoons in the field are not saved; they set out again from their bases.
 - The export changes nothing in the save beyond the motorpool refresh every mission
   generation already makes.
 
@@ -12357,7 +12366,7 @@ in-mission war script runs the war instead of Retribution's turns (Brady's picks
 | War script | `resources/plugins/base/servercampaign_war.lua` |
 | Menu | `qt_ui/windows/QLiberationWindow.py` (`exportServerCampaign`) |
 | Tests | `tests/servercampaign/test_server_campaign_export.py`, `tests/lua/test_servercampaign_war_runtime.py` |
-| In-game pass | B351, B352 |
+| In-game pass | B351, B352, B353 |
 
 ## COIN insurgency — REMOVED (2026-11-28)
 

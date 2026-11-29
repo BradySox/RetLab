@@ -217,3 +217,16 @@ def test_suggested_file_name_is_safe() -> None:
         == "RetLab Server - Iraq H-3  Front.miz"
     )
     assert suggested_file_name(None) == "RetLab Server - Campaign.miz"
+
+
+def test_the_save_hooks_are_in_the_laydown(export: tuple[Any, Mission]) -> None:
+    laydown, mission = export
+    assert laydown["save_name"].startswith("Caucasus - Slava Ukraini ")
+    assert set(laydown["countries"]) == {"blue", "red"}
+    airports = {a.name: a for a in mission.terrain.airport_list()}
+    for base in laydown["bases"]:
+        for group in base["groups"]:
+            assert group["units"]
+        if base["kind"] == "airfield":
+            depot = laydown["depots"][base["name"]]
+            assert clear_of_field(airports[base["airbase"]], depot["x"], depot["y"])
