@@ -361,3 +361,11 @@ def test_a_sanitized_server_runs_the_war_without_saving() -> None:
     harness.load_plugin_script(SCRIPT)
     harness.assert_no_lua_errors()
     assert len(_calls(harness, "CHIEF", "New")) == 2
+
+
+def test_zones_are_map_drawings_not_f10_markers() -> None:
+    harness = _run_persistent()
+    assert all(a == [False] for a in _calls(harness, "OPSZONE", "SetMarkZone"))
+    assert len(_calls(harness, "OPSZONE", "SetMarkZone")) == 2
+    texts = harness.to_python(harness.lua.eval("DcsHarness.records.mapTexts"))
+    assert sorted(t["text"] for t in texts) == ["Anapa", "Maykop"]

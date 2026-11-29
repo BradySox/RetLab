@@ -484,6 +484,17 @@ end
 -- Start
 ---------------------------------------------------------------------------
 
+local LABEL_ID_BASE = 913300
+
+local function label_base(base)
+  if not (trigger and trigger.action and trigger.action.textToAll) or not base.x then
+    return
+  end
+  LABEL_ID_BASE = LABEL_ID_BASE + 1
+  trigger.action.textToAll(-1, LABEL_ID_BASE, { x = base.x, y = 0, z = base.y },
+    { 1, 1, 1, 1 }, { 0, 0, 0, 0.4 }, 14, true, base.name)
+end
+
 local function start()
   if type(L) ~= "table" or type(L.bases) ~= "table" then
     log("no laydown; nothing to run")
@@ -519,7 +530,10 @@ local function start()
         local zone = ZONE:FindByName(base.zone)
         if zone then
           local opszone = OPSZONE:New(zone, side_number(S.owners[base.name]))
+          -- Map drawings, not MOOSE's debug F10 marker (Brady's call, first test).
           opszone:SetDrawZone(true)
+          opszone:SetMarkZone(false)
+          label_base(base)
           S.opszones[base.name] = opszone
         else
           log("zone missing: " .. base.zone)
