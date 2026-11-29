@@ -12322,6 +12322,29 @@ Every airfield and FARP tower on the map starts the mission in DCS's radio silen
 | Tests | `tests/lua/test_silent_atc_runtime.py`, `tests/missiongenerator/test_silent_atc.py` |
 | In-game pass | B347 |
 
+## §133 — Server campaign export
+
+A campaign's laydown written as a .miz for a persistent multiplayer server, where an
+in-mission war script runs the war instead of Retribution's turns (Brady's picks,
+2026-11-29). Design note: `docs/dev/design/retlab-server-campaign-notes.md`.
+
+- **Step 1, built:** *Developer tools > Export Server Campaign (preview)*. It writes the
+  current turn's bases and owners, every ground object as RetLab places it, a capture zone
+  per airfield and FOB (`Zone: <base>`, 3,000 m), and the table `RETLAB_SERVER_LAYDOWN`
+  (bases, their DCS group names, links, fronts, squadrons). No flights, no turn scripts.
+- **Not yet:** the MOOSE war script (step 2) and capture re-staffing with a restart save
+  file (step 3). Until they land, the exported mission has no AI war.
+- The export changes nothing in the save beyond the motorpool refresh every mission
+  generation already makes.
+
+| Area | Path |
+|---|---|
+| Generator | `game/servercampaign/generator.py` |
+| Laydown table | `game/servercampaign/laydown.py` |
+| Menu | `qt_ui/windows/QLiberationWindow.py` (`exportServerCampaign`) |
+| Tests | `tests/servercampaign/test_server_campaign_export.py` |
+| In-game pass | B351 |
+
 ## COIN insurgency — REMOVED (2026-11-28)
 
 **Removed 2026-11-28 (DM call) with its two campaigns, Afghanistan "Operation Enduring Resolve"

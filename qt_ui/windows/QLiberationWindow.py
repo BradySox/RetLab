@@ -262,6 +262,11 @@ class QLiberationWindow(QMainWindow):
         self.importTemplatesAction = QAction("Import Layouts", self)
         self.importTemplatesAction.triggered.connect(self.import_templates)
 
+        self.exportServerCampaignAction = QAction(
+            "Export Server Campaign (preview)...", self
+        )
+        self.exportServerCampaignAction.triggered.connect(self.exportServerCampaign)
+
         self.openVoiceBotsAction = QAction("Voice bots", self)
         self.openVoiceBotsAction.triggered.connect(self.showVoiceBotsDialog)
 
@@ -281,6 +286,8 @@ class QLiberationWindow(QMainWindow):
         self.saveGameAction.setVisible(enabled)
         self.saveAsAction.setEnabled(enabled)
         self.saveAsAction.setVisible(enabled)
+        self.exportServerCampaignAction.setEnabled(enabled)
+        self.exportServerCampaignAction.setVisible(enabled)
 
     def initToolbar(self):
         # One toolbar, grouped by verb — campaign file, then the windows you
@@ -327,6 +334,7 @@ class QLiberationWindow(QMainWindow):
         tools_menu = self.menu.addMenu("&Developer tools")
         tools_menu.addAction(self.importTemplatesAction)
         tools_menu.addAction(self.copyAiConnectLinkAction)
+        tools_menu.addAction(self.exportServerCampaignAction)
 
         help_menu = self.menu.addMenu("&Help")
         help_menu.addAction(self.openDiscordAction)
@@ -426,6 +434,34 @@ class QLiberationWindow(QMainWindow):
                 self._show_save_error(self.game.savepath)
         else:
             self.saveGameAs()
+
+    def exportServerCampaign(self) -> None:
+        """§133: the campaign's laydown as a mission for a persistent server."""
+        from game.servercampaign.generator import ServerCampaignGenerator
+
+        if self.game is None:
+            return
+        suggested = persistency.mission_path_for(
+            f"RetLab Server - {self.game.campaign_name or 'Campaign'}.miz"
+        )
+        file = QFileDialog.getSaveFileName(
+            self, "Export Server Campaign", dir=str(suggested), filter="*.miz"
+        )
+        if not file[0]:
+            return
+        try:
+            ServerCampaignGenerator(self.game).generate_miz(Path(file[0]))
+        except Exception:
+            logging.exception("Server campaign export failed")
+            QMessageBox.critical(
+                self,
+                "Export Server Campaign",
+                "The export failed. Show logs (Help menu) has the details.",
+            )
+            return
+        QMessageBox.information(
+            self, "Export Server Campaign", f"Saved the mission to:\n{file[0]}"
+        )
 
     def saveGameAs(self):
         if self.game is not None and self.game.savepath:
