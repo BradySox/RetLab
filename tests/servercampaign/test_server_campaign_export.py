@@ -246,3 +246,16 @@ def test_the_laydown_script_runs_in_lua_51(export: tuple[Any, Mission]) -> None:
     payload = wing["squadrons"][1]["payloads"][1]
     assert payload["missions"][1]
     assert table["bases"][1]["name"] == laydown["bases"][0]["name"]
+
+
+def test_players_can_join_at_every_base(export: tuple[Any, Mission]) -> None:
+    _, mission = export
+    assert mission.filename
+    with zipfile.ZipFile(mission.filename) as miz:
+        text = miz.read("warehouses").decode("utf-8")
+    lua = lupa.lua51.LuaRuntime(unpack_returned_tuples=False)
+    lua.execute(text)
+    airports = list(lua.globals().warehouses["airports"].values())
+    assert airports
+    # Dynamic slots are off by default; the export turns them on anyway.
+    assert all(a["dynamicSpawn"] for a in airports)

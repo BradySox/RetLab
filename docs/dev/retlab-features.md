@@ -12333,6 +12333,8 @@ in-mission war script runs the war instead of Retribution's turns (Brady's picks
   per airfield and FOB (`Zone: <base>`, 3,000 m), and the table `RETLAB_SERVER_LAYDOWN`
   (bases, their DCS group names, links, fronts, squadrons). No fragged flights, no turn
   scripts.
+- Players join through dynamic slots, switched on at every airfield, FARP and ship
+  whatever the campaign's own setting (the first flown test had no way in).
 - **Step 2, built:** the MOOSE war (Brady's picks, 2026-11-29). The export adds:
   - a hidden warehouse static per air wing and brigade, clear of runway bands and stands;
   - one late-activation template per squadron task, with RetLab's loadout for it

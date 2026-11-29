@@ -15,8 +15,10 @@ from typing import TYPE_CHECKING, Any
 
 from dcs.action import DoScript, DoScriptFile
 from dcs.lua import dumps
+from dcs.terrain import Airport
 from dcs.translation import String
 from dcs.triggers import TriggerStart
+from dcs.unit import Static
 
 from game.naming import namegen
 from game.missiongenerator.environmentgenerator import EnvironmentGenerator
@@ -29,6 +31,7 @@ from game.servercampaign.laydown import (
     build_laydown,
     exported_bases,
     is_capturable,
+    side_of,
     zone_name,
 )
 from game.theater.controlpoint import TRIGGER_RADIUS_CAPTURE
@@ -129,9 +132,24 @@ class ServerCampaignGenerator(MissionGenerator):
                 )
 
     def _configure_airfields(self) -> None:
-        # Players join a server through dynamic slots; there are no fragged flights.
+        # Dynamic slots are the only way onto a server campaign (it has no fragged
+        # flights), so they are on whatever the campaign's setting says (first test).
         settings = self.game.settings
         for airport in self.mission.terrain.airports.values():
-            airport.dynamic_spawn = settings.dynamic_slots
+            airport.dynamic_spawn = True
             airport.allow_hot_start = settings.dynamic_slots_hot
             airport.dynamic_cargo = settings.dynamic_cargo
+        for tmu in self.unit_map.theater_objects.values():
+            unit = tmu.theater_unit
+            is_pad = (
+                isinstance(tmu.dcs_unit, Static)
+                and tmu.dcs_unit.category == "Heliports"
+            )
+            if not (unit.is_ship or is_pad):
+                continue
+            warehouse = Airport(unit.position, self.mission.terrain).dict()
+            warehouse["coalition"] = side_of(unit.ground_object.control_point)
+            warehouse["dynamicSpawn"] = True
+            warehouse["allowHotStart"] = settings.dynamic_slots_hot
+            warehouse["dynamicCargo"] = settings.dynamic_cargo
+            self.mission.warehouses.warehouses[tmu.dcs_unit.id] = warehouse
