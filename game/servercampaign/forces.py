@@ -234,7 +234,9 @@ class ForcesBuilder:
         for task in tasks:
             name = f"SC {squadron.id} {task.name}"
             if self._payload_template(squadron, task, grouping, name) is not None:
-                payloads.append({"template": name, "missions": AUFTRAG_FOR_TASK[task]})
+                payloads.append(
+                    {"template": name, "missions": list(AUFTRAG_FOR_TASK[task])}
+                )
         if not payloads:
             return None
         missions = sorted({m for p in payloads for m in p["missions"]})

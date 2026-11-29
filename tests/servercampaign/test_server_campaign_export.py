@@ -8,6 +8,7 @@ from typing import Any
 
 import zipfile
 
+import lupa.lua51
 import pytest
 from dcs.mission import Mission
 from dcs.unitgroup import Group
@@ -15,7 +16,11 @@ from dcs.unitgroup import Group
 from game import persistency
 from game.campaignloader.campaign import Campaign
 from game.factions import FACTIONS
-from game.servercampaign.generator import LAYDOWN_GLOBAL, ServerCampaignGenerator
+from game.servercampaign.generator import (
+    LAYDOWN_GLOBAL,
+    ServerCampaignGenerator,
+    laydown_script,
+)
 from game.servercampaign.laydown import ZONE_PREFIX, suggested_file_name
 from game.settings import Settings
 from game.theater.airfieldclearance import clear_of_field
@@ -230,3 +235,14 @@ def test_the_save_hooks_are_in_the_laydown(export: tuple[Any, Mission]) -> None:
         if base["kind"] == "airfield":
             depot = laydown["depots"][base["name"]]
             assert clear_of_field(airports[base["airbase"]], depot["x"], depot["y"])
+
+
+def test_the_laydown_script_runs_in_lua_51(export: tuple[Any, Mission]) -> None:
+    laydown, _ = export
+    lua = lupa.lua51.LuaRuntime(unpack_returned_tuples=False)
+    lua.execute(laydown_script(laydown))
+    table = lua.globals()[LAYDOWN_GLOBAL]
+    wing = table["airwings"][1]
+    payload = wing["squadrons"][1]["payloads"][1]
+    assert payload["missions"][1]
+    assert table["bases"][1]["name"] == laydown["bases"][0]["name"]

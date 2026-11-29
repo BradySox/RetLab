@@ -45,6 +45,19 @@ SCRIPTS = (
 )
 
 
+def _plain(value: Any) -> Any:
+    # pydcs dumps a tuple as "(a, b)", which is not Lua (the first flown test).
+    if isinstance(value, dict):
+        return {k: _plain(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_plain(v) for v in value]
+    return value
+
+
+def laydown_script(laydown: dict[str, Any]) -> str:
+    return f"{LAYDOWN_GLOBAL} = " + dumps(_plain(laydown))
+
+
 class ServerCampaignGenerator(MissionGenerator):
     def __init__(self, game: Game, time: datetime | None = None) -> None:
         super().__init__(game, time or game.conditions.start_time)
@@ -90,9 +103,7 @@ class ServerCampaignGenerator(MissionGenerator):
         self.laydown = build_laydown(self.game, self.mission, self.unit_map)
         self.laydown.update(forces.to_lua())
         trigger = TriggerStart(comment="RetLab server campaign")
-        trigger.add_action(
-            DoScript(String(f"{LAYDOWN_GLOBAL} = " + dumps(self.laydown)))
-        )
+        trigger.add_action(DoScript(String(laydown_script(self.laydown))))
         for script in SCRIPTS:
             trigger.add_action(
                 DoScriptFile(
