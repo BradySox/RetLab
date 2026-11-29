@@ -36,6 +36,7 @@ from dcs import statics, vehicles
 from dcs.lua.parse import loads
 from dcs.mapping import LatLng, Point
 from dcs.mission import Mission
+from dcs.point import PointAction
 from dcs.terrain.germanycoldwar import GermanyColdWar
 
 REPO = Path(__file__).resolve().parent.parent
@@ -1210,6 +1211,11 @@ def main(argv: Optional[list[str]] = None) -> int:
         points += [_xy(terrain, *TOWNS[t]) for t in towns]
         points.append(base_xy[b])
         draw_path(m, cjtf_blue, "route", f"CF89 Road {a} - {b}", points)
+        # An On Road first or last leg the editor cannot path crashes the Mission
+        # Editor (dcs.log, 2026-10-20 and 2026-11-29): the ends leave the base off road.
+        road = cjtf_blue.vehicle_group[-1]
+        road.points[0].action = PointAction.OffRoad
+        road.points[-1].action = PointAction.OffRoad
     for a, b, waypoints in SEA_LANES:
         points = [base_xy[a]]
         points += [_xy(terrain, lat, lon) for lat, lon in waypoints]

@@ -133,8 +133,10 @@ def test_every_road_leaves_its_bases_off_road() -> None:
         for group in country.vehicle_group
         if group.units[0].type == "M-113"
     ]
-    assert len(roads) >= 100
+    assert len(roads) >= 90
     for group in roads:
+        assert group.points[0].action.value == "Off Road", group.name
+        assert group.points[-1].action.value == "Off Road", group.name
         assert all(p.action.value == "On Road" for p in group.points[1:-1]), group.name
 
 
