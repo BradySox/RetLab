@@ -191,7 +191,8 @@ def export_foothold(
 
     links = foothold_links(game, zones)
     leka.set_text(
-        setup_path, rewrite_setup(setup, zones, links, save_base(game.campaign_name))
+        setup_path,
+        rewrite_setup(setup, zones, links, save_base(game.campaign_name), director_log),
     )
     leka.save(output)
     report = FootholdExportReport(

@@ -214,7 +214,13 @@ def rewrite_setup(
     zones: list[FootholdZone],
     links: list[FootholdLink],
     save_base: str,
+    director_log: bool = False,
 ) -> str:
+    if director_log:
+        text = text.replace(
+            "Director:new({ battleCommander",
+            "Director:new({ log = true, battleCommander",
+        )
     # His save files are named per map; each export gets its own so a save from
     # another export (or his own PG mission) never loads zones this one lacks.
     text = re.sub(
