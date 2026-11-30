@@ -112,7 +112,7 @@ def fixed_name(side: str, label: str, category: str, zone: str, index: int) -> s
 
 
 def export_foothold(
-    game: Game, leka_mission: Path, output: Path
+    game: Game, leka_mission: Path, output: Path, director_log: bool = False
 ) -> FootholdExportReport:
     leka = MizArchive.load(leka_mission)
     setup_path = find_setup(leka)
