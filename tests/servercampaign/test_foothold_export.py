@@ -205,6 +205,13 @@ def test_links_follow_the_zone_loop_at_top_level(
     assert setup.index("airbaseName = 'Anapa-Vityazevo'") < loop
 
 
+def test_blue_rear_airfield_is_the_supply_hub(exported: tuple[Any, MizArchive]) -> None:
+    _, miz = exported
+    setup = _setup(miz)
+    assert setup.count(".LogisticCenter = true") == 1
+    assert setup.index(".LogisticCenter = true") > setup.index("bc:addZone(v)")
+
+
 def test_his_zone_lookups_and_tables_are_neutralized(
     exported: tuple[Any, MizArchive],
 ) -> None:
