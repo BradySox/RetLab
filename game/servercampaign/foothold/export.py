@@ -14,7 +14,6 @@ from dcs import Point
 
 from game.servercampaign.foothold.miz import MizArchive
 from game.servercampaign.foothold.model import (
-    FootholdZone,
     foothold_links,
     foothold_zones,
     income_for,

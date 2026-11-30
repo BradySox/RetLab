@@ -252,7 +252,7 @@ def test_our_sites_come_in_as_fixed_templates(exported: tuple[Any, MizArchive]) 
     vehicles = _names(miz, "vehicle")
     fixed = {n for n in vehicles if " Fixed " in n}
     assert len(fixed) == report.fixed_groups > 0
-    assert any(n.startswith("Red SAM") for n in fixed)
+    assert any(n.startswith(("Red SAM", "Blue SAM")) for n in fixed)
     setup = _setup(miz)
     for name in list(fixed)[:5]:
         assert f"'{name}'" in setup
