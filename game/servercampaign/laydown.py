@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from datetime import datetime
 from typing import TYPE_CHECKING, Any
 
 from dcs.mission import Mission
@@ -23,12 +22,6 @@ if TYPE_CHECKING:
 LAYDOWN_VERSION = 1
 ZONE_PREFIX = "Zone: "
 _UNSAFE = set(r'<>:"/\|?*')
-
-
-def save_name(campaign_name: str | None, exported: datetime) -> str:
-    """The server's save file stem: one file per export, so two exports never mix."""
-    name = "".join(c for c in (campaign_name or "Campaign") if c not in _UNSAFE)
-    return f"{name.strip() or 'Campaign'} {exported:%Y-%m-%d %H%M}"
 
 
 def suggested_file_name(campaign_name: str | None) -> str:
@@ -156,7 +149,6 @@ def build_laydown(game: Game, mission: Mission, unit_map: UnitMap) -> dict[str, 
 
     return {
         "version": LAYDOWN_VERSION,
-        "save_name": save_name(game.campaign_name, datetime.now()),
         "theater": game.theater.terrain.name,
         "bases": bases,
         "links": links,

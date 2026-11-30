@@ -73,8 +73,8 @@ One line each; the status is the note's own. Read the note, not this line, befor
   and numbers), `retlab-iran-air-defense-pack-HANDOFF.md` (the private pack's local build)
 - **Civil air traffic** — `retlab-civil-traffic-notes.md` (§129; the DM's 2026-11-09 picks,
   the steady stream and the war airspace, row B323)
-- **Server campaign export** — `retlab-server-campaign-notes.md` (§133; the DM's
-  2026-11-29 picks, MOOSE only, why the export is one-way; steps 1 to 3 of 4 built)
+- **Server campaign export** — `retlab-server-campaign-notes.md` (§133; laydown export built;
+  next, a Foothold mission run by Leka's engine; the MOOSE war was removed 2026-11-29)
 - **Neutral factions** — `retlab-neutral-border-defense-notes.md` (§98; why a true neutral
   cannot fire, and the DM-locked rules), `retlab-national-postures-notes.md` (the posture
   table; consent moved to airbases 2026-08-26; the measured country-per-map table)
