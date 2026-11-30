@@ -37,8 +37,7 @@ CAPTURE_UPGRADES = {
     ],
 }
 
-MISSING_ZONE_STUB = """
--- RetLab: a campaign zone list replaces this map's. Logic below that names one of
+STUB_PRELUDE = """-- RetLab: a campaign zone list replaces this map's. Logic below that names one of
 -- the map's own zones reads this stand-in, which absorbs every use.
 do
 	local stub
@@ -58,8 +57,14 @@ do
 		__unm = function() return 0 end,
 	})
 	RETLAB_MISSING_ZONE = stub
-	setmetatable(zones, { __index = function() return stub end })
+	function retlabZoneByName(name)
+		return bc:getZoneByName(name) or stub
+	end
 end
+"""
+
+MISSING_ZONE_STUB = """
+setmetatable(zones, { __index = function() return RETLAB_MISSING_ZONE end })
 """
 
 
@@ -205,6 +210,9 @@ def _insert_at(text: str, at: int, block: str) -> str:
 def rewrite_setup(
     text: str, zones: list[FootholdZone], links: list[FootholdLink]
 ) -> str:
+    # The map's logic looks zones up by name (87 calls on PG); a missing one reads the stub.
+    text = STUB_PRELUDE + text.replace("bc:getZoneByName(", "retlabZoneByName(")
+    text, _ = remove_lines(text, r"bc:addHiddenConnection\(")
     text = replace_statement(text, r"upgrades\s*=\s*\{", upgrades_block(zones))
     text = replace_statement(text, r"flavor\s*=\s*\{", flavor_block(zones))
     text = replace_statement(text, r"WaypointList\s*=\s*\{", waypoint_block(zones))
