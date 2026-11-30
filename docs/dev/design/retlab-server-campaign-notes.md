@@ -86,6 +86,13 @@ war. Nothing comes back into the `.retribution` save.
    to the `bc:addZone` loop. His FARP pads stood alone as red FARPs; they are removed.
    The Director logs only with `Director:new({ config = { log = true } })`.
 
+4. v5 (21 minutes): no script errors. Within 3 minutes blue's director sent F-4E CAS and
+   F/A-18 SEAD from Al Minhad to Abu Musa from our capabilities; red launched a Su-24
+   strike on Al Minhad; supply helicopters flew our links at 20 minutes. Red's SEAD was
+   cancelled for want of a red CAP escort ("sead-ingress-cap-unavailable-high-risk").
+   Review after it: Leka sets his blue supply hub (`LogisticCenter`) in a block that names
+   his own zone, so the export now makes blue's rearmost airfield the hub.
+
 A headless load check was tried and dropped: his mission loads MOOSE first, and MOOSE
 needs a real DCS.
 

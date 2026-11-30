@@ -12348,8 +12348,9 @@ A campaign written as a mission for Leka's Foothold, the persistent zone-capture
 - **Links:** our road and sea links, plus sea links that join separate groups of zones,
   since Foothold fights only along links (Noisy Cricket is mostly islands).
 - **Dynamic slots:** every player template's route visits our zones in waypoint order.
-- **Status:** the setup loads without script errors on PG (Noisy Cricket); AI launches
-  and captures are not yet confirmed in a flown run.
+- **Status:** on PG (Noisy Cricket) the setup loads without script errors and both
+  directors fly AI CAS, SEAD, strikes and supply along our links (flown run, 2026-11-30).
+  A capture is not yet confirmed.
 - **Removed 2026-11-29: the MOOSE server war** (#1558, #1559). Rows B352 and B353 went
   with it; the lessons are in the note. The laydown export it was built on stays as the
   export's first stage (`ServerCampaignGenerator`).
