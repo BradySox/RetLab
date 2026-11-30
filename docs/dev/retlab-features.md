@@ -12322,34 +12322,49 @@ Every airfield and FARP tower on the map starts the mission in DCS's radio silen
 | Tests | `tests/lua/test_silent_atc_runtime.py`, `tests/missiongenerator/test_silent_atc.py` |
 | In-game pass | B347 |
 
-## §133 — Server campaign export
+## §133 — Foothold export
 
-A campaign's laydown written as a .miz for a persistent multiplayer server (Brady's picks,
+A campaign written as a mission for Leka's Foothold, the persistent zone-capture framework
+(https://github.com/leka1986/Lekas-Foothold), run by his own scripts (Brady's call,
 2026-11-29). Design note: `docs/dev/design/retlab-server-campaign-notes.md`.
 
-- **Built:** *Developer tools > Export Server Campaign (preview)*. It writes the current
-  turn's bases and owners, every ground object as RetLab places it, a capture zone per
-  airfield and FOB (`Zone: <base>`, 3,000 m), and the table `RETLAB_SERVER_LAYDOWN`
-  (bases, their DCS group and unit names, links, fronts, squadrons). No fragged flights,
-  no turn scripts.
-- Players join through dynamic slots, switched on at every airfield, FARP and ship
-  whatever the campaign's own setting (the first flown test had no way in).
-- **Next:** the export becomes a Foothold mission run by Leka's own engine (Brady's call,
-  2026-11-29). The design is in the note.
-- **Removed 2026-11-29: the MOOSE server war** (built the same day as steps 2 and 3,
-  #1558 and #1559): CHIEF per side, OPSZONEs, air wings from the squadrons, endless armor
-  brigades, capture re-staffing and a 5-minute save file. Brady wanted our maps in
-  Foothold, not Foothold rebuilt on MOOSE. Rows B352 and B353 went with it. Lessons kept
-  in the note.
-- The export changes nothing in the save beyond the motorpool refresh every mission
-  generation already makes.
+- **Menu:** *File > Export Foothold Mission...* asks for Leka's mission for the campaign's
+  map, then where to save. A mission for another map is refused.
+- **Licence:** his code is GPL-3.0 and this tree LGPL-3, so none of it is in the repo.
+  The export rewrites the host's own copy of his mission.
+- **His map out:** live statics and groups his scripts do not name, his FARP pads, and
+  the trigger zones of his zones (`Name`, `Name-N`, `Name-sam-N`, `Name-land-N`,
+  `Name-wh`, supply routes). His late-activated templates, player slots, carrier group,
+  scripts and options stay.
+- **Ours in:** each airfield and FOB as a zone, with spawn, SAM, landing and warehouse
+  spots clear of the runways; every SAM site and ground group as a `Fixed` template (it
+  spawns where RetLab put it) named so MANTIS and his upgrade classes read it; our
+  strike-target statics. A side that captures a base gets his standard defenses.
+- **Setup file:** his map data is replaced (upgrades, flavor, waypoint list, zones, AI
+  missions per zone toward each linked zone, airbase names, links at top level after
+  `bc:addZone`, supply zones); his regions, escort missions and FARP dressing are
+  emptied; his lookups of his own zones by name read a stand-in. Each export saves under
+  its own name (`retlab_<campaign>_<time>`).
+- **Links:** our road and sea links, plus sea links that join separate groups of zones,
+  since Foothold fights only along links (Noisy Cricket is mostly islands).
+- **Dynamic slots:** every player template's route visits our zones in waypoint order.
+- **Era and date:** his `Era` in the packed Foothold Config.lua follows the campaign's
+  start year (before 1975 Vietnam, before 2000 Coldwar, else Modern), and the mission
+  date and start time are the campaign's (Brady, 2026-11-30). A host's own config in
+  `Missions\Saves` still overrides the era, as for any Foothold mission.
+- **Status:** on PG (Noisy Cricket) the setup loads without script errors and both
+  directors fly AI CAS, SEAD, strikes and supply along our links (flown run, 2026-11-30).
+  A capture is not yet confirmed.
+- **Removed 2026-11-29: the MOOSE server war** (#1558, #1559). Rows B352 and B353 went
+  with it; the lessons are in the note. The laydown export it was built on stays as the
+  export's first stage (`ServerCampaignGenerator`).
 
 | Area | Path |
 |---|---|
-| Generator | `game/servercampaign/generator.py` |
-| Laydown table | `game/servercampaign/laydown.py` |
-| Menu | `qt_ui/windows/QLiberationWindow.py` (`exportServerCampaign`) |
-| Tests | `tests/servercampaign/test_server_campaign_export.py` |
+| Laydown stage | `game/servercampaign/generator.py`, `laydown.py` |
+| Foothold export | `game/servercampaign/foothold/` |
+| Menu | `qt_ui/windows/QLiberationWindow.py` (`exportFootholdMission`) |
+| Tests | `tests/servercampaign/` |
 | In-game pass | B351 |
 
 ## COIN insurgency — REMOVED (2026-11-28)

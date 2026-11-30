@@ -144,6 +144,6 @@ pass checklist `§N` is unregistered, or this table drifts.
 | §130 | Fill support | — | — |
 | §131 | Ground movement | — | `ground_movement`, `ground_movement_road_miles`, `ground_movement_off_road_miles` |
 | §132 | Silence AI ATC | — | `silence_ai_atc` |
-| §133 | Server campaign export | — | — |
+| §133 | Foothold export | — | — |
 | — | Skynet IADS engine | `skynetiads` | — |
 | — | Splash Damage (RetLab tuned) | `splashdamage3` | — |
