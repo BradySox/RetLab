@@ -89,6 +89,12 @@ def save_base(campaign_name: str | None, now: datetime | None = None) -> str:
     return f"retlab_{slug}_{(now or datetime.now()):%Y%m%d_%H%M}"
 
 
+def _is_heliport(group: dict[Any, Any]) -> bool:
+    return any(
+        u.get("category") == "Heliports" for u in (group.get("units") or {}).values()
+    )
+
+
 def fixed_name(side: str, label: str, category: str, zone: str, index: int) -> str:
     """A Foothold template name: its prefix sets MANTIS and the upgrade class."""
     red = side == "red"
@@ -136,6 +142,10 @@ def export_foothold(
     def drop(side: str, category: str, group: dict[Any, Any]) -> bool:
         if _is_player_group(group) or group.get("lateActivation"):
             return False
+        # His FARP pads are named in his CTLD lists, but with their zones gone they
+        # stand alone on the map as red FARPs (first PG test).
+        if category == "static" and _is_heliport(group):
+            return True
         return not _is_named_in(group["name"], others)
 
     removed = remove_groups(leka.mission, drop)
