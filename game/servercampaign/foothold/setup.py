@@ -188,6 +188,22 @@ def airbase_names_block(zones: list[FootholdZone]) -> str:
     )
 
 
+def logistic_center(zones: list[FootholdZone]) -> FootholdZone | None:
+    """Blue's rearmost airfield: Leka makes his blue rear base the supply hub."""
+    blue = [z for z in zones if z.side == "blue" and z.airbase_name]
+    others = [z for z in zones if z.side != "blue"]
+    if not blue:
+        return None
+
+    def depth(z: FootholdZone) -> float:
+        return min(
+            (z.cp.position.distance_to_point(o.cp.position) for o in others),
+            default=0.0,
+        )
+
+    return max(blue, key=depth)
+
+
 def connections_block(links: list[FootholdLink]) -> str:
     lines = [
         f"bc:addConnection({as_lua_string(l.a)},{as_lua_string(l.b)})" for l in links
@@ -257,6 +273,9 @@ def rewrite_setup(
     text, _ = remove_lines(text, r"bc:addConnection\(")
     # Top level, around the zone registration. The first addConnection line of his
     # file can sit inside a function, where ours would never run (first PG test).
+    center = logistic_center(zones)
+    # His blue supply hub (Al Dhafra on PG) is set in a block that now reads the stub.
+    hub = f"zones.{center.key}.LogisticCenter = true\n" if center else ""
     loop = ADD_ZONE_LOOP.search(text)
     if loop is None:
         raise ValueError("no bc:addZone loop in the setup file")
@@ -268,6 +287,7 @@ def rewrite_setup(
         + "\n"
         + connections_block(links)
         + "\n"
+        + hub
         + text[loop.end() :]
     )
 
