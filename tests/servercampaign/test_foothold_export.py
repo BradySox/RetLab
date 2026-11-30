@@ -342,14 +342,25 @@ def test_route_through_keeps_the_start() -> None:
     assert "airdromeId" not in points[2] and points[1]["airdromeId"] == 3
 
 
-def test_his_mission_is_found_in_the_missions_folder(
+def test_his_mission_is_found_in_missions_and_in_his_release_zips(
     exported: tuple[Any, MizArchive], tmp_path: Path
 ) -> None:
     theatre = exported[1].text("theatre").strip()
-    sub = tmp_path / "Foothold"
-    sub.mkdir()
-    his = _leka_miz(sub / "Foothold_X.miz", theatre)
-    _leka_miz(tmp_path / "other map.miz", "Syria")
-    exported[1].save(tmp_path / "our export.miz")
-    (tmp_path / "junk.miz").write_text("not a zip")
-    assert find_leka_mission(tmp_path, theatre) == [his]
+    missions = tmp_path / "Missions"
+    (missions / "Foothold").mkdir(parents=True)
+    his = _leka_miz(missions / "Foothold" / "Foothold_X.miz", theatre)
+    _leka_miz(missions / "other map.miz", "Syria")
+    exported[1].save(missions / "our export.miz")
+    (missions / "junk.miz").write_text("not a zip")
+    downloads = tmp_path / "Downloads"
+    downloads.mkdir()
+    zipped = _leka_miz(tmp_path / "inner.miz", theatre)
+    with zipfile.ZipFile(downloads / "Foothold_X_6.5.6.zip", "w") as release:
+        release.write(zipped, "Foothold_X_6.5.6.miz")
+        release.writestr("README.txt", "")
+    found = find_leka_mission([(missions, True), (downloads, False)], theatre)
+    assert {(s.path, s.member) for s in found} == {
+        (his, None),
+        (downloads / "Foothold_X_6.5.6.zip", "Foothold_X_6.5.6.miz"),
+    }
+    assert MizArchive.from_bytes(found[0].read()).text("theatre").strip() == theatre

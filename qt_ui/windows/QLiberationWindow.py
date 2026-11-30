@@ -262,7 +262,10 @@ class QLiberationWindow(QMainWindow):
         self.importTemplatesAction = QAction("Import Layouts", self)
         self.importTemplatesAction.triggered.connect(self.import_templates)
 
-        self.exportFootholdAction = QAction("Export Foothold Mission...", self)
+        self.exportFootholdAction = QAction("Export to Foothold", self)
+        self.exportFootholdAction.setToolTip(
+            "Write this campaign into Leka's Foothold mission for its map"
+        )
         self.exportFootholdAction.triggered.connect(self.exportFootholdMission)
 
         self.openVoiceBotsAction = QAction("Voice bots", self)
@@ -304,6 +307,7 @@ class QLiberationWindow(QMainWindow):
         self.tool_bar.addAction(self.newGameAction)
         self.tool_bar.addAction(self.openAction)
         self.tool_bar.addAction(self.saveGameAction)
+        self.tool_bar.addAction(self.exportFootholdAction)
         self.tool_bar.addSeparator()
         self.tool_bar.addAction(self.openSettingsAction)
         self.tool_bar.addAction(self.openStatsAction)
@@ -436,6 +440,7 @@ class QLiberationWindow(QMainWindow):
     def exportFootholdMission(self) -> None:
         """§133: the campaign as a mission for Leka's Foothold, from his mission."""
         from game.servercampaign.foothold.export import (
+            FootholdSource,
             NotAFootholdMission,
             export_foothold,
             find_leka_mission,
@@ -445,24 +450,29 @@ class QLiberationWindow(QMainWindow):
             return
         title = "Export Foothold Mission"
         missions = persistency.mission_path_for("")
-        found = find_leka_mission(missions, self.game.theater.terrain.name)
+        found = find_leka_mission(
+            [(missions, True), (Path.home() / "Downloads", False)],
+            self.game.theater.terrain.name,
+        )
+        source: FootholdSource
         if found:
-            source = (str(found[0]), "")
+            source = found[0]
         else:
             QMessageBox.information(
                 self,
                 title,
-                "No Foothold mission for this map in Saved Games\\DCS\\Missions. "
-                "Pick Leka's mission for this map.",
+                "No Foothold mission for this map in Saved Games\\DCS\\Missions or "
+                "Downloads. Pick Leka's mission for this map.",
             )
-            source = QFileDialog.getOpenFileName(
+            picked = QFileDialog.getOpenFileName(
                 self,
                 "Leka's Foothold mission for this map",
                 dir=str(missions),
                 filter="*.miz",
             )
-        if not source[0]:
-            return
+            if not picked[0]:
+                return
+            source = FootholdSource(Path(picked[0]))
         target = QFileDialog.getSaveFileName(
             self,
             title,
@@ -478,7 +488,7 @@ class QLiberationWindow(QMainWindow):
         if not target[0]:
             return
         try:
-            report = export_foothold(self.game, Path(source[0]), Path(target[0]))
+            report = export_foothold(self.game, source, Path(target[0]))
         except NotAFootholdMission as error:
             QMessageBox.warning(self, title, str(error))
             return
@@ -492,7 +502,7 @@ class QLiberationWindow(QMainWindow):
             self,
             title,
             f"Saved the mission to:\n{target[0]}\n\n"
-            f"Built from {Path(source[0]).name}.\n"
+            f"Built from {source.label}.\n"
             f"{report.zones} zones, {report.fixed_groups} SAM and ground sites.",
         )
 
