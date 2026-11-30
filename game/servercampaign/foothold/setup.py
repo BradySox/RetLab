@@ -236,7 +236,14 @@ def rewrite_setup(
     if first >= 0:
         text = _insert_at(text, first, connections_block(links))
 
-    for name in ("TheaterInfrastructure", "TheaterRegions", "TheaterAreas", "missions"):
+    # airbaseStatics lists the map's FARP dressing (tents, ammo) per airbase.
+    for name in (
+        "TheaterInfrastructure",
+        "TheaterRegions",
+        "TheaterAreas",
+        "missions",
+        "airbaseStatics",
+    ):
         if statement_span(text, name + r"\s*=\s*\{") is not None:
             text = replace_statement(text, name + r"\s*=\s*\{", f"{name} = {{}}")
     text = replace_statement(text, r"supplyZones\s*=\s*\{", supply_zones_block(zones))
