@@ -1,0 +1,197 @@
+"""Builds a Foothold mission from Leka's mission for the map and a RetLab campaign."""
+
+from __future__ import annotations
+
+import logging
+import re
+import tempfile
+from dataclasses import dataclass
+from pathlib import Path
+from typing import TYPE_CHECKING, Any
+
+from dcs import Point
+
+from game.servercampaign.foothold.miz import MizArchive
+from game.servercampaign.foothold.model import (
+    FootholdZone,
+    foothold_links,
+    foothold_zones,
+    income_for,
+)
+from game.servercampaign.foothold.setup import rewrite_setup
+from game.servercampaign.foothold.transplant import (
+    Transplant,
+    iter_groups,
+    remove_groups,
+    remove_zones,
+    route_through,
+    zone_family,
+)
+from game.servercampaign.foothold.zones import SpotPlanner
+from game.servercampaign.generator import ServerCampaignGenerator
+
+if TYPE_CHECKING:
+    from game.game import Game
+
+_ZONE_DEF = re.compile(r"ZoneCommander:new\(\{[^\n]*?zone\s*=\s*'([^']+)'")
+
+
+class NotAFootholdMission(ValueError):
+    pass
+
+
+@dataclass
+class FootholdExportReport:
+    zones: int
+    fixed_groups: int
+    removed_groups: int
+    removed_zones: int
+    theater: str
+
+
+def find_setup(miz: MizArchive) -> str:
+    """The l10n resource that defines the map's Foothold zones."""
+    for name, data in miz.entries.items():
+        if name.startswith("l10n/") and name.endswith(".lua"):
+            text = data.decode("utf-8", "replace")
+            if "ZoneCommander:new(" in text and "BattleCommander:new(" in text:
+                return name
+    raise NotAFootholdMission("no Foothold setup file in that mission")
+
+
+def leka_zone_names(setup: str) -> set[str]:
+    return set(_ZONE_DEF.findall(setup))
+
+
+def generic_names(miz: MizArchive, setup_path: str) -> str:
+    """Every script but the setup, as one text to search for names."""
+    return "\n".join(
+        data.decode("utf-8", "replace")
+        for name, data in miz.entries.items()
+        if name.endswith(".lua") and name != setup_path
+    )
+
+
+def _is_named_in(name: str, text: str) -> bool:
+    return f"'{name}'" in text or f'"{name}"' in text
+
+
+def _is_player_group(group: dict[Any, Any]) -> bool:
+    return any(
+        u.get("skill") in ("Client", "Player")
+        for u in (group.get("units") or {}).values()
+    )
+
+
+def fixed_name(side: str, label: str, category: str, zone: str, index: int) -> str:
+    """A Foothold template name: its prefix sets MANTIS and the upgrade class."""
+    red = side == "red"
+    suffix = label[label.rfind("(") + 1 : label.rfind(")")] if "(" in label else ""
+    if category in ("aa",):
+        if "AAA" in suffix:
+            kind = "SAM AAA"
+        elif "SHORAD" in suffix or suffix == "PD":
+            kind = "SAM SHORAD"
+        else:
+            kind = "SAM"
+    elif category == "ewr":
+        kind = "EWR"
+    elif category == "armor":
+        kind = "Armour" if red else "Armor"
+    elif category == "missile":
+        kind = "Arty"
+    else:
+        kind = "Ground"
+    return f"{'Red' if red else 'Blue'} {kind} Fixed {zone} {index}"
+
+
+def export_foothold(
+    game: Game, leka_mission: Path, output: Path
+) -> FootholdExportReport:
+    leka = MizArchive.load(leka_mission)
+    setup_path = find_setup(leka)
+    theater = leka.text("theatre").strip()
+    if theater != game.theater.terrain.name:
+        raise NotAFootholdMission(
+            f"that Foothold mission is for {theater}; this campaign is on "
+            f"{game.theater.terrain.name}"
+        )
+
+    with tempfile.TemporaryDirectory() as tmp:
+        ours_path = Path(tmp) / "laydown.miz"
+        generator = ServerCampaignGenerator(game)
+        generator.generate_miz(ours_path)
+        ours = MizArchive.load(ours_path)
+    laydown = generator.laydown
+
+    setup = leka.text(setup_path)
+    others = generic_names(leka, setup_path)
+
+    def drop(side: str, category: str, group: dict[Any, Any]) -> bool:
+        if _is_player_group(group) or group.get("lateActivation"):
+            return False
+        return not _is_named_in(group["name"], others)
+
+    removed = remove_groups(leka.mission, drop)
+    removed_zones = remove_zones(leka.mission, zone_family(leka_zone_names(setup)))
+
+    zones = foothold_zones(game)
+    by_base = {z.name: z for z in zones}
+    group_base: dict[str, tuple[str, str]] = {}
+    for base in laydown["bases"]:
+        for g in base["groups"]:
+            group_base[g["name"]] = (base["name"], g["category"])
+
+    graft = Transplant(leka.mission)
+    occupied: list[tuple[float, float]] = []
+    counters: dict[str, int] = {}
+    for side, _, category, group in iter_groups(ours.mission):
+        entry = group_base.get(group["name"])
+        if entry is None or entry[0] not in by_base or side == "neutrals":
+            continue
+        zone = by_base[entry[0]]
+        for unit in (group.get("units") or {}).values():
+            occupied.append((float(unit["x"]), float(unit["y"])))
+        if category == "static":
+            graft.add_group(side, category, group, group["name"])
+            zone.statics.append(str(next(iter(group["units"].values()))["name"]))
+            continue
+        counters[zone.name] = counters.get(zone.name, 0) + 1
+        name = fixed_name(side, group["name"], entry[1], zone.name, counters[zone.name])
+        added = graft.add_group(side, category, group, name)
+        added["lateActivation"] = True
+        zone.fixed.append(name)
+    for zone in zones:
+        cats = [
+            g["category"]
+            for b in laydown["bases"]
+            if b["name"] == zone.name
+            for g in b["groups"]
+        ]
+        zone.income = income_for(cats)
+
+    planner = SpotPlanner(
+        lambda x, y: game.theater.is_on_land(Point(x, y, game.theater.terrain)),
+        occupied,
+    )
+    for zone in zones:
+        for spot in planner.spots(zone):
+            graft.add_zone(spot.name, spot.x, spot.y, spot.radius)
+
+    stops = [(z.name, z.cp.position.x, z.cp.position.y) for z in zones]
+    for _, _, _, group in iter_groups(leka.mission):
+        if _is_player_group(group):
+            route_through(group, stops)
+
+    links = foothold_links(game, zones)
+    leka.set_text(setup_path, rewrite_setup(setup, zones, links))
+    leka.save(output)
+    report = FootholdExportReport(
+        zones=len(zones),
+        fixed_groups=sum(len(z.fixed) for z in zones),
+        removed_groups=len(removed),
+        removed_zones=len(removed_zones),
+        theater=theater,
+    )
+    logging.info("Foothold export: %s", report)
+    return report
