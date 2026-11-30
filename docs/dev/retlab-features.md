@@ -12324,37 +12324,23 @@ Every airfield and FARP tower on the map starts the mission in DCS's radio silen
 
 ## §133 — Server campaign export
 
-A campaign's laydown written as a .miz for a persistent multiplayer server, where an
-in-mission war script runs the war instead of Retribution's turns (Brady's picks,
+A campaign's laydown written as a .miz for a persistent multiplayer server (Brady's picks,
 2026-11-29). Design note: `docs/dev/design/retlab-server-campaign-notes.md`.
 
-- **Step 1, built:** *Developer tools > Export Server Campaign (preview)*. It writes the
-  current turn's bases and owners, every ground object as RetLab places it, a capture zone
-  per airfield and FOB (`Zone: <base>`, 3,000 m), and the table `RETLAB_SERVER_LAYDOWN`
-  (bases, their DCS group names, links, fronts, squadrons). No fragged flights, no turn
-  scripts.
-- **Step 2, built:** the MOOSE war (Brady's picks, 2026-11-29). The export adds:
-  - a hidden warehouse static per air wing and brigade, clear of runway bands and stands;
-  - one late-activation template per squadron task, with RetLab's loadout for it
-    (BARCAP, CAS, Strike, OCA/Runway, SEAD, Refueling, AEW&C);
-  - up to three platoon templates per side from the faction's frontline armor.
-  `servercampaign_war.lua` builds a CHIEF per side (total war), an OPSZONE per land
-  base, an AIRWING per owned airfield, a BRIGADE of endless armor at each base linked to
-  another side's, and CAP, tanker and AWACS stations from the fronts.
-  - At most 6 attack flights per side at once; CAP, tanker, AWACS and ground pushes
-    do not count.
-  - Every strike, BAI, CAS and SEAD flight asks for one or two fighter escorts.
-- **Step 3, built:** captures and restarts (Brady's picks, 2026-11-29).
-  - A side that captures an airfield builds an air wing there on a hidden static at the
-    field's pre-cleared depot spot, and its nearest squadron with jets left re-bases to
-    it (MOOSE `RelocateCohort`). Support-only squadrons (tankers, AWACS) stay put.
-  - Every 5 minutes, and at mission end, the war goes to
-    `Saved Games\DCS\Missions\Saves\RetLab Server\<campaign> <export time>.lua`:
-    zone owners, each squadron's base and assets left, and the laydown units that are
-    dead. The next start reads it back: dead units are removed, airfields handed to their
-    owners, squadrons rebuilt where they were with what they had.
-  - Saving needs a de-sanitized server (`io`, `lfs`). Without it the war runs and is not
-    saved. Ground platoons in the field are not saved; they set out again from their bases.
+- **Built:** *Developer tools > Export Server Campaign (preview)*. It writes the current
+  turn's bases and owners, every ground object as RetLab places it, a capture zone per
+  airfield and FOB (`Zone: <base>`, 3,000 m), and the table `RETLAB_SERVER_LAYDOWN`
+  (bases, their DCS group and unit names, links, fronts, squadrons). No fragged flights,
+  no turn scripts.
+- Players join through dynamic slots, switched on at every airfield, FARP and ship
+  whatever the campaign's own setting (the first flown test had no way in).
+- **Next:** the export becomes a Foothold mission run by Leka's own engine (Brady's call,
+  2026-11-29). The design is in the note.
+- **Removed 2026-11-29: the MOOSE server war** (built the same day as steps 2 and 3,
+  #1558 and #1559): CHIEF per side, OPSZONEs, air wings from the squadrons, endless armor
+  brigades, capture re-staffing and a 5-minute save file. Brady wanted our maps in
+  Foothold, not Foothold rebuilt on MOOSE. Rows B352 and B353 went with it. Lessons kept
+  in the note.
 - The export changes nothing in the save beyond the motorpool refresh every mission
   generation already makes.
 
@@ -12362,11 +12348,9 @@ in-mission war script runs the war instead of Retribution's turns (Brady's picks
 |---|---|
 | Generator | `game/servercampaign/generator.py` |
 | Laydown table | `game/servercampaign/laydown.py` |
-| Forces (warehouses, templates, stations) | `game/servercampaign/forces.py` |
-| War script | `resources/plugins/base/servercampaign_war.lua` |
 | Menu | `qt_ui/windows/QLiberationWindow.py` (`exportServerCampaign`) |
-| Tests | `tests/servercampaign/test_server_campaign_export.py`, `tests/lua/test_servercampaign_war_runtime.py` |
-| In-game pass | B351, B352, B353 |
+| Tests | `tests/servercampaign/test_server_campaign_export.py` |
+| In-game pass | B351 |
 
 ## COIN insurgency — REMOVED (2026-11-28)
 

@@ -8,6 +8,7 @@ from typing import Any
 
 import zipfile
 
+import lupa.lua51
 import pytest
 from dcs.mission import Mission
 from dcs.unitgroup import Group
@@ -15,10 +16,13 @@ from dcs.unitgroup import Group
 from game import persistency
 from game.campaignloader.campaign import Campaign
 from game.factions import FACTIONS
-from game.servercampaign.generator import LAYDOWN_GLOBAL, ServerCampaignGenerator
+from game.servercampaign.generator import (
+    LAYDOWN_GLOBAL,
+    ServerCampaignGenerator,
+    laydown_script,
+)
 from game.servercampaign.laydown import ZONE_PREFIX, suggested_file_name
 from game.settings import Settings
-from game.theater.airfieldclearance import clear_of_field
 from game.theater.start_generator import (
     GameGenerator,
     GeneratorSettings,
@@ -120,7 +124,7 @@ def test_links_fronts_and_squadrons_name_exported_bases(
         assert squadron["side"] in ("blue", "red")
 
 
-def test_mission_carries_the_laydown_and_its_scripts(
+def test_mission_carries_the_laydown_and_no_flights(
     export: tuple[Any, Mission],
 ) -> None:
     _, mission = export
@@ -129,8 +133,10 @@ def test_mission_carries_the_laydown_and_its_scripts(
         names = miz.namelist()
         text = "".join(miz.read(n).decode("utf-8", "replace") for n in names)
     assert f"{LAYDOWN_GLOBAL} = " in text
-    assert any(n.endswith("Moose.lua") for n in names)
-    assert any(n.endswith("servercampaign_war.lua") for n in names)
+    for coalition in mission.coalition.values():
+        for country in coalition.countries.values():
+            assert not country.plane_group
+            assert not country.helicopter_group
 
 
 def _groups(mission: Mission) -> dict[str, Any]:
@@ -148,69 +154,6 @@ def _groups(mission: Mission) -> dict[str, Any]:
     return found
 
 
-def test_every_aircraft_is_a_late_activation_template(
-    export: tuple[Any, Mission],
-) -> None:
-    laydown, mission = export
-    groups = _groups(mission)
-    templates = {
-        p["template"]
-        for wing in laydown["airwings"]
-        for sq in wing["squadrons"]
-        for p in sq["payloads"]
-    }
-    assert templates
-    for coalition in mission.coalition.values():
-        for country in coalition.countries.values():
-            for group in [*country.plane_group, *country.helicopter_group]:
-                assert group.late_activation
-                assert str(group.name) in templates
-    for wing in laydown["airwings"]:
-        for sq in wing["squadrons"]:
-            assert sq["template"] in groups
-            assert sq["groups"] >= 1 and sq["grouping"] in (1, 2)
-
-
-def test_legions_have_their_warehouses_and_platoons(
-    export: tuple[Any, Mission],
-) -> None:
-    laydown, mission = export
-    groups = _groups(mission)
-    assert laydown["airwings"] and laydown["brigades"]
-    for legion in [*laydown["airwings"], *laydown["brigades"]]:
-        static = groups[legion["warehouse"]]
-        assert str(static.units[0].name) == legion["warehouse"]
-    for brigade in laydown["brigades"]:
-        assert brigade["platoons"]
-        for name in brigade["platoons"]:
-            assert groups[name].late_activation
-
-
-def test_airfield_warehouses_clear_the_runways_and_stands(
-    export: tuple[Any, Mission],
-) -> None:
-    laydown, mission = export
-    groups = _groups(mission)
-    airports = {a.name: a for a in mission.terrain.airport_list()}
-    bases = {b["name"]: b for b in laydown["bases"]}
-    for legion in [*laydown["airwings"], *laydown["brigades"]]:
-        airbase = bases[legion["base"]].get("airbase")
-        if airbase is None:
-            continue
-        pos = groups[legion["warehouse"]].units[0].position
-        assert clear_of_field(airports[airbase], pos.x, pos.y)
-
-
-def test_each_side_has_cap_tanker_and_awacs_stations(
-    export: tuple[Any, Mission],
-) -> None:
-    laydown, _ = export
-    for side in ("blue", "red"):
-        stations = laydown["stations"][side]
-        assert stations["cap"]
-        assert "tanker" in stations and "awacs" in stations
-
-
 def test_suggested_file_name_is_safe() -> None:
     assert (
         suggested_file_name("Iraq: H-3 / Front?")
@@ -219,14 +162,23 @@ def test_suggested_file_name_is_safe() -> None:
     assert suggested_file_name(None) == "RetLab Server - Campaign.miz"
 
 
-def test_the_save_hooks_are_in_the_laydown(export: tuple[Any, Mission]) -> None:
-    laydown, mission = export
-    assert laydown["save_name"].startswith("Caucasus - Slava Ukraini ")
-    assert set(laydown["countries"]) == {"blue", "red"}
-    airports = {a.name: a for a in mission.terrain.airport_list()}
-    for base in laydown["bases"]:
-        for group in base["groups"]:
-            assert group["units"]
-        if base["kind"] == "airfield":
-            depot = laydown["depots"][base["name"]]
-            assert clear_of_field(airports[base["airbase"]], depot["x"], depot["y"])
+def test_the_laydown_script_runs_in_lua_51(export: tuple[Any, Mission]) -> None:
+    laydown, _ = export
+    lua = lupa.lua51.LuaRuntime(unpack_returned_tuples=False)
+    lua.execute(laydown_script(laydown))
+    table = lua.globals()[LAYDOWN_GLOBAL]
+    assert table["squadrons"][1]["tasks"][1]
+    assert table["bases"][1]["name"] == laydown["bases"][0]["name"]
+
+
+def test_players_can_join_at_every_base(export: tuple[Any, Mission]) -> None:
+    _, mission = export
+    assert mission.filename
+    with zipfile.ZipFile(mission.filename) as miz:
+        text = miz.read("warehouses").decode("utf-8")
+    lua = lupa.lua51.LuaRuntime(unpack_returned_tuples=False)
+    lua.execute(text)
+    airports = list(lua.globals().warehouses["airports"].values())
+    assert airports
+    # Dynamic slots are off by default; the export turns them on anyway.
+    assert all(a["dynamicSpawn"] for a in airports)
