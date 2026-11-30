@@ -9,6 +9,8 @@ so a scripted event for a zone this campaign lacks simply never fires.
 
 from __future__ import annotations
 
+import re
+
 from game.servercampaign.foothold.luablocks import (
     remove_all_statements,
     remove_between,
@@ -208,8 +210,18 @@ def _insert_at(text: str, at: int, block: str) -> str:
 
 
 def rewrite_setup(
-    text: str, zones: list[FootholdZone], links: list[FootholdLink]
+    text: str,
+    zones: list[FootholdZone],
+    links: list[FootholdLink],
+    save_base: str,
 ) -> str:
+    # His save files are named per map; each export gets its own so a save from
+    # another export (or his own PG mission) never loads zones this one lacks.
+    text = re.sub(
+        r"(FootholdSaveBaseName\s*=\s*')foothold_[A-Za-z0-9]+",
+        r"\g<1>" + save_base,
+        text,
+    )
     # The map's logic looks zones up by name (87 calls on PG); a missing one reads the stub.
     text = STUB_PRELUDE + text.replace("bc:getZoneByName(", "retlabZoneByName(")
     text, _ = remove_lines(text, r"bc:addHiddenConnection\(")

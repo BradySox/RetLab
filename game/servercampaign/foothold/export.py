@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 import re
 import tempfile
+from datetime import datetime
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -81,6 +82,11 @@ def _is_player_group(group: dict[Any, Any]) -> bool:
         u.get("skill") in ("Client", "Player")
         for u in (group.get("units") or {}).values()
     )
+
+
+def save_base(campaign_name: str | None, now: datetime | None = None) -> str:
+    slug = re.sub(r"[^a-z0-9]+", "_", (campaign_name or "campaign").lower()).strip("_")
+    return f"retlab_{slug}_{(now or datetime.now()):%Y%m%d_%H%M}"
 
 
 def fixed_name(side: str, label: str, category: str, zone: str, index: int) -> str:
@@ -184,7 +190,9 @@ def export_foothold(
             route_through(group, stops)
 
     links = foothold_links(game, zones)
-    leka.set_text(setup_path, rewrite_setup(setup, zones, links))
+    leka.set_text(
+        setup_path, rewrite_setup(setup, zones, links, save_base(game.campaign_name))
+    )
     leka.save(output)
     report = FootholdExportReport(
         zones=len(zones),
