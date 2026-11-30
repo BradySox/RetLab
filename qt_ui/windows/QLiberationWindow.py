@@ -267,6 +267,8 @@ class QLiberationWindow(QMainWindow):
             "Write this campaign into Leka's Foothold mission for its map"
         )
         self.exportFootholdAction.triggered.connect(self.exportFootholdMission)
+        self.updateFootholdAction = QAction("Update Foothold Missions", self)
+        self.updateFootholdAction.triggered.connect(self.updateFootholdMissions)
 
         self.openVoiceBotsAction = QAction("Voice bots", self)
         self.openVoiceBotsAction.triggered.connect(self.showVoiceBotsDialog)
@@ -328,6 +330,7 @@ class QLiberationWindow(QMainWindow):
         file_menu.addAction(self.saveGameAction)
         file_menu.addAction(self.saveAsAction)
         file_menu.addAction(self.exportFootholdAction)
+        file_menu.addAction(self.updateFootholdAction)
         file_menu.addSeparator()
         file_menu.addAction(self.showLiberationPrefDialogAction)
         file_menu.addAction(self.openVoiceBotsAction)
@@ -437,42 +440,54 @@ class QLiberationWindow(QMainWindow):
         else:
             self.saveGameAs()
 
+    def updateFootholdMissions(self) -> None:
+        """§133: copy Leka's missions into RetLab's library; only when asked."""
+        from game.servercampaign.foothold.library import (
+            import_missions,
+            library_dir,
+            search_folders,
+        )
+
+        title = "Update Foothold Missions"
+        try:
+            imported = import_missions(search_folders())
+        except Exception:
+            logging.exception("Foothold mission import failed")
+            QMessageBox.critical(
+                self, title, "The update failed. Show logs (Help menu) has the details."
+            )
+            return
+        if not imported:
+            QMessageBox.information(
+                self,
+                title,
+                "No Foothold missions found in Downloads or Saved Games\\DCS\\Missions.",
+            )
+            return
+        lines = "\n".join(f"{i.theatre}: {i.file}" for i in imported)
+        QMessageBox.information(self, title, f"Copied into {library_dir()}:\n\n{lines}")
+
     def exportFootholdMission(self) -> None:
         """§133: the campaign as a mission for Leka's Foothold, from his mission."""
         from game.servercampaign.foothold.export import (
-            FootholdSource,
             NotAFootholdMission,
             export_foothold,
-            find_leka_mission,
         )
+        from game.servercampaign.foothold.library import stored_mission
 
         if self.game is None:
             return
         title = "Export Foothold Mission"
-        missions = persistency.mission_path_for("")
-        found = find_leka_mission(
-            [(missions, True), (Path.home() / "Downloads", False)],
-            self.game.theater.terrain.name,
-        )
-        source: FootholdSource
-        if found:
-            source = found[0]
-        else:
+        source = stored_mission(self.game.theater.terrain.name)
+        if source is None:
             QMessageBox.information(
                 self,
                 title,
-                "No Foothold mission for this map in Saved Games\\DCS\\Missions or "
-                "Downloads. Pick Leka's mission for this map.",
+                f"RetLab has no Foothold mission for {self.game.theater.terrain.name}. "
+                "Use File > Update Foothold Missions to copy Leka's missions in from "
+                "Downloads or Saved Games\\DCS\\Missions.",
             )
-            picked = QFileDialog.getOpenFileName(
-                self,
-                "Leka's Foothold mission for this map",
-                dir=str(missions),
-                filter="*.miz",
-            )
-            if not picked[0]:
-                return
-            source = FootholdSource(Path(picked[0]))
+            return
         target = QFileDialog.getSaveFileName(
             self,
             title,

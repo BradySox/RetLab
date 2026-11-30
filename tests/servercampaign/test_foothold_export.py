@@ -22,7 +22,7 @@ from game.servercampaign.foothold.export import (
     NotAFootholdMission,
     era_for,
     export_foothold,
-    find_leka_mission,
+    find_leka_missions,
     fixed_name,
     save_base,
 )
@@ -30,6 +30,7 @@ from game.servercampaign.foothold.luablocks import (
     remove_all_statements,
     statement_span,
 )
+from game.servercampaign.foothold.library import import_missions, stored_mission
 from game.servercampaign.foothold.miz import MizArchive
 from game.servercampaign.foothold.transplant import route_through, zone_family
 from tests.servercampaign.test_server_campaign_export import _new_game
@@ -358,9 +359,21 @@ def test_his_mission_is_found_in_missions_and_in_his_release_zips(
     with zipfile.ZipFile(downloads / "Foothold_X_6.5.6.zip", "w") as release:
         release.write(zipped, "Foothold_X_6.5.6.miz")
         release.writestr("README.txt", "")
-    found = find_leka_mission([(missions, True), (downloads, False)], theatre)
-    assert {(s.path, s.member) for s in found} == {
-        (his, None),
-        (downloads / "Foothold_X_6.5.6.zip", "Foothold_X_6.5.6.miz"),
+    found = find_leka_missions([(missions, True), (downloads, False)])
+    assert {(t, s.path, s.member) for t, s in found} == {
+        (theatre, his, None),
+        (theatre, downloads / "Foothold_X_6.5.6.zip", "Foothold_X_6.5.6.miz"),
+        ("Syria", missions / "other map.miz", None),
     }
-    assert MizArchive.from_bytes(found[0].read()).text("theatre").strip() == theatre
+
+    library = tmp_path / "Library"
+    library.mkdir()
+    imported = import_missions([(missions, True), (downloads, False)], library)
+    assert sorted(i.theatre for i in imported) == sorted({theatre, "Syria"})
+    stored = stored_mission(theatre, library)
+    assert stored is not None and stored.path.parent == library
+    assert MizArchive.from_bytes(stored.read()).text("theatre").strip() == theatre
+    assert stored_mission("Nevada", library) is None
+    # The export reads only the library: emptying the folders changes nothing.
+    his.unlink()
+    assert stored_mission(theatre, library) == stored

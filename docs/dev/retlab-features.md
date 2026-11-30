@@ -12328,12 +12328,16 @@ A campaign written as a mission for Leka's Foothold, the persistent zone-capture
 (https://github.com/leka1986/Lekas-Foothold), run by his own scripts (Brady's call,
 2026-11-29). Design note: `docs/dev/design/retlab-server-campaign-notes.md`.
 
-- **Menu:** the toolbar button *Export to Foothold* (also on the File menu) uses the
-  newest of Leka's missions for the campaign's map found under `Saved Games\DCS\Missions`
-  (every subfolder; our own exports skipped) or in `Downloads` (two levels), including the
-  .miz inside his release zips, and asks only where to save. With none found it asks for
-  his mission. A mission for another map is refused. His Config Manager zip holds
-  scripts only, no maps.
+- **Library:** RetLab keeps its own copy of Leka's missions, one per map, in
+  `Saved Games\DCS\Retribution\Foothold` (`library.py`, index `missions.json`). The
+  export reads only that copy. *File > Update Foothold Missions* fills it, only when the
+  host asks (Brady, 2026-11-30): the newest of his missions per map found under
+  `Saved Games\DCS\Missions` (every subfolder) or `Downloads` (two levels), including the
+  .miz inside his release zips; our own exports are skipped. His Config Manager zip
+  holds scripts only, no maps.
+- **Button:** *Export to Foothold* on the toolbar (also on the File menu) uses the
+  library's mission for the campaign's map and asks only where to save. With none it
+  points to Update Foothold Missions.
 - **Licence:** his code is GPL-3.0 and this tree LGPL-3, so none of it is in the repo.
   The export rewrites the host's own copy of his mission.
 - **His map out:** live statics and groups his scripts do not name, his FARP pads, and
@@ -12366,7 +12370,7 @@ A campaign written as a mission for Leka's Foothold, the persistent zone-capture
 | Area | Path |
 |---|---|
 | Laydown stage | `game/servercampaign/generator.py`, `laydown.py` |
-| Foothold export | `game/servercampaign/foothold/` |
+| Foothold export | `game/servercampaign/foothold/` (`library.py` for the stored missions) |
 | Toolbar and menu | `qt_ui/windows/QLiberationWindow.py` (`exportFootholdMission`) |
 | Tests | `tests/servercampaign/` |
 | In-game pass | B351 |

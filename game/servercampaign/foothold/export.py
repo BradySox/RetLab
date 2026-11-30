@@ -86,26 +86,25 @@ class FootholdSource:
         return io.BytesIO(self.read())
 
 
-def _is_leka_mission(data: IO[bytes], theatre: str) -> bool:
-    """A mission of his for this map: his engine, a setup file, and not one of ours."""
+def leka_theatre(data: IO[bytes]) -> str | None:
+    """The map of one of his missions, or None: his engine, a setup file, not ours."""
     try:
         with zipfile.ZipFile(data) as miz:
             names = miz.namelist()
-            if (
-                "theatre" not in names
-                or miz.read("theatre").decode().strip() != theatre
-            ):
-                return False
+            if "theatre" not in names:
+                return None
             if not any(n.endswith(".lua") and "zoneCommander" in n for n in names):
-                return False
+                return None
             for name in names:
                 if name.startswith("l10n/") and name.endswith(".lua"):
                     text = miz.read(name).decode("utf-8", "replace")
                     if "ZoneCommander:new(" in text and "BattleCommander:new(" in text:
-                        return "RETLAB_MISSING_ZONE" not in text
+                        if "RETLAB_MISSING_ZONE" in text:
+                            return None
+                        return miz.read("theatre").decode().strip()
     except (OSError, zipfile.BadZipFile, KeyError, UnicodeDecodeError):
-        return False
-    return False
+        return None
+    return None
 
 
 def _candidates(folder: Path, deep: bool) -> list[FootholdSource]:
@@ -131,10 +130,10 @@ def _candidates(folder: Path, deep: bool) -> list[FootholdSource]:
     return out
 
 
-def find_leka_mission(
-    folders: list[tuple[Path, bool]], theatre: str
-) -> list[FootholdSource]:
-    """His missions for this map, newest first (Brady, 2026-11-30).
+def find_leka_missions(
+    folders: list[tuple[Path, bool]],
+) -> list[tuple[str, FootholdSource]]:
+    """(map, mission) for each of his missions in the folders, newest first.
 
     Each folder is (path, search every subfolder); Downloads is searched two levels deep.
     """
@@ -143,11 +142,12 @@ def find_leka_mission(
         for source in _candidates(folder, deep):
             try:
                 with source.opened() as data:
-                    if _is_leka_mission(data, theatre):
-                        found.append(source)
+                    theatre = leka_theatre(data)
             except (OSError, zipfile.BadZipFile, KeyError):
                 continue
-    return sorted(found, key=lambda s: s.path.stat().st_mtime, reverse=True)
+            if theatre:
+                found.append((theatre, source))
+    return sorted(found, key=lambda t: t[1].path.stat().st_mtime, reverse=True)
 
 
 def leka_zone_names(setup: str) -> set[str]:
