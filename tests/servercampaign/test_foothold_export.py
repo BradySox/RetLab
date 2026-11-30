@@ -22,6 +22,7 @@ from game.servercampaign.foothold.export import (
     NotAFootholdMission,
     era_for,
     export_foothold,
+    find_leka_missions,
     fixed_name,
     save_base,
 )
@@ -29,6 +30,7 @@ from game.servercampaign.foothold.luablocks import (
     remove_all_statements,
     statement_span,
 )
+from game.servercampaign.foothold.library import import_missions, stored_mission
 from game.servercampaign.foothold.miz import MizArchive
 from game.servercampaign.foothold.transplant import route_through, zone_family
 from tests.servercampaign.test_server_campaign_export import _new_game
@@ -144,6 +146,7 @@ def _leka_miz(path: Path, theatre: str) -> Path:
         miz.writestr("mission", "mission = " + dumps(_leka_mission(theatre)))
         miz.writestr("theatre", theatre)
         miz.writestr("l10n/DEFAULT/his setup.lua", SETUP)
+        miz.writestr("l10n/DEFAULT/zoneCommanderv2.lua", "-- engine")
         miz.writestr(
             "l10n/DEFAULT/Foothold Config.lua",
             "x = {'Kept by config', 'FARP Old'}"
@@ -338,3 +341,43 @@ def test_route_through_keeps_the_start() -> None:
     points = group["route"]["points"]
     assert [p["name"] for p in points.values()] == ["s", "A", "B"]
     assert "airdromeId" not in points[2] and points[1]["airdromeId"] == 3
+
+
+def test_his_mission_is_found_in_missions_and_in_his_release_zips(
+    exported: tuple[Any, MizArchive], tmp_path: Path
+) -> None:
+    theatre = exported[1].text("theatre").strip()
+    missions = tmp_path / "Missions"
+    (missions / "Foothold").mkdir(parents=True)
+    his = _leka_miz(missions / "Foothold" / "Foothold_X.miz", theatre)
+    _leka_miz(missions / "other map.miz", "Syria")
+    exported[1].save(missions / "our export.miz")
+    (missions / "junk.miz").write_text("not a zip")
+    downloads = tmp_path / "Downloads"
+    downloads.mkdir()
+    zipped = _leka_miz(tmp_path / "inner.miz", theatre)
+    with zipfile.ZipFile(downloads / "Foothold_X_6.5.6.zip", "w") as release:
+        release.write(zipped, "Foothold_X_6.5.6.miz")
+        release.writestr("README.txt", "")
+    found = find_leka_missions([(missions, True), (downloads, False)])
+    assert {(t, s.path, s.member) for t, s in found} == {
+        (theatre, his, None),
+        (theatre, downloads / "Foothold_X_6.5.6.zip", "Foothold_X_6.5.6.miz"),
+        ("Syria", missions / "other map.miz", None),
+    }
+
+    library = tmp_path / "Library"
+    library.mkdir()
+    imported = import_missions([(missions, True), (downloads, False)], library)
+    assert sorted(i.theatre for i in imported) == sorted({theatre, "Syria"})
+    stored = stored_mission(theatre, library)
+    assert stored is not None and stored.path.parent == library
+    assert MizArchive.from_bytes(stored.read()).text("theatre").strip() == theatre
+    assert stored_mission("Nevada", library) is None
+    extended = _leka_miz(missions / "Foothold_X_extended.miz", theatre)
+    import_missions([(missions, True)], library)
+    again = stored_mission(theatre, library)
+    assert again is not None and again.path.name == extended.name
+    # The export reads only the library: emptying the folders changes nothing.
+    extended.unlink()
+    assert stored_mission(theatre, library) == again

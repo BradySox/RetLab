@@ -2,13 +2,15 @@
 
 from __future__ import annotations
 
+import io
 import logging
 import re
 import tempfile
+import zipfile
 from datetime import datetime
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import IO, TYPE_CHECKING, Any
 
 from dcs import Point
 
@@ -58,6 +60,94 @@ def find_setup(miz: MizArchive) -> str:
             if "ZoneCommander:new(" in text and "BattleCommander:new(" in text:
                 return name
     raise NotAFootholdMission("no Foothold setup file in that mission")
+
+
+@dataclass(frozen=True)
+class FootholdSource:
+    """One of his missions: a .miz on disk, or a .miz inside one of his release zips."""
+
+    path: Path
+    member: str | None = None
+
+    @property
+    def label(self) -> str:
+        return Path(self.member).name if self.member else self.path.name
+
+    def read(self) -> bytes:
+        if self.member is None:
+            return self.path.read_bytes()
+        with zipfile.ZipFile(self.path) as archive:
+            return archive.read(self.member)
+
+    def opened(self) -> IO[bytes]:
+        """A file object for the .miz; a mission on disk is never read whole to check it."""
+        if self.member is None:
+            return self.path.open("rb")
+        return io.BytesIO(self.read())
+
+
+def leka_theatre(data: IO[bytes]) -> str | None:
+    """The map of one of his missions, or None: his engine, a setup file, not ours."""
+    try:
+        with zipfile.ZipFile(data) as miz:
+            names = miz.namelist()
+            if "theatre" not in names:
+                return None
+            if not any(n.endswith(".lua") and "zoneCommander" in n for n in names):
+                return None
+            for name in names:
+                if name.startswith("l10n/") and name.endswith(".lua"):
+                    text = miz.read(name).decode("utf-8", "replace")
+                    if "ZoneCommander:new(" in text and "BattleCommander:new(" in text:
+                        if "RETLAB_MISSING_ZONE" in text:
+                            return None
+                        return miz.read("theatre").decode().strip()
+    except (OSError, zipfile.BadZipFile, KeyError, UnicodeDecodeError):
+        return None
+    return None
+
+
+def _candidates(folder: Path, deep: bool) -> list[FootholdSource]:
+    out: list[FootholdSource] = []
+    if not folder.is_dir():
+        return out
+    paths = folder.rglob("*") if deep else [*folder.glob("*"), *folder.glob("*/*")]
+    for path in paths:
+        suffix = path.suffix.lower()
+        if suffix == ".miz":
+            out.append(FootholdSource(path))
+        elif suffix == ".zip" and "foothold" in path.name.lower():
+            # His release ships each map's mission inside a zip (Brady's Downloads).
+            try:
+                with zipfile.ZipFile(path) as archive:
+                    out += [
+                        FootholdSource(path, n)
+                        for n in archive.namelist()
+                        if n.lower().endswith(".miz")
+                    ]
+            except (OSError, zipfile.BadZipFile):
+                continue
+    return out
+
+
+def find_leka_missions(
+    folders: list[tuple[Path, bool]],
+) -> list[tuple[str, FootholdSource]]:
+    """(map, mission) for each of his missions in the folders, newest first.
+
+    Each folder is (path, search every subfolder); Downloads is searched two levels deep.
+    """
+    found = []
+    for folder, deep in folders:
+        for source in _candidates(folder, deep):
+            try:
+                with source.opened() as data:
+                    theatre = leka_theatre(data)
+            except (OSError, zipfile.BadZipFile, KeyError):
+                continue
+            if theatre:
+                found.append((theatre, source))
+    return sorted(found, key=lambda t: t[1].path.stat().st_mtime, reverse=True)
 
 
 def leka_zone_names(setup: str) -> set[str]:
@@ -143,9 +233,14 @@ def fixed_name(side: str, label: str, category: str, zone: str, index: int) -> s
 
 
 def export_foothold(
-    game: Game, leka_mission: Path, output: Path, director_log: bool = False
+    game: Game,
+    leka_mission: Path | FootholdSource,
+    output: Path,
+    director_log: bool = False,
 ) -> FootholdExportReport:
-    leka = MizArchive.load(leka_mission)
+    if isinstance(leka_mission, Path):
+        leka_mission = FootholdSource(leka_mission)
+    leka = MizArchive.from_bytes(leka_mission.read())
     setup_path = find_setup(leka)
     theater = leka.text("theatre").strip()
     if theater != game.theater.terrain.name:

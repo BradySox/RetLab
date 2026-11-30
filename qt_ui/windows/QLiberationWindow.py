@@ -262,8 +262,13 @@ class QLiberationWindow(QMainWindow):
         self.importTemplatesAction = QAction("Import Layouts", self)
         self.importTemplatesAction.triggered.connect(self.import_templates)
 
-        self.exportFootholdAction = QAction("Export Foothold Mission...", self)
+        self.exportFootholdAction = QAction("Export to Foothold", self)
+        self.exportFootholdAction.setToolTip(
+            "Write this campaign into Leka's Foothold mission for its map"
+        )
         self.exportFootholdAction.triggered.connect(self.exportFootholdMission)
+        self.updateFootholdAction = QAction("Update Foothold Missions", self)
+        self.updateFootholdAction.triggered.connect(self.updateFootholdMissions)
 
         self.openVoiceBotsAction = QAction("Voice bots", self)
         self.openVoiceBotsAction.triggered.connect(self.showVoiceBotsDialog)
@@ -304,6 +309,7 @@ class QLiberationWindow(QMainWindow):
         self.tool_bar.addAction(self.newGameAction)
         self.tool_bar.addAction(self.openAction)
         self.tool_bar.addAction(self.saveGameAction)
+        self.tool_bar.addAction(self.exportFootholdAction)
         self.tool_bar.addSeparator()
         self.tool_bar.addAction(self.openSettingsAction)
         self.tool_bar.addAction(self.openStatsAction)
@@ -324,6 +330,7 @@ class QLiberationWindow(QMainWindow):
         file_menu.addAction(self.saveGameAction)
         file_menu.addAction(self.saveAsAction)
         file_menu.addAction(self.exportFootholdAction)
+        file_menu.addAction(self.updateFootholdAction)
         file_menu.addSeparator()
         file_menu.addAction(self.showLiberationPrefDialogAction)
         file_menu.addAction(self.openVoiceBotsAction)
@@ -433,23 +440,53 @@ class QLiberationWindow(QMainWindow):
         else:
             self.saveGameAs()
 
+    def updateFootholdMissions(self) -> None:
+        """§133: copy Leka's missions into RetLab's library; only when asked."""
+        from game.servercampaign.foothold.library import (
+            import_missions,
+            library_dir,
+            search_folders,
+        )
+
+        title = "Update Foothold Missions"
+        try:
+            imported = import_missions(search_folders())
+        except Exception:
+            logging.exception("Foothold mission import failed")
+            QMessageBox.critical(
+                self, title, "The update failed. Show logs (Help menu) has the details."
+            )
+            return
+        if not imported:
+            QMessageBox.information(
+                self,
+                title,
+                "No Foothold missions found in Downloads or Saved Games\\DCS\\Missions.",
+            )
+            return
+        lines = "\n".join(f"{i.theatre}: {i.file}" for i in imported)
+        QMessageBox.information(self, title, f"Copied into {library_dir()}:\n\n{lines}")
+
     def exportFootholdMission(self) -> None:
         """§133: the campaign as a mission for Leka's Foothold, from his mission."""
         from game.servercampaign.foothold.export import (
             NotAFootholdMission,
             export_foothold,
         )
+        from game.servercampaign.foothold.library import stored_mission
 
         if self.game is None:
             return
         title = "Export Foothold Mission"
-        source = QFileDialog.getOpenFileName(
-            self,
-            "Leka's Foothold mission for this map",
-            dir=str(persistency.mission_path_for("")),
-            filter="*.miz",
-        )
-        if not source[0]:
+        source = stored_mission(self.game.theater.terrain.name)
+        if source is None:
+            QMessageBox.information(
+                self,
+                title,
+                f"RetLab has no Foothold mission for {self.game.theater.terrain.name}. "
+                "Use File > Update Foothold Missions to copy Leka's missions in from "
+                "Downloads or Saved Games\\DCS\\Missions.",
+            )
             return
         target = QFileDialog.getSaveFileName(
             self,
@@ -466,7 +503,7 @@ class QLiberationWindow(QMainWindow):
         if not target[0]:
             return
         try:
-            report = export_foothold(self.game, Path(source[0]), Path(target[0]))
+            report = export_foothold(self.game, source, Path(target[0]))
         except NotAFootholdMission as error:
             QMessageBox.warning(self, title, str(error))
             return
@@ -479,8 +516,9 @@ class QLiberationWindow(QMainWindow):
         QMessageBox.information(
             self,
             title,
-            f"Saved the mission to:\n{target[0]}\n\n{report.zones} zones, "
-            f"{report.fixed_groups} SAM and ground sites.",
+            f"Saved the mission to:\n{target[0]}\n\n"
+            f"Built from {source.label}.\n"
+            f"{report.zones} zones, {report.fixed_groups} SAM and ground sites.",
         )
 
     def saveGameAs(self):

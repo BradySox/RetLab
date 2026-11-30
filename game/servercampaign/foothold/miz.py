@@ -7,6 +7,7 @@ with pydcs's serializer. Every other archive entry is carried over byte for byte
 
 from __future__ import annotations
 
+import io
 import zipfile
 from pathlib import Path
 from typing import Any
@@ -38,6 +39,11 @@ class MizArchive:
     @classmethod
     def load(cls, path: Path) -> MizArchive:
         with zipfile.ZipFile(path) as miz:
+            return cls({info.filename: miz.read(info) for info in miz.infolist()})
+
+    @classmethod
+    def from_bytes(cls, data: bytes) -> MizArchive:
+        with zipfile.ZipFile(io.BytesIO(data)) as miz:
             return cls({info.filename: miz.read(info) for info in miz.infolist()})
 
     def text(self, name: str) -> str:
