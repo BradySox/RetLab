@@ -374,6 +374,10 @@ def test_his_mission_is_found_in_missions_and_in_his_release_zips(
     assert stored is not None and stored.path.parent == library
     assert MizArchive.from_bytes(stored.read()).text("theatre").strip() == theatre
     assert stored_mission("Nevada", library) is None
+    extended = _leka_miz(missions / "Foothold_X_extended.miz", theatre)
+    import_missions([(missions, True)], library)
+    again = stored_mission(theatre, library)
+    assert again is not None and again.path.name == extended.name
     # The export reads only the library: emptying the folders changes nothing.
-    his.unlink()
-    assert stored_mission(theatre, library) == stored
+    extended.unlink()
+    assert stored_mission(theatre, library) == again

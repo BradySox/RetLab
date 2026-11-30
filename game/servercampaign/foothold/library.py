@@ -52,7 +52,12 @@ def import_missions(
     folder = folder or library_dir()
     index = _index(folder)
     done: list[Imported] = []
-    for theatre, source in find_leka_missions(folders):
+    # His "extended" mission wins over a smaller one for the same map (Sinai: Brady).
+    found = sorted(
+        find_leka_missions(folders),
+        key=lambda t: "extended" not in t[1].label.lower(),
+    )
+    for theatre, source in found:
         if any(i.theatre == theatre for i in done):
             continue
         name = source.label
