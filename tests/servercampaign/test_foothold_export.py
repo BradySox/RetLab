@@ -1,0 +1,315 @@
+"""§133 Foothold export: a campaign rewrites a Foothold mission for its map.
+
+Leka's own mission is GPL-3 and never in this tree, so these tests build a small
+mission in his format: the same setup-file shapes (upgrades, zones, links inside and
+outside a function, the bc:addZone loop with CRLF lines), a player template with a
+route, his live statics and FARP pads, and his zone families of trigger zones.
+"""
+
+from __future__ import annotations
+
+import zipfile
+from datetime import datetime
+from pathlib import Path
+from typing import Any
+
+import lupa.lua51
+import pytest
+from dcs.lua import dumps
+
+from game import persistency
+from game.servercampaign.foothold.export import (
+    NotAFootholdMission,
+    export_foothold,
+    fixed_name,
+    save_base,
+)
+from game.servercampaign.foothold.luablocks import (
+    remove_all_statements,
+    statement_span,
+)
+from game.servercampaign.foothold.miz import MizArchive
+from game.servercampaign.foothold.transplant import route_through, zone_family
+from tests.servercampaign.test_server_campaign_export import _new_game
+
+SETUP = "\r\n".join(
+    [
+        "upgrades = {",
+        "\tairfield = { blue = {'blueInfantry'}, red = {'Red SAM AAA', '}'} },",
+        "}",
+        "flavor = { old = 'His -- not a comment' }",
+        "WaypointList = { ['Old Base'] = ' (1)' }",
+        "FootholdSaveBaseName = 'foothold_caucasus_Coldwar'",
+        "local filepath = FootholdSaveBaseName .. '.lua'",
+        "bc = BattleCommander:new(filepath, 10, 60)",
+        "zones = {",
+        "\told = ZoneCommander:new({facility='airbase', zone='Old Base', side=1, level=25, upgrades=upgrades.airfield}),",
+        "}",
+        "zones.old:addGroups({",
+        "\tDirectorCapability:new({name='old-cap', mission='attack', targetzone='Old Base'}),",
+        "})",
+        "function SpawnFriendlyAssets()",
+        "\tif zones.old.side == 2 then",
+        "\t\tbc:addConnection('Old Base', 'Other')",
+        "\tend",
+        "\tlocal ready = bc:getZoneByName('Old Base').side == 2",
+        "end",
+        "zones.old.airbaseName = 'Old Base'",
+        "for i,v in pairs(zones) do",
+        "\tbc:addZone(v)",
+        "end",
+        "bc:addConnection('Old Base', 'Other')",
+        "bc:addHiddenConnection('Old Base', 'Hidden')",
+        "bc:BlockGroundConvoy('Old Base', 'Other')",
+        "TheaterRegions = { { id = 'x', zones = { { name = 'Old Base' } } } }",
+        "missions = { ['Old Base'] = { zone = 'Old Base' } }",
+        "supplyZones = { 'Old Base' }",
+        "redDirector = Director:new({ battleCommander = bc, side = coalition.side.RED })",
+        "airbaseStatics = { ['Old Base'] = {'tent'} }",
+        "",
+    ]
+)
+
+
+def _group(name: str, gid: int, **extra: Any) -> dict[str, Any]:
+    group = {
+        "name": name,
+        "groupId": gid,
+        "units": {1: {"name": name, "unitId": gid, "type": "x", "x": 0, "y": 0}},
+    }
+    group.update(extra)
+    return group
+
+
+def _leka_mission(theatre: str) -> dict[str, Any]:
+    route = {
+        "points": {
+            1: {"name": "start", "type": "TakeOffParking", "x": 1, "y": 1, "alt": 0},
+            2: {"name": "Old", "type": "Turning Point", "x": 2, "y": 2, "alt": 0},
+        }
+    }
+    player = _group("Viper template", 10, route=route, dynSpawnTemplate=True)
+    player["units"][1]["skill"] = "Client"
+    farp = _group("FARP Old", 11)
+    farp["units"][1]["category"] = "Heliports"
+    return {
+        "theatre": theatre,
+        "coalition": {
+            "blue": {
+                "country": {
+                    1: {"id": 80, "name": "CJTF Blue", "plane": {"group": {1: player}}}
+                }
+            },
+            "red": {
+                "country": {
+                    1: {
+                        "id": 81,
+                        "name": "CJTF Red",
+                        "vehicle": {
+                            "group": {1: _group("Red SAM AAA", 12, lateActivation=True)}
+                        },
+                        "static": {
+                            "group": {
+                                1: _group("Old Base tent", 13),
+                                2: farp,
+                                3: _group("Kept by config", 14),
+                            }
+                        },
+                    }
+                }
+            },
+            "neutrals": {"country": {}},
+        },
+        "triggers": {
+            "zones": {
+                1: {"name": "Old Base", "zoneId": 1, "x": 0, "y": 0, "radius": 3000},
+                2: {"name": "Old Base-1", "zoneId": 2, "x": 0, "y": 0, "radius": 150},
+                3: {
+                    "name": "Old Base-Other-Supply-0",
+                    "zoneId": 3,
+                    "x": 0,
+                    "y": 0,
+                    "radius": 150,
+                },
+                4: {"name": "Scoot-1", "zoneId": 4, "x": 0, "y": 0, "radius": 150},
+            }
+        },
+    }
+
+
+def _leka_miz(path: Path, theatre: str) -> Path:
+    with zipfile.ZipFile(path, "w") as miz:
+        miz.writestr("mission", "mission = " + dumps(_leka_mission(theatre)))
+        miz.writestr("theatre", theatre)
+        miz.writestr("l10n/DEFAULT/his setup.lua", SETUP)
+        miz.writestr(
+            "l10n/DEFAULT/Foothold Config.lua", "x = {'Kept by config', 'FARP Old'}"
+        )
+    return path
+
+
+@pytest.fixture(scope="module")
+def exported(tmp_path_factory: pytest.TempPathFactory) -> tuple[Any, MizArchive]:
+    persistency.setup(str(tmp_path_factory.mktemp("saved_games")), False, 0)
+    game = _new_game("slava_ukraini")
+    tmp = tmp_path_factory.mktemp("foothold")
+    leka = _leka_miz(tmp / "leka.miz", game.theater.terrain.name)
+    out = tmp / "out.miz"
+    report = export_foothold(game, leka, out)
+    return report, MizArchive.load(out)
+
+
+def _setup(miz: MizArchive) -> str:
+    return miz.text("l10n/DEFAULT/his setup.lua")
+
+
+def _names(miz: MizArchive, category: str) -> set[str]:
+    names = set()
+    for coalition in miz.mission["coalition"].values():
+        for country in (coalition.get("country") or {}).values():
+            for group in ((country.get(category) or {}).get("group") or {}).values():
+                names.add(group["name"])
+    return names
+
+
+def test_the_setup_still_compiles(exported: tuple[Any, MizArchive]) -> None:
+    _, miz = exported
+    lua = lupa.lua51.LuaRuntime(unpack_returned_tuples=True)
+    ok, err = lua.eval("function(t) local f, e = loadstring(t) return f ~= nil, e end")(
+        _setup(miz)
+    )
+    assert ok, err
+
+
+def test_our_zones_replace_his(exported: tuple[Any, MizArchive]) -> None:
+    report, miz = exported
+    setup = _setup(miz)
+    zones = setup[setup.index("zones = {") : setup.index("RETLAB_MISSING_ZONE end")]
+    assert "Old Base" not in zones
+    assert "zone='Anapa-Vityazevo'" in zones
+    assert report.zones >= 4
+    assert "'Old Base' ] = ' (1)'" not in setup
+    assert "old-cap" not in setup and "rl-" in setup
+
+
+def test_links_follow_the_zone_loop_at_top_level(
+    exported: tuple[Any, MizArchive],
+) -> None:
+    _, miz = exported
+    setup = _setup(miz)
+    loop = setup.index("bc:addZone(v)")
+    first_link = setup.index("bc:addConnection('")
+    assert first_link > loop
+    assert "bc:addConnection('Old Base'" not in setup
+    assert "bc:addHiddenConnection" not in setup
+    assert setup.index("airbaseName = 'Anapa-Vityazevo'") < loop
+
+
+def test_his_zone_lookups_and_tables_are_neutralized(
+    exported: tuple[Any, MizArchive],
+) -> None:
+    _, miz = exported
+    setup = _setup(miz)
+    assert "retlabZoneByName('Old Base')" in setup
+    for table in ("TheaterRegions", "missions", "airbaseStatics"):
+        assert f"{table} = {{}}" in setup
+    assert "'Old Base'" not in setup[setup.index("supplyZones = {") :][:400]
+    assert "FootholdSaveBaseName = 'retlab_" in setup
+
+
+def test_his_map_leaves_and_his_templates_stay(
+    exported: tuple[Any, MizArchive],
+) -> None:
+    _, miz = exported
+    statics = _names(miz, "static")
+    assert "Old Base tent" not in statics
+    assert "FARP Old" not in statics
+    assert "Kept by config" in statics
+    assert "Red SAM AAA" in _names(miz, "vehicle")
+    zones = {z["name"] for z in miz.mission["triggers"]["zones"].values()}
+    assert not {"Old Base", "Old Base-1", "Old Base-Other-Supply-0"} & zones
+    assert "Scoot-1" in zones
+    assert "Anapa-Vityazevo" in zones and "Anapa-Vityazevo-1" in zones
+
+
+def test_our_sites_come_in_as_fixed_templates(exported: tuple[Any, MizArchive]) -> None:
+    report, miz = exported
+    vehicles = _names(miz, "vehicle")
+    fixed = {n for n in vehicles if " Fixed " in n}
+    assert len(fixed) == report.fixed_groups > 0
+    assert any(n.startswith("Red SAM") for n in fixed)
+    setup = _setup(miz)
+    for name in list(fixed)[:5]:
+        assert f"'{name}'" in setup
+    ids = [
+        g["groupId"]
+        for c in miz.mission["coalition"].values()
+        for country in (c.get("country") or {}).values()
+        for cat in ("plane", "vehicle", "static")
+        for g in ((country.get(cat) or {}).get("group") or {}).values()
+    ]
+    assert len(ids) == len(set(ids))
+
+
+def test_player_templates_route_through_every_zone(
+    exported: tuple[Any, MizArchive],
+) -> None:
+    report, miz = exported
+    country = miz.mission["coalition"]["blue"]["country"][1]
+    points = country["plane"]["group"][1]["route"]["points"]
+    assert len(points) == report.zones + 1
+    assert points[1]["name"] == "start"
+
+
+def test_a_mission_for_another_map_is_refused(tmp_path: Path) -> None:
+    persistency.setup(str(tmp_path), False, 0)
+    game = _new_game("slava_ukraini")
+    leka = _leka_miz(tmp_path / "leka.miz", "Syria")
+    with pytest.raises(NotAFootholdMission):
+        export_foothold(game, leka, tmp_path / "out.miz")
+
+
+def test_block_finder_skips_brackets_in_strings_and_comments() -> None:
+    text = "a = { '}', \"}\", [[}]] } -- }\nb = 1\n"
+    span = statement_span(text, r"a\s*=\s*\{")
+    assert span is not None
+    assert text[span[1] :].strip().startswith("-- }")
+    removed, first = remove_all_statements(
+        "x:addGroups({ f({}) })\ny = 1\n", r"x:addGroups\("
+    )
+    assert first == 0 and removed.strip() == "y = 1"
+
+
+def test_zone_family_and_names() -> None:
+    belongs = zone_family({"Khasab"})
+    assert belongs("Khasab") and belongs("Khasab-3") and belongs("Khasab-land-0")
+    assert belongs("Lar-Khasab-Supply-2")
+    assert not belongs("Scoot-4")
+    assert (
+        fixed_name("red", "0009 | MOLERAT (SAM)", "aa", "Kish", 3)
+        == "Red SAM Fixed Kish 3"
+    )
+    assert fixed_name("red", "x (PD)", "aa", "Kish", 1) == "Red SAM SHORAD Fixed Kish 1"
+    assert (
+        fixed_name("blue", "x (Armor Group)", "armor", "Kish", 2)
+        == "Blue Armor Fixed Kish 2"
+    )
+    assert (
+        save_base("Persian Gulf - Noisy Cricket", datetime(2026, 11, 30, 1, 5))
+        == "retlab_persian_gulf_noisy_cricket_20261130_0105"
+    )
+
+
+def test_route_through_keeps_the_start() -> None:
+    group: dict[str, Any] = {
+        "route": {
+            "points": {
+                1: {"name": "s", "airdromeId": 3},
+                2: {"name": "w", "airdromeId": 4},
+            }
+        }
+    }
+    route_through(group, [("A", 1.0, 2.0), ("B", 3.0, 4.0)])
+    points = group["route"]["points"]
+    assert [p["name"] for p in points.values()] == ["s", "A", "B"]
+    assert "airdromeId" not in points[2] and points[1]["airdromeId"] == 3

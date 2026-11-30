@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 import re
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from game.servercampaign.laydown import base_kind, exported_bases, side_of
 from game.theater.controlpoint import Airfield, ControlPoint
@@ -60,10 +60,15 @@ class FootholdLink:
     by_sea: bool
 
 
+def _link(pair: Any, by_sea: bool) -> FootholdLink:
+    a, b = sorted(pair)
+    return FootholdLink(a, b, by_sea)
+
+
 def foothold_zones(game: Game) -> list[FootholdZone]:
     """Every land base, numbered for the waypoint list. Carriers stay Leka's."""
     taken: set[str] = set()
-    zones = []
+    zones: list[FootholdZone] = []
     for cp in exported_bases(game):
         if base_kind(cp) not in ("airfield", "fob"):
             continue
@@ -79,11 +84,11 @@ def foothold_links(game: Game, zones: list[FootholdZone]) -> list[FootholdLink]:
         for other in cp.connected_points:
             pair = frozenset((cp.name, other.name))
             if other.name in names and pair not in links:
-                links[pair] = FootholdLink(*sorted(pair), by_sea=False)
+                links[pair] = _link(pair, False)
         for other in cp.shipping_lanes:
             pair = frozenset((cp.name, other.name))
             if other.name in names and pair not in links:
-                links[pair] = FootholdLink(*sorted(pair), by_sea=True)
+                links[pair] = _link(pair, True)
     _join_islands(zones, links)
     return sorted(links.values(), key=lambda l: (l.a, l.b))
 
@@ -119,7 +124,7 @@ def _join_islands(
             ((a, b) for a in first for g in groups[1:] for b in g),
             key=lambda ab: math.dist(pos[ab[0]], pos[ab[1]]),
         )
-        links[frozenset(best)] = FootholdLink(*sorted(best), by_sea=True)
+        links[frozenset(best)] = _link(best, True)
 
 
 def income_for(categories: list[str]) -> float:

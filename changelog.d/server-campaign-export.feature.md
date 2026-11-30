@@ -1,1 +1,1 @@
-* **[Developer Tools]** Export Server Campaign (preview) writes a campaign's bases, owners, ground objects and capture zones into a .miz for a persistent server, with dynamic slots at every base.
+* **[Campaign]** File > Export Foothold Mission writes the campaign's bases, owners and SAM and ground sites into Leka's Foothold mission for the same map, for a persistent server.

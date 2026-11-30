@@ -262,10 +262,8 @@ class QLiberationWindow(QMainWindow):
         self.importTemplatesAction = QAction("Import Layouts", self)
         self.importTemplatesAction.triggered.connect(self.import_templates)
 
-        self.exportServerCampaignAction = QAction(
-            "Export Server Campaign (preview)...", self
-        )
-        self.exportServerCampaignAction.triggered.connect(self.exportServerCampaign)
+        self.exportFootholdAction = QAction("Export Foothold Mission...", self)
+        self.exportFootholdAction.triggered.connect(self.exportFootholdMission)
 
         self.openVoiceBotsAction = QAction("Voice bots", self)
         self.openVoiceBotsAction.triggered.connect(self.showVoiceBotsDialog)
@@ -286,8 +284,8 @@ class QLiberationWindow(QMainWindow):
         self.saveGameAction.setVisible(enabled)
         self.saveAsAction.setEnabled(enabled)
         self.saveAsAction.setVisible(enabled)
-        self.exportServerCampaignAction.setEnabled(enabled)
-        self.exportServerCampaignAction.setVisible(enabled)
+        self.exportFootholdAction.setEnabled(enabled)
+        self.exportFootholdAction.setVisible(enabled)
 
     def initToolbar(self):
         # One toolbar, grouped by verb — campaign file, then the windows you
@@ -325,6 +323,7 @@ class QLiberationWindow(QMainWindow):
         file_menu.addSeparator()
         file_menu.addAction(self.saveGameAction)
         file_menu.addAction(self.saveAsAction)
+        file_menu.addAction(self.exportFootholdAction)
         file_menu.addSeparator()
         file_menu.addAction(self.showLiberationPrefDialogAction)
         file_menu.addAction(self.openVoiceBotsAction)
@@ -334,7 +333,6 @@ class QLiberationWindow(QMainWindow):
         tools_menu = self.menu.addMenu("&Developer tools")
         tools_menu.addAction(self.importTemplatesAction)
         tools_menu.addAction(self.copyAiConnectLinkAction)
-        tools_menu.addAction(self.exportServerCampaignAction)
 
         help_menu = self.menu.addMenu("&Help")
         help_menu.addAction(self.openDiscordAction)
@@ -435,32 +433,54 @@ class QLiberationWindow(QMainWindow):
         else:
             self.saveGameAs()
 
-    def exportServerCampaign(self) -> None:
-        """§133: the campaign's laydown as a mission for a persistent server."""
-        from game.servercampaign.generator import ServerCampaignGenerator
+    def exportFootholdMission(self) -> None:
+        """§133: the campaign as a mission for Leka's Foothold, from his mission."""
+        from game.servercampaign.foothold.export import (
+            NotAFootholdMission,
+            export_foothold,
+        )
 
         if self.game is None:
             return
-        suggested = persistency.mission_path_for(
-            f"RetLab Server - {self.game.campaign_name or 'Campaign'}.miz"
+        title = "Export Foothold Mission"
+        source = QFileDialog.getOpenFileName(
+            self,
+            "Leka's Foothold mission for this map",
+            dir=str(persistency.mission_path_for("")),
+            filter="*.miz",
         )
-        file = QFileDialog.getSaveFileName(
-            self, "Export Server Campaign", dir=str(suggested), filter="*.miz"
+        if not source[0]:
+            return
+        target = QFileDialog.getSaveFileName(
+            self,
+            title,
+            dir=str(
+                persistency.mission_path_for(
+                    f"Foothold - {self.game.campaign_name or 'Campaign'}.miz".replace(
+                        ":", ""
+                    )
+                )
+            ),
+            filter="*.miz",
         )
-        if not file[0]:
+        if not target[0]:
             return
         try:
-            ServerCampaignGenerator(self.game).generate_miz(Path(file[0]))
+            report = export_foothold(self.game, Path(source[0]), Path(target[0]))
+        except NotAFootholdMission as error:
+            QMessageBox.warning(self, title, str(error))
+            return
         except Exception:
-            logging.exception("Server campaign export failed")
+            logging.exception("Foothold export failed")
             QMessageBox.critical(
-                self,
-                "Export Server Campaign",
-                "The export failed. Show logs (Help menu) has the details.",
+                self, title, "The export failed. Show logs (Help menu) has the details."
             )
             return
         QMessageBox.information(
-            self, "Export Server Campaign", f"Saved the mission to:\n{file[0]}"
+            self,
+            title,
+            f"Saved the mission to:\n{target[0]}\n\n{report.zones} zones, "
+            f"{report.fixed_groups} SAM and ground sites.",
         )
 
     def saveGameAs(self):

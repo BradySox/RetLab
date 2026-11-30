@@ -11,7 +11,8 @@ SAM sites, factions and fronts, run by Leka's Foothold engine.
 - **Engine source:** https://github.com/leka1986/Lekas-Foothold. It is GPL-3.0 and this
   tree is LGPL-3, so no file of his is ever committed here. The export reads the host's
   local copy of his repository and packs his scripts into the mission at export time.
-- **First map:** Brady's pick, pending.
+- **First map:** Persian Gulf, Noisy Cricket, on Leka's PG mission (Brady, 2026-11-30).
+  Leka's carrier group and its move menu stay; the campaign's own carrier is not exported.
 
 ## Why a one-way export, not a plugin inside the turns
 
@@ -61,6 +62,32 @@ war. Nothing comes back into the `.retribution` save.
 4. Generate the setup file: zones, links from our supply routes, upgrades, flavor and
    waypoint numbers, plus the parts of his setup that do not name his zones.
 5. Maps he has no mission for (Marianas, Nevada, the Channel) do not export.
+
+## Built: the Foothold export (2026-11-30)
+
+`game/servercampaign/foothold/` follows the design above. Notes from building it:
+
+- pydcs cannot load his mission (an unknown `ActivateGCI` route task), so the mission
+  table is parsed with Lua 5.1 (lupa) and written back with `dcs.lua.dumps`. The round
+  trip was checked equal on his PG mission.
+- His setup file is CRLF. Statement blocks are found with a bracket matcher that skips
+  strings and comments (`luablocks.py`).
+
+## Flown runs on PG (Brady, 2026-11-30)
+
+1. The setup stopped at `bc:getZoneByName("BandarAbbas")`: his logic looks up his own
+   zones by name (127 calls). They now go through `retlabZoneByName`, which returns a
+   stand-in for a missing zone. His `airbaseStatics` (FARP dressing) is emptied.
+2. Clean load, but it read the save of run 1 and swapped 19 of our sites for random ones:
+   every export builds a new laydown, and his save file is named per map. Each export now
+   saves under `retlab_<campaign>_<time>`.
+3. No AI flights: our links were inserted where his first `bc:addConnection` line was,
+   which on PG sits inside `SpawnFriendlyAssets`. The links and airbase names now go next
+   to the `bc:addZone` loop. His FARP pads stood alone as red FARPs; they are removed.
+   The Director logs only with `Director:new({ config = { log = true } })`.
+
+A headless load check was tried and dropped: his mission loads MOOSE first, and MOOSE
+needs a real DCS.
 
 ## Lessons from the removed MOOSE war (kept for any MOOSE work)
 

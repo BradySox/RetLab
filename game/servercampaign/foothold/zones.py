@@ -65,7 +65,7 @@ class SpotPlanner:
     def _pick(
         self, zone: FootholdZone, radii: tuple[float, ...], count: int, spacing: float
     ) -> list[tuple[float, float]]:
-        found = []
+        found: list[tuple[float, float]] = []
         for x, y in _rings(zone.cp.position.x, zone.cp.position.y, radii):
             if len(found) == count:
                 break

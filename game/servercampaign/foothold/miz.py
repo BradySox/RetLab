@@ -46,13 +46,6 @@ class MizArchive:
     def set_text(self, name: str, text: str) -> None:
         self.entries[name] = text.encode("utf-8")
 
-    def resource_named(self, suffix: str) -> str | None:
-        """The archive path of the first l10n resource whose name ends with suffix."""
-        for name in self.entries:
-            if name.startswith("l10n/") and name.endswith(suffix):
-                return name
-        return None
-
     def save(self, path: Path) -> None:
         self.set_text("mission", "mission = " + dumps(self.mission))
         path.parent.mkdir(parents=True, exist_ok=True)
