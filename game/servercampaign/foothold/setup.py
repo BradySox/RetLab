@@ -205,6 +205,12 @@ def supply_zones_block(zones: list[FootholdZone]) -> str:
     return f"supplyZones = {{\n{body}\n}}"
 
 
+ADD_ZONE_LOOP = re.compile(
+    r"^for\s+\w+\s*,\s*(\w+)\s+in\s+pairs\(zones\)\s+do\s*\n\s*bc:addZone\(\1\)\s*\n\s*end[ \t\r]*$",
+    re.M,
+)
+
+
 def _insert_at(text: str, at: int, block: str) -> str:
     return text[:at] + block + "\n" + text[at:]
 
@@ -219,7 +225,7 @@ def rewrite_setup(
     if director_log:
         text = text.replace(
             "Director:new({ battleCommander",
-            "Director:new({ log = true, battleCommander",
+            "Director:new({ config = { log = true }, battleCommander",
         )
     # His save files are named per map; each export gets its own so a save from
     # another export (or his own PG mission) never loads zones this one lacks.
@@ -240,9 +246,7 @@ def rewrite_setup(
     if first >= 0:
         text = _insert_at(text, first, groups_block(zones, links))
 
-    text, first = remove_lines(text, r"zones\.\w+\.airbaseName\s*=")
-    if first >= 0:
-        text = _insert_at(text, first, airbase_names_block(zones))
+    text, _ = remove_lines(text, r"zones\.\w+\.airbaseName\s*=")
 
     text, _ = remove_lines(text, r"AirbaseBelonging\[")
     text = remove_between(
@@ -250,9 +254,22 @@ def rewrite_setup(
     )
 
     text, _ = remove_lines(text, r"bc:BlockGroundConvoy\(")
-    text, first = remove_lines(text, r"bc:addConnection\(")
-    if first >= 0:
-        text = _insert_at(text, first, connections_block(links))
+    text, _ = remove_lines(text, r"bc:addConnection\(")
+    # Top level, around the zone registration. The first addConnection line of his
+    # file can sit inside a function, where ours would never run (first PG test).
+    loop = ADD_ZONE_LOOP.search(text)
+    if loop is None:
+        raise ValueError("no bc:addZone loop in the setup file")
+    text = (
+        text[: loop.start()]
+        + airbase_names_block(zones)
+        + "\n\n"
+        + loop.group(0)
+        + "\n"
+        + connections_block(links)
+        + "\n"
+        + text[loop.end() :]
+    )
 
     # airbaseStatics lists the map's FARP dressing (tents, ammo) per airbase.
     for name in (
