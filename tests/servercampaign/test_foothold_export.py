@@ -22,6 +22,7 @@ from game.servercampaign.foothold.export import (
     NotAFootholdMission,
     era_for,
     export_foothold,
+    find_leka_mission,
     fixed_name,
     save_base,
 )
@@ -144,6 +145,7 @@ def _leka_miz(path: Path, theatre: str) -> Path:
         miz.writestr("mission", "mission = " + dumps(_leka_mission(theatre)))
         miz.writestr("theatre", theatre)
         miz.writestr("l10n/DEFAULT/his setup.lua", SETUP)
+        miz.writestr("l10n/DEFAULT/zoneCommanderv2.lua", "-- engine")
         miz.writestr(
             "l10n/DEFAULT/Foothold Config.lua",
             "x = {'Kept by config', 'FARP Old'}"
@@ -338,3 +340,16 @@ def test_route_through_keeps_the_start() -> None:
     points = group["route"]["points"]
     assert [p["name"] for p in points.values()] == ["s", "A", "B"]
     assert "airdromeId" not in points[2] and points[1]["airdromeId"] == 3
+
+
+def test_his_mission_is_found_in_the_missions_folder(
+    exported: tuple[Any, MizArchive], tmp_path: Path
+) -> None:
+    theatre = exported[1].text("theatre").strip()
+    sub = tmp_path / "Foothold"
+    sub.mkdir()
+    his = _leka_miz(sub / "Foothold_X.miz", theatre)
+    _leka_miz(tmp_path / "other map.miz", "Syria")
+    exported[1].save(tmp_path / "our export.miz")
+    (tmp_path / "junk.miz").write_text("not a zip")
+    assert find_leka_mission(tmp_path, theatre) == [his]

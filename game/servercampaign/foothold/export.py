@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 import re
 import tempfile
+import zipfile
 from datetime import datetime
 from dataclasses import dataclass
 from pathlib import Path
@@ -58,6 +59,34 @@ def find_setup(miz: MizArchive) -> str:
             if "ZoneCommander:new(" in text and "BattleCommander:new(" in text:
                 return name
     raise NotAFootholdMission("no Foothold setup file in that mission")
+
+
+def _is_leka_mission(path: Path, theatre: str) -> bool:
+    """A mission of his for this map: his engine, a setup file, and not one of ours."""
+    try:
+        with zipfile.ZipFile(path) as miz:
+            names = miz.namelist()
+            if (
+                "theatre" not in names
+                or miz.read("theatre").decode().strip() != theatre
+            ):
+                return False
+            if not any(n.endswith(".lua") and "zoneCommander" in n for n in names):
+                return False
+            for name in names:
+                if name.startswith("l10n/") and name.endswith(".lua"):
+                    text = miz.read(name).decode("utf-8", "replace")
+                    if "ZoneCommander:new(" in text and "BattleCommander:new(" in text:
+                        return "RETLAB_MISSING_ZONE" not in text
+    except (OSError, zipfile.BadZipFile, KeyError):
+        return False
+    return False
+
+
+def find_leka_mission(folder: Path, theatre: str) -> list[Path]:
+    """His missions for this map under folder, newest first (Brady, 2026-11-30)."""
+    found = [p for p in folder.rglob("*.miz") if _is_leka_mission(p, theatre)]
+    return sorted(found, key=lambda p: p.stat().st_mtime, reverse=True)
 
 
 def leka_zone_names(setup: str) -> set[str]:

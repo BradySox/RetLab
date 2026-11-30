@@ -438,17 +438,29 @@ class QLiberationWindow(QMainWindow):
         from game.servercampaign.foothold.export import (
             NotAFootholdMission,
             export_foothold,
+            find_leka_mission,
         )
 
         if self.game is None:
             return
         title = "Export Foothold Mission"
-        source = QFileDialog.getOpenFileName(
-            self,
-            "Leka's Foothold mission for this map",
-            dir=str(persistency.mission_path_for("")),
-            filter="*.miz",
-        )
+        missions = persistency.mission_path_for("")
+        found = find_leka_mission(missions, self.game.theater.terrain.name)
+        if found:
+            source = (str(found[0]), "")
+        else:
+            QMessageBox.information(
+                self,
+                title,
+                "No Foothold mission for this map in Saved Games\\DCS\\Missions. "
+                "Pick Leka's mission for this map.",
+            )
+            source = QFileDialog.getOpenFileName(
+                self,
+                "Leka's Foothold mission for this map",
+                dir=str(missions),
+                filter="*.miz",
+            )
         if not source[0]:
             return
         target = QFileDialog.getSaveFileName(
@@ -479,8 +491,9 @@ class QLiberationWindow(QMainWindow):
         QMessageBox.information(
             self,
             title,
-            f"Saved the mission to:\n{target[0]}\n\n{report.zones} zones, "
-            f"{report.fixed_groups} SAM and ground sites.",
+            f"Saved the mission to:\n{target[0]}\n\n"
+            f"Built from {Path(source[0]).name}.\n"
+            f"{report.zones} zones, {report.fixed_groups} SAM and ground sites.",
         )
 
     def saveGameAs(self):

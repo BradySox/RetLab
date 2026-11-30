@@ -12328,8 +12328,10 @@ A campaign written as a mission for Leka's Foothold, the persistent zone-capture
 (https://github.com/leka1986/Lekas-Foothold), run by his own scripts (Brady's call,
 2026-11-29). Design note: `docs/dev/design/retlab-server-campaign-notes.md`.
 
-- **Menu:** *File > Export Foothold Mission...* asks for Leka's mission for the campaign's
-  map, then where to save. A mission for another map is refused.
+- **Menu:** *File > Export Foothold Mission...* uses the newest of Leka's missions for the
+  campaign's map found under `Saved Games\DCS\Missions` (any subfolder; our own exports
+  are skipped) and asks only where to save. With none there it asks for his mission. A
+  mission for another map is refused. His Config Manager zip holds scripts only, no maps.
 - **Licence:** his code is GPL-3.0 and this tree LGPL-3, so none of it is in the repo.
   The export rewrites the host's own copy of his mission.
 - **His map out:** live statics and groups his scripts do not name, his FARP pads, and
