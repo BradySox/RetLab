@@ -48,6 +48,7 @@ class FootholdExportReport:
     removed_groups: int
     removed_zones: int
     theater: str
+    era: str = "Modern"
 
 
 def find_setup(miz: MizArchive) -> str:
@@ -87,6 +88,31 @@ def _is_player_group(group: dict[Any, Any]) -> bool:
 def save_base(campaign_name: str | None, now: datetime | None = None) -> str:
     slug = re.sub(r"[^a-z0-9]+", "_", (campaign_name or "campaign").lower()).strip("_")
     return f"retlab_{slug}_{(now or datetime.now()):%Y%m%d_%H%M}"
+
+
+def era_for(year: int) -> str:
+    """Leka's three eras: Vietnam, Cold War (his Gulf War era too) and Modern."""
+    if year < 1975:
+        return "Vietnam"
+    if year < 2000:
+        return "Coldwar"
+    return "Modern"
+
+
+_ERA_LINE = re.compile(r"""^(\s*Era\s*=\s*)(["'])\w+\2""", re.M)
+
+
+def set_era_and_date(miz: MizArchive, era: str, start: datetime) -> None:
+    """The campaign's era and start in his config and mission (Brady, 2026-11-30).
+
+    A host's own Foothold Config.lua in Missions\Saves still overrides the era.
+    """
+    for name in list(miz.entries):
+        if name.startswith("l10n/") and name.endswith("Foothold Config.lua"):
+            text = miz.text(name)
+            miz.set_text(name, _ERA_LINE.sub(lambda m: f'{m.group(1)}"{era}"', text))
+    miz.mission["date"] = {"Day": start.day, "Month": start.month, "Year": start.year}
+    miz.mission["start_time"] = start.hour * 3600 + start.minute * 60 + start.second
 
 
 def _is_heliport(group: dict[Any, Any]) -> bool:
@@ -204,6 +230,8 @@ def export_foothold(
         setup_path,
         rewrite_setup(setup, zones, links, save_base(game.campaign_name), director_log),
     )
+    era = era_for(game.conditions.start_time.year)
+    set_era_and_date(leka, era, game.conditions.start_time)
     leka.save(output)
     report = FootholdExportReport(
         zones=len(zones),
@@ -211,6 +239,7 @@ def export_foothold(
         removed_groups=len(removed),
         removed_zones=len(removed_zones),
         theater=theater,
+        era=era,
     )
     logging.info("Foothold export: %s", report)
     return report

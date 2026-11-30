@@ -20,6 +20,7 @@ from dcs.lua import dumps
 from game import persistency
 from game.servercampaign.foothold.export import (
     NotAFootholdMission,
+    era_for,
     export_foothold,
     fixed_name,
     save_base,
@@ -32,7 +33,8 @@ from game.servercampaign.foothold.miz import MizArchive
 from game.servercampaign.foothold.transplant import route_through, zone_family
 from tests.servercampaign.test_server_campaign_export import _new_game
 
-SETUP = "\r\n".join(
+CRLF = "\r\n"
+SETUP = CRLF.join(
     [
         "upgrades = {",
         "\tairfield = { blue = {'blueInfantry'}, red = {'Red SAM AAA', '}'} },",
@@ -143,7 +145,13 @@ def _leka_miz(path: Path, theatre: str) -> Path:
         miz.writestr("theatre", theatre)
         miz.writestr("l10n/DEFAULT/his setup.lua", SETUP)
         miz.writestr(
-            "l10n/DEFAULT/Foothold Config.lua", "x = {'Kept by config', 'FARP Old'}"
+            "l10n/DEFAULT/Foothold Config.lua",
+            "x = {'Kept by config', 'FARP Old'}"
+            + CRLF
+            + 'Era = "Modern"'
+            + CRLF
+            + "--Era = 'Vietnam'"
+            + CRLF,
         )
     return path
 
@@ -285,6 +293,16 @@ def test_block_finder_skips_brackets_in_strings_and_comments() -> None:
         "x:addGroups({ f({}) })\ny = 1\n", r"x:addGroups\("
     )
     assert first == 0 and removed.strip() == "y = 1"
+
+
+def test_era_and_date_come_from_the_campaign(exported: tuple[Any, MizArchive]) -> None:
+    report, miz = exported
+    config = miz.text("l10n/DEFAULT/Foothold Config.lua")
+    assert f'Era = "{report.era}"' in config
+    assert "--Era = 'Vietnam'" in config
+    assert miz.mission["date"]["Year"] >= 1900
+    assert era_for(1968) == "Vietnam" and era_for(1991) == "Coldwar"
+    assert era_for(2005) == "Modern"
 
 
 def test_zone_family_and_names() -> None:

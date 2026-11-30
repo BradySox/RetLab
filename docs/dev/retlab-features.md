@@ -12348,6 +12348,10 @@ A campaign written as a mission for Leka's Foothold, the persistent zone-capture
 - **Links:** our road and sea links, plus sea links that join separate groups of zones,
   since Foothold fights only along links (Noisy Cricket is mostly islands).
 - **Dynamic slots:** every player template's route visits our zones in waypoint order.
+- **Era and date:** his `Era` in the packed Foothold Config.lua follows the campaign's
+  start year (before 1975 Vietnam, before 2000 Coldwar, else Modern), and the mission
+  date and start time are the campaign's (Brady, 2026-11-30). A host's own config in
+  `Missions\Saves` still overrides the era, as for any Foothold mission.
 - **Status:** on PG (Noisy Cricket) the setup loads without script errors and both
   directors fly AI CAS, SEAD, strikes and supply along our links (flown run, 2026-11-30).
   A capture is not yet confirmed.
