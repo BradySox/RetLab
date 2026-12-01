@@ -35,6 +35,7 @@ class MizArchive:
     def __init__(self, entries: dict[str, bytes]) -> None:
         self.entries = entries
         self.mission = parse_lua_table(self.text("mission"), "mission")
+        self.warehouses = parse_lua_table(self.text("warehouses"), "warehouses")
 
     @classmethod
     def load(cls, path: Path) -> MizArchive:
@@ -54,6 +55,7 @@ class MizArchive:
 
     def save(self, path: Path) -> None:
         self.set_text("mission", "mission = " + dumps(self.mission))
+        self.set_text("warehouses", "warehouses = " + dumps(self.warehouses))
         path.parent.mkdir(parents=True, exist_ok=True)
         with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as miz:
             for name, data in self.entries.items():

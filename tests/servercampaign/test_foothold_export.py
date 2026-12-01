@@ -33,6 +33,8 @@ from game.servercampaign.foothold.luablocks import (
 from game.servercampaign.foothold.library import import_missions, stored_mission
 from game.servercampaign.foothold.miz import MizArchive
 from game.servercampaign.foothold.transplant import route_through, zone_family
+from game.servercampaign.laydown import side_of
+from game.theater.controlpoint import Airfield
 from tests.servercampaign.test_server_campaign_export import _new_game
 
 CRLF = "\r\n"
@@ -145,6 +147,14 @@ def _leka_miz(path: Path, theatre: str) -> Path:
     with zipfile.ZipFile(path, "w") as miz:
         miz.writestr("mission", "mission = " + dumps(_leka_mission(theatre)))
         miz.writestr("theatre", theatre)
+        # He starts every field red; most belong to no zone of his.
+        airports = {
+            i: {"coalition": "RED", "dynamicSpawn": True} for i in range(1, 300)
+        }
+        miz.writestr(
+            "warehouses",
+            "warehouses = " + dumps({"airports": airports, "warehouses": {}}),
+        )
         miz.writestr("l10n/DEFAULT/his setup.lua", SETUP)
         miz.writestr("l10n/DEFAULT/zoneCommanderv2.lua", "-- engine")
         miz.writestr(
@@ -306,6 +316,22 @@ def test_era_and_date_come_from_the_campaign(exported: tuple[Any, MizArchive]) -
     assert miz.mission["date"]["Year"] >= 1900
     assert era_for(1968) == "Vietnam" and era_for(1991) == "Coldwar"
     assert era_for(2005) == "Modern"
+
+
+def test_airfields_take_our_sides_and_the_rest_go_neutral(
+    exported: tuple[Any, MizArchive],
+) -> None:
+    _, miz = exported
+    sides = {int(k): v["coalition"] for k, v in miz.warehouses["airports"].items()}
+    ours = {
+        cp.dcs_airport.id: side_of(cp).upper()
+        for cp in _new_game("slava_ukraini").theater.controlpoints
+        if isinstance(cp, Airfield) and cp.dcs_airport is not None
+    }
+    assert ours and all(sides[i] == side for i, side in ours.items())
+    others = set(sides) - set(ours)
+    assert others and all(sides[i] == "NEUTRAL" for i in others)
+    assert all(v["dynamicSpawn"] for v in miz.warehouses["airports"].values())
 
 
 def test_zone_family_and_names() -> None:

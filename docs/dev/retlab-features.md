@@ -12345,6 +12345,9 @@ A campaign written as a mission for Leka's Foothold, the persistent zone-capture
   the trigger zones of his zones (`Name`, `Name-N`, `Name-sam-N`, `Name-land-N`,
   `Name-wh`, supply routes). His late-activated templates, player slots, carrier group,
   scripts and options stay.
+- **Airfield sides:** every airfield in the warehouses file not in our campaign starts
+  neutral; ours start on their owner's side. His missions start dozens of fields red
+  or blue that no zone of his names (`set_airport_sides`, Germany export 2026-12-01).
 - **Ours in:** each airfield and FOB as a zone, with spawn, SAM, landing and warehouse
   spots clear of the runways; every SAM site and ground group as a `Fixed` template (it
   spawns where RetLab put it) named so MANTIS and his upgrade classes read it; our
