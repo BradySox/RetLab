@@ -24,6 +24,7 @@ from game.servercampaign.foothold.export import (
     find_leka_missions,
     fixed_name,
     save_base,
+    set_red_awacs,
 )
 from game.servercampaign.foothold.luablocks import (
     remove_all_statements,
@@ -159,8 +160,14 @@ def _leka_miz(path: Path, theatre: str) -> Path:
         miz.writestr("mission", "mission = " + dumps(_leka_mission(theatre)))
         miz.writestr("theatre", theatre)
         # He starts every field red; most belong to no zone of his.
-        airports = {
-            i: {"coalition": "RED", "dynamicSpawn": True} for i in range(1, 300)
+        airports: dict[int, Any] = {
+            i: {"coalition": "RED", "dynamicSpawn": False} for i in range(1, 300)
+        }
+        # His one dynamic-spawn field, its slots linked to his templates.
+        airports[299] = {
+            "coalition": "BLUE",
+            "dynamicSpawn": True,
+            "aircrafts": {"planes": {"F-16C_50": {"linkDynTempl": 7}}},
         }
         miz.writestr(
             "warehouses",
@@ -365,7 +372,10 @@ def test_foothold_start_gives_blue_one_base_and_red_the_rest(
     assert all(sides[i] == "RED" for name, i in ours.items() if name != hub)
     others = set(sides) - set(ours.values())
     assert others and all(sides[i] == "NEUTRAL" for i in others)
-    assert all(v["dynamicSpawn"] for v in miz.warehouses["airports"].values())
+    for i in ours.values():
+        airport = miz.warehouses["airports"][i]
+        assert airport["dynamicSpawn"]
+        assert airport["aircrafts"]["planes"]["F-16C_50"]["linkDynTempl"] == 7
     setup = _setup(miz)
     assert f"zones.{lua_key_of(game, hub)}.LogisticCenter = true" in setup
     # A base that changed side starts with Leka's standard set, not our sites.
@@ -507,3 +517,29 @@ def test_every_form_of_his_save_name_becomes_ours() -> None:
     )
     with pytest.raises(ValueError):
         set_save_base("-- FootholdSaveBaseName = 'x'", "retlab_x")
+
+
+def test_red_awacs_comes_from_the_red_faction() -> None:
+    def country(name: str, group: str) -> dict[str, Any]:
+        unit = {"type": "E-3A", "livery_id": "usaf"}
+        return {
+            "name": name,
+            "plane": {"group": {1: {"name": group, "units": {1: unit}}}},
+        }
+
+    mission: dict[Any, Any] = {
+        "coalition": {
+            "red": {"country": {1: country("CJTF Red", "AWACS_RED")}},
+            "blue": {"country": {1: country("USA", "AWACS_BLUE")}},
+            "neutrals": {"country": {}},
+        }
+    }
+    miz = MizArchive.__new__(MizArchive)
+    miz.mission = mission
+    assert set_red_awacs(miz, []) == 1
+    units = {
+        side: mission["coalition"][side]["country"][1]["plane"]["group"][1]["units"][1]
+        for side in ("red", "blue")
+    }
+    assert units["red"]["type"] == "A-50" and "livery_id" not in units["red"]
+    assert units["blue"]["type"] == "E-3A"

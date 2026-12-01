@@ -12356,6 +12356,10 @@ A campaign written as a mission for Leka's Foothold, the persistent zone-capture
 - **Airfield sides:** every airfield in the warehouses file not in our campaign starts
   neutral; ours start on their owner's side. His missions start dozens of fields red
   or blue that no zone of his names (`set_airport_sides`, Germany export 2026-12-01).
+  Each campaign airfield takes his best-stocked dynamic-spawn field's warehouse: his
+  dynamic slots link only to his own fields, so Baden-Soellingen had none (Fulda Gap).
+- **Red AEW&C:** red's `AWACS_RED*` templates take the red faction's AEW&C type, else
+  an A-50; his are E-3As on six maps (`set_red_awacs`).
 - **Ours in:** each airfield and FOB as a zone, with spawn, SAM, landing and warehouse
   spots clear of the runways; every SAM site and ground group as a `Fixed` template (it
   spawns where RetLab put it) named so MANTIS and his upgrade classes read it; our

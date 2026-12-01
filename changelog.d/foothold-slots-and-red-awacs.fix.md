@@ -1,0 +1,1 @@
+* **[Foothold export]** Every campaign airfield gets Leka's dynamic-spawn setup, so the starting base and captured fields have player slots; red's AWACS is the red faction's AEW&C (an A-50 when it has none) instead of his E-3A.

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import io
 import logging
 import re
@@ -38,6 +39,7 @@ from game.servercampaign.generator import ServerCampaignGenerator
 from game.theater.controlpoint import Airfield
 
 if TYPE_CHECKING:
+    from game.dcs.aircrafttype import AircraftType
     from game.game import Game
 
 _ZONE_DEF = re.compile(r"ZoneCommander:new\(\{[^\n]*?zone\s*=\s*'([^']+)'")
@@ -228,18 +230,60 @@ def set_era_and_date(miz: MizArchive, era: str, start: datetime) -> None:
     miz.mission["start_time"] = start.hour * 3600 + start.minute * 60 + start.second
 
 
+def _dynamic_links(airport: dict[Any, Any]) -> int:
+    return sum(
+        1
+        for kind in (airport.get("aircrafts") or {}).values()
+        for entry in kind.values()
+        if "linkDynTempl" in entry
+    )
+
+
 def set_airport_sides(miz: MizArchive, sides: dict[int, str]) -> int:
     """Each airfield's side in the editor: ours by owner, every other one neutral.
 
     His missions start dozens of fields red or blue that his zones never name; with
     his zones gone they stayed red on the map (Brady's Germany export).
+    Each of our airfields takes the warehouse of his best-stocked dynamic-spawn field:
+    his slots link to his fields only, so a base he left out had none (2026-12-01).
     Returns how many fields changed side.
     """
+    airports = miz.warehouses.get("airports") or {}
+    donors = [a for a in airports.values() if a.get("dynamicSpawn")]
+    donor = max(donors, key=_dynamic_links, default=None)
     changed = 0
-    for key, airport in (miz.warehouses.get("airports") or {}).items():
+    for key, airport in airports.items():
         side = sides.get(int(key), "neutral").upper()
+        if int(key) in sides and donor is not None and airport is not donor:
+            airport.clear()
+            airport.update(copy.deepcopy(donor))
         if airport.get("coalition") != side:
-            airport["coalition"] = side
+            changed += 1
+        airport["coalition"] = side
+    return changed
+
+
+def set_red_awacs(miz: MizArchive, aircraft: list[AircraftType]) -> int:
+    """Red's AEW&C from the red faction; his templates are E-3As on most maps."""
+    choice = sorted(aircraft, key=lambda a: a.display_name)
+    type_id = choice[0].dcs_unit_type.id if choice else "A-50"
+    fuel = choice[0].dcs_unit_type.fuel_max if choice else 70000
+    changed = 0
+    for side, _, category, group in iter_groups(miz.mission):
+        if side != "red" or category != "plane" or "AWACS" not in group["name"]:
+            continue
+        for unit in (group.get("units") or {}).values():
+            if unit.get("type") == type_id:
+                continue
+            unit["type"] = type_id
+            unit.pop("livery_id", None)
+            unit["payload"] = {
+                "pylons": {},
+                "fuel": fuel,
+                "flare": 0,
+                "chaff": 0,
+                "gun": 100,
+            }
             changed += 1
     return changed
 
@@ -379,6 +423,7 @@ def export_foothold(
             if isinstance(z.cp, Airfield) and z.cp.dcs_airport is not None
         },
     )
+    set_red_awacs(leka, list(game.red.faction.awacs))
     era = options.era
     set_era_and_date(leka, era, game.conditions.start_time)
     set_config(leka, options)
