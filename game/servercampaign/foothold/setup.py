@@ -234,6 +234,24 @@ def _insert_at(text: str, at: int, block: str) -> str:
     return text[:at] + block + "\n" + text[at:]
 
 
+_SAVE_NAME_LINE = re.compile(r"^([ \t]*)FootholdSaveBaseName\s*=[^\r\n]*", re.M)
+
+
+def set_save_base(text: str, save_base: str) -> str:
+    """Every assignment of his save name becomes ours, whatever its form.
+
+    Each map writes it differently (PG per era in an if, Germany in one and/or line);
+    Germany's form was missed and its export loaded an old Germany save (2026-12-01).
+    """
+    text, count = _SAVE_NAME_LINE.subn(
+        lambda m: f"{m.group(1)}FootholdSaveBaseName = {as_lua_string(save_base)}",
+        text,
+    )
+    if not count:
+        raise ValueError("no FootholdSaveBaseName in the setup file")
+    return text
+
+
 def rewrite_setup(
     text: str,
     zones: list[FootholdZone],
@@ -248,11 +266,7 @@ def rewrite_setup(
         )
     # His save files are named per map; each export gets its own so a save from
     # another export (or his own PG mission) never loads zones this one lacks.
-    text = re.sub(
-        r"(FootholdSaveBaseName\s*=\s*')foothold_[A-Za-z0-9]+",
-        r"\g<1>" + save_base,
-        text,
-    )
+    text = set_save_base(text, save_base)
     # The map's logic looks zones up by name (87 calls on PG); a missing one reads the stub.
     text = STUB_PRELUDE + text.replace("bc:getZoneByName(", "retlabZoneByName(")
     text, _ = remove_lines(text, r"bc:addHiddenConnection\(")

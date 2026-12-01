@@ -1,0 +1,1 @@
+* **[Foothold export]** Every map's export gets its own save file. Germany, Sinai, Syria, Afghanistan and Kola name their save in a form the export missed, so those exports loaded the last Foothold save for that map.

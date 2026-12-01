@@ -42,6 +42,7 @@ from game.servercampaign.foothold.options import (
     load_options,
     save_options,
 )
+from game.servercampaign.foothold.setup import set_save_base
 from game.servercampaign.foothold.transplant import route_through, zone_family
 from game.servercampaign.laydown import side_of
 from game.theater.controlpoint import Airfield
@@ -489,3 +490,20 @@ def test_his_mission_is_found_in_missions_and_in_his_release_zips(
     # The export reads only the library: emptying the folders changes nothing.
     extended.unlink()
     assert stored_mission(theatre, library) == again
+
+
+def test_every_form_of_his_save_name_becomes_ours() -> None:
+    """PG sets it per era in an if; Germany in one and/or line (missed 2026-12-01)."""
+    germany = (
+        "FootholdSaveBaseName = (Era == 'Vietnam') and 'FootHold_Germany_Vietnam_V0.1'"
+        " or 'FootHold_Germany_Modern_V0.1'\r\nlocal filepath = FootholdSaveBaseName"
+    )
+    out = set_save_base(germany, "retlab_x")
+    assert out.startswith("FootholdSaveBaseName = 'retlab_x'\r\n")
+    pg = "if a then\n\tFootholdSaveBaseName = 'foothold_pg'\nend\n"
+    pg += "\tFootholdSaveBaseName = FootholdSaveBaseName .. 'Pvp'\n"
+    assert (
+        set_save_base(pg, "retlab_x").count("\tFootholdSaveBaseName = 'retlab_x'") == 2
+    )
+    with pytest.raises(ValueError):
+        set_save_base("-- FootholdSaveBaseName = 'x'", "retlab_x")
