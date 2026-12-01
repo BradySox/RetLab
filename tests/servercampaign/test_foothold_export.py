@@ -32,6 +32,16 @@ from game.servercampaign.foothold.luablocks import (
 )
 from game.servercampaign.foothold.library import import_missions, stored_mission
 from game.servercampaign.foothold.miz import MizArchive
+from game.servercampaign.foothold.model import foothold_zones
+from game.servercampaign.foothold.options import (
+    AS_DRAWN,
+    NEUTRAL_MIDDLE,
+    FootholdOptions,
+    apply_start,
+    blue_airfields,
+    load_options,
+    save_options,
+)
 from game.servercampaign.foothold.transplant import route_through, zone_family
 from game.servercampaign.laydown import side_of
 from game.theater.controlpoint import Airfield
@@ -164,7 +174,18 @@ def _leka_miz(path: Path, theatre: str) -> Path:
             + 'Era = "Modern"'
             + CRLF
             + "--Era = 'Vietnam'"
-            + CRLF,
+            + CRLF
+            + CRLF.join(
+                [
+                    "StartupFunds = {",
+                    "    [1] = 1000, -- Red",
+                    "    [2] = 1000, -- Blue",
+                    "}",
+                    "MaxRedGroundGroupsPerZone = 12",
+                    "MaxBlueGroundGroupsPerZone = 4",
+                    "",
+                ]
+            ),
         )
     return path
 
@@ -318,20 +339,81 @@ def test_era_and_date_come_from_the_campaign(exported: tuple[Any, MizArchive]) -
     assert era_for(2005) == "Modern"
 
 
-def test_airfields_take_our_sides_and_the_rest_go_neutral(
-    exported: tuple[Any, MizArchive],
-) -> None:
-    _, miz = exported
-    sides = {int(k): v["coalition"] for k, v in miz.warehouses["airports"].items()}
-    ours = {
-        cp.dcs_airport.id: side_of(cp).upper()
-        for cp in _new_game("slava_ukraini").theater.controlpoints
+def _airfield_sides(miz: MizArchive) -> dict[int, str]:
+    return {int(k): v["coalition"] for k, v in miz.warehouses["airports"].items()}
+
+
+def _campaign_airfields(game: Any) -> dict[str, int]:
+    return {
+        cp.name: cp.dcs_airport.id
+        for cp in game.theater.controlpoints
         if isinstance(cp, Airfield) and cp.dcs_airport is not None
     }
-    assert ours and all(sides[i] == side for i, side in ours.items())
-    others = set(sides) - set(ours)
+
+
+def test_foothold_start_gives_blue_one_base_and_red_the_rest(
+    exported: tuple[Any, MizArchive],
+) -> None:
+    """The default start: blue's rearmost airfield, everything else red."""
+    _, miz = exported
+    game = _new_game("slava_ukraini")
+    ours = _campaign_airfields(game)
+    hub = blue_airfields(foothold_zones(game))[0].name
+    sides = _airfield_sides(miz)
+    assert sides[ours[hub]] == "BLUE"
+    assert all(sides[i] == "RED" for name, i in ours.items() if name != hub)
+    others = set(sides) - set(ours.values())
     assert others and all(sides[i] == "NEUTRAL" for i in others)
     assert all(v["dynamicSpawn"] for v in miz.warehouses["airports"].values())
+    setup = _setup(miz)
+    assert f"zones.{lua_key_of(game, hub)}.LogisticCenter = true" in setup
+    # A base that changed side starts with Leka's standard set, not our sites.
+    names = _names(miz, "vehicle") | _names(miz, "static")
+    for z in foothold_zones(game):
+        if z.owner == "blue" and z.name != hub:
+            assert not any(f"Fixed {z.name} " in n for n in names)
+
+
+def lua_key_of(game: Any, name: str) -> str:
+    return next(z.key for z in foothold_zones(game) if z.name == name)
+
+
+def test_as_drawn_keeps_the_campaign_sides(tmp_path: Path) -> None:
+    game = _new_game("slava_ukraini")
+    leka = _leka_miz(tmp_path / "leka.miz", game.theater.terrain.name)
+    options = FootholdOptions(start=AS_DRAWN, credits_blue=2500, max_red_groups=6)
+    export_foothold(game, leka, tmp_path / "out.miz", options=options)
+    miz = MizArchive.load(tmp_path / "out.miz")
+    sides = _airfield_sides(miz)
+    for cp in game.theater.controlpoints:
+        if isinstance(cp, Airfield) and cp.dcs_airport is not None:
+            assert sides[cp.dcs_airport.id] == side_of(cp).upper()
+    config = miz.text("l10n/DEFAULT/Foothold Config.lua")
+    assert "StartupFunds = { [1] = 1000, [2] = 2500 }" in config
+    assert "MaxRedGroundGroupsPerZone = 6" in config
+    assert "MaxBlueGroundGroupsPerZone = 4" in config
+
+
+def test_neutral_middle_empties_only_blues_other_bases() -> None:
+    zones = foothold_zones(_new_game("slava_ukraini"))
+    hub = blue_airfields(zones)[-1]
+    apply_start(zones, FootholdOptions(start=NEUTRAL_MIDDLE, blue_base=hub.name))
+    for z in zones:
+        if z is hub:
+            assert z.side == "blue" and z.hub and z.keeps_units
+        elif z.owner == "red":
+            assert z.side == "red" and z.keeps_units
+        else:
+            assert z.side == "neutral" and not z.keeps_units
+
+
+def test_export_choices_are_remembered_per_campaign(tmp_path: Path) -> None:
+    start = datetime(1988, 6, 1)
+    assert load_options(tmp_path, "A", start).era == "Coldwar"
+    save_options(tmp_path, "A", FootholdOptions(start=AS_DRAWN, credits_red=50))
+    assert load_options(tmp_path, "A", start).credits_red == 50
+    assert load_options(tmp_path, "A", start).start == AS_DRAWN
+    assert load_options(tmp_path, "B", start) == FootholdOptions(era="Coldwar")
 
 
 def test_zone_family_and_names() -> None:

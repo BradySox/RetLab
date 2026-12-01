@@ -35,14 +35,28 @@ class FootholdZone:
     fixed: list[str] = field(default_factory=list)
     statics: list[str] = field(default_factory=list)
     income: float = 0.0
+    #: The side it starts on when the export's start differs from the campaign.
+    start: str | None = None
+    #: Blue's supply hub (Leka's LogisticCenter).
+    hub: bool = False
 
     @property
     def name(self) -> str:
         return self.cp.name
 
     @property
-    def side(self) -> str:
+    def owner(self) -> str:
+        """Its side in the campaign; its units belong to this side."""
         return side_of(self.cp)
+
+    @property
+    def side(self) -> str:
+        return self.start or self.owner
+
+    @property
+    def keeps_units(self) -> bool:
+        """It starts with the campaign's units; otherwise with Leka's standard set."""
+        return self.side == self.owner and self.side != "neutral"
 
     @property
     def facility(self) -> str:

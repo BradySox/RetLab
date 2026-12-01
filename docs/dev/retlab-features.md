@@ -12337,8 +12337,16 @@ A campaign written as a mission for Leka's Foothold, the persistent zone-capture
   (Sinai); our own exports are skipped. His Config Manager zip
   holds scripts only, no maps.
 - **Button:** *Export to Foothold* on the toolbar (also on the File menu) uses the
-  library's mission for the campaign's map and asks only where to save. With none it
-  points to Update Foothold Missions.
+  library's mission for the campaign's map. With none it points to Update Foothold Missions.
+- **Options window** (`options.py`, `qt_ui/windows/FootholdExportDialog.py`; Brady,
+  2026-12-01): opens before the save. *Start*: Foothold style (default; blue holds one
+  base, every other base red), neutral middle (blue holds one base, its other bases start
+  neutral, red keeps its own) or as drawn. *Blue starting base*: blue's airfields,
+  rearmost first; it is the supply hub. *Era* (default from the campaign date), each side's
+  starting credits (`StartupFunds`, 1000) and ground groups per zone
+  (`Max{Red,Blue}GroundGroupsPerZone`, 12 and 4) go into his config. A base that starts on
+  a side other than its owner gets his standard set, not our sites. Choices are kept per
+  campaign in the library's `export options.json`.
 - **Licence:** his code is GPL-3.0 and this tree LGPL-3, so none of it is in the repo.
   The export rewrites the host's own copy of his mission.
 - **His map out:** live statics and groups his scripts do not name, his FARP pads, and
