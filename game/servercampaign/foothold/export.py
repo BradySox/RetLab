@@ -20,6 +20,10 @@ from game.servercampaign.foothold.model import (
     foothold_zones,
     income_for,
 )
+from game.servercampaign.foothold.options import (
+    FootholdOptions,
+    apply_start,
+)
 from game.servercampaign.foothold.setup import rewrite_setup
 from game.servercampaign.foothold.transplant import (
     Transplant,
@@ -31,7 +35,6 @@ from game.servercampaign.foothold.transplant import (
 )
 from game.servercampaign.foothold.zones import SpotPlanner
 from game.servercampaign.generator import ServerCampaignGenerator
-from game.servercampaign.laydown import side_of
 from game.theater.controlpoint import Airfield
 
 if TYPE_CHECKING:
@@ -181,22 +184,41 @@ def save_base(campaign_name: str | None, now: datetime | None = None) -> str:
     return f"retlab_{slug}_{(now or datetime.now()):%Y%m%d_%H%M}"
 
 
-def era_for(year: int) -> str:
-    """Leka's three eras: Vietnam, Cold War (his Gulf War era too) and Modern."""
-    if year < 1975:
-        return "Vietnam"
-    if year < 2000:
-        return "Coldwar"
-    return "Modern"
-
-
 _ERA_LINE = re.compile(r"""^(\s*Era\s*=\s*)(["'])\w+\2""", re.M)
+
+
+_FUNDS_BLOCK = re.compile(r"^StartupFunds\s*=\s*\{[^}]*\}", re.M)
+
+
+def _scalar(name: str) -> re.Pattern[str]:
+    return re.compile(rf"^({name}\s*=\s*)\d+", re.M)
+
+
+def set_config(miz: MizArchive, options: FootholdOptions) -> None:
+    """Credits and garrison caps in his config, as his config tool would write them.
+
+    A host's own Foothold Config.lua in Missions/Saves still overrides these.
+    """
+    funds = (
+        f"StartupFunds = {{ [1] = {int(options.credits_red)}, "
+        f"[2] = {int(options.credits_blue)} }} -- Red, Blue (RetLab export)"
+    )
+    for name in list(miz.entries):
+        if not (name.startswith("l10n/") and name.endswith("Foothold Config.lua")):
+            continue
+        text = _FUNDS_BLOCK.sub(lambda _: funds, miz.text(name))
+        for key, value in (
+            ("MaxRedGroundGroupsPerZone", options.max_red_groups),
+            ("MaxBlueGroundGroupsPerZone", options.max_blue_groups),
+        ):
+            text = _scalar(key).sub(lambda m: f"{m.group(1)}{int(value)}", text)
+        miz.set_text(name, text)
 
 
 def set_era_and_date(miz: MizArchive, era: str, start: datetime) -> None:
     """The campaign's era and start in his config and mission (Brady, 2026-11-30).
 
-    A host's own Foothold Config.lua in Missions\Saves still overrides the era.
+    A host's own Foothold Config.lua in Missions/Saves still overrides the era.
     """
     for name in list(miz.entries):
         if name.startswith("l10n/") and name.endswith("Foothold Config.lua"):
@@ -255,7 +277,10 @@ def export_foothold(
     leka_mission: Path | FootholdSource,
     output: Path,
     director_log: bool = False,
+    options: FootholdOptions | None = None,
 ) -> FootholdExportReport:
+    if options is None:
+        options = FootholdOptions.defaults(game.conditions.start_time)
     if isinstance(leka_mission, Path):
         leka_mission = FootholdSource(leka_mission)
     leka = MizArchive.from_bytes(leka_mission.read())
@@ -290,6 +315,7 @@ def export_foothold(
     removed_zones = remove_zones(leka.mission, zone_family(leka_zone_names(setup)))
 
     zones = foothold_zones(game)
+    apply_start(zones, options)
     by_base = {z.name: z for z in zones}
     group_base: dict[str, tuple[str, str]] = {}
     for base in laydown["bases"]:
@@ -304,6 +330,9 @@ def export_foothold(
         if entry is None or entry[0] not in by_base or side == "neutrals":
             continue
         zone = by_base[entry[0]]
+        if not zone.keeps_units:
+            # A base that starts on another side gets Leka's standard set instead.
+            continue
         for unit in (group.get("units") or {}).values():
             occupied.append((float(unit["x"]), float(unit["y"])))
         if category == "static":
@@ -345,13 +374,14 @@ def export_foothold(
     set_airport_sides(
         leka,
         {
-            z.cp.dcs_airport.id: side_of(z.cp)
+            z.cp.dcs_airport.id: z.side
             for z in zones
             if isinstance(z.cp, Airfield) and z.cp.dcs_airport is not None
         },
     )
-    era = era_for(game.conditions.start_time.year)
+    era = options.era
     set_era_and_date(leka, era, game.conditions.start_time)
+    set_config(leka, options)
     leka.save(output)
     report = FootholdExportReport(
         zones=len(zones),

@@ -78,8 +78,8 @@ def upgrades_block(zones: list[FootholdZone]) -> str:
     lines = ["upgrades = {"]
     for z in zones:
         own = [*z.fixed, *z.statics]
-        red = own if z.side == "red" else CAPTURE_UPGRADES["red"]
-        blue = own if z.side == "blue" else CAPTURE_UPGRADES["blue"]
+        red = own if z.keeps_units and z.side == "red" else CAPTURE_UPGRADES["red"]
+        blue = own if z.keeps_units and z.side == "blue" else CAPTURE_UPGRADES["blue"]
         lines.append(f"\t{z.key} = {{ blue = {_list(blue)}, red = {_list(red)} }},")
     lines.append("}")
     return "\n".join(lines)
@@ -189,8 +189,11 @@ def airbase_names_block(zones: list[FootholdZone]) -> str:
 
 
 def logistic_center(zones: list[FootholdZone]) -> FootholdZone | None:
-    """Blue's rearmost airfield: Leka makes his blue rear base the supply hub."""
+    """The chosen starting base, else blue's rearmost airfield (Leka's supply hub)."""
     blue = [z for z in zones if z.side == "blue" and z.airbase_name]
+    chosen = [z for z in blue if z.hub]
+    if chosen:
+        return chosen[0]
     others = [z for z in zones if z.side != "blue"]
     if not blue:
         return None

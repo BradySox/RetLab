@@ -473,7 +473,14 @@ class QLiberationWindow(QMainWindow):
             NotAFootholdMission,
             export_foothold,
         )
-        from game.servercampaign.foothold.library import stored_mission
+        from game.servercampaign.foothold.library import library_dir, stored_mission
+        from game.servercampaign.foothold.model import foothold_zones
+        from game.servercampaign.foothold.options import (
+            blue_airfields,
+            load_options,
+            save_options,
+        )
+        from qt_ui.windows.FootholdExportDialog import FootholdExportDialog
 
         if self.game is None:
             return
@@ -488,6 +495,14 @@ class QLiberationWindow(QMainWindow):
                 "Downloads or Saved Games\\DCS\\Missions.",
             )
             return
+        campaign = self.game.campaign_name or "Campaign"
+        options = load_options(library_dir(), campaign, self.game.conditions.start_time)
+        blue_bases = [z.name for z in blue_airfields(foothold_zones(self.game))]
+        dialog = FootholdExportDialog(self, options, blue_bases)
+        if not dialog.exec():
+            return
+        options = dialog.options()
+        save_options(library_dir(), campaign, options)
         target = QFileDialog.getSaveFileName(
             self,
             title,
@@ -503,7 +518,9 @@ class QLiberationWindow(QMainWindow):
         if not target[0]:
             return
         try:
-            report = export_foothold(self.game, source, Path(target[0]))
+            report = export_foothold(
+                self.game, source, Path(target[0]), options=options
+            )
         except NotAFootholdMission as error:
             QMessageBox.warning(self, title, str(error))
             return
