@@ -20,7 +20,6 @@ from dcs.lua import dumps
 from game import persistency
 from game.servercampaign.foothold.export import (
     NotAFootholdMission,
-    era_for,
     export_foothold,
     find_leka_missions,
     fixed_name,
@@ -39,6 +38,7 @@ from game.servercampaign.foothold.options import (
     FootholdOptions,
     apply_start,
     blue_airfields,
+    era_for,
     load_options,
     save_options,
 )

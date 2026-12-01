@@ -23,7 +23,6 @@ from game.servercampaign.foothold.model import (
 from game.servercampaign.foothold.options import (
     FootholdOptions,
     apply_start,
-    era_for,
 )
 from game.servercampaign.foothold.setup import rewrite_setup
 from game.servercampaign.foothold.transplant import (
