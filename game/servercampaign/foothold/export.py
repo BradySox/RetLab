@@ -31,6 +31,8 @@ from game.servercampaign.foothold.transplant import (
 )
 from game.servercampaign.foothold.zones import SpotPlanner
 from game.servercampaign.generator import ServerCampaignGenerator
+from game.servercampaign.laydown import side_of
+from game.theater.controlpoint import Airfield
 
 if TYPE_CHECKING:
     from game.game import Game
@@ -204,6 +206,22 @@ def set_era_and_date(miz: MizArchive, era: str, start: datetime) -> None:
     miz.mission["start_time"] = start.hour * 3600 + start.minute * 60 + start.second
 
 
+def set_airport_sides(miz: MizArchive, sides: dict[int, str]) -> int:
+    """Each airfield's side in the editor: ours by owner, every other one neutral.
+
+    His missions start dozens of fields red or blue that his zones never name; with
+    his zones gone they stayed red on the map (Brady's Germany export).
+    Returns how many fields changed side.
+    """
+    changed = 0
+    for key, airport in (miz.warehouses.get("airports") or {}).items():
+        side = sides.get(int(key), "neutral").upper()
+        if airport.get("coalition") != side:
+            airport["coalition"] = side
+            changed += 1
+    return changed
+
+
 def _is_heliport(group: dict[Any, Any]) -> bool:
     return any(
         u.get("category") == "Heliports" for u in (group.get("units") or {}).values()
@@ -323,6 +341,14 @@ def export_foothold(
     leka.set_text(
         setup_path,
         rewrite_setup(setup, zones, links, save_base(game.campaign_name), director_log),
+    )
+    set_airport_sides(
+        leka,
+        {
+            z.cp.dcs_airport.id: side_of(z.cp)
+            for z in zones
+            if isinstance(z.cp, Airfield) and z.cp.dcs_airport is not None
+        },
     )
     era = era_for(game.conditions.start_time.year)
     set_era_and_date(leka, era, game.conditions.start_time)
