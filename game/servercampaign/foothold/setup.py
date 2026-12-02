@@ -224,10 +224,25 @@ def supply_zones_block(zones: list[FootholdZone]) -> str:
     return f"supplyZones = {{\n{body}\n}}"
 
 
-ADD_ZONE_LOOP = re.compile(
-    r"^for\s+\w+\s*,\s*(\w+)\s+in\s+pairs\(zones\)\s+do\s*\n\s*bc:addZone\(\1\)\s*\n\s*end[ \t\r]*$",
-    re.M,
+_ZONE_LOOP_START = re.compile(
+    r"^for\s+\w+\s*,\s*(\w+)\s+in\s+pairs\(zones\)\s+do[ \t\r]*$", re.M
 )
+_TOP_LEVEL_END = re.compile(r"^end[ \t\r]*$", re.M)
+
+
+def add_zone_loop(text: str) -> tuple[int, int] | None:
+    """The top-level loop that registers every zone, as (start, end).
+
+    PG's is three lines; Caucasus checks PvP industry cores inside it first.
+    """
+    for start in _ZONE_LOOP_START.finditer(text):
+        end = _TOP_LEVEL_END.search(text, start.end())
+        if end is None:
+            return None
+        body = text[start.end() : end.start()]
+        if re.search(rf"\bbc:addZone\({start.group(1)}\)", body):
+            return start.start(), end.end()
+    return None
 
 
 def _insert_at(text: str, at: int, block: str) -> str:
@@ -293,19 +308,20 @@ def rewrite_setup(
     center = logistic_center(zones)
     # His blue supply hub (Al Dhafra on PG) is set in a block that now reads the stub.
     hub = f"zones.{center.key}.LogisticCenter = true\n" if center else ""
-    loop = ADD_ZONE_LOOP.search(text)
+    loop = add_zone_loop(text)
     if loop is None:
         raise ValueError("no bc:addZone loop in the setup file")
+    start, end = loop
     text = (
-        text[: loop.start()]
+        text[:start]
         + airbase_names_block(zones)
         + "\n\n"
-        + loop.group(0)
+        + text[start:end]
         + "\n"
         + connections_block(links)
         + "\n"
         + hub
-        + text[loop.end() :]
+        + text[end:]
     )
 
     # airbaseStatics lists the map's FARP dressing (tents, ammo) per airbase.
