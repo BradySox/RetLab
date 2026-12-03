@@ -43,7 +43,7 @@ from game.servercampaign.foothold.options import (
     load_options,
     save_options,
 )
-from game.servercampaign.foothold.setup import set_save_base
+from game.servercampaign.foothold.setup import add_zone_loop, set_save_base
 from game.servercampaign.foothold.transplant import route_through, zone_family
 from game.servercampaign.laydown import side_of
 from game.theater.controlpoint import Airfield
@@ -543,3 +543,17 @@ def test_red_awacs_comes_from_the_red_faction() -> None:
     }
     assert units["red"]["type"] == "A-50" and "livery_id" not in units["red"]
     assert units["blue"]["type"] == "E-3A"
+
+
+def test_zone_loop_found_with_checks_inside_it() -> None:
+    """Caucasus checks PvP industry cores inside its loop (export failed 2026-12-01)."""
+    text = (
+        "local function f()\n\tfor i, v in pairs(zones) do\n\t\tbc:addZone(v)\n\tend\nend\n"
+        "for i,v in pairs(zones) do\r\n\tif pvp then\r\n\t\tcheck(v)\r\n\tend\r\n"
+        "\tbc:addZone(v)\r\nend\r\nmissions = {}\n"
+    )
+    loop = add_zone_loop(text)
+    assert loop is not None
+    found = text[loop[0] : loop[1]]
+    assert found.startswith("for i,v in pairs(zones) do") and found.endswith("end\r")
+    assert add_zone_loop("for i, v in pairs(zones) do\n\tprint(v)\nend\n") is None
