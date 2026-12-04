@@ -98,7 +98,7 @@ class PlanNextAction(CompoundTask[TheaterState]):
         """§134: red plans no offensive middle; front-line CAS stays in DefendBases."""
         return bool(
             state.context.coalition.player.is_red
-            and state.context.settings.red_air_defensive_only
+            and getattr(state.context.settings, "red_air_defensive_only", False)
         )
 
     def _offensive_tempo_exhausted(self, state: TheaterState) -> bool:

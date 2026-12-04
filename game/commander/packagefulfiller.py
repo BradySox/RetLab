@@ -214,7 +214,7 @@ class PackageFulfiller:
             primary = builder.package.primary_flight
             if primary is not None and primary.flight_type is FlightType.STRIKE:
                 threats[EscortType.AirToAir] = True
-        if self.no_sead_escort:
+        if getattr(self, "no_sead_escort", False):  # tests build it bare
             threats.pop(EscortType.Sead, None)
         return threats
 
