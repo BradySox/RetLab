@@ -46,7 +46,9 @@ class PlanNextAction(CompoundTask[TheaterState]):
         # once this side's offensive package count reaches its C2-health cap, the
         # offensive methods stop being offered (trimming, not reordering). Reactive
         # prefix and recovery tail are never throttled.
-        if not self._offensive_tempo_exhausted(state):
+        if not self._defensive_only(state) and not self._offensive_tempo_exhausted(
+            state
+        ):
             for name in self._offensive_order(state):
                 if name == "CaptureBases":
                     yield [CaptureBases(plan_cas=not hold_cas)]
@@ -90,6 +92,14 @@ class PlanNextAction(CompoundTask[TheaterState]):
             FlightType.ARMED_RECON,
         }
     )
+
+    @staticmethod
+    def _defensive_only(state: TheaterState) -> bool:
+        """§134: red plans no offensive middle; front-line CAS stays in DefendBases."""
+        return bool(
+            state.context.coalition.player.is_red
+            and state.context.settings.red_air_defensive_only
+        )
 
     def _offensive_tempo_exhausted(self, state: TheaterState) -> bool:
         """True when the §52 A2 throttle says this side may plan no more offense.

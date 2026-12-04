@@ -83,6 +83,10 @@ class PackageFulfiller:
         self.default_start_type = settings.default_start_type
         self.single_sead_escort_flavour = settings.single_sead_escort_flavour
         self.front_line_sead_escort = settings.front_line_sead_escort
+        # §134: red's front-line CAS flies without SEAD; fighter cover stays.
+        self.no_sead_escort = bool(
+            settings.red_air_defensive_only and coalition.player.is_red
+        )
         self.mission_duration = getattr(
             settings, "desired_player_mission_duration", None
         )
@@ -210,6 +214,8 @@ class PackageFulfiller:
             primary = builder.package.primary_flight
             if primary is not None and primary.flight_type is FlightType.STRIKE:
                 threats[EscortType.AirToAir] = True
+        if self.no_sead_escort:
+            threats.pop(EscortType.Sead, None)
         return threats
 
     def front_line_has_radar_air_defense(self, builder: PackageBuilder) -> bool:

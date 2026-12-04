@@ -12419,3 +12419,26 @@ off by default; Enduring Resolve was the only campaign that preseeded it); the H
 `git show 9429ffa10:docs/dev/design/<name>`: `retlab-coin-HANDOFF.md`,
 `retlab-coin-insurgent-replenishment-notes.md`, `retlab-coin-reinfiltration-notes.md` and
 `retlab-inherent-resolve-campaign-notes.md`.
+
+## §134 — Red flies air patrols only
+
+A Campaign Doctrine switch that keeps the red auto-planner on defense (Brady's picks,
+2026-12-04, for Syrian Shield).
+
+- **What red still plans:** theater support (AEW&C, tankers, if its squadrons have them),
+  BARCAP, CSAR, and front-line CAS with its TARCAP cover (`DefendBases`). Red's QRA alert
+  jets still scramble.
+- **What red drops:** the whole offensive middle of `PlanNextAction`: strikes, SEAD, DEAD,
+  OCA, anti-ship, BAI, armed recon and air assault. Red's CAS packages also fly without a
+  SEAD escort; their fighter escort stays.
+- **Blue is never affected.** The gate reads `coalition.player.is_red`.
+- **Default:** off. Syrian Shield presets it on in its yaml `settings:` block.
+
+| Area | Path |
+|---|---|
+| Setting | `game/settings/fields/doctrine.py` (`red_air_defensive_only`) |
+| Planner gate | `game/commander/tasks/compound/nextaction.py` (`_defensive_only`) |
+| Escort drop | `game/commander/packagefulfiller.py` (`no_sead_escort`) |
+| Campaign | `resources/campaigns/operation_syrian_shield.yaml` |
+| Tests | `tests/commander/test_red_defensive_only.py` |
+| In-game pass | B355 |

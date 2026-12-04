@@ -1059,6 +1059,13 @@ FEATURES: tuple[Feature, ...] = (
         settings_fields=("silence_ai_atc",),
     ),
     Feature("server_campaign_export", "Foothold export", 133),
+    Feature(
+        # Red only: blue always plans its full offensive set.
+        "red_air_defensive_only",
+        "Red flies air patrols only",
+        134,
+        settings_fields=("red_air_defensive_only",),
+    ),
     # Always-on engine plugins — major RetLab machinery documented in design notes
     # rather than a numbered "Features at a Glance" entry.
     Feature("skynet_iads", "Skynet IADS engine", plugin_id="skynetiads"),

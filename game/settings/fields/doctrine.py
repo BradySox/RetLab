@@ -230,6 +230,18 @@ class DoctrineSettings:
             "while 100% would have the auto-planner completely ignore OWNFOR air defenses."
         ),
     )
+    red_air_defensive_only: bool = boolean_option(
+        "Red flies air patrols only",
+        page=CAMPAIGN_DOCTRINE_PAGE,
+        section=GENERAL_SECTION,
+        default=False,
+        detail=(
+            "The red auto-planner plans only its air patrols, its support "
+            "flights and close air support over its own front lines: no strikes, "
+            "SEAD, DEAD, OCA, anti-ship, BAI, armed recon or air assault. Red's "
+            "QRA alert jets still scramble."
+        ),
+    )
     region_priorities: bool = boolean_option(
         "Region priorities (per-objective planning emphasis)",
         page=CAMPAIGN_DOCTRINE_PAGE,
