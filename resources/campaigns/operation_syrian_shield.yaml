@@ -60,10 +60,6 @@ squadrons:
       aircraft:
         - Su-24M Fencer-D
       size: 12
-    - primary: AEW&C
-      aircraft:
-        - A-50
-      size: 2
     - primary: BARCAP
       secondary: air-to-air
       aircraft:
@@ -78,7 +74,7 @@ squadrons:
       secondary: air-to-air
       aircraft:
         - MIG-29-FULCRUM
-      size: 8
+      size: 10
   # Palmyra - 28
   28:
     - primary: CAS
@@ -90,11 +86,7 @@ squadrons:
       secondary: air-to-air
       aircraft:
         - MIG-29-FULCRUM
-      size: 12
-    - primary: Refueling
-      aircraft:
-        - IL-78M
-      size: 2
+      size: 14
     - primary: Transport
       aircraft:
         - IL-76MD
@@ -162,18 +154,10 @@ squadrons:
       secondary: air-to-air
       aircraft:
         - MiG-23MLD Flogger-K
-      size: 14
-    - primary: Refueling
-      aircraft:
-        - IL-78M
-      size: 1
+      size: 16
     - primary: Transport
       aircraft:
         - IL-76MD
-      size: 1
-    - primary: AEW&C
-      aircraft:
-        - A-50
       size: 1
   # Tabqa - 37
   37:
