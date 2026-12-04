@@ -170,6 +170,7 @@ _LAYOUT_SPEC: list[tuple[str, list[tuple[str, list[str]]]]] = [
                     "oca_target_autoplanner_min_aircraft_count",
                     "ownfor_autoplanner_aggressiveness",
                     "opfor_autoplanner_aggressiveness",
+                    "red_air_defensive_only",
                     "region_priorities",
                     "hq_priority_targets",
                     "hq_requests",
@@ -606,6 +607,7 @@ FEATURE_GATE_FIELDS: dict[str, list[str]] = {
     "AI air operations": [
         "cap_tanker_trips",  # §8
         "silence_ai_atc",  # §132
+        "red_air_defensive_only",  # §134
     ],
     "Host & event tools": [
         "host_red_scramble",  # §61

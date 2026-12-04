@@ -145,5 +145,6 @@ pass checklist `§N` is unregistered, or this table drifts.
 | §131 | Ground movement | — | `ground_movement`, `ground_movement_road_miles`, `ground_movement_off_road_miles` |
 | §132 | Silence AI ATC | — | `silence_ai_atc` |
 | §133 | Foothold export | — | — |
+| §134 | Red flies air patrols only | — | `red_air_defensive_only` |
 | — | Skynet IADS engine | `skynetiads` | — |
 | — | Splash Damage (RetLab tuned) | `splashdamage3` | — |

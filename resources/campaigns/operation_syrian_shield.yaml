@@ -184,6 +184,8 @@ squadrons:
 settings:
   # Every squadron starts at its listed size.
   squadron_start_full: true
+  # Red flies air patrols and front-line CAS only (Brady, 2026-12-04).
+  red_air_defensive_only: true
   # JTF-191 standard: dynamic spawn on, with hot start.
   dynamic_slots: true
   dynamic_slots_hot: true

@@ -356,6 +356,7 @@ linked design note.
 131. **Ground movement** — supply convoys drive 120 road miles (60 off-road) a turn and keep their place; armor groups, base reserves and SAM batteries move on your order (red's only through the outside AI), some batteries fighting on the road. On for new games.
 132. **Silence AI ATC** — every airfield and FARP tower starts the mission silent; carriers keep theirs. On by default.
 133. **Foothold export** — the Export to Foothold button writes a campaign into Leka's Foothold mission for its map; his scripts run the war. His GPL code is never in the repo.
+134. **Red flies air patrols only** — a doctrine switch: red's auto-planner flies its CAPs, support and front-line CAS, nothing offensive. On in Syrian Shield.
 
 ### Retired, removed or shelved — do not restore
 

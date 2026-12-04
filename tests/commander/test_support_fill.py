@@ -237,6 +237,7 @@ def test_the_fulfiller_takes_the_players_zones() -> None:
         default_start_type=None,
         single_sead_escort_flavour=False,
         front_line_sead_escort=False,
+        red_air_defensive_only=False,
     )
     zones = object()
     fulfiller = PackageFulfiller(
