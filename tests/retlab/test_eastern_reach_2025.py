@@ -11,7 +11,7 @@ What these pin is what fails silently:
 * a red control point without the invert flag stays red in an inverted game;
 * a squadron pinned to a type its faction does not field is quietly swapped;
 * a mod box left unticked drops the Bavar-373, the 3rd Khordad, the missile
-  launchers and the F-15EX at New Game;
+  launchers at New Game;
 * the UAE template batteries must stay FIXED, or New Game makes stock sites.
 
 Design note: docs/dev/design/retlab-eastern-reach-campaign-notes.md
@@ -96,7 +96,6 @@ def test_new_game_ticks_every_mod(loaded: tuple[Campaign, ConflictTheater]) -> N
         "iranmilitaryassetspack",
         "iranairdefensepack",
         "usamilitaryassetspack",
-        "f15ex_v3",
         "fa_18efg",
         "f22_raptor",
         "uh_60l",

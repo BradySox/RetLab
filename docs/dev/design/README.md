@@ -67,8 +67,6 @@ One line each; the status is the note's own. Read the note, not this line, befor
   (§113; the AI twin of an empty player flight, row B234)
 - **Squadron presets** — `retlab-stock-livery-squadrons-notes.md` (presets for stock DCS
   liveries: what counts as useful, the Tomcat set rules, `tools/stock_livery_survey.py`)
-- **F-15EX V3 mod** — `retlab-f15ex-v3-mod-notes.md` (the two supported jets, their
-  loadouts, how the store ids were read, row B315)
 - **Iran air defense (§105)** — `retlab-iran-air-defense-pack-notes.md` (the unit-id contract
   and numbers), `retlab-iran-air-defense-pack-HANDOFF.md` (the private pack's local build)
 - **Civil air traffic** — `retlab-civil-traffic-notes.md` (§129; the DM's 2026-11-09 picks,

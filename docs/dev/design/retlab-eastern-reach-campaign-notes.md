@@ -10,7 +10,7 @@ Owner: this note. CI lock: `tests/retlab/test_eastern_reach_2025.py`.
 | Files | `resources/campaigns/eastern_reach_2025.yaml` + `.miz` |
 | Source | The `.miz` is the DM's Mission Editor save (2026-11-07). **Edit it in the ME**; the build tool that made the first cut (`tools/build_eastern_reach_miz.py`, on the placement tool) was dropped before merge; it is in PR #1461's commits |
 | Placement | `tools/campaign_placement.py`; the readings cache is `Saved Games\DCS\RetLab placement\PersianGulf.json` |
-| Factions | `USA 2020` (stock + CurrentHill USA + the F-15EX V3, CJS Super Hornet, F-22A and UH-60L mods; New Game ticks them all, and an unticked one is swapped silently, 2026-11-07), `[CH] Iran 2025` (CurrentHill Iran + RetLab Iran Air Defense Pack) |
+| Factions | `USA 2020` (stock + CurrentHill USA + the CJS Super Hornet, F-22A and UH-60L mods; New Game ticks them all, and an unticked one is swapped silently, 2026-11-07), `[CH] Iran 2025` (CurrentHill Iran + RetLab Iran Air Defense Pack) |
 | Checklist row | B317 |
 
 ## Why it exists
@@ -39,7 +39,7 @@ east end of the map, inland, with every deep strike 300 NM or more from the UAE 
 
 | Side | Base | Squadrons |
 |---|---|---|
-| Blue | Al Dhafra | E-3A 2, KC-135 3, F-15EX 12, F-22A 8 |
+| Blue | Al Dhafra | E-3A 2, KC-135 3, F-22A 20 (the F-15EX 12 went with the mod's support, 2026-12-07) |
 | Blue | Al Minhad | F-16CM 12 (SEAD), F-15E 12, KC-135 MPRS 2 |
 | Blue | Al Ain | B-1B 3, C-130J-30 2 |
 | Blue | Fujairah | CH-47F 3 |
