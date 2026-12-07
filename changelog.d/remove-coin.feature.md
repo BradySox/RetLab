@@ -1,1 +1,0 @@
-* **[Campaigns]** Removed COIN and its two campaigns, Operation Enduring Resolve (Afghanistan) and Operation Inherent Resolve (Iraq): the insurgency settings, the `coin` plugin, the suspected-activity circles and the HVT chip on the map ribbon. Old saves drop the settings.

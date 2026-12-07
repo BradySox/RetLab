@@ -1,1 +1,0 @@
-* **[Voice bots]** Removed the SkyEye voice bots: Voice AWACS on SRS, the ABCCC package controller, Vacuum's radar calls and File > Voice bots. Vacuum still flies as a silent ELINT orbit. The package frequency is named Strike on the comm card, kneeboard and DTC. Silence AI ATC is off by default, as upstream.

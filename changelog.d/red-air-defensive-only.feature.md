@@ -1,1 +1,0 @@
-* **[Campaign doctrine]** New setting *Red flies air patrols only* (Campaign Doctrine > General): the red auto-planner flies its air patrols, support flights and close air support over its own front lines, and nothing offensive. Off by default; on in Operation Syrian Shield.

@@ -1,1 +1,0 @@
-* **[Mission Generation]** The mission-start pop-up is now one card. The second card ("Get started up, Contact ground @ 249.50 when ready to taxi") and its beep are gone, and so is the plugin option that set its ground frequency.

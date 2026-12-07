@@ -1,1 +1,0 @@
-* **[Settings]** Removed three options nobody used: auto-planner target unpredictability, Approximate target precision and Record radios for Tacview. Targets are always exact, and the planner works its targets in priority order. Old saves drop the settings. Command-center kills still cut the enemy's offensive packages, but no longer reorder its targets.
