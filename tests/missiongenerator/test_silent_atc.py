@@ -30,5 +30,5 @@ def test_off_loads_nothing() -> None:
     assert _triggers(False) == []
 
 
-def test_on_by_default() -> None:
-    assert Settings().silence_ai_atc is True
+def test_off_by_default_as_upstream() -> None:
+    assert Settings().silence_ai_atc is False

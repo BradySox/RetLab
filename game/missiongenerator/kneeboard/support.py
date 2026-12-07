@@ -8,7 +8,6 @@ from PIL import ImageFont
 
 from game.dcs.aircrafttype import AirRefuelType
 from game.radio.radios import RadioFrequency
-from game.retlab.voiceawacs import VoiceAwacsInfo
 from ..aircraft.flightdata import FlightData
 from ..briefinggenerator import CommInfo, JtacInfo
 from ..kneeboard_page import KneeboardPage
@@ -104,16 +103,11 @@ class SupportPage(KneeboardPage):
         jtacs: List[JtacInfo],
         dark_kneeboard: bool,
         zulu_tz: Optional[datetime.tzinfo] = None,
-        voice_awacs: Optional[VoiceAwacsInfo] = None,
-        strike: Optional[RadioFrequency] = None,
     ) -> None:
         self.flight = flight
-        #: STRIKE, when the ABCCC runs this package on it (§117): the FREQ line.
-        self.strike = strike
         self.package_flights = package_flights
         self.comms = list(comms)
         self.awacs = awacs
-        self.voice_awacs = voice_awacs
         self.tankers = tankers
         self.jtacs = jtacs
         self.zulu_tz = zulu_tz
@@ -138,10 +132,9 @@ class SupportPage(KneeboardPage):
         # never clipped off the right edge.
         package = self.flight.package
         custom = f' "{package.custom_name}"' if package.custom_name else ""
-        if self.strike is not None:
-            freq = "STRIKE " + self.format_frequency(self.strike)
-        else:
-            freq = self.format_frequency(package.frequency)
+        freq = self.format_frequency(package.frequency)
+        if freq:
+            freq = f"Strike {freq}"
         freq = freq.replace("\n", " - ")
         tot = self._format_time(package.time_over_target)
         one_line = f"  FREQ: {freq}    TOT: {tot}"
@@ -158,19 +151,7 @@ class SupportPage(KneeboardPage):
         comm_ladder = self.package_rows()
 
         aewc_ladder = []
-        if self.voice_awacs is not None:
-            aewc_ladder.append(
-                [
-                    f"{self.voice_awacs.callsign}\n(SkyEye)",
-                    self.format_frequency(self.voice_awacs.freq),
-                    "SRS",
-                    "-",
-                ]
-            )
         for single_aewc in self.awacs:
-            if self.voice_awacs is not None and single_aewc.blue.is_blue:
-                # Silent under SkyEye (§116), with no preset; listing it only confused.
-                continue
             if single_aewc.depature_location is None:
                 tot_a = "-"
                 tos_a = "-"
@@ -272,8 +253,8 @@ class SupportPage(KneeboardPage):
         render_sections(writer, gap)
 
     def package_rows(self) -> List[List[str]]:
-        """The package table: flights only, this one first. The nets (STRIKE,
-        Vacuum, ATC) are on the Comm Card (kneeboard review, 2026-10-21)."""
+        """The package table: flights only, this one first. The nets (Strike,
+        ATC) are on the Comm Card (kneeboard review, 2026-10-21)."""
         rows: List[List[str]] = []
         for f in [self.flight, *self.package_flights]:
             callsign = f.callsign

@@ -69,11 +69,8 @@ class FlightType(Enum):
     # by the A-10 and the Apache. Hand-fragged only -- nothing in the HTN
     # proposes it, and every capable airframe lists it under secondary_tasks.
     SANDY = "Sandy"
-    # Airborne package control (§117): a C-130J-30 command post that runs player
-    # packages on their own frequencies through SkyEye. Only it runs packages.
-    ABCCC = "ABCCC"
-    # Vacuum (§118): an ELINT orbit that calls radiating red radars by bullseye
-    # through SkyEye. A C-130J-30 or a KC-135; it never jams or lases.
+    # Vacuum (§118): an ELINT orbit one slot behind the AWACS. A C-130J-30 or a
+    # KC-135; it makes no calls (the voice bots went 2026-12-06), jams or lases.
     ELINT = "ELINT"
 
     @classmethod
@@ -203,7 +200,6 @@ class FlightType(Enum):
             FlightType.STRIKE: AirEntity.ATTACK_STRIKE,
             FlightType.SWEEP: AirEntity.FIGHTER,
             FlightType.JAMMING: AirEntity.ELECTRONIC_COMBAT_JAMMER,
-            FlightType.ABCCC: AirEntity.AIRBORNE_COMMAND_POST,
             FlightType.ELINT: AirEntity.RECONNAISSANCE,
             FlightType.TARPS: AirEntity.RECONNAISSANCE,
             FlightType.TARCAP: AirEntity.FIGHTER,
@@ -228,6 +224,9 @@ _LEGACY_FLIGHT_TYPE_VALUES: dict[str, FlightType] = {
     "Scramble": FlightType.BARCAP,
     # The removed Pretense campaign export's AI cargo flight type.
     "Cargo Transport": FlightType.TRANSPORT,
+    # §117 ABCCC, removed 2026-12-06 with the voice bots. The migrator drops a
+    # saved one (a Transport in an AWACS package), DM call.
+    "ABCCC": FlightType.TRANSPORT,
     # The retired SOF capture-economy insert (a C-130 airdrop). The whole
     # commander-capture loop is dead code removed 2026-07-01; a persisted SOF
     # flight degrades to the closest surviving C-130 task.

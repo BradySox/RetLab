@@ -146,7 +146,6 @@ class PackageFulfiller:
             in [
                 FlightType.AEWC,
                 FlightType.REFUELING,
-                FlightType.ABCCC,
                 FlightType.ELINT,
             ]
             and flight.task is FlightType.ESCORT

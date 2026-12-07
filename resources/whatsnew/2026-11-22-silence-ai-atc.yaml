@@ -1,8 +1,9 @@
 date: 2026-11-22
 title: Silent towers
 change: >-
-  Every airfield and FARP tower now starts the mission silent: it makes no
-  radio calls and answers none. Carriers keep their tower. Turn it off with
-  Silence AI ATC in Mission Generator > Gameplay.
+  Silence AI ATC in Mission Generator > Gameplay starts every airfield and
+  FARP tower silent: it makes no radio calls and answers none. Carriers keep
+  their tower. Off by default since 2026-12-06, as upstream.
 watch: >-
-  Call your airfield's tower from the F10 ATC menu: there should be no answer.
+  With it ticked, call your airfield's tower from the F10 ATC menu: there
+  should be no answer.

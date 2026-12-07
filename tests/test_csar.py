@@ -996,22 +996,20 @@ def test_enable_csar_if_capable_skips_incapable_squadron() -> None:
     assert FlightType.CSAR not in squadron.auto_assignable_mission_types
 
 
-def test_skyeye_roles_seed_into_capable_squadrons() -> None:
-    """ABCCC (§117) and ELINT (§118): no campaign lists them, so capable squadrons
-    are opted in like CSAR; a fighter gets neither."""
+def test_elint_seeds_into_capable_squadrons() -> None:
+    """ELINT (§118): no campaign lists it, so capable squadrons are opted in like
+    CSAR; a fighter does not get it."""
     from game.squadrons.squadron import Squadron
 
     def seeded(name: str, tasks: set[FlightType]) -> set[FlightType]:
         squadron = Squadron.__new__(Squadron)
         squadron.aircraft = _aircraft_named(name)
         squadron.auto_assignable_mission_types = set(tasks)
-        squadron.enable_skyeye_roles_if_capable()
+        squadron.enable_elint_if_capable()
         return squadron.auto_assignable_mission_types
 
-    c130 = seeded("C-130J-30", {FlightType.TRANSPORT})
-    assert {FlightType.ABCCC, FlightType.ELINT} <= c130
-    kc135 = seeded("KC-135 Stratotanker", {FlightType.REFUELING})
-    assert FlightType.ELINT in kc135 and FlightType.ABCCC not in kc135
+    assert FlightType.ELINT in seeded("C-130J-30", {FlightType.TRANSPORT})
+    assert FlightType.ELINT in seeded("KC-135 Stratotanker", {FlightType.REFUELING})
     hornet = seeded("F/A-18C Hornet (Lot 20)", {FlightType.CAS})
     assert hornet == {FlightType.CAS}
 

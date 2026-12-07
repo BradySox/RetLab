@@ -12,6 +12,8 @@ from game.missiongenerator.missiondata import MissionData
 from game.radio.channels import CommonRadioChannelAllocator
 from game.radio.radios import MHz
 
+_FRIENDLY = SimpleNamespace(is_blue=True)
+
 
 class _Flight:
     def __init__(self, radio: Any = None) -> None:
@@ -22,7 +24,7 @@ class _Flight:
         self.arrival = self.departure
         self.divert = None
         self.package = SimpleNamespace(frequency=MHz(264))
-        self.friendly = SimpleNamespace(is_blue=True)
+        self.friendly = _FRIENDLY
         self.client_units = [SimpleNamespace(set_radio_channel_preset=lambda *a: None)]
         self.squadron = SimpleNamespace(radio_presets={})
         self.aircraft_type = SimpleNamespace(
@@ -53,15 +55,14 @@ def _channels(flight: _Flight, radio: int) -> list[Any]:
 
 def _data() -> MissionData:
     data = MissionData()
-    data.skyeye_frequency = MHz(251)
-    data.vacuum_frequency = MHz(270)
+    data.awacs = [SimpleNamespace(freq=MHz(251), blue=_FRIENDLY)]  # type: ignore[list-item]
     return data
 
 
 def test_support_on_comm1_flight_and_atc_on_comm2() -> None:
     flight = _Flight()
     CommonRadioChannelAllocator(1, 2).assign_channels_for_flight(flight, _data())  # type: ignore[arg-type]
-    assert _channels(flight, 1) == [MHz(140), MHz(251), MHz(270), MHz(264)]
+    assert _channels(flight, 1) == [MHz(140), MHz(251), MHz(264)]
     assert _channels(flight, 2) == [MHz(140), MHz(262)]
 
 
@@ -142,15 +143,23 @@ def test_only_own_side_tankers_and_jtacs_are_preset() -> None:
     assert MHz(247) not in comm1 and MHz(31) not in comm1
 
 
-def test_strike_is_the_package_preset_without_being_saved_on_the_package() -> None:
+def test_the_package_frequency_is_named_strike() -> None:
+    from game.missiongenerator.kneeboard.generator import KneeboardGenerator
+
     flight = _Flight()
-    data = _data()
-    data.strike_frequency = MHz(266)
-    data.strike_packages = {id(flight.package)}
-    CommonRadioChannelAllocator(1, 2).assign_channels_for_flight(flight, data)  # type: ignore[arg-type]
-    assert MHz(266) in _channels(flight, 1)
-    assert MHz(264) not in _channels(flight, 1)
-    assert flight.package.frequency == MHz(264)
+    flight.departure = SimpleNamespace(
+        airfield_name="Kobuleti", atc=MHz(262), tacan=None
+    )
+    flight.arrival = flight.departure
+    generator = SimpleNamespace(
+        package_frequency=lambda f: f.package.frequency,
+        comms=[],
+        awacs=[],
+        tankers=[],
+        jtacs=[],
+    )
+    labels = KneeboardGenerator._preset_labels(generator, flight, [])  # type: ignore[arg-type]
+    assert labels[MHz(264)] == "Strike"
 
 
 def test_no_preset_a_radio_cannot_tune() -> None:
@@ -229,19 +238,15 @@ def test_the_tower_sits_where_each_jet_can_tune_it(tmp_path: Path) -> None:
 
 def test_a_receive_only_radio_gets_listen_copies() -> None:
     flight = _Flight()
-    data = _data()
-    data.strike_frequency = MHz(266)
-    data.strike_packages = {id(flight.package)}
     # The F-4E: one radio to talk on, AUX to listen (receive only).
-    CommonRadioChannelAllocator(1, 1, 2).assign_channels_for_flight(flight, data)  # type: ignore[arg-type]
+    CommonRadioChannelAllocator(1, 1, 2).assign_channels_for_flight(flight, _data())  # type: ignore[arg-type]
     comm = _channels(flight, 1)
     assert comm[:3] == [MHz(140), MHz(262), MHz(251)]
-    assert MHz(270) in comm and MHz(266) in comm
-    # Flight, AWACS, Vacuum (on both radios) and STRIKE; never ATC.
-    assert _channels(flight, 2) == [MHz(140), MHz(251), MHz(270), MHz(266)]
-    labels = {MHz(270): "VACUUM"}
-    rows = preset_rows(flight, labels)  # type: ignore[arg-type]
-    assert rows[2][2] == "VACUUM\nUHF 270.000"
+    assert MHz(264) in comm
+    # Flight, AWACS and Strike; never ATC.
+    assert _channels(flight, 2) == [MHz(140), MHz(251), MHz(264)]
+    rows = preset_rows(flight, {MHz(264): "Strike"})  # type: ignore[arg-type]
+    assert rows[2][2] == "Strike" + chr(10) + "UHF 264.000"
 
 
 def test_the_phantom_listens_on_aux() -> None:
@@ -255,9 +260,7 @@ def test_the_phantom_listens_on_aux() -> None:
 
 
 def _flight_order_data() -> MissionData:
-    data = MissionData()
-    data.vacuum_frequency = MHz(270)
-    return data
+    return MissionData()
 
 
 def test_flight_order_puts_comm1_in_the_order_a_sortie_uses_it() -> None:
@@ -277,7 +280,6 @@ def test_flight_order_puts_comm1_in_the_order_a_sortie_uses_it() -> None:
         MHz(262),
         MHz(251),
         MHz(264),
-        MHz(270),
     ]
     assert _channels(flight, 2) == [MHz(305), MHz(306)]
 

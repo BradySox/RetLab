@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import logging
 from collections import defaultdict
-from dataclasses import replace
 from datetime import datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
@@ -11,13 +10,10 @@ import dcs.lua
 from dcs import Mission, Point
 from dcs.coalition import Coalition
 from dcs.countries import country_dict
-from dcs.helicopters import helicopter_map
-from dcs.planes import plane_map
 from dcs.terrain import Airport
 from dcs.unit import Static
 from dcs.unitgroup import Group
 
-from game.ato.flighttype import FlightType
 from game.atcdata import AtcData
 from game.data.carrier_comms import CARRIER_COMMS_PLANS
 from game.dcs.beacons import Beacons
@@ -30,13 +26,6 @@ from game.naming import namegen
 from game.spatialindex import LiveUnitIndex
 from game.radio.radios import RadioFrequency, RadioRegistry, MHz
 from game.radio.tacan import TacanRegistry
-from game.retlab.package_control import (
-    abccc_callsign,
-    has_package_control,
-    strike_comm_name,
-)
-from game.retlab.vacuum import has_vacuum, vacuum_comm_name
-from game.retlab.voiceawacs import voice_awacs_for
 from game.theater import Airfield, NavalControlPoint
 from game.theater.bullseye import Bullseye
 from game.theater.fogofwar import fog_intact
@@ -78,20 +67,9 @@ if TYPE_CHECKING:
 CARCASS_SUPPRESS_RADIUS_M = 5.0
 
 
-def dcs_default_group_frequencies() -> set[RadioFrequency]:
-    """Every frequency pydcs gives a new aircraft group of some type (124.0, 127.5,
-    251.0 ...). A group this generator never tunes keeps one, so no voice bot may."""
-    frequencies: set[RadioFrequency] = set()
-    for unit_type in [*plane_map.values(), *helicopter_map.values()]:
-        mhz = getattr(unit_type, "radio_frequency", None)
-        if mhz:
-            frequencies.add(RadioFrequency(round(float(mhz) * 1_000_000)))
-    return frequencies
-
-
 def reserve_ato_frequencies(game: Game, registry: RadioRegistry) -> None:
     """Hand-set package and flight frequencies, both sides, before anything this
-    mission allocates, so STRIKE, Vacuum or a Ground and Tower never land on one."""
+    mission allocates, so no other flight or station lands on one."""
     for coalition in (game.blue, game.red):
         for package in coalition.ato.packages:
             frequencies = [package.frequency, *(f.frequency for f in package.flights)]
@@ -229,7 +207,6 @@ class MissionGenerator:
 
         logging.info("MIZ generation: air units")
         self.generate_air_units(tgo_generator)
-        self._move_ai_off_voice_bots()
 
         logging.info("MIZ generation: scripts, triggers, visuals, and drawings")
         RebellionGenerator(self.mission, self.game).generate()
@@ -306,33 +283,9 @@ class MissionGenerator:
         # Allocate UHF/VHF Guard Freq first!
         unique_map_frequencies.add(MHz(243))
         unique_map_frequencies.add(MHz(121, 500))
-        if (
-            voice_awacs := voice_awacs_for(self.game.settings, self.game.turn)
-        ) is not None:
-            unique_map_frequencies.add(voice_awacs.freq)
-            self.mission_data.skyeye_frequency = voice_awacs.freq
         for frequency in unique_map_frequencies:
             self.radio_registry.reserve(frequency)
         reserve_ato_frequencies(self.game, self.radio_registry)
-        # The voice bots stay off every DCS default group frequency; a carrier's
-        # curated 305.0 and the AI may still use them, so they are held, not reserved.
-        with self.radio_registry.holding(dcs_default_group_frequencies()):
-            self._allocate_voice_bot_frequencies()
-
-    def _allocate_voice_bot_frequencies(self) -> None:
-        if has_package_control(self.game.blue.ato):
-            self.mission_data.strike_frequency = self.radio_registry.alloc_uhf()
-            # STRIKE is each player package's own frequency, so it is the package
-            # preset and the kneeboard's FREQ line (user call, 2026-10-21). The AI
-            # in it fly on STRIKE too (user call, 2026-10-24).
-            for package in self.game.blue.ato.packages:
-                flights = package.flights
-                if any(f.client_count for f in flights) and not any(
-                    f.flight_type is FlightType.ABCCC for f in flights
-                ):
-                    self.mission_data.strike_packages.add(id(package))
-        if has_vacuum(self.game.blue.ato):
-            self.mission_data.vacuum_frequency = self.radio_registry.alloc_uhf()
 
     def initialize_tacan_registry(
         self, unique_map_frequencies: set[RadioFrequency]
@@ -397,48 +350,6 @@ class MissionGenerator:
                 self.mission_data,
             )
             ground_conflict_gen.generate()
-
-    def _move_ai_off_voice_bots(self) -> None:
-        """AI groups never given a radio sit on DCS's default 251.000, which is also
-        SkyEye's default; their chatter filled its channel (2026-10-20). Move every AI
-        group off each voice bot's frequency: SkyEye, STRIKE, Vacuum, Ground, Tower.
-        The AI in a player package the ABCCC runs stay on STRIKE."""
-        voice = self.mission_data.voice_bot_frequencies()
-        if not voice:
-            return
-        # One escape frequency per side, held off the DCS defaults like the bots'
-        # own: a shared one put blue, red and neutrals on F-4E's default 305.0.
-        with self.radio_registry.holding(dcs_default_group_frequencies()):
-            self._move_ai_groups_off(voice)
-
-    def _move_ai_groups_off(self, voice: set[RadioFrequency]) -> None:
-        strike = self.mission_data.strike_frequency
-        moved: dict[str, int] = {}
-        elsewhere: dict[str, RadioFrequency] = {}
-        for side, coalition in self.mission.coalition.items():
-            for country in coalition.countries.values():
-                for group in [*country.plane_group, *country.helicopter_group]:
-                    if group.frequency is None or not any(
-                        abs(group.frequency - f.mhz) < 1e-3 for f in voice
-                    ):
-                        continue
-                    if any(u.is_human() for u in group.units):
-                        continue
-                    if str(group.name) in self.mission_data.strike_groups and (
-                        strike is not None and abs(group.frequency - strike.mhz) < 1e-3
-                    ):
-                        continue
-                    if side not in elsewhere:
-                        elsewhere[side] = self.radio_registry.alloc_uhf()
-                    group.frequency = elsewhere[side].mhz  # type: ignore[assignment]
-                    moved[side] = moved.get(side, 0) + 1
-        for side, count in moved.items():
-            logging.info(
-                "Voice bots: moved %d %s AI groups off their frequencies to %s",
-                count,
-                side,
-                elsewhere[side],
-            )
 
     def generate_air_units(self, tgo_generator: TgoGenerator) -> None:
         """Generate the air units for the Operation"""
@@ -571,19 +482,7 @@ class MissionGenerator:
             KneeboardGenerator(self.mission, self.game),
             BriefingGenerator(self.mission, self.game),
         ]
-        voice_awacs = voice_awacs_for(self.game.settings, self.game.turn)
-        strike_name = strike_comm_name(mission_data)
         for gen in gens:
-            if strike_name is not None and mission_data.strike_frequency is not None:
-                gen.add_comm(strike_name, mission_data.strike_frequency)
-                gen.abccc = (
-                    abccc_callsign(mission_data),
-                    mission_data.strike_frequency,
-                )
-                gen.strike_packages = set(mission_data.strike_packages)
-            if mission_data.vacuum_frequency is not None:
-                gen.add_comm(vacuum_comm_name(), mission_data.vacuum_frequency)
-                gen.vacuum = mission_data.vacuum_frequency
             for dynamic_runway in mission_data.runways:
                 gen.add_dynamic_runway(dynamic_runway)
 
@@ -591,11 +490,8 @@ class MissionGenerator:
                 if tanker.blue.is_blue:
                     gen.add_tanker(tanker)
 
-            gen.voice_awacs = voice_awacs
             for aewc in mission_data.awacs:
                 if aewc.blue.is_blue:
-                    if voice_awacs is not None:
-                        aewc = replace(aewc, callsign=f"{aewc.callsign} (silent)")
                     gen.add_awacs(aewc)
 
             for jtac in mission_data.jtacs:

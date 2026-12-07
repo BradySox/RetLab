@@ -27,10 +27,8 @@ from game.debriefing import Debriefing
 from game.finaldebriefing import final_debriefing
 from game.theater import Player
 from game.profiling import logged_duration
-from game.retlab.skyeye_launcher import stop_skyeye
 from game.server import EventStream
 from game.sim import GameUpdateEvents
-from qt_ui import liberation_install
 from qt_ui.simcontroller import SimController
 from qt_ui.windows.GameUpdateSignal import GameUpdateSignal
 
@@ -122,7 +120,6 @@ class MissionStatusPanel(QWidget):
         self.cancel = QPushButton("Abort mission")
         self.cancel.clicked.connect(self.reset_game_state)
         self.actions_layout.addWidget(self.cancel)
-        self._add_skyeye_log_button(self.actions_layout)
         self.gridLayout.addWidget(self.actions, 2, 0)
 
         self.actions2 = QGroupBox("Actions :")
@@ -134,7 +131,6 @@ class MissionStatusPanel(QWidget):
         self.cancel2 = QPushButton("Abort mission")
         self.cancel2.clicked.connect(self.reset_game_state)
         self.actions2_layout.addWidget(self.cancel2)
-        self._add_skyeye_log_button(self.actions2_layout)
         self.proceed = QPushButton("Accept results")
         self.proceed.setProperty("style", "btn-success")
         self.proceed.clicked.connect(self.process_debriefing)
@@ -148,18 +144,6 @@ class MissionStatusPanel(QWidget):
         self.layout.setColumnMinimumWidth(1, 655)
         self.layout.setRowStretch(2, 1)
         self.setLayout(self.layout)
-
-    def _add_skyeye_log_button(self, layout: QHBoxLayout) -> None:
-        if not liberation_install.skyeye_autostart():
-            return
-        button = QPushButton("SkyEye log")
-        button.clicked.connect(self.show_skyeye_log)
-        layout.addWidget(button)
-
-    def show_skyeye_log(self) -> None:
-        from qt_ui.windows.SkyEyeLogDialog import SkyEyeLogDialog
-
-        SkyEyeLogDialog(self).show()
 
     @staticmethod
     def add_update_row(
@@ -229,7 +213,6 @@ class MissionStatusPanel(QWidget):
 
     def process_debriefing(self):
         if self._process_turn():
-            stop_skyeye()
             self._finish()
 
     def _process_turn(self) -> bool:
@@ -313,8 +296,6 @@ class MissionStatusPanel(QWidget):
             )
 
     def reset_game_state(self):
-        # Not stop_skyeye(): aborting to replan and Take off again kept killing a
-        # SkyEye the player was mid-flight with (2026-10-20).
         self.sim_controller.set_game(self.game)
         events = GameUpdateEvents()
         for _, f in self.game.db.flights.objects.items():

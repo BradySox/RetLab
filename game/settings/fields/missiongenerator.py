@@ -423,79 +423,23 @@ class MissionGeneratorSettings:
             "spam; Radio silence suppresses all AI calls. AWACS flights are unaffected."
         ),
     )
-    voice_awacs: bool = boolean_option(
-        "Voice AWACS on SRS (SkyEye)",
-        page=MISSION_GENERATOR_PAGE,
-        section=GAMEPLAY_SECTION,
-        default=False,
-        detail=(
-            "For a SkyEye GCI bot running on your SRS server. Blue AWACS flights go "
-            "radio silent but still fly their orbit and feed the datalink. The "
-            "SkyEye frequency is kept free of every other flight, and the kneeboard "
-            "and briefing list it with the SkyEye callsign. SkyEye itself runs "
-            "outside DCS and is set up separately."
-        ),
-    )
-    voice_awacs_frequency: str = text_option(
-        "SkyEye frequency",
-        page=MISSION_GENERATOR_PAGE,
-        section=GAMEPLAY_SECTION,
-        default="251.0 AM",
-        placeholder="251.0 AM",
-        enabled_when="voice_awacs",
-        detail=(
-            "The frequency in MHz, with AM or FM, that SkyEye listens and talks on. "
-            "Match the srs-frequencies line in SkyEye's config.yaml."
-        ),
-    )
-    voice_awacs_callsign: str = text_option(
-        "SkyEye callsigns",
-        page=MISSION_GENERATOR_PAGE,
-        section=GAMEPLAY_SECTION,
-        default="Chalice, Chainsaw, Image",
-        placeholder="Chalice, Chainsaw, Image",
-        enabled_when="voice_awacs",
-        detail=(
-            "The names SkyEye answers to, one per turn in this order, separated by "
-            "commas. RetLab tells SkyEye the name at mission start and puts it on "
-            "the kneeboard and briefing."
-        ),
-    )
-    package_controller: bool = boolean_option(
-        "ABCCC C-130 (SkyEye)",
-        page=MISSION_GENERATOR_PAGE,
-        section=GAMEPLAY_SECTION,
-        default=False,
-        detail=(
-            "Adds a C-130J-30 ABCCC flight to the AWACS package each turn when one "
-            "is free. While it is airborne it runs every package with a player in "
-            "it on STRIKE, one common frequency: a check-in reply, the push call, a "
-            "hold when the SEAD or escort is not airborne, an abort when the target "
-            "is already destroyed or the SEAD is lost, and the egress call. AI "
-            "flights in the package follow its calls. With no ABCCC C-130 airborne "
-            "there is no package control. SkyEye, running with its mission link, "
-            "speaks the calls; they also show as text."
-        ),
-    )
     vacuum_elint: bool = boolean_option(
-        "Vacuum ELINT (SkyEye)",
+        "Vacuum ELINT flight",
         page=MISSION_GENERATOR_PAGE,
         section=GAMEPLAY_SECTION,
         default=False,
         detail=(
             "Adds a Vacuum ELINT flight, a KC-135 or, with none free, a C-130J-30, to the AWACS "
             "package on turns with a SEAD, SEAD Escort or DEAD flight. "
-            "It can also be fragged by hand. While it is airborne it calls each red "
-            "ground radar by bullseye once each time the radar comes on, on its own "
-            "frequency, and on STRIKE only when the radar covers a player package's "
-            "route or target. SkyEye, running with its mission link, speaks the calls."
+            "It flies the orbit one slot behind the AWACS and makes no calls. It can "
+            "also be fragged by hand."
         ),
     )
     silence_ai_atc: bool = boolean_option(
         "Silence AI ATC",
         page=MISSION_GENERATOR_PAGE,
         section=GAMEPLAY_SECTION,
-        default=True,
+        default=False,
         detail=(
             "Every airfield and FARP on the map, any side, starts the mission with "
             "its DCS tower in silent mode: it makes no radio calls and answers none. "

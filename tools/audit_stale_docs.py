@@ -584,6 +584,15 @@ REMOVED: tuple[Removed, ...] = (
         "2026-11-28",
         r"Voice ATC|voice_atc|`voiceatc`|ATC card|F10 ATC menu",
     ),
+    Removed(
+        # S116, S117 and S120, and Vacuum's calls (S118 keeps the orbit). Not a bare
+        # "Vacuum" or "Strike": both are still live names.
+        "the SkyEye voice bots and the ABCCC",
+        "2026-12-06",
+        r"SkyEye|ABCCC|Voice AWACS|Voice bots|`pkgcontrol`|[Pp]ackage control"
+        r"|Talking to Vacuum|Vacuum calls",
+        allow=("removed", "Removed", "no longer"),
+    ),
 )
 
 

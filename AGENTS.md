@@ -173,9 +173,8 @@ viewer-aware.
 
 - **A site is revealed by engaging it** (ordnance on it, or any ground-attack sortie that
   reaches it) and is then known completely and permanently, damage included. Fixed SAM sites
-  (`is_fixed_sam_site`) are always known. A site whose radar a §118 Vacuum heard is known
-  after the turn. A captured enemy commander reveals every command post. Recon reveals only
-  a hidden command post within 3 NM of its target.
+  (`is_fixed_sam_site`) are always known. A captured enemy commander reveals every command
+  post. Recon reveals only a hidden command post within 3 NM of its target.
 - There is no BDA damage lag: `alive`/`is_dead`/`dead_units`/`max_threat_range` are plain
   truth. Do **not** reintroduce a viewer parameter on those, or the old `_for_player`/`_for`
   method twins.
@@ -257,14 +256,14 @@ linked design note.
 - **A plugin that runs a setting has no checkbox.** An unticked plugin silently kills its
   setting, so such a plugin is `skipUI`, always on (`LuaPlugin.enabled`), and the setting is
   the one switch: `base`, `intercept`, `opscsar`, `vietnamops`, `gpsjamming`, `cruisemissiles`,
-  `navalmagazines`, `briefing`, `redscramble`, `neutralborder`, `aifill`, `pkgcontrol`, `vacuum`, `civtraffic`. A test fails if one gains a
+  `navalmagazines`, `briefing`, `redscramble`, `neutralborder`, `aifill`, `civtraffic`. A test fails if one gains a
   checkbox again.
 
 ### Live features
 
 1. **QRA intercept reserve** — alert jets, player-manned cold alert, forward-defense border zones.
 2. **JAMMING flight type** — the C-130J as an EW + ISR platform (`c130j` plugin).
-3. **Recon intel fog** — a site is unknown until engaged or heard by Vacuum, then known for good; recon finds command posts.
+3. **Recon intel fog** — a site is unknown until engaged, then known for good; recon finds command posts.
 4. **UI transparency** — target intel panel, mission-impact debrief, package context bar.
 6. **Air-defense planning rework** — BARCAP waves; first wave, tankers and AWACS ASAP. Geometry is upstream's.
 7. **Auto-hide mobile SAMs on MFD** — SHORAD/AAA/MANPAD off datalink.
@@ -341,10 +340,7 @@ linked design note.
 112. **HQ requests** — up to three targets a turn that the auto-planner left alone. No prize.
 113. **AI fills empty player flights** — an AI copy launches when nobody takes a flight's player seats.
 114. **Coordinated TOT** — a hand-planned package lands 2 to 8 min behind its SEAD; else ASAP with a warning.
-116. **Voice AWACS on SRS** — blue AWACS go silent for a SkyEye GCI bot; its frequency held and on the kneeboard. Off by default.
-117. **Airborne package control** — a C-130J-30 ABCCC runs player packages on STRIKE through SkyEye; nothing without it airborne. Off by default.
-118. **Vacuum ELINT** — a KC-135 (C-130J-30 backup) calls red SAM radars by bullseye through SkyEye as they come on and answers player calls; turns with SEAD or DEAD. Off by default.
-120. **Voice bots on Take Off** — Take off starts SRS, SkyEye and the SRS client, connected; SkyEye stops on debrief. Off by default.
+118. **Vacuum ELINT** — a KC-135 (C-130J-30 backup) orbits behind the AWACS on turns with SEAD or DEAD; no calls since 2026-12-06. Off by default.
 122. **Exact site layouts** — a campaign group named `FIXED ...` generates as drawn, every unit on its spot.
 123. **Trains** — a Train group drawn in the .miz is a rail line; supply between its bases goes by train. A dead train loses its whole cargo.
 124. **Carry-over ship damage** — a damaged ship starts the next mission damaged, through DCS's native set-life action; 34 points repaired a turn. Ships only.
@@ -354,7 +350,7 @@ linked design note.
 129. **Civilian air traffic** — real civil types fly all mission, a steady stream clear of the fronts and known SAM rings. Off / Light / Normal / Busy, default Light.
 130. **Fill support** — a package-window button adds a 2-ship escort and one SEAD flight where the route needs them; known SAM sites only.
 131. **Ground movement** — supply convoys drive 120 road miles (60 off-road) a turn and keep their place; armor groups, base reserves and SAM batteries move on your order (red's only through the outside AI), some batteries fighting on the road. On for new games.
-132. **Silence AI ATC** — every airfield and FARP tower starts the mission silent; carriers keep theirs. On by default.
+132. **Silence AI ATC** — every airfield and FARP tower starts the mission silent; carriers keep theirs. Off by default, as upstream.
 133. **Foothold export** — the Export to Foothold button writes a campaign into Leka's Foothold mission for its map; his scripts run the war. His GPL code is never in the repo.
 134. **Red flies air patrols only** — a doctrine switch: red's auto-planner flies its CAPs, support and front-line CAS, nothing offensive. On in Syrian Shield.
 
@@ -403,6 +399,9 @@ Kept numbered so old notes and saves stay readable. Details and rationale in the
 | 5 | Player target location precision (Approximate mode) | Removed 2026-11-28 — never switched on; targets are always exact |
 | 17 | Auto-planner target unpredictability | Removed 2026-11-28 — both sides ran at 0; §52 lost its sloppier-targeting half with it |
 | 127 | Record radios for Tacview (`radiorecord`) | Removed 2026-11-28 — never switched on |
+| 116 | Voice AWACS on SRS (SkyEye) | Removed 2026-12-06 — every SkyEye voice bot cut; blue AWACS talk as DCS AI |
+| 117 | Airborne package control (the ABCCC and `pkgcontrol`) | Removed 2026-12-06 — with the voice bots; the package frequency stays, named Strike |
+| 120 | Voice bots on Take Off (File > Voice bots) | Removed 2026-12-06 — with the voice bots |
 
 Also removed: the blank-start campaign maker (2026-08-02), the SOF capture economy (2026-07-01),
 the MOOSE MANTIS IADS bridge with its MIST shim (removed 2026-09-12), and §50's convoy ambush

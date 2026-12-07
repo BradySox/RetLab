@@ -14,8 +14,6 @@ global __last_save_file
 global __prefer_liberation_payloads
 global __setup_preferences_on_every_start
 global __server_port
-global __skyeye_autostart
-global __skyeye_dir
 
 
 def _user_data_path() -> Path:
@@ -44,11 +42,6 @@ def init():
     global __prefer_liberation_payloads
     global __setup_preferences_on_every_start
     global __server_port
-    global __skyeye_autostart
-    global __skyeye_dir
-
-    __skyeye_autostart = False
-    __skyeye_dir = ""
     if PREFERENCES_PATH.exists():
         try:
             logging.debug("Loading Retribution preferences from %s", PREFERENCES_PATH)
@@ -67,8 +60,6 @@ def init():
                 "setup_preferences_on_every_start", False
             )
             __server_port = pref_data.get("server_port", 16880)
-            __skyeye_autostart = bool(pref_data.get("skyeye_autostart", False))
-            __skyeye_dir = str(pref_data.get("skyeye_dir", ""))
             is_first_start = __setup_preferences_on_every_start
         except (KeyError, json.JSONDecodeError):
             __dcs_saved_game_directory = ""
@@ -138,8 +129,6 @@ def save_config():
     global __last_save_file
     global __ignore_empty_install_directory
     global __server_port
-    global __skyeye_autostart
-    global __skyeye_dir
     pref_data = {
         "saved_game_dir": __dcs_saved_game_directory,
         "dcs_install_dir": __dcs_installation_directory,
@@ -148,8 +137,6 @@ def save_config():
         "prefer_liberation_payloads": __prefer_liberation_payloads,
         "setup_preferences_on_every_start": __setup_preferences_on_every_start,
         "server_port": __server_port,
-        "skyeye_autostart": __skyeye_autostart,
-        "skyeye_dir": __skyeye_dir,
     }
     PREFERENCES_PATH.parent.mkdir(exist_ok=True, parents=True)
     with PREFERENCES_PATH.open("w") as prefs:
@@ -179,28 +166,6 @@ def setup_preferences_on_every_start():
 def server_port():
     global __server_port
     return __server_port
-
-
-def skyeye_autostart() -> bool:
-    """Whether Take Off starts SRS and SkyEye (§120)."""
-    global __skyeye_autostart
-    return __skyeye_autostart
-
-
-def skyeye_dir() -> Path:
-    """SkyEye's folder: the player's choice, else Retribution's Saved Games folder."""
-    global __skyeye_dir
-    if __skyeye_dir:
-        return Path(__skyeye_dir)
-    return Path(get_saved_game_dir()) / "Retribution" / "SkyEye"
-
-
-def set_skyeye(autostart: bool, folder: str) -> None:
-    global __skyeye_autostart
-    global __skyeye_dir
-    __skyeye_autostart = autostart
-    __skyeye_dir = folder
-    save_config()
 
 
 def ignore_empty_install_directory():

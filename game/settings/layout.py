@@ -325,6 +325,7 @@ _LAYOUT_SPEC: list[tuple[str, list[tuple[str, list[str]]]]] = [
                     "opfor_air_start",
                     "support_air_start",
                     "csar_start_type",
+                    "vacuum_elint",
                 ],
             ),
             (
@@ -355,17 +356,6 @@ _LAYOUT_SPEC: list[tuple[str, list[tuple[str, list[str]]]]] = [
                     "switch_baro_fix",
                     "ai_radio_behavior",
                     "silence_ai_atc",
-                ],
-            ),
-            (
-                # Every SkyEye voice bot in one place (user call, 2026-10-21).
-                "SkyEye voice bots",
-                [
-                    "voice_awacs",
-                    "voice_awacs_frequency",
-                    "voice_awacs_callsign",
-                    "package_controller",
-                    "vacuum_elint",
                 ],
             ),
             (
@@ -596,17 +586,13 @@ FEATURE_GATE_FIELDS: dict[str, list[str]] = {
         "player_runway_lineup",  # §126
         "player_departure_hold",  # §126
     ],
-    "SkyEye voice bots": [
-        "voice_awacs",  # §116
-        "package_controller",  # §117
-        "vacuum_elint",  # §118
-    ],
     "Carrier": [
         "carrier_deck_decorations",  # §72
     ],
     "AI air operations": [
         "cap_tanker_trips",  # §8
         "silence_ai_atc",  # §132
+        "vacuum_elint",  # §118
         "red_air_defensive_only",  # §134
     ],
     "Host & event tools": [

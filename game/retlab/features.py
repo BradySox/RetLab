@@ -957,23 +957,24 @@ FEATURES: tuple[Feature, ...] = (
         retired=True,
     ),
     Feature(
+        # REMOVED 2026-12-06 on the DM's call, with every SkyEye voice bot.
         "voice_awacs",
         "Voice AWACS on SRS",
         116,
-        settings_fields=("voice_awacs",),
+        retired=True,
     ),
     Feature(
+        # REMOVED 2026-12-06 on the DM's call, with every SkyEye voice bot.
         "package_controller",
         "Airborne package control",
         117,
-        plugin_id="pkgcontrol",
-        settings_fields=("package_controller",),
+        retired=True,
     ),
     Feature(
+        # The orbit only since 2026-12-06: its SkyEye calls went with the voice bots.
         "vacuum_elint",
         "Vacuum ELINT",
         118,
-        plugin_id="vacuum",
         settings_fields=("vacuum_elint",),
     ),
     Feature(
@@ -984,10 +985,11 @@ FEATURES: tuple[Feature, ...] = (
         retired=True,
     ),
     Feature(
-        # A preference, not a campaign setting (qt_ui/liberation_install.py).
+        # REMOVED 2026-12-06 on the DM's call, with every SkyEye voice bot.
         "voice_bots_on_takeoff",
         "Voice bots on Take Off",
         120,
+        retired=True,
     ),
     Feature(
         # REMOVED 2026-10-26 on the DM's call: every voice bot accepts every call.

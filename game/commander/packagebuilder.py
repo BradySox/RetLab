@@ -72,7 +72,6 @@ class PackageBuilder:
                     FlightType.AEWC,
                     FlightType.REFUELING,
                     FlightType.RECOVERY,
-                    FlightType.ABCCC,
                     FlightType.ELINT,
                 ]
                 else target
@@ -158,7 +157,6 @@ class PackageBuilder:
                     FlightType.AEWC,
                     FlightType.REFUELING,
                     FlightType.RECOVERY,
-                    FlightType.ABCCC,
                     FlightType.ELINT,
                 )
             ):

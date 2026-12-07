@@ -38,6 +38,8 @@ RETIRED_PLUGINS = {
     "MooseSoundhandler",  # sound effects; never switched on (2026-11-16)
     "voiceatc",  # §119 Voice ATC through SkyEye; removed (2026-11-28)
     "radiorecord",  # §127 SkyEye radio recording; never switched on (2026-11-28)
+    "pkgcontrol",  # §117 ABCCC package control; removed with the voice bots (2026-12-06)
+    "vacuum",  # §118 Vacuum's SkyEye radar calls; removed with the voice bots (2026-12-06)
     "coin",  # COIN insurgency movers and FOB fire; removed with COIN (2026-11-28)
     "flightcontrol",  # half-baked MOOSE FLIGHTCONTROL ATC (§13, retired)
     "scar",  # in-mission armor-hunt SCAR scenario (#266, rescue rework)

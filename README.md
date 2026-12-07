@@ -263,7 +263,7 @@ Most of this is opt-in. Full list with toggles, defaults and known limitations:
 - Carriers steam for wind down the **angled** deck, not the bow, using each hull's own deck
   angle (9° Nimitz, 10.5° Forrestal, 7.95° Kuznetsov). BRC sits up to 15° off the wind
   reciprocal — that is the ship's real heading. New missions only.
-- Also: mixed frontline combat clusters, civilian air traffic all mission long (Off / Light / Normal / Busy), silent AI towers at every airfield and FARP (carriers keep theirs), RetLab-tuned Splash Damage 3.
+- Also: mixed frontline combat clusters, civilian air traffic all mission long (Off / Light / Normal / Busy), an option to silence the AI towers at every airfield and FARP (carriers keep theirs), RetLab-tuned Splash Damage 3.
 
 ### Kneeboards and debrief
 
@@ -289,20 +289,10 @@ Most of this is opt-in. Full list with toggles, defaults and known limitations:
   It is set per flight.
 - Also: target intel panels, impact-first debriefs, custom kneeboard import, era-gated cockpit
   options.
-- **Voice AWACS on SRS (SkyEye).** If you run the free SkyEye GCI bot on your SRS server,
-  this setting makes blue AWACS go quiet, keeps SkyEye's frequency free, and lists it on the
-  kneeboard and briefing. Off by default.
-- **Airborne package control.** A C-130J-30 command post (Anvil, Ramrod...) runs
-  your package on STRIKE through SkyEye: check-in, push, holds, aborts and egress.
-  The AWACS joins STRIKE only for threats and your own calls. Off by default.
-- **Vacuum ELINT.** On turns with SEAD or DEAD a KC-135 (Vacuum; a C-130J-30 if none is free) orbits behind the
-  AWACS and calls each red SAM radar by bullseye through SkyEye as it comes on. It remembers what
-  it has found: "awake" is on now, "asleep" is off now; "tight" is within about a mile,
-  "loose" up to 15 miles off. A site whose radar it hears is fully known on the map after
-  the turn. Players can call it for the radars near them, near their target, or on an RWR
-  bearing. Off by default.
-- **Voice bots on Take Off.** File > Voice bots: Take off starts SRS, SkyEye and your SRS
-  client, connected to your own server. SkyEye closes after the mission. Off by default.
+- **Strike channel.** Your package's radio frequency is called Strike on the comm card and
+  kneeboard. Every package has its own, so only the AI flights in your package are on it.
+- **Vacuum ELINT flight.** On turns with SEAD or DEAD a KC-135 (Vacuum; a C-130J-30 if none
+  is free) orbits behind the AWACS. It makes no calls. Off by default.
 
 ### Campaign systems
 
