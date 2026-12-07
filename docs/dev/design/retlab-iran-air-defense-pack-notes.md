@@ -25,7 +25,7 @@ values in meters because pydcs requires it.
 | `IRAD_Bashir_SR` | `[IRAD] 3rd Khordad Bashir SR` | SearchRadar | 108 NM | — |
 | `IRAD_3Khordad_TELAR` | `[IRAD] 3rd Khordad TELAR` | TELAR | 49 NM | 27 NM |
 | `IRAD_AlamAlHoda_TEL` | `[IRAD] 3rd Khordad Alam al-Hoda TEL` | Launcher | — | 27 NM |
-| `IRAD_Meraj4_SR` | `[IRAD] Bavar-373 Meraj-4 SR` | SearchRadar | 135 NM | — |
+| `IRAD_Meraj4_SR` | `[IRAD] Bavar-373 Meraj-4 SR` | SearchRadar | 243 NM | — |
 | `IRAD_Hafez_SR` | `[IRAD] Bavar-373 Hafez AR` | SearchRadar | 108 NM | — |
 | `IRAD_Bavar373_STR` | `[IRAD] Bavar-373 STR` | TrackRadar | 108 NM | — |
 | `IRAD_Bavar373_CP` | `[IRAD] Bavar-373 CP` | CommandPost | — | — |
@@ -124,16 +124,16 @@ listed pages; re-check before treating any as settled.
 | Item | Sources | Best estimate |
 |---|---|---|
 | TEL | 8x8 truck (Tasnim photograph); press infographics say Zoljanah 10x10. 4 vertical cold-launch canisters in two towers; up to 6 TELs per battery (IR/W) | **8x8, 4 canisters, 6 TELs** — the photograph wins |
-| Meraj-4 search | S-band rotating AESA, 189 NM, later 243 NM claimed (IR) | **135 NM** |
+| Meraj-4 search | S-band rotating AESA, 189 NM, later 243 NM claimed (IR) | **243 NM** (DM call 2026-12-06; was 135 NM) |
 | Hafez acquisition | S-band AESA, 162 NM, 100 targets, Zafar 8x8 (IR) | **108 NM** |
-| Engagement radar | X-band AESA on a mast, 173 NM, engages 6 targets with 12 missiles (IR) | **108 NM detection, 6 targets** |
+| Engagement radar | X-band AESA on a mast, 173 NM, engages 6 targets with 12 missiles (IR) | **108 NM detection, 8 targets, 2 missiles each** |
 | Command post | Zafar 8x8 (IR) | as sourced |
 | Sayyad-4 range | 108 NM (IR) | **81 NM** — the S-300PS-class missile it resembles is well under that |
 | Sayyad-4B range | 162 NM, some say 216 NM (IR) | **108 NM** |
 | Altitude | Sayyad-4 88,600 ft; 4B 105,000 ft (IR) | **88,600 / 98,400 ft** |
 | Min range / altitude | not published | **2.7 NM / 82 ft** (INF, S-300PS) |
 | Speed | Mach 5; 6–8 claimed (IR) | **Mach 5** |
-| Guidance | inertial + datalink midcourse, SARH/TVM terminal; 4B active seeker (IR/W) | Sayyad-4 **TVM-style**; 4B active terminal in intent, **command-guided in the mod**: as an active seeker on the S-300-style vertical launcher it never took a guidance command (tests 42-43, 2026-09-26; DM call) |
+| Guidance | inertial + datalink midcourse, SARH/TVM terminal; 4B active seeker (IR/W) | Sayyad-4 **TVM-style**; 4B **command-guided by the STR, then its own active seeker for the last 13.5 NM**, with HDS's 40N6E seeker fields (DM call 2026-12-06). Unflown: as an active seeker it never guided in tests 42-43, but every Sayyad then lacked thrust vectoring |
 | Warhead | 400 lb (IR/W) | **400 lb** |
 | Missile size | 24.6 ft long, 20 in wide, 4,520 lb (IR/W) | as sourced, both missiles |
 | Reaction / setup | Meraj-4 emplaced in 30 min (IR) | **~12 s / ~5–30 min** (INF, S-300PS) |

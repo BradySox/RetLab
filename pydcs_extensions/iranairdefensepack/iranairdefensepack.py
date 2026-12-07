@@ -41,7 +41,7 @@ class IRAD_AlamAlHoda_TEL(unittype.VehicleType):
 class IRAD_Meraj4_SR(unittype.VehicleType):
     id = "IRAD_Meraj4_SR"
     name = "[IRAD] Bavar-373 Meraj-4 SR"
-    detection_range = 250000
+    detection_range = 450000
     threat_range = 0
     air_weapon_dist = 0
     eplrs = True
