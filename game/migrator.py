@@ -174,7 +174,7 @@ class Migrator:
         """§117's ABCCC went 2026-12-06; a saved one unpickles as a Transport
         (``_LEGACY_FLIGHT_TYPE_VALUES``) and is dropped, DM call. Nothing else puts
         a Transport in an AWACS package."""
-        for coalition in self.game.coalitions:
+        for coalition in getattr(self.game, "coalitions", ()):
             for package in list(coalition.ato.packages):
                 if package.primary_task is not FlightType.AEWC:
                     continue
