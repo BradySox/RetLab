@@ -9,7 +9,6 @@ from ..booleanoption import boolean_option
 from ..boundedintoption import bounded_int_option
 from ..choicesoption import choices_option
 from ..minutesoption import minutes_option
-from ..textoption import text_option
 from ...ato.starttype import StartType
 
 if TYPE_CHECKING:
