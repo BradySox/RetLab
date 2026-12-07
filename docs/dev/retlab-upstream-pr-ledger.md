@@ -4,6 +4,8 @@ Moved out of `CLAUDE.md` 2026-09-23. The standing rules it implies are summarise
 *Upstream PRs — standing rules*; this file is the PR-by-PR record. Its counts go stale fast —
 re-verify with GitHub before acting on any line.
 
+**2026-12-07: closed #984 (F-15EX V3 mod support, draft).** DM call: the mod is off his PC (Defender flagged the 3.5.3 flight-model DLL) and RetLab dropped its support the same day. Branch `feature/f15ex-v3` stays on the PR fork.
+
 **2026-11-15: open-PR roundup and watch-list cull.** Upstream `dev` is still `49e8067f` (2026-08-29); nothing has merged in 11 weeks. 71 PRs were open, 54 of them not ours. We have no push rights upstream, so we cannot close anyone else's.
 
 - **Closed #925** (patrol altitudes, draft, idle since 2026-09-23), DM call. RetLab keeps the change.

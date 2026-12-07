@@ -593,6 +593,12 @@ REMOVED: tuple[Removed, ...] = (
         r"|Talking to Vacuum|Vacuum calls",
         allow=("removed", "Removed", "no longer"),
     ),
+    Removed(
+        # The DM ejected the mod: Defender flagged its 3.5.3 flight-model DLL.
+        "F-15EX V3 mod support",
+        "2026-12-07",
+        r"F-15EX V3|f15ex_v3|F-15EX Eagle II|F-15IA Eagle II|F15EX_CFT",
+    ),
 )
 
 
