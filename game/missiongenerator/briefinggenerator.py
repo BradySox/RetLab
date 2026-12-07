@@ -14,7 +14,6 @@ from dcs.mission import Mission
 from jinja2 import Environment, FileSystemLoader
 
 from game.ato.flightwaypoint import FlightWaypoint
-from game.retlab.voiceawacs import VoiceAwacsInfo
 from game.retlab.briefing_card import build_briefing_card, render_briefing_card
 from game.retlab.briefing_image import briefing_image_path, custom_briefing_image
 from game.retlab.cruise_raids import (
@@ -76,13 +75,6 @@ class MissionInfoGenerator:
         self.mission = mission
         self.game = game
         self.awacs: List[AwacsInfo] = []
-        self.voice_awacs: Optional[VoiceAwacsInfo] = None
-        #: The ABCCC's spoken callsign and STRIKE (common), when one flies (§117).
-        self.abccc: Optional[tuple[str, RadioFrequency]] = None
-        #: The player packages the ABCCC runs on STRIKE (``id(package)``).
-        self.strike_packages: set[int] = set()
-        #: Vacuum's own frequency, when one flies (§118).
-        self.vacuum: Optional[RadioFrequency] = None
         self.comms: List[CommInfo] = []
         self.flights: List[FlightData] = []
         self.player_flights: List[FlightData] = []
@@ -100,9 +92,7 @@ class MissionInfoGenerator:
         self.awacs.append(awacs)
 
     def package_frequency(self, flight: FlightData) -> Optional[RadioFrequency]:
-        """The flight's package frequency as its players use it: STRIKE, if run."""
-        if self.abccc is not None and id(flight.package) in self.strike_packages:
-            return self.abccc[1]
+        """The flight's package frequency, which players know as Strike."""
         return flight.package.frequency
 
     def add_comm(self, name: str, freq: RadioFrequency) -> None:

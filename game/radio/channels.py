@@ -33,15 +33,8 @@ def awacs_presets(
     flight: FlightData, mission_data: MissionData
 ) -> list[RadioFrequency]:
     """The flight's own side's AWACS frequencies worth a preset; the enemy's never
-    (they showed as unnamed rows on the comm card). With SkyEye on, the blue AI
-    AWACS are silent (§116), so a blue flight gets SkyEye, then Vacuum (§118)."""
-    own = [a.freq for a in mission_data.awacs if a.blue == flight.friendly]
-    if mission_data.skyeye_frequency is None or not flight.friendly.is_blue:
-        return own
-    frequencies = [mission_data.skyeye_frequency]
-    if mission_data.vacuum_frequency is not None:
-        frequencies.append(mission_data.vacuum_frequency)
-    return frequencies
+    (they showed as unnamed rows on the comm card)."""
+    return [a.freq for a in mission_data.awacs if a.blue == flight.friendly]
 
 
 def _tunable(radio: Any, freq: RadioFrequency) -> bool:
@@ -124,11 +117,11 @@ class CommonRadioChannelAllocator(RadioChannelAllocator):
     intra_flight_radio_index: Optional[int]
 
     #: A receive-only radio (the F-4E's AUX): listen copies of the flight, AWACS,
-    #: Vacuum and STRIKE, so a pilot hears them while talking on another net.
+    #: and Strike, so a pilot hears them while talking on another net.
     listen_radio_index: Optional[int] = None
 
     #: COMM1 in the order a sortie uses it (user call, 2026-11-10, F-16 and F/A-18):
-    #: Ground, Tower, Departure, AWACS, STRIKE, Vacuum, tankers, Approach; the
+    #: Ground, Tower, Departure, AWACS, Strike, tankers, Approach; the
     #: other radio the flight, then the package's other flights.
     flight_order: bool = False
 
@@ -152,7 +145,7 @@ class CommonRadioChannelAllocator(RadioChannelAllocator):
         self, flight: FlightData, mission_data: MissionData, radio_id: int
     ) -> None:
         """The nets worth monitoring, on a radio that cannot transmit (user call,
-        2026-11-05: flight, AWACS and STRIKE; Vacuum on both radios)."""
+        2026-11-05: flight, AWACS and Strike)."""
         radio = getattr(flight.aircraft_type, "inter_flight_radio", None)
         frequencies = [flight.intra_flight_channel]
         frequencies.extend(awacs_presets(flight, mission_data))
@@ -228,8 +221,6 @@ class CommonRadioChannelAllocator(RadioChannelAllocator):
         ordered.extend(awacs_presets(flight, mission_data))
         if (freq := mission_data.package_frequency(flight.package)) is not None:
             ordered.append(freq)
-        if mission_data.vacuum_frequency is not None and flight.friendly.is_blue:
-            ordered.append(mission_data.vacuum_frequency)
         ordered.extend(friendly_jtacs(flight, mission_data))
         ordered.extend(friendly_tankers(flight, mission_data))
         if flight.arrival.airfield_name != flight.departure.airfield_name:
@@ -287,8 +278,8 @@ class CommonRadioChannelAllocator(RadioChannelAllocator):
     def _support_frequencies(
         flight: FlightData, mission_data: MissionData
     ) -> list[RadioFrequency]:
-        """AWACS (SkyEye and Vacuum when on), the package (STRIKE with an ABCCC),
-        JTACs and the tankers this flight can take fuel from."""
+        """AWACS, the package (Strike), JTACs and the tankers this flight can take
+        fuel from."""
         frequencies = awacs_presets(flight, mission_data)
         if (freq := mission_data.package_frequency(flight.package)) is not None:
             frequencies.append(freq)

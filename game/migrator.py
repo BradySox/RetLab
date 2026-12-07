@@ -44,6 +44,7 @@ class Migrator:
         self._update_packagewaypoints()
         self._update_package_attributes()
         self._update_factions()
+        self._drop_abccc_flights()
         self._update_flights()
         self._update_squadrons()
         self._update_transfers()
@@ -169,6 +170,18 @@ class Migrator:
                 builder = WaypointBuilder(f, [])
                 layout.join = builder.join(f.package.waypoints.join)
 
+    def _drop_abccc_flights(self) -> None:
+        """§117's ABCCC went 2026-12-06; a saved one unpickles as a Transport
+        (``_LEGACY_FLIGHT_TYPE_VALUES``) and is dropped, DM call. Nothing else puts
+        a Transport in an AWACS package."""
+        for coalition in getattr(self.game, "coalitions", ()):
+            for package in list(coalition.ato.packages):
+                if package.primary_task is not FlightType.AEWC:
+                    continue
+                for flight in list(package.flights):
+                    if flight.flight_type is FlightType.TRANSPORT:
+                        package.remove_flight(flight)
+
     def _update_flights(self) -> None:
         to_remove = []
         for f in self.game.db.flights.objects.values():
@@ -240,10 +253,10 @@ class Migrator:
                 if not s.csar_auto_assign_seeded:
                     s.enable_csar_if_capable()
                     s.csar_auto_assign_seeded = True
-                # ABCCC and ELINT (§117, §118) came after every campaign config.
+                # ELINT (§118) came after every campaign config.
                 try_set_attr(s, "skyeye_roles_seeded", False)
                 if not s.skyeye_roles_seeded:
-                    s.enable_skyeye_roles_if_capable()
+                    s.enable_elint_if_capable()
                     s.skyeye_roles_seeded = True
         # SquadronDefs
         for coa in self.game.coalitions:

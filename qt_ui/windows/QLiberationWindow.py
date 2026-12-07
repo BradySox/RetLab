@@ -270,9 +270,6 @@ class QLiberationWindow(QMainWindow):
         self.updateFootholdAction = QAction("Update Foothold Missions", self)
         self.updateFootholdAction.triggered.connect(self.updateFootholdMissions)
 
-        self.openVoiceBotsAction = QAction("Voice bots", self)
-        self.openVoiceBotsAction.triggered.connect(self.showVoiceBotsDialog)
-
         self.copyAiConnectLinkAction = QAction("Copy AI connect link", self)
         self.copyAiConnectLinkAction.triggered.connect(self.copy_ai_connect_link)
 
@@ -333,7 +330,6 @@ class QLiberationWindow(QMainWindow):
         file_menu.addAction(self.updateFootholdAction)
         file_menu.addSeparator()
         file_menu.addAction(self.showLiberationPrefDialogAction)
-        file_menu.addAction(self.openVoiceBotsAction)
         file_menu.addSeparator()
         file_menu.addAction("E&xit", self.close)
 
@@ -818,11 +814,6 @@ class QLiberationWindow(QMainWindow):
 
     def import_templates(self):
         LAYOUTS.import_templates()
-
-    def showVoiceBotsDialog(self) -> None:
-        from qt_ui.windows.VoiceBotsDialog import VoiceBotsDialog
-
-        VoiceBotsDialog(self).exec()
 
     def copy_ai_connect_link(self) -> None:
         from game.agent import service

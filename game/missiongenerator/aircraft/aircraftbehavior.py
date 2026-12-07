@@ -101,9 +101,8 @@ class AircraftBehavior:
             self.configure_oca_strike(group, flight)
         elif self.task == FlightType.JAMMING:
             self.configure_jamming(group, flight)
-        elif self.task in (FlightType.ABCCC, FlightType.ELINT):
-            # §118 Vacuum flies the same silent, weapons-hold orbit as the ABCCC.
-            self.configure_package_control(group, flight)
+        elif self.task == FlightType.ELINT:
+            self.configure_elint(group, flight)
         elif self.task == FlightType.TARPS:
             self.configure_tarps(group, flight)
         elif self.task in [
@@ -373,9 +372,6 @@ class AircraftBehavior:
         )
 
         group.points[0].tasks.append(AWACSTaskAction())
-        # §116: SkyEye talks for blue on SRS; the DCS voice would talk over it.
-        if flight.blue.is_blue and flight.coalition.game.settings.voice_awacs:
-            group.points[0].tasks.append(OptRadioSilence(True))
 
     def configure_refueling(self, group: FlyingGroup[Any], flight: Flight) -> None:
         self.configure_task(flight, group, Refueling)
@@ -550,11 +546,9 @@ class AircraftBehavior:
         if AWACS in flight.unit_type.dcs_unit_type.tasks:
             group.points[0].tasks.append(AWACSTaskAction())
 
-    def configure_package_control(
-        self, group: FlyingGroup[Any], flight: Flight
-    ) -> None:
-        # §117: the pkgcontrol plugin speaks for it through SkyEye; never an AWACS
-        # task, which would make it a second DCS AWACS on the radio.
+    def configure_elint(self, group: FlyingGroup[Any], flight: Flight) -> None:
+        # §118 Vacuum: a silent, weapons-hold orbit. Never an AWACS task, which
+        # would make it a second DCS AWACS on the radio.
         self.configure_task(flight, group, Transport, fallback_tasks=[Nothing])
         self.configure_behavior(
             flight,

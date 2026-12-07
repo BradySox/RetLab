@@ -62,8 +62,8 @@ def test_enabled_when_masters_are_real_settings() -> None:
         ), f"{name}: master {master!r} can never equal {expected!r}"
         assert master != name, f"{name}: cannot depend on itself"
         wired += 1
-    # Guard against a mass-unwiring regression (we wired ~21 dependencies).
-    assert wired >= 19
+    # Guard against a mass-unwiring regression (17 since the two SkyEye fields went).
+    assert wired >= 17
 
 
 def test_normalize_enabled_when() -> None:

@@ -1,0 +1,12 @@
+date: 2026-12-06
+title: Voice bots and the ABCCC removed
+change: >-
+  The SkyEye voice bots are gone: Voice AWACS, the ABCCC package controller,
+  Vacuum's radar calls and File > Voice bots. Blue AWACS talk as normal DCS AI
+  again. Your package's channel is now called Strike on the kneeboard, comm
+  card and briefing; only the AI flights in your own package are on it.
+  Vacuum still flies as an ELINT orbit, with no calls. Silence AI ATC is off
+  by default for new games, as upstream.
+watch: >-
+  An old save with an ABCCC flight loads with that flight removed and its
+  C-130 back in the squadron.

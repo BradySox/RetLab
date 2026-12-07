@@ -80,11 +80,6 @@ def migrate_legacy_settings(state: dict[str, Any]) -> dict[str, Any]:
     ):
         migrated["min_plane_altitude_offset"] = -migrated["max_plane_altitude_offset"]
 
-    # Voice AWACS first shipped with one callsign, Sentinel, now an ABCCC name;
-    # a save still holding it gets the per-turn rotation (2026-10-21).
-    if str(migrated.get("voice_awacs_callsign", "")).strip() == "Sentinel":
-        migrated["voice_awacs_callsign"] = "Chalice, Chainsaw, Image"
-
     # The civil traffic checkbox became a level (2026-11-09): on keeps the new
     # default, Light; off stays off. The old key is dropped in the sweep below.
     if "civil_air_traffic" not in migrated and "civilian_air_traffic" in migrated:
@@ -223,6 +218,12 @@ def migrate_legacy_settings(state: dict[str, Any]) -> dict[str, Any]:
         "coin_insurgency",
         "coin_reinfiltration",
         "coin_ied",
+        # The SkyEye voice bots, REMOVED 2026-12-06 (DM call): §116 Voice AWACS and
+        # §117 ABCCC package control. §120 Voice bots on Take Off was a preference.
+        "voice_awacs",
+        "voice_awacs_frequency",
+        "voice_awacs_callsign",
+        "package_controller",
         "coin_hvt",
         "coin_dispersed_cells",
         "coin_harassment",

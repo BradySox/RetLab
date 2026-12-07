@@ -6,9 +6,8 @@ import itertools
 import logging
 import random
 import re
-from contextlib import contextmanager
 from dataclasses import dataclass
-from typing import Dict, FrozenSet, Iterable, Iterator, List, Set, Tuple
+from typing import Dict, FrozenSet, Iterator, List, Set, Tuple
 
 from dcs.task import Modulation
 
@@ -527,16 +526,6 @@ class RadioRegistry:
             OutOfChannelsError: Every channel in the band is already allocated.
         """
         return self.alloc_for_radio(self.LINK4)
-
-    @contextmanager
-    def holding(self, frequencies: Iterable[RadioFrequency]) -> Iterator[None]:
-        """Keeps these frequencies off every allocation inside the block only."""
-        held = set(frequencies) - self.allocated_channels
-        self.allocated_channels |= held
-        try:
-            yield
-        finally:
-            self.allocated_channels -= held
 
     def reserve(self, frequency: RadioFrequency) -> None:
         """Reserves the given channel.

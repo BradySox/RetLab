@@ -117,7 +117,8 @@ class Squadron:
     csar_auto_assign_seeded: bool = field(
         init=False, hash=False, compare=False, default=False
     )
-    #: The same once-only opt-in for the ABCCC and ELINT roles (§117, §118).
+    #: The same once-only opt-in for the ELINT role (§118). The name is kept for
+    #: old saves; the ABCCC it also seeded went 2026-12-06.
     skyeye_roles_seeded: bool = field(
         init=False, hash=False, compare=False, default=False
     )
@@ -269,15 +270,14 @@ class Squadron:
         if self.capable_of(FlightType.CSAR):
             self.auto_assignable_mission_types.add(FlightType.CSAR)
 
-    def enable_skyeye_roles_if_capable(self) -> None:
-        """Seeds the ABCCC (§117) and ELINT (§118) roles, which no campaign lists.
+    def enable_elint_if_capable(self) -> None:
+        """Seeds the ELINT role (§118), which no campaign lists.
 
-        Their settings decide whether either is planned at all. Same reason and
-        call sites as ``enable_csar_if_capable``.
+        Its setting decides whether it is planned at all. Same reason and call
+        sites as ``enable_csar_if_capable``.
         """
-        for task in (FlightType.ABCCC, FlightType.ELINT):
-            if self.capable_of(task):
-                self.auto_assignable_mission_types.add(task)
+        if self.capable_of(FlightType.ELINT):
+            self.auto_assignable_mission_types.add(FlightType.ELINT)
 
     def claim_new_pilot_if_allowed(self) -> Optional[Pilot]:
         if self.pilot_limits_enabled:

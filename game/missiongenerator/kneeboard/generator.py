@@ -8,7 +8,6 @@ from typing import Dict, List, Optional, TYPE_CHECKING, Tuple
 from dcs.mission import Mission
 
 from game.ato.flighttype import FlightType
-from game.ato.flightwaypointtype import FlightWaypointType
 from game.coordinates import (
     coordinate_format,
 )
@@ -38,9 +37,6 @@ from .support import (
     SupportPage,
 )
 from .pages import KneeboardIndexPage, NotesPage, SavedPointsPage, SitrepPage
-from .voicepages import AbcccPage, SkyEyeAwacsPage, VacuumPage
-from game.retlab.package_control import hold_angels, package_push_time, push_clock
-from ..refuelrendezvous import serving_tanker
 from .packagesmap import PackagesMapPage, _abbreviated_target_name
 from .taskpages import SeadTaskPage, StrikeTaskPage
 from .threatintel import (
@@ -69,11 +65,7 @@ class KneeboardGenerator(MissionInfoGenerator):
                 labels[freq] = name
 
         add(flight.intra_flight_channel, str(flight.callsign))
-        if self.abccc is not None:
-            add(self.abccc[1], f"STRIKE ({self.abccc[0]})")
-        add(self.package_frequency(flight), "Package")
-        if self.voice_awacs is not None:
-            add(self.voice_awacs.freq, self.voice_awacs.callsign)
+        add(self.package_frequency(flight), "Strike")
         for comm in self.comms:
             add(comm.freq, comm.name)
         for awacs in self.awacs:
@@ -299,13 +291,6 @@ class KneeboardGenerator(MissionInfoGenerator):
                 self.jtacs,
                 self.dark_kneeboard,
                 zulu_tz=zulu_tz,
-                voice_awacs=self.voice_awacs,
-                strike=(
-                    self.abccc[1]
-                    if self.abccc is not None
-                    and id(flight.package) in self.strike_packages
-                    else None
-                ),
             ),
         ]
         # The comm card, every preset by name, right after the comms page.
@@ -316,68 +301,6 @@ class KneeboardGenerator(MissionInfoGenerator):
                 self.dark_kneeboard,
             )
         )
-        # The voice controller cards sit right after the comms (§116-§119).
-        # The lead's own seat on every card (user call, 2026-10-21: "Ford 5-1").
-        callsign = str(flight.callsign)
-        if "-" not in callsign:
-            callsign = f"{callsign}-1"
-
-        def fmt(freq: RadioFrequency) -> str:
-            channel = flight.channel_for(freq)
-            text = f"{freq.mhz:.3f} {freq.modulation.name}"
-            if channel is None:
-                return text
-            name = flight.aircraft_type.channel_name(channel.radio_id, channel.channel)
-            return f"{name}, {text}"
-
-        if self.abccc is not None:
-            push = package_push_time([flight, *package_flights])
-            pages.append(
-                AbcccPage(
-                    self.abccc[0],
-                    self.abccc[1],
-                    callsign,
-                    self.dark_kneeboard,
-                    fmt,
-                    push_time=push_clock(push) if push is not None else None,
-                    hold_angels=hold_angels(flight),
-                )
-            )
-        if self.voice_awacs is not None:
-            refuel = next(
-                (
-                    w.position
-                    for w in flight.waypoints
-                    if w.waypoint_type is FlightWaypointType.REFUEL
-                ),
-                None,
-            )
-            tanker = serving_tanker(
-                flight.aircraft_type, flight.friendly.is_blue, refuel, self.tankers
-            )
-            pages.append(
-                SkyEyeAwacsPage(
-                    self.voice_awacs.callsign,
-                    self.voice_awacs.freq,
-                    self.abccc[1] if self.abccc else None,
-                    callsign,
-                    self.dark_kneeboard,
-                    fmt,
-                    tanker=str(tanker.callsign) if tanker is not None else None,
-                )
-            )
-
-        if self.vacuum is not None:
-            pages.append(
-                VacuumPage(
-                    self.vacuum,
-                    self.abccc[1] if self.abccc else None,
-                    callsign,
-                    self.dark_kneeboard,
-                    fmt,
-                )
-            )
-
         # Previous turn's campaign SITREP (§29) on its own page: a busy turn's
         # POW/MIA list clipped at the Mission Info page edge (flown 2026-07-19).
         # Absent on turn 1 / a quiet turn / when the toggle is off.

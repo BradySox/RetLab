@@ -1470,7 +1470,6 @@ class Airfield(ControlPoint, CTLD, TacanContainer):
         if self.is_friendly(for_player):
             yield from [
                 FlightType.AEWC,
-                FlightType.ABCCC,
                 FlightType.ELINT,
                 FlightType.ESCORT,
                 # TODO: FlightType.LOGISTICS
@@ -1919,7 +1918,6 @@ class Fob(ControlPoint, RadioFrequencyContainer, CTLD):
         else:
             yield from [
                 FlightType.AEWC,
-                FlightType.ABCCC,
                 FlightType.ELINT,
                 FlightType.ESCORT,
                 FlightType.REFUELING,

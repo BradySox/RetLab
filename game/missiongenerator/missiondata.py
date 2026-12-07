@@ -147,22 +147,6 @@ class CsarPilotGroupInfo:
 @dataclass
 class MissionData:
     awacs: list[AwacsInfo] = field(default_factory=list)
-    #: STRIKE (common): the one frequency the ABCCC C-130 runs every player
-    #: package on, and the AWACS joins (§117). None with no controller fragged.
-    strike_frequency: Optional[RadioFrequency] = None
-    #: SkyEye's AWACS frequency when Voice AWACS is on (§116). The blue AI AWACS are
-    #: then silent, so this takes their preset.
-    skyeye_frequency: Optional[RadioFrequency] = None
-    #: Vacuum's own frequency, where it calls every red radar (§118). None with
-    #: no Vacuum fragged.
-    vacuum_frequency: Optional[RadioFrequency] = None
-    #: The player packages STRIKE is the package frequency of (``id(package)``). Kept
-    #: here, not on the package, so STRIKE is never saved as a package's frequency.
-    strike_packages: set[int] = field(default_factory=set)
-    #: The AI groups in those packages, on STRIKE with their players (DCS names).
-    strike_groups: set[str] = field(default_factory=set)
-    #: The SkyEye voices the AWACS and ABCCC speak with this mission (§117).
-    skyeye_voices: list[str] = field(default_factory=list)
     runways: list[RunwayData] = field(default_factory=list)
     carriers: list[CarrierInfo] = field(default_factory=list)
     flights: list[FlightData] = field(default_factory=list)
@@ -212,20 +196,5 @@ class MissionData:
     civil_traffic: Optional[CivilTrafficLua] = None
 
     def package_frequency(self, package: Package) -> Optional[RadioFrequency]:
-        """The package frequency its players use: STRIKE in a package the ABCCC runs."""
-        if self.strike_frequency is not None and id(package) in self.strike_packages:
-            return self.strike_frequency
+        """The package frequency, which players know as Strike."""
         return package.frequency
-
-    def voice_bot_frequencies(self) -> set[RadioFrequency]:
-        """SkyEye's AWACS, STRIKE, Vacuum and every Ground and Tower: no AI on these."""
-        frequencies = {
-            f
-            for f in (
-                self.skyeye_frequency,
-                self.strike_frequency,
-                self.vacuum_frequency,
-            )
-            if f is not None
-        }
-        return frequencies

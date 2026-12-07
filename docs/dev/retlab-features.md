@@ -478,9 +478,9 @@ report `KNOWN` for every viewer from turn one, map and §74 DTC rings alike. The
 computed, not stored, so it applies to existing saves too. A test checks every prefix
 matches a real pydcs id. Row B176.
 
-**Vacuum reveals (2026-10-22, Brady's call).** A red site whose radar a §118 Vacuum heard is
-`discovered_by_player` after the turn, contents and rings included, like an engaged site
-(`MissionResultsProcessor.reveal_vacuum_fixes`). The map marker was exact already. Row B273.
+**Vacuum reveals — REMOVED 2026-12-06** with the SkyEye voice bots (§118). From
+2026-10-22 a red site whose radar a Vacuum heard was known after the turn. Old saves drop
+`TheaterGroundObject.vacuum_fix_m`.
 
 The DM's call, verbatim: *"Hidden until scouted is wrong, it should be hidden until
 struck, then you should be omniscient like it was before we touched any fog of war
@@ -11362,199 +11362,28 @@ row B254, and the changelog and What's New entries. The map page keeps the RetLa
 logo from #1314. Old preference files keep their `phone_*` and `ntfy_topic` keys; nothing
 reads them.
 
-## §117 — Airborne package control
+## §117 — Airborne package control — REMOVED (2026-12-06)
 
-An **ABCCC** flight type (the EC-130E ABCCC role) for the C-130J-30 only. With
-**ABCCC C-130 (SkyEye)** on (RetLab Features page, off by default) the planner
-adds one, optional, to each land AWACS package (`PlanAewc`). It orbits 30 NM outside
-the threat rings (`ABCCC_THREAT_BUFFER` in `aewc.py`), well ahead of the AWACS's 80 NM
-standoff, and the package's 2-ship escort always flies and covers the ABCCC instead of
-the AWACS (`joinpoint.py`). It can also be fragged by hand. Callsigns rotate
-each turn through Anvil, Ramrod, Blackjack and Sentinel. Crown was dropped 2026-10-29:
-SkyEye's Whisper hears it as "Ground".
+**Removed 2026-12-06 (DM call) with every SkyEye voice bot, before it was flown.** An ABCCC
+flight type for the C-130J-30 rode in the AWACS package, and while it was airborne the
+`pkgcontrol` plugin ran every player package on one common STRIKE frequency through SkyEye:
+check-in, push to join, holds and aborts, execute at the join, roll call, off target and
+egress, with "Talking to" kneeboard cards. Built 2026-10-20 to 2026-10-26.
 
-While an ABCCC C-130 is **alive and airborne** the `pkgcontrol` plugin runs every
-blue package with a player seat on **STRIKE (common)**, one UHF channel allocated per
-mission and set as each of those packages' own frequency (see Presets below), listed on the
-kneeboard comms as "STRIKE (Anvil)":
+Gone: the `ABCCC` flight type (`_LEGACY_FLIGHT_TYPE_VALUES` maps it to Transport and
+`Migrator._drop_abccc_flights` removes it from an old save's AWACS package), the
+`package_controller` setting, `game/retlab/package_control.py`, `skyeye_voices.py`,
+`resources/plugins/pkgcontrol`, `kneeboard/voicepages.py`, the STRIKE allocation and the
+AI-off-the-bots sweep.
 
-- **Check-in:** F10 > Package control > Check in, or spoken ("Anvil, Colt 1-1, check
-  in"). The reply gives radar contact, the hold angels and the push time.
-- **Ready to push / say push time:** spoken. Ready pushes early when the SEAD and escort
-  are airborne, else says what is missing.
-- **Airborne:** spoken ("Anvil, Colt 1-1, flight is airborne", "wheels up", "off the
-  ground", "departing"). From a flight that has not checked in it is a check-in; after a
-  check-in the reply is "copy airborne" (Test 64, 2026-10-24). Needs BradySox/skyeye#15;
-  an older SkyEye sends it as an unreadable call and the ABCCC says "say again".
-- **Push to join:** at the package push time (the earliest strike flight's HOLD departure),
-  "Ford package, Blackjack, push to join."
-- **Execute:** "Ford package, Blackjack, execute" once every airborne striker and escort
-  (AI, or a seated player) is within 5 NM of its JOIN point. SEAD is planned ahead of the
-  strikers and is not waited for. A late flight gets 3 minutes past the join time (moved by
-  any hold), then "<flight>, Blackjack, not at join. Package executing without you"; with no
-  striker at the join the package aborts. A package with no JOIN point executes at the push.
-- **Roll call:** 3 minutes before the push, "All players, <ABCCC>, check in". Seated player
-  flights answer (voice or F10) and get "copy ready"; AI flights are read out as up or not
-  airborne in the same transmission (2026-10-22: sent as a second call right behind the roll
-  call, the read-out was transmitted and never heard). A player still silent at the push is
-  never waited on (user call, 2026-10-26; until then Strict held, aborted or left them
-  behind by role). Empty slots are not waited for.
-- **Hold:** a SEAD or escort flight not airborne slips the push 3 minutes, at most twice.
-  After that the package pushes if a SEAD is airborne (or it has none), else aborts.
-- **No striker up (Test 64, 2026-10-24):** with no strike flight airborne the push holds the
-  same way, naming the flights ("Hold, hold. Ford6-1 not airborne"), and after the second
-  hold the package aborts "No strikers airborne" instead of pushing. Ready to push gets a
-  negative naming them. On the way to the join the package aborts as soon as no striker is
-  airborne. Before, it pushed with the only striker on the ramp and aborted at the join 8
-  minutes later.
-- **Abort:** at the push, when every target unit is dead or every SEAD flight was lost.
-- **Off target:** each AI strike flight is called off as it goes, "Ford package, Blackjack,
-  Dodge 8 off target" (spoken "Dodge eight"). A strike flight is off once it has come within
-  30 NM of the target, or fired, and every live jet in it is past 10 NM and opening on two
-  samples in a row. A player says "Blackjack, Ford 9-1, off target" ("off", "egressing", "off
-  and egressing"; needs BradySox/skyeye `retlab/off-target`) and gets "Ford 9-1, Blackjack,
-  copy off, cleared egress"; their flight is off at once and gets no line from the ABCCC.
-- **Egress:** "Ford package, Blackjack, all flights off target, egress" once every strike
-  flight is off, every SEAD and escort jet is past 10 NM, and no weapon a package group fired
-  (`S_EVENT_SHOT`, tracked until `isExist()` is false) is still in the air. Lost flights,
-  flights back on the ground, empty player slots and flights left at the push or the join drop
-  out of the count. With every striker gone and none off: "Ford package, Blackjack, package
-  complete"; the same an hour after execute. Before (Test 65,
-  2026-10-26): only each strike lead was sampled, one early return skipped the later flights,
-  SEAD, escort and weapons were not waited for, and "all strikers egressed. RTB." came while
-  AI wingmen were still dropping Mk-83s and JSOWs were in the air. Not flown (row B291).
+**Kept: the package frequency is named Strike** (DM call, 2026-12-06): the comm card, the
+Support page's FREQ line ("Strike COM1 Ch 3 - UHF 289.000"), the F-4E AUX listen channel and
+the Hornet DTC (`STRK`). It is upstream's own package frequency: every package gets its own,
+so only the AI flights in your package are on yours.
 
-Airborne AI flights in the package obey: a hold pushes a 3-minute orbit at their HOLD
-point, an early push sends `SwitchWaypoint` past the HOLD, an AI striker or escort at the
-JOIN before execute orbits it until execute sets the package's user flag
-(`pkgcontrol_execute_<n>`, the orbit's stop condition), and an abort replaces their
-route with a landing at home. Parked AI is left alone (a pushed task would replace its
-takeoff).
+Learned and kept here: an inactive late-activated unit reads `isExist` and `inAir` true, so
+anything that tests "airborne" needs `isActive()` too (Test 63, 2026-10-21).
 
-**Presets (2026-10-21).** STRIKE is each player package's frequency for its players, so it is
-the package preset and the kneeboard's FREQ line ("FREQ: STRIKE COM1 Ch 3 - UHF 289.000");
-nobody dials it by hand. It is kept in the mission only (`MissionData.strike_packages`,
-`MissionData.package_frequency`), never written to the package, so the save never carries
-STRIKE as a package frequency. The AI flights in the package fly on STRIKE with its players
-(user call, 2026-10-24; #1352 had moved them off it): `setup_radios` gives a non-player flight
-with no frequency of its own STRIKE and records its group in `MissionData.strike_groups`, and
-the voice-bot sweep (`_move_ai_off_voice_bots`) leaves those groups on STRIKE. Every other AI
-group still moves off STRIKE, Vacuum, SkyEye, Ground and Tower. With Voice AWACS on,
-SkyEye's frequency and Vacuum's take the presets the silent blue AI AWACS had
-(`awacs_presets` in `game/radio/channels.py`); the AI AWACS stay on the kneeboard with no
-preset. On a two-radio jet the presets follow a squadron comm card: COMM1 the support nets
-(SkyEye, Vacuum, STRIKE, JTAC, tankers), COMM2 the flight on Ch 1 then each field's Ground
-and Tower where COMM2 tunes UHF. An F-16's COM2 is VHF only, so its Ground and Tower go on
-COM1 after the support nets. The F-15E's radios were the wrong way round (ARC-210 on COMM1);
-its yaml now puts the ARC-164 support nets on COMM1 and the flight and ATC on the ARC-210.
-Only the flight's own side's JTACs and tankers are preset: a red KC-135 sat on a blue F-16's
-COM1 Ch 5 before. A frequency the radio cannot tune is never preset, on either radio or on a
-one-radio jet.
-The F-16 and F/A-18 use `layout: flight_order` in their yaml (user call, 2026-11-10):
-COMM1 in the order a sortie uses it (departure Ground, Tower, Departure, AWACS, STRIKE,
-Vacuum, JTACs, tankers, departure Approach, then arrival and divert ATC); the other radio
-the flight on Ch 1, then the intra-flight frequencies of the package's other flights.
-Vacuum gets its preset whenever it flies, not only with Voice AWACS on. On the Hornet DCS
-forces the flight onto COMM1 Ch 1, so the order starts on Ch 2.
-The F-4E talks on COMM only; its AUX set is receive-only, 20 channels set in the mission
-(F-4E manual, UHF radio). `listen_radio_index: 2` in its yaml puts listen copies of the
-flight, SkyEye (or the AWACS), Vacuum and STRIKE on AUX, so a pilot hears them while talking
-on another net (user call, 2026-11-05). Vacuum stays on COMM too, to ask it things.
-A **Comm Card** kneeboard page after the comms page lists every preset on both radios by
-name (`kneeboard/commcard.py`). Its column heads use the airframe's own radio names (COM1,
-UHF, AUX) as the other pages do, and a name too long for its column is cut with "...".
-
-**Fixed 2026-10-21: the ABCCC had no packages.** The aircraft generator cleared its package
-table at the start of each side's pass, so red's pass wiped blue's: `player_packages()` was
-empty, the plugin got no controllers and no packages, and every Vacuum emitter had no STRIKE
-flag. Each pass now links the datalink for its own side's packages only and clears nothing.
-A player flight's callsign is now its lead's seat ("Ford 5-1"), and the plugin matches
-SkyEye's "ford 5 1", the flight alone ("ford 5") and a wingman ("ford 5 2"), as
-`voiceatc` does; a close-enough name then finds the only player flight with it. Not flown
-(row B266).
-
-**Phrasing (2026-10-21, user call after a flown review).** The spoken lines read the way a
-controller says them, and each `say` carries `text` and `speech` apart, as `voiceatc` sends
-them: "Ford package, Blackjack, push" (was "Package Ford, ..."), push time "1410" in text and
-"one four one zero" in speech, callsigns "Ford niner one", "Dodge 9 airborne" (was "up"), and
-a dead target named in the text only (the say message's `text`; on screen only without
-LuaSocket). The roll call names the package ("Ford package,
-Blackjack, check in. Push in three minutes"), or every package due that tick in one call
-("Ford and Colt packages"). After the roll call a "ready to push" from a flight that has not
-answered is its check-in, never an early push. SkyEye now passes a call to the controller it
-cannot read as kind `unknown`; the plugin answers "<callsign>, Blackjack, say again" in the
-controller's voice, by the flight it matched or the callsign heard, else "Station calling
-Blackjack, say again your callsign". SkyEye also reads a bare "ready", "with you", "on
-station" and "checked in" as a check-in (`BradySox/skyeye` PR #10). The record now lists
-every blue player flight (`players`: group, lead seat), and the plugin sends SkyEye a
-`pilots` list in its `packages` message: each seated player's DCS name and seat, plus the
-flight alone for its lead, so the AWACS finds "Ford 9-1" when the player is "Flash". Not
-flown (row B271).
-
-**Fixed 2026-10-21 (Test 63): an inactive late-activated flight read as airborne.** A
-late-activation unit not yet activated reads `isExist` and `inAir` true, so `airborneUnit`
-now also needs `isActive()`; a SEAD waiting for activation now holds the push.
-
-**Execute at the join (2026-10-23, user call).** The single "push" from the HOLD became two
-calls: "push to join" leaving the HOLD and "execute" with the package assembled at the JOIN
-(above). Before, nothing checked that the package came together. The record carries each
-flight's JOIN point, angels and due time (`joinX`, `joinY`, `joinAngels`, `joinAfter`).
-Players keep saying "ready to push" and "say push time", so SkyEye's parser is unchanged.
-A wait at the JOIN slips the time on target by that wait. Not flown (row B276).
-
-With no ABCCC C-130 airborne there is no package control: nothing is said and
-the push waits for one. The AWACS never stands in (user call, 2026-10-20).
-
-**Voice.** SkyEye speaks every call through RetLab's SkyEye copy (`BradySox/skyeye`, the
-mission link). The plugin talks to SkyEye over local UDP (127.0.0.1:42690, SkyEye's
-`mission-link-address`) through DCS's LuaSocket. SkyEye tunes STRIKE as a listen radio,
-answers to the controller callsign, passes the package calls to the mission and speaks the
-mission's lines. The AWACS (SkyEye's own GCI) works STRIKE trimmed: it answers calls heard
-there and repeats threat and merge calls, nothing else. The AWACS takes a random voice each
-mission and the controller the other. A spoken call is never on-screen text too (2026-10-24,
-user call); only without LuaSocket are the calls text to the package's players.
-
-Built 2026-10-20 from a survey of how hand-built campaigns run packages from an AWACS
-(recorded clips on scripted triggers, F10 check-in, a push-time hack). Not flown (row B258).
-
-**Voices by country (2026-10-20).** The AWACS and the ABCCC each speak with a voice
-from their own squadron's DCS country: American or British from Kokoro (`kokoro#am_eric`,
-four adult voices each, picked by ear; run by sherpa-onnx's TTS tool in the Kokoro folder's
-`bin`), or English read by
-native Arabic and Spanish speakers (the multi-speaker `en_US-l2arctic-medium` model). Every
-other country sounds British; the Asian accents were dropped (user call, 2026-10-20). The two are always opposite genders. SkyEye loads the voices
-from its `voices-dir` (default `voices`, one folder per voice) and falls back to its own voice
-when one is missing. L2-ARCTIC and VCTK are CC BY-NC: players download them, RetLab ships none.
-
-### Files
-
-- `game/retlab/package_control.py`: `dcsRetribution.packageControl`, voices, STRIKE name.
-- `game/ato/flighttype.py`, `flight.py` (callsign family), `flightplans/aewc.py`,
-  `game/commander/tasks/primitive/aewc.py`: the ABCCC in the AWACS package.
-- `game/missiongenerator/missiongenerator.py`: STRIKE allocation and the kneeboard comm.
-- `game/missiongenerator/aircraft/aircraftbehavior.py` (`configure_package_control`).
-- `resources/plugins/pkgcontrol/`: the calls, the F10 menu, the SkyEye link.
-- `game/retlab/skyeye_voices.py`: the voices by squadron country (below).
-- `game/missiongenerator/kneeboard/voicepages.py`: the two cards after the comms page,
-  "Talking to <ABCCC>" and "Talking to <AWACS>". Each card is the frequency and the common
-  calls the bot recognizes, each with its answer on one line; no prose on what a call does
-  (user call, 2026-10-22). The AWACS card has no check-in: SkyEye answers one by asking
-  whether a radio check or an alpha check was meant. The answers carry the mission's own
-  numbers or none (2026-10-26): the ABCCC card's push time is the package push
-  (`package_push_time`, the same rule as the plugin's `pushTime`) and its hold angels the
-  flight's HOLD; the AWACS card names the tanker that can refuel the jet (`serving_tanker`,
-  nearest its REFUEL point, else the first), and bearings, ranges and altitudes are
-  `<brg>/<rng>`, `<alt>`. Push times are rounded to the nearest minute in speech and on the
-  card (`push_clock`): Test 65 heard 09:31:57 as "zero niner three one".
-- `tests/retlab/test_package_control.py`, `tests/lua/test_pkgcontrol_runtime.py`.
-
-### Constraints
-
-- Never an AWACS task on the C-130: DCS would make it a second AWACS voice.
-- The C-130J EW plugin claims every C-130J-30 by airframe, so an ABCCC flight is
-  on its deny-list (`_ew_excluded_c130j_groups`).
-- The link needs DCS's mission scripting sandbox opened (`require`, LuaSocket),
-  Retribution's own install step. Without it the calls are text only.
 ## §122 — Exact site layouts
 
 A campaign `.miz` vehicle group named with the prefix **FIXED** is an air-defense site drawn
@@ -11623,68 +11452,18 @@ message's `looseCalls` and `strikeThreatsOnly`. `RadioDiscipline` stays in
 value. `BradySox/skyeye` branch `retlab/always-loose` parses loosely for every mission and
 ignores those fields from an older mission. Row B263 is retired.
 
-## §120 — Voice bots on Take Off
+## §120 — Voice bots on Take Off — REMOVED (2026-12-06)
 
-A machine preference, not a campaign setting: **File > Voice bots**, off by default. With
-it on, Take off (`QTopPanel.launch_mission`) calls `start_voice_bots` on a background
-thread (`game/retlab/skyeye_launcher.py`):
+**Removed 2026-12-06 (DM call) with every SkyEye voice bot.** File > Voice bots, a machine
+preference, made Take off start the SRS server, SkyEye and the SRS client, and debrief
+stop the SkyEye it started; the mission status panel had a SkyEye log button. Gone:
+`game/retlab/skyeye_launcher.py`, `VoiceBotsDialog.py`, `SkyEyeLogDialog.py` and the
+`skyeye_autostart`/`skyeye_dir` preferences (an old preferences file keeps the keys; nothing
+reads them). Built 2026-10-20.
 
-1. The SRS server starts minimized if it is not running (`SRS-Server.exe` under the installer's
-   `HKCU\Software\DCS-SR-Standalone\SRPathStandalone`), and RetLab waits up to 60 s
-   for port 5002.
-2. SkyEye starts from its folder with `--config-file config.yaml`, in a hidden console
-   (2026-10-24, user call, row B277; it was minimized). Its output goes to
-   `skyeye-takeoff.log`, which the **SkyEye log** button shows
-   (`qt_ui/windows/SkyEyeLogDialog.py`, on the mission status panel and in File > Voice
-   bots). No `skyeye.exe` or no `config.yaml` means no SkyEye.
-3. The SRS client starts if it is not running and is sent `127.0.0.1:5002` on UDP 5069,
-   the message SRS's own DCS hook sends. The hook sends it only to a server's guests,
-   never to the host, so a single-player host was never auto-connected. The client
-   acts on it only with its Auto Connect option on.
+Learned and kept here: a hidden console (`SW_HIDE`) closes cleanly only through `WM_CLOSE`
+to its window; `taskkill /T` without `/F` never reaches it (Test 65, 2026-10-26).
 
-Anything already running is left alone. On debrief only the SkyEye RetLab started is
-stopped; SRS keeps running (user call, 2026-10-20). The folder defaults to
-`Saved Games\DCS\Retribution\SkyEye`. Built 2026-10-20. Not flown (row B262).
-
-**Which SkyEye is RetLab's (2026-10-21).** The SkyEye a Take off starts is recorded in
-`%LOCALAPPDATA%\DCSRetribution\skyeye-takeoff.json`, beside the preferences: the PID of
-its PowerShell console (SkyEye runs under it) and that process's creation time. A
-running process with that PID and creation time is RetLab's, across a Retribution
-restart; a reused PID has another creation time. Any other `skyeye.exe` is the player's.
-Before this the record was in memory only, and Retribution restarted five times on
-2026-10-20, each leaving a SkyEye that debrief no longer stopped.
-
-- **Stop:** RetLab posts `WM_CLOSE` to the console window of the recorded PowerShell's
-  process tree (`EnumWindows`, class `ConsoleWindowClass`, hidden included). The console
-  host answers with a close event, Go turns it into SIGTERM, and SkyEye signs off SRS.
-  After 5 s the tree is forced with `taskkill /T /F`. The record is cleared.
-- Fixed 2026-10-26 (Test 65): from #1375 the stop was `taskkill /T` without `/F`, which
-  never closes a hidden console, so every debrief forced SkyEye after 5 s and it never
-  signed off SRS. A local probe reproduced both: taskkill left the hidden console up;
-  `WM_CLOSE` delivered `CTRL_CLOSE_EVENT` to the child.
-- **One start at a time:** a Take off while a start is still waiting for SRS (up to 75 s)
-  starts nothing; the start under way covers it. SkyEye is checked for again, under a
-  lock, right before it is started.
-- **Early quit:** a SkyEye that quits within 60 s is logged with its real run time and
-  last output, unless debrief stopped it.
-
-Row B264.
-
-### Files
-
-- `game/retlab/skyeye_launcher.py`, `qt_ui/windows/VoiceBotsDialog.py`,
-  `qt_ui/liberation_install.py` (`skyeye_autostart`, `skyeye_dir`),
-  `tests/retlab/test_skyeye_launcher.py`.
-
-### Constraints
-
-- Never block Take off on SRS or SkyEye: the start runs on a daemon thread.
-- At most two connect messages: each can make a connected client reconnect.
-- Never stop a `skyeye.exe` by name: only the recorded PID with its creation time is
-  RetLab's.
-- SkyEye's console is hidden (`SW_HIDE`), never absent (`CREATE_NO_WINDOW`): the stop
-  closes it through its window, which is what lets SkyEye sign off SRS. taskkill without
-  `/F` does not reach a hidden window; never go back to it.
 ## §119 — Voice ATC — REMOVED (2026-11-28)
 
 **Removed 2026-11-28 (DM call); it was off in the DM's settings and its rows never passed.**
@@ -11706,199 +11485,46 @@ fixed runway end regardless of wind, so anything that briefs a runway should sho
 
 ## §118 — Vacuum ELINT
 
-An **ELINT** flight type, callsign **Vacuum**, for the C-130J-30 and the KC-135 (and
-KC-135 MPRS) in any era, standing in for an RC-135. With **Vacuum ELINT (SkyEye)** on
-(RetLab Features page, off by default) the planner adds one to the land AWACS package on a
-turn with at least one SEAD, SEAD Escort or DEAD flight (`plan_vacuum`, run after the
-theater commander). A KC-135 is picked first and a C-130J-30 only when no KC-135 is
-free (user call, 2026-10-20: the KC-135 is Vacuum, the C-130 the ABCCC). It can also be
-fragged by hand.
-It flies the AWACS plan one 20 NM slot behind the E-3 (`STATION_TASKS` in `aewc.py`), silent
-and weapons-hold like the ABCCC (`configure_package_control`).
+An **ELINT** flight type, callsign **Vacuum**, for the KC-135 (and KC-135 MPRS) in any era
+and the C-130J-30. With **Vacuum ELINT flight** on (Mission Generator > Aircraft start
+types, and the RetLab Features page; off by default) the planner adds one to the land AWACS
+package on a turn with at least one SEAD, SEAD Escort or DEAD flight (`plan_vacuum`, run
+after the theater commander). A KC-135 is picked first and a C-130J-30 only when no KC-135
+is free. It can also be fragged by hand. It flies the AWACS plan one 20 NM slot behind the
+E-3 (`STATION_TASKS` in `aewc.py`), radio silent and weapons hold (`configure_elint`).
 
-While a Vacuum is **alive and airborne** the `vacuum` plugin watches every red ground radar
-within 250 NM of it (radar unit classes only; radar-laid guns are left out). A radar that
-comes on is called once: "Vacuum, SA-6 awake, bullseye 304, 60, loose." It must stay off a
-full minute before it counts as a new on-cycle, so a site Skynet blinks is one call.
-Calls are spaced 8 s apart.
-
-**SAMs only (2026-10-26, Brady's call).** Vacuum never speaks of an early warning or search
-radar: not in its own calls, nor in check in, emitters, target status or mud. Each emitter
-carries `sam` (`speaks_of`): false for the "early warning radar" and "search radar" labels,
-true for a fire-control radar (track, search-track or TELAR) or any radar of a SAM site. A
-coastal battery's search radar is no SAM. The plugin still hears and fixes every radar, so
-`vacuum_fixes` and the §3 reveal after the turn cover EWRs as before.
-
-**Awake, asleep, tight, loose (2026-10-22, Brady's design).** Vacuum remembers every radar it
-has located for the whole mission, even after it lands. "Awake" is on now; "asleep" is
-located earlier and off now. Each fix has a real error, always off in the same direction for
-a site (a hash of its names), so repeat calls agree:
-
-- A first fix is off by 1 NM plus 1 NM per 10 NM from Vacuum, 15 NM at most.
-- It closes to the radar's spot after 20 s heard in total up close, 90 s at 150 NM or more.
-  Every 10 s poll a radar is on counts, across blinks: Skynet keeps radars dark most of the
-  time, so minutes of steady listening would never come.
-- Hearing it again from closer restarts a fix only when that is better. Asleep, a fix stays.
-- **Tight** is within 1 NM, **loose** anything wider. A loose radar that goes tight while on
-  is called once more, tight. Asleep radars are never called unprompted (Brady's pick).
-- Sites blue already knows (`known_fix`, fog intact) start asleep: a fixed SAM site tight,
-  any other known site loose at 10 NM. Unknown sites start unlocated.
-
-- **Own frequency:** every call, on a UHF channel allocated per mission and listed on the
-  kneeboard comms as "VACUUM (ELINT)".
-- **STRIKE:** only for a radar whose threat ring touches a player package's route or
-  target, worked out at generation. STRIKE exists only when an ABCCC flies.
-- **Silent** with no Vacuum airborne. It never jams, lases or designates.
-
-Fixed 2026-10-21: the plugin's LuaSocket path and JSON escapes had single backslashes, which
-Lua 5.1 reads as the bare character, so `require("socket")` looked in ".LuaSocket?.lua" and a
-label with a backslash or a control character broke the message. They are doubled, as in
-`voiceatc`. The STRIKE flags were empty until the §117 package fix the same day.
-
-Fixed 2026-10-21 (Test 63): a late-activated air-start Vacuum exists and reads `inAir` before
-it activates, so it called radars 7 minutes before it was in the sky; it now needs
-`isActive()` too. Every Kub site was called "SA-2": the label came from the longest-ranged
-radar, the site's P-19 "(SA-2/3)". A site is now named by its fire-control radar first
-(`site_radar`), and a shared "SA-2/3" search radar alone is "search radar".
-
-Fixed 2026-10-26 (Test 65): answer bearings read about 9 degrees high on GermanyCW. They took
-`atan2` on the map grid, which is not aligned to true north (about 9 degrees of grid
-convergence at 9E), less only the magnetic declination. `bearingRange` now takes the true
-bearing by great circle from `coord.LOtoLL` of both points, then the declination; mud matches
-on it too. A radar that went tight on a poll and off before the next send was dropped from the
-queue and never got its tight call; `speakNext` now calls a queued radar while it is in its
-on-cycle, keeps one dark longer queued, and drops only a dead one. SkyEye (BradySox/skyeye#16)
-finds a mud bearing next to a radar name ("mud SA-6 185") and takes a bare bearing from the
-same caller within 30 s of "say mud bearing" as that mud call.
-
-**Voice.** SkyEye speaks the calls. The plugin sends a `tune` message (Vacuum's frequency)
-and one `emitter` message per call (label, status, fix, lat/lon of the called spot,
-frequencies) over the §117 mission link. A SkyEye without `status` (before
-BradySox/skyeye#11) says the older "new emitter" call.
-SkyEye works out the bullseye from its own picture and magnetic variation, so the bearing
-matches its AWACS calls. Vacuum speaks in a voice from its squadron country's accent that
-neither the AWACS nor the ABCCC uses (`pick_another_voice`). Its unprompted calls are voice
-only.
-
-**Commands (2026-10-21).** Players call Vacuum callsign first, on its frequency or on STRIKE,
-and it answers on the frequency it was called on. The words are MUD, AWAKE, ASLEEP, TIGHT,
-LOOSE, BLANK and SAY AGAIN; "picture" stays the AWACS's, and "repeat" is never used.
-Answers name every located SAM radar still standing, awake ones first; mud names awake ones only.
-
-| Call | Answer |
-|---|---|
-| "Vacuum, Ford 9, checking in." | "Ford 9, Vacuum, two awake, one asleep, nearest SA-6 awake, bullseye 090/25, tight." The nearest awake radar, else the nearest asleep one. |
-| "Vacuum, Ford 9, say emitters." | The 3 nearest located radars, awake first, magnetic bearing and NM from the caller: "SA-6 awake 270, 35, tight; SA-11 asleep 245, 50, loose." None: "blank." |
-| "Vacuum, Ford 9, request target status." | Located radars within their threat ring or 15 NM of the package target: "target area, SA-6 awake, bullseye 095/22, loose." None: "target area blank." |
-| "Vacuum, Ford 9, mud 270." | The awake radar nearest that bearing from the caller, within 15 degrees: "mud 270 is SA-6 awake, bullseye 090/25, tight." None: "no emitter 270." |
-| "Vacuum, Ford 9, say again." | Its last answer to that seat, else its last call on that frequency. |
-
-- **SkyEye** (BradySox/skyeye#9) parses the calls apart from GCI and package calls, with
-  lead-ins ("say", "request", "give me") and a repeated callsign. On Vacuum's own frequency
-  a call naming no one, or ANYFACE, is for Vacuum. Each goes to the plugin as an
-  `elintRequest` (kind, callsign, bearing, frequency); the plugin answers with a `say` line.
-- **The plugin** finds the caller among `vacuum.flights` (each player flight's lead seat and
-  its package target) as voiceatc's `findFlight` does, and measures from that seat's jet.
-  Magnetic bearings use MOOSE's `UTILS.GetMagneticDeclination`, else 0; the bullseye is
-  `coalition.getMainRefPoint`. Answers use every radar it tracks and are
-  voice only: no on-screen text (2026-10-24, user call); a request only arrives over the link. No `world.searchObjects`: it reads only the tracked units.
-- The `tune` message now carries Vacuum's callsign and own frequency. An older SkyEye ignores
-  both and never sends a request, so nothing is answered and nothing breaks.
-- **Kneeboard:** "Talking to Vacuum" (`VacuumPage`, `voicepages.py`), after the AWACS card,
-  for every player flight when a Vacuum flies (user call, 2026-10-24; SEAD, SEAD Escort and
-  DEAD only until then). It
-  lists the five calls, each with its answer, and one line: a SAM keeping its radar off is
-  invisible to Vacuum, and "blank" does not mean safe (user call, 2026-10-22: no radar
-  table, no explanations).
-
-Built 2026-10-20. Not flown (row B260). Commands not flown (row B269). Awake and asleep not
-flown (row B272).
-
-**Fixes carry over (2026-10-22, Brady's call).** The plugin writes `{unit, error}` for every
-radar it heard to the `vacuum_fixes` global; the base plugin puts it in `state.json`
-(`StateData.vacuum_fixes`). At debrief `reveal_vacuum_fixes` reveals each red site (§3) and keeps
-its best fix error on `TheaterGroundObject.vacuum_fix_m` (old saves: None). The next Vacuum
-starts that site asleep at that error (`known_fix` returns it, the emitter carries
-`knownError`): tight if it was within 1 NM. A message names the newly found sites. Not flown
-(row B273).
+**It makes no calls since 2026-12-06 (DM call).** From 2026-10-20 the `vacuum` plugin called
+each red SAM radar by bullseye through SkyEye as it came on, answered player calls (check
+in, emitters, target status, mud), and revealed every site it heard after the turn (§3).
+All of that went with the voice bots; the flight stays as an orbit (Brady: "a flight without
+use"). Old saves drop `TheaterGroundObject.vacuum_fix_m`; the squadron flag
+`skyeye_roles_seeded` keeps its name for old saves and now seeds ELINT only.
 
 ### Files
 
-- `game/retlab/vacuum.py`: the planner rule, the radar labels, `dcsRetribution.vacuum`.
-- `resources/plugins/vacuum/`: the watch, the answers and the SkyEye link.
-- `game/missiongenerator/kneeboard/voicepages.py`: `VacuumPage`.
+- `game/retlab/vacuum.py`: the planner rule.
 - `resources/units/aircraft/C-130J-30.yaml`, `KC-135.yaml`, `KC135MPRS.yaml`: `ELINT` task.
-- `tests/retlab/test_vacuum.py`, `tests/lua/test_vacuum_runtime.py`,
-  `tests/missiongenerator/test_voice_kneeboard_pages.py`.
+- `tests/retlab/test_vacuum.py`.
 
 ### Constraints
 
-- The labels come from the unit's display name: a NATO `SA-n`/`HQ-n` code, else the system
-  name, cut at its first component word ("NASAMS SR MPQ64F1" is "NASAMS") with the `SAM`
-  and `AShM` prefixes dropped. An early-warning radar is "early warning radar"; the P-19 and
-  the Dog Ear (`MCC-SR Sborka`, a SHORAD command-post radar) are "search radar" (Test 64,
-  2026-10-24). No vanilla radar is called by its DCS name; a mod radar with neither may be.
-- Needs the SkyEye copy with `tune` and `emitter` messages (`BradySox/skyeye`); the
-  commands need its `elintRequest` too.
-- Speech is SAMs only, listening is every radar: never drop a non-SAM from `emitters`, or the
-  reveal after the turn loses the EWRs it heard.
-- Vacuum knows only radars radiating now. Never report a dark site: the card tells pilots a
-  dark SAM is invisible, and "blank" must stay "nothing on", not "safe".
+- The C-130J EW plugin claims every C-130J-30 by airframe, so an ELINT flight is on its
+  deny-list (`_ew_excluded_c130j_groups`).
+- Never an AWACS task on it: DCS would make it a second AWACS voice.
 
-## §116 — Voice AWACS on SRS
+## §116 — Voice AWACS on SRS — REMOVED (2026-12-06)
 
-A setting on the RetLab Features page, **Voice AWACS on SRS (SkyEye)**, off by default, for a SkyEye
-GCI bot (github.com/dharmab/skyeye) running on the player's SRS server. SkyEye reads the
-picture from Tacview's real-time feed and talks on its own SRS frequency; RetLab only clears
-the way. With the setting on:
+**Removed 2026-12-06 (DM call) with every SkyEye voice bot.** Three settings (Voice AWACS on
+SRS, SkyEye frequency, SkyEye callsigns) made the blue AI AWACS radio silent for a SkyEye
+GCI bot on SRS, reserved SkyEye's frequency, gave the E-3 SkyEye's callsign for the turn and
+listed it on the kneeboard and briefing. Gone: `game/retlab/voiceawacs.py`, the three
+settings (`migrate_legacy_settings` drops them), the "(silent)" label, the SkyEye presets
+and `RadioRegistry.holding`. Blue AWACS talk as DCS AI again. Built 2026-10-20.
 
-- Blue AEW&C flights get DCS radio silence, so the DCS voice does not talk over SkyEye.
-  They keep the AWACS task, their orbit and their datalink role. Red AWACS are untouched.
-- The SkyEye frequency (**SkyEye frequency**, default `251.0 AM`) is reserved before any
-  flight is given a channel. The AWACS keeps its own channel, picked the normal way or set on
-  the flight in the flight editor.
-- **Every voice bot's frequency is AI-free (2026-10-21).** Hand-set package and flight
-  frequencies on both sides are reserved first (`reserve_ato_frequencies`), then Ground and
-  Tower, STRIKE and Vacuum are picked clear of every frequency pydcs gives a new aircraft
-  group (124.0, 127.5, 251.0, 305.0 ...; `dcs_default_group_frequencies`). Those are held
-  only while the voice bots pick, so a carrier keeps its curated 305.0. After the air units
-  are built, any AI group on SkyEye's, STRIKE's, Vacuum's or a Ground or Tower frequency
-  moves to its side's escape frequency (`_move_ai_off_voice_bots`), and a hand-set
-  frequency on one moves in `setup_radios`, never the bot's. Blue, red and neutrals each
-  get their own escape frequency, also picked clear of the DCS defaults and logged
-  ("moved N blue AI groups ... to"). Before 2026-10-26 one was shared by all three and
-  could land on a default: Test 65 put 21 groups on 305.0.
-- The kneeboard support page's AEW&C table and the briefing list **SkyEye callsign**
-  (default `Chainsaw`) first as "Chainsaw (SkyEye)", and each blue AWACS as "(silent)".
-- A blue AEW&C flight fragged that turn takes SkyEye's callsign for the turn (Chalice, Chainsaw
-  or Image), so the F10 map, the kneeboard and the voice use one name (2026-10-21).
-  A flight fragged before the setting was turned on keeps its callsign.
-- **Each voice bot has its own SRS name (2026-10-22).** Every `say` from `voiceatc`,
-  `pkgcontrol` and `vacuum` carries `speaker`: the station label ("Hatzerim Ground"), the
-  ABCCC callsign, Vacuum's callsign. A SkyEye with BradySox/skyeye#14 opens one transmit-only
-  SRS client per speaker ("Hatzerim Ground [BOT]") and renames its own to "<callsign> [BOT]";
-  an older SkyEye ignores the field. Row B275.
+Kept: hand-set package and flight frequencies are reserved before anything is allocated
+(`reserve_ato_frequencies`), so no generated channel lands on one.
 
-Built 2026-10-20 after a flown SkyEye test (Afghanistan, F-4E): the bot answered once the
-player named themselves in the call. Not flown with the setting on (row B257). The DTC
-cartridges still preset the AWACS channel, not SkyEye's.
-
-### Files
-
-- `game/retlab/voiceawacs.py`: the frequency parse and the kneeboard/briefing line.
-- `game/settings/fields/missiongenerator.py`, `game/settings/layout.py`: the three settings.
-- `game/missiongenerator/aircraft/aircraftbehavior.py` (`configure_awacs`): the silence.
-- `game/ato/flight.py` (`_skyeye_callsign`): the AEW&C callsign.
-- `game/missiongenerator/missiongenerator.py`: the reservation and the "(silent)" label.
-- `game/missiongenerator/kneeboard/support.py`, `resources/briefing/templates/*.j2`: the line.
-- `tests/retlab/test_voice_awacs.py`.
-
-### Constraints
-
-- SkyEye's own config (`srs-frequencies`, `callsign`) must match the two settings; RetLab
-  never writes it (Brady's call, 2026-10-20).
-- Player calls must start with the SkyEye callsign, then the player's seat ("Ford 2-1"). The
-  kneeboard tells players to start their DCS player name with it ("Ford 2-1 | Joe").
+The SkyEye install, its config and the SRS server are outside the repo and untouched.
 
 ## §123 — Trains on drawn rail lines
 
@@ -12304,15 +11930,15 @@ and the red-only tripwire test calls the new read route for every red group and 
 
 ## §132 — Silence AI ATC
 
-Every airfield and FARP tower on the map starts the mission in DCS's radio silent mode
+With the setting on, every airfield and FARP tower starts the mission in DCS's radio silent mode
 (Brady's picks, 2026-11-22, from the JTF-191 mission editor standards).
 
 - **Which towers:** every land airbase `world.getAirbases()` returns, any coalition. Carriers
   (`Airbase.Category.SHIP`) are skipped: their tower runs the recovery pattern.
 - **How:** `Airbase.setRadioSilentMode(true)` at mission start, the scripting call behind the
   editor's SET ATC SILENT MODE trigger action. Each call is wrapped in `pcall`.
-- **Default:** on for every campaign (Brady's call). *Silence AI ATC* in Mission Generator >
-  Gameplay turns it off.
+- **Default:** off, as upstream (DM call, 2026-12-06; it was on from 2026-11-22). *Silence
+  AI ATC* in Mission Generator > Gameplay turns it on.
 
 | Area | Path |
 |---|---|

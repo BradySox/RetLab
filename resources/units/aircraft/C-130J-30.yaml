@@ -29,8 +29,7 @@ tasks:
   Air Assault: 40
   Transport: 140
   Jamming: 140
-  ABCCC: 140
-  # §118 Vacuum backup: the KC-135 flies it first; the C-130J-30 is the ABCCC.
+  # §118 Vacuum backup: the KC-135 flies it first.
   ELINT: 20
   # The "King" CSAR role, kept as a deliberate RetLab override (2026-08-07 squadron call).
   #
