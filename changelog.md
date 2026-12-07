@@ -1,4 +1,43 @@
-﻿# Retribution v1.7.1 (RetLab)
+﻿# Retribution v1.7.2 (RetLab)
+
+## Features/Improvements
+* **[Mods]** RetLab Iran Air Defense Pack: the Meraj-4 search radar sees 243 NM, and the Sayyad-4B homes on its own radar for the last 13.5 NM.
+* **[Campaigns]** Fulda Gap 1985, Baltic Fury and Northern Shield 1988 use airfields new in DCS 2.9.32: the CF-18s at Baden-Soellingen; Ahlhorn and Kluczewo take Bremen's and Szczecin's overflow; Vaerlose and Sjobo take the AWACS, tankers, airlift and Viggens.
+* **[Performance]** Base-capture triggers test their flag before scanning the zone, and Skynet checks each radar contact once per update instead of once per SAM site. Both from Drexyl's Retribution-Moose branch.
+* **[Campaigns]** New campaign: Germany - Central Front 1989. Day 1 of a Pact attack in August 1989: 22 bases, one squadron of each aircraft type per side at its real 1989 field at half strength (about 300 aircraft), about 90 real SAM and radar sites near the fronts, four fronts. New factions NATO Central Front 1989 and Warsaw Pact Germany 1989. Stock DCS only.
+* **[Data]** DCS 2.9.32 map data: 20 new Cold War Germany airfields (among them Lahr, Baden-Soellingen, Ahlhorn, Oldenburg, Strasbourg, Stuttgart and Vaerlose) and Kola's Hasvik, Honningsvag and Vardo, plus the patch's parking and beacon changes on both maps.
+* **[Loadouts]** The A-6E Anti-ship fit carries 2 Walleye II, the AWW-13 datalink pod and 2 tanks; campaigns before 1972 get Walleye I.
+* **[Mission Generation]** Soviet-style FARPs can also field the civilian ATZ-5 fuel truck.
+* **[Mission Generation]** The mission-start pop-up is now one card. The second card ("Get started up, Contact ground @ 249.50 when ready to taxi") and its beep are gone, and so is the plugin option that set its ground frequency.
+* **[Foothold export]** An options window before the export: the start (Foothold style with blue at one base, a neutral middle, or the campaign as drawn), blue's starting base, the era, starting credits and ground groups per zone. Choices are kept per campaign.
+* **[Campaigns]** Red Tide, Crossing the Rubicon, Baltic Fury, Northern Guardian, Fulda Gap 1985 and Northern Shield 1988 add 118 real SAM, AAA and early-warning sites from S3ntry's Germany CW Template, each drawn unit by unit in its revetment.
+* **[Campaign doctrine]** New setting *Red flies air patrols only* (Campaign Doctrine > General): the red auto-planner flies its air patrols, support flights and close air support over its own front lines, and nothing offensive. Off by default; on in Operation Syrian Shield.
+* **[Campaign AI]** Red's attack packages fly in 2 or 3 grouped raids spread from their earliest arrival to the end of the mission, with SEAD and DEAD first in each raid.
+* **[Campaign AI]** Red no longer plans attack packages that cannot reach their target before the mission ends (a far escort or a long takeoff queue); their jets stay free for other tasks.
+* **[Campaigns]** Removed COIN and its two campaigns, Operation Enduring Resolve (Afghanistan) and Operation Inherent Resolve (Iraq): the insurgency settings, the `coin` plugin, the suspected-activity circles and the HVT chip on the map ribbon. Old saves drop the settings.
+* **[UI]** Removed the debrief's flight report cards and the local chart base map buttons. The debrief is one column again; a campaign saved on a local chart opens on Clarity. Per-flight sortie records stay.
+* **[Settings]** Removed three options nobody used: auto-planner target unpredictability, Approximate target precision and Record radios for Tacview. Targets are always exact, and the planner works its targets in priority order. Old saves drop the settings. Command-center kills still cut the enemy's offensive packages, but no longer reorder its targets.
+* **[SkyEye]** Removed Voice ATC: the Ground, Tower, Departure and Approach bots, their frequencies, chart points and the ATC kneeboard card. Player flights preset each field's DCS tower again. Old saves drop the setting.
+* **[Voice bots]** Removed the SkyEye voice bots: Voice AWACS on SRS, the ABCCC package controller, Vacuum's radar calls and File > Voice bots. Vacuum still flies as a silent ELINT orbit. The package frequency is named Strike on the comm card, kneeboard and DTC. Silence AI ATC is off by default, as upstream.
+* **[Campaign]** The Export to Foothold toolbar button writes the campaign's bases, owners and SAM and ground sites into Leka's Foothold mission for the same map, for a persistent server.
+* **[Mission Generation]** New setting **Silence AI ATC**, off by default as upstream: every airfield and FARP tower starts the mission silent; carriers keep theirs.
+* **[Factions]** New faction Syria 2011 (S-300): Syria 2011 with the SA-10 (S-300PS). Operation Syrian Shield uses it, with one SA-10 and one SA-5 at Deir ez-Zor.
+* **[Campaigns]** Operation Syrian Shield: blue starts with 68 aircraft (was 43): 8 A-10Cs at a new blue Rayak, helicopters at Shayrat, one 24-ship Hornet squadron plus 4 F-14Bs on the carrier, 4 F-15Cs at Ramat David, and no LHA. Red uses Syria 2011 and adds MiG-21bis, Su-17M4 and MiG-29A at Tiyas plus 4 armor groups. Both sides start with 1500, and every squadron starts full.
+* **[Campaigns]** Operation Syrian Shield follows the JTF-191 airframes: 4 F-15E Suite 4+ at Ramat David, 4 CH-47F at Shayrat in place of the UH-1Hs, and the carrier sails as CVN-73 George Washington (a Supercarrier hull). Dynamic player slots with hot start are on by default.
+* **[Campaigns]** Operation Syrian Shield: red has no AWACS or tankers. The A-50 and IL-78M squadrons are gone and their spots go to more MiG-29As and MiG-23s.
+* **[Campaigns]** Operation Syrian Shield: Tabqa is a red airfield with 12 MiG-21bis, 8 L-39ZA and 4 Mi-8, two SAM sites, two SA-9s, four ZSU-23-4s, an early-warning radar and IADS nodes.
+
+## Fixes
+* **[Campaign]** A drawn (FIXED) SAM site the owner cannot field gets a random one of the owner's systems for the task, instead of SA-6 every time when the drawn site has a P-19 search radar.
+* **[Foothold export]** Exports on Caucasus no longer fail with "no bc:addZone loop"; the export finds Leka's zone list however his map writes it.
+* **[Foothold export]** Airfields outside the campaign start neutral, not red or blue as Leka's mission had them; the campaign's own airfields start on their owner's side.
+* **[Foothold export]** Every map's export gets its own save file. Germany, Sinai, Syria, Afghanistan and Kola name their save in a form the export missed, so those exports loaded the last Foothold save for that map.
+* **[Foothold export]** Every campaign airfield gets Leka's dynamic-spawn setup, so the starting base and captured fields have player slots; red's AWACS is the red faction's AEW&C (an A-50 when it has none) instead of his E-3A.
+* **[Plugins]** JTAC lasing call: bullseye in nautical miles plus an MGRS grid, the unit's display name, and one target per JTAC at a time (was up to four on the same code, with kilometers and internal type names).
+* **[Air Defense]** KS-19 flak sites no longer join the red air-defense network: the Fire Can is a gun-laying radar, not early warning. The guns still fire on their own.
+* **[Campaigns]** Operation Syrian Shield: Siyah Brigade has an ammo depot. Whoever holds it can put 60 or more vehicles on the front instead of 15; blue takes it on turn 1, so the front was capped at 15.
+
+# Retribution v1.7.1 (RetLab)
 
 ## Features/Improvements
 * **[Campaigns]** Eight RetLab campaigns preset fewer settings, so your saved defaults decide more: no mission range on Fulda Gap, Red Bear or Northern Shield, no host red scramble, no cautious blue planner on Red Tide and Baltic Fury, and none of Red Flag 81-2's skill, label, day-only or automation picks. New games only.

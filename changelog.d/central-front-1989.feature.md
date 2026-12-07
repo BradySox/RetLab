@@ -1,1 +1,0 @@
-* **[Campaigns]** New campaign: Germany - Central Front 1989. Day 1 of a Pact attack in August 1989: 22 bases, one squadron of each aircraft type per side at its real 1989 field at half strength (about 300 aircraft), about 90 real SAM and radar sites near the fronts, four fronts. New factions NATO Central Front 1989 and Warsaw Pact Germany 1989. Stock DCS only.

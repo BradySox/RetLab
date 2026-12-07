@@ -1,1 +1,0 @@
-* **[Foothold export]** An options window before the export: the start (Foothold style with blue at one base, a neutral middle, or the campaign as drawn), blue's starting base, the era, starting credits and ground groups per zone. Choices are kept per campaign.

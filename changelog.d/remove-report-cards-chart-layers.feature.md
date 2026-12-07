@@ -1,1 +1,0 @@
-* **[UI]** Removed the debrief's flight report cards and the local chart base map buttons. The debrief is one column again; a campaign saved on a local chart opens on Clarity. Per-flight sortie records stay.
