@@ -1,6 +1,7 @@
 import logging
 import random
 from typing import Any, Union, Tuple, Optional, List
+from uuid import UUID
 
 from dcs import Mission
 from dcs.country import Country
@@ -38,6 +39,7 @@ from game.ato.traveltime import GroundSpeed
 from game.data.weapons import Pylon
 from game.missiongenerator.aircraft.parkingcluster import cluster_parking_slots
 from game.missiongenerator.missiondata import MissionData
+from game.missiongenerator.aircraft.departurealtitude import reserve_departure_altitude
 from game.naming import namegen
 from game.theater import Airfield, ControlPoint, Fob, NavalControlPoint, OffMapSpawn
 from game.utils import Distance, feet, meters, nautical_miles
@@ -57,6 +59,8 @@ MINIMUM_MID_MISSION_SPAWN_ALTITUDE_MSL = feet(6000)
 MINIMUM_MID_MISSION_SPAWN_ALTITUDE_AGL = feet(500)
 
 STACK_SEPARATION = feet(200)
+FIXED_WING_DEPARTURE_MINIMUM_ALTITUDE_AGL = feet(2000)
+FIXED_WING_DEPARTURE_STACK_SEPARATION = feet(500)
 
 # An on-station spawn sits this far short of the track, on the track's own line,
 # so its first leg is flown toward the far end instead of starting on a waypoint.
@@ -515,16 +519,22 @@ class FlightGroupSpawner:
         if on_station is not None:
             pos, alt, alt_type = on_station
         elif isinstance(origin, OffMapSpawn):
-            alt = self.flight.flight_plan.waypoints[0].alt
+            requested_alt = self.flight.flight_plan.waypoints[0].alt
             alt_type = self.flight.flight_plan.waypoints[0].alt_type
+            if alt_type == "RADIO" and not self.flight.unit_type.helicopter:
+                alt = self._reserve_fixed_wing_departure_altitude(
+                    origin.id, requested_alt
+                )
+            else:
+                alt = requested_alt
         elif self.flight.unit_type.helicopter:
             alt = WARM_START_HELI_ALT
         else:
             if origin.id not in self.mission_data.cp_stack:
                 min_alt = MINIMUM_MID_MISSION_SPAWN_ALTITUDE_AGL
                 self.mission_data.cp_stack[origin.id] = min_alt
-            alt = self.mission_data.cp_stack[origin.id]
             self.mission_data.cp_stack[origin.id] += STACK_SEPARATION
+            alt = self._reserve_fixed_wing_departure_altitude(origin.id)
 
         speed = GroundSpeed.for_flight(self.flight, alt)
         if on_station is None:
@@ -555,6 +565,17 @@ class FlightGroupSpawner:
         for unit in group.units:
             unit.alt_type = alt_type
         return group
+
+    def _reserve_fixed_wing_departure_altitude(
+        self, control_point_id: UUID, requested_alt: Optional[Distance] = None
+    ) -> Distance:
+        return reserve_departure_altitude(
+            self.mission_data.fixed_wing_departure_stack,
+            control_point_id,
+            requested_alt,
+            FIXED_WING_DEPARTURE_MINIMUM_ALTITUDE_AGL,
+            FIXED_WING_DEPARTURE_STACK_SEPARATION,
+        )
 
     def _generate_at_group(
         self, name: str, at: Union[ShipGroup, StaticGroup]
