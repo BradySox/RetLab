@@ -189,7 +189,7 @@ SECTIONS: tuple[Section, ...] = (
         COMMS,
         {
             HORNET_UNIT_TYPE: "Names the radio presets after what they tune: your"
-            " flight, AWACS and tankers by callsign, then PKG, JTAC, DEP, ARR, DVT.",
+            " flight, AWACS and tankers by callsign, then STRK, JTAC, DEP, ARR, DVT.",
             TOMCAT_UNIT_TYPE: "The package's other flights on the TIS send-to list.",
         },
     ),
