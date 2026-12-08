@@ -1,0 +1,1 @@
+* **[Mission Generation]** Air-start flights spawn with more room: wingmen 165 ft apart instead of 33 ft, and fixed-wing departure air starts at 2,000 ft above the ground or higher, 500 ft apart (upstream #982).

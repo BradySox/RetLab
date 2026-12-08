@@ -156,6 +156,7 @@ class MissionData:
     logistics: list[LogisticsInfo] = field(default_factory=list)
     escorts: list[EscortInfo] = field(default_factory=list)
     cp_stack: dict[UUID, Distance] = field(default_factory=dict)
+    fixed_wing_departure_stack: dict[UUID, Distance] = field(default_factory=dict)
     player_frontline_groups: list[FrontlineUnitGroupsInfo] = field(default_factory=list)
     enemy_frontline_groups: list[FrontlineUnitGroupsInfo] = field(default_factory=list)
     intercept_entries: list[InterceptEntry] = field(default_factory=list)

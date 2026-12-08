@@ -22,6 +22,10 @@ from game.data.stationconflicts import conflicting_rails, drop_conflicting_rails
 from game.data.weapons import Pylon, Weapon
 from game.dcs.aircraftproperties import PropertyDateGate, night_vision_overrides
 from game.lasercodes.lasercode import LaserCode
+from game.missiongenerator.aircraft.formation import (
+    is_airborne_start,
+    space_airborne_group,
+)
 from game.missiongenerator.logisticsgenerator import LogisticsGenerator
 from game.missiongenerator.missiondata import MissionData, AwacsInfo, TankerInfo
 from game.radio.radios import RadioFrequency, RadioRegistry
@@ -139,6 +143,8 @@ class FlightGroupConfigurator:
             self.activation_by_script,
         )
         mission_start_time, waypoints = waypoint_generator.create_waypoints()
+        if is_airborne_start(self.group):
+            space_airborne_group(self.group)
 
         # Special handling for landing waypoints when:
         # 1. It's an AI-only flight
