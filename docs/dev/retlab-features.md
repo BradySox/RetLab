@@ -10733,12 +10733,18 @@ point numbers.
 
 ---
 
-## §103 — HQ priority targets
+## §103 — HQ target ranking (planner weight REMOVED 2026-12-08)
 
-What losing each enemy target costs the enemy, shown on the target panel and optionally used
-to weight blue's auto-planner. The objective half of juanjux's High Command (his
-`game/highcommand/`, #421–#429), rebuilt from our numbers; no prize, no ticket. Design note:
+What losing each enemy target costs the enemy, shown on the target panel and read by HQ
+requests (§112). The objective half of juanjux's High Command (his `game/highcommand/`,
+#421–#429), rebuilt from our numbers; no prize, no ticket. Design note:
 `docs/dev/design/retlab-hq-priority-targets-notes.md`. Built 2026-09-23, not flown.
+
+**The auto-planner weight and its setting, HQ priority targets (`hq_priority_targets`), were
+removed 2026-12-08 (DM call)**, with the planner trim that cut §118 and §68. The weight was
+off by default and never flown. Old saves drop the setting. Kept: the measure and the rank
+(`HqStandings`), because §112 picks its targets from the top half of a family and prints
+`why_it_matters` on each request, and the target panel's **Why it matters** line.
 
 ### The measure
 
@@ -10754,22 +10760,16 @@ no exchange rate between kinds — rule 4, no invented costs.
 | Power, comms, bunkers | none | neutral |
 | Everything else | equipment price | `TheaterGroundObject.value` |
 
-### Ranking and the weight
+### Ranking
 
 - Ranked within its §93 family only (`family_of`). Unmeasured targets are neutral and not counted.
-- A family with fewer than 3 measured targets, or all equal, is not ranked.
-- Top third: sort key × 0.75. Bottom third: × 1.25. Ties share a tier. §93 uses 0.5 / 2.0, so the
-  player's own emphasis outranks HQ's.
-- Applied beside §93 in `ObjectiveFinder._targets_by_range(weighted=True)` and `strike_targets`:
-  strike targets, threatening ships, motorpools. DEAD and BAI ordering is untouched.
-- Blue only, `hq_priority_targets` on (default off). Red's planner never reads it.
-- Only red targets **not** hidden on blue's map (`fogofwar.hidden_from`) are ranked; a hidden site
-  is neither ranked nor weighted.
+  Ties share a rank.
+- Only red targets **not** hidden on blue's map (`fogofwar.hidden_from`) are ranked.
 
 ### The panel line
 
-`QGroundObjectMenu.target_intel_rows()` adds **Why it matters** for blue looking at a red target,
-whatever the setting: the measure, and `#N of M <family> targets` when ranked. An unengaged site
+`QGroundObjectMenu.target_intel_rows()` adds **Why it matters** for blue looking at a red target:
+the measure, and `#N of M <family> targets` when ranked. An unengaged site
 reads "Unknown (not engaged)" — its price would give away its composition (§3).
 
 ### Tests

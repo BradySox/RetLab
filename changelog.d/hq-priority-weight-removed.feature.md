@@ -1,0 +1,1 @@
+* **[Planning]** The HQ priority targets setting is removed: the auto-planner no longer weights targets by what a loss costs the enemy. The target panel's Why it matters line and HQ requests keep the ranking.

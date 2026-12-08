@@ -234,8 +234,8 @@ Most of this is opt-in. Full list with toggles, defaults and known limitations:
 - **Missile-site targets.** Pick a target for your own SCUD site in its window.
 - **Target priorities** weight the auto-planner by base, single target or kind of target. Off by
   default.
-- **HQ priority targets.** A target's panel says why it matters and where it ranks. With the
-  setting on, the auto-planner leans toward the top third. Off by default.
+- **Why it matters.** A target's panel says what losing it costs the enemy and where it ranks
+  among targets of its kind.
 - **HQ requests.** Each turn HQ asks for up to three targets the auto-planner left alone, ringed
   in gold on the map. No prize; the SITREP notes the ones you destroy.
 - **The bullseye stays put** for the campaign, never on a ship, and the kneeboard names the
