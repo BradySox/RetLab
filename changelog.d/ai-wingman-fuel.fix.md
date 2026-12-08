@@ -1,0 +1,1 @@
+* **[Mission Generation]** With "AI flights have unlimited fuel" on, the AI wingmen in a player flight keep unlimited fuel for the whole mission, and AI air-assault flights get it back after the drop (upstream #991, #992).
