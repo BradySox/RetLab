@@ -329,7 +329,7 @@ linked design note.
 100. **King on-scene commander** — the player C-130J fixes the survivor. Cues only.
 101. **Dynamic spawn templates** — dynamic-slot jets built from a fragged flight.
 102. **My aircraft, saved points and the DTC options** — one window for your seat.
-103. **HQ priority targets** — target value ranking; a blue-only planner weight.
+103. **HQ target ranking** — what a loss costs the enemy, on the target panel and for §112. The planner weight went 2026-12-08.
 104. **Runway queue at busy fields** — taxi allowance and early mission start. Always on.
 105. **RetLab Iran Air Defense Pack** — support for RetLab's private mod.
 106. **Package route and map route editing** — routes edited on the map; package legs shared.

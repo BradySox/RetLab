@@ -226,6 +226,8 @@ def migrate_legacy_settings(state: dict[str, Any]) -> dict[str, Any]:
         "package_controller",
         # §118 Vacuum ELINT, REMOVED 2026-12-08 (DM call).
         "vacuum_elint",
+        # §103's auto-planner weight, REMOVED 2026-12-08 (DM call); the ranking stays.
+        "hq_priority_targets",
         # §67 weather-aware planning and §69's TARCAP behind SEAD, REMOVED 2026-12-08
         # (DM call, planner trim).
         "weather_aware_planning",

@@ -114,7 +114,7 @@ pass checklist `§N` is unregistered, or this table drifts.
 | §100 | King on-scene commander | `opscsar` | — |
 | §101 | Dynamic spawn templates | — | `dynamic_slots_templates` |
 | §102 | My aircraft and saved points | — | — |
-| §103 | HQ priority targets | — | `hq_priority_targets` |
+| §103 | HQ target ranking | — | — |
 | §104 | Runway queue at busy fields | — | — |
 | §105 | RetLab Iran Air Defense Pack (3rd Khordad, Bavar-373) | — | — |
 | §106 | Package route | — | — |

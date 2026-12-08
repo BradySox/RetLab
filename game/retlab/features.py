@@ -851,12 +851,11 @@ FEATURES: tuple[Feature, ...] = (
     Feature("my_aircraft", "My aircraft and saved points", 102),
     Feature(
         # What losing each enemy target costs the enemy, ranked within its §93
-        # family; a Target Intel line always, a blue-only planner weight when on.
-        # docs/dev/design/retlab-hq-priority-targets-notes.md.
+        # family: the Target Intel line and §112's pick. The planner weight and
+        # its setting went 2026-12-08 (DM call).
         "hq_priority_targets",
-        "HQ priority targets",
+        "HQ target ranking",
         103,
-        settings_fields=("hq_priority_targets",),
     ),
     Feature(
         # Always on, no setting (DM call 2026-09-23). FlightPlan.estimate_ground_ops

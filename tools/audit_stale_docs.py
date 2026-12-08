@@ -601,6 +601,12 @@ REMOVED: tuple[Removed, ...] = (
         allow=("removed", "Removed", "no longer"),
     ),
     Removed(
+        # S103's planner weight; the ranking and the panel line stay.
+        "the HQ priority targets planner weight (S103)",
+        "2026-12-08",
+        r"HQ priority targets|hq_priority_targets|leans toward the top third",
+    ),
+    Removed(
         # S67 and S69's TARCAP gate, from the 2026-12-08 planner trim.
         "weather-aware planning (S67) and TARCAP behind SEAD",
         "2026-12-08",
