@@ -95,6 +95,13 @@ cargo type not in pydcs's `vehicle_map` gets no template and is logged.
 load zones; the CH-47 "reads airborne on the ground" fix is not needed (Ops.CTLD judges
 airborne by AGL). The F10 menu is MOOSE's (CTLD > Manage Troops > Drop Troops).
 
+**Per-aircraft menus (2026-12-07, upstream #981).** MOOSE builds the CTLD menu for the first
+player of a group only. `perAircraftMenus` in `ctld-config.lua` gives each player of a group
+with two or more players a "CTLD <player>" tree: the menu fields MOOSE keeps on the GROUP are
+stored per unit and swapped onto the group around each MOOSE menu call. A MOOSE bump that
+renames those fields or the refresh functions silently undoes it; the harness test pins the
+contract. Row B361.
+
 ## 7. History
 
 The same removal ran 2026-06-25 to 2026-09-12 through `mist_moose_shim.lua` (44 symbols,

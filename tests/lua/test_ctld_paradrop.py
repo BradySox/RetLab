@@ -104,6 +104,39 @@ function CTLD:InjectStatics(zone, cargo)
     table.insert(self.log, "crate " .. cargo.name .. " at " .. zone.name)
 end
 
+function CTLD:_GetEntryForGroup(id, group) return id end
+function CTLD:IsFixedWing(unit) return false end
+-- MOOSE's menu build in miniature: the first alive player of each group, menus on the group.
+function CTLD:_RefreshF10Menus()
+    self.MenusDone = self.MenusDone or {}
+    local list = {}
+    for _, g in pairs(self.PilotGroups:GetSetObjects()) do
+        local u = g:GetFirstUnitAlive()
+        if u and u:IsPlayer() then list[u:GetName()] = u:GetName() end
+    end
+    self.CtldUnits = list
+    for name in pairs(list) do
+        if not self.MenusDone[name] then
+            local u = UNIT:FindByName(name)
+            local g = u:GetGroup()
+            if g.CTLDTopmenu then g.CTLDTopmenu.removed = true end
+            g.CTLDTopmenu = { label = self:_GetEntryForGroup("MENU_CTLD", g) }
+            g.CTLD_TroopMenus = { owner = name }
+            self.MenusDone[name] = true
+            self:_RefreshDropTroopsMenu(g, u)
+        end
+    end
+end
+function CTLD:_RefreshDropTroopsMenu(group, unit)
+    table.insert(self.log, "drop " .. unit:GetName() .. " " .. group.CTLDTopmenu.label)
+end
+function CTLD:_RefreshQuantityMenusForGroup(group, unit)
+    for name in pairs(self.CtldUnits) do
+        local g = UNIT:FindByName(name):GetGroup()
+        table.insert(self.log, "qty " .. name .. " " .. g.CTLD_TroopMenus.owner)
+    end
+end
+
 coalition.getMainRefPoint = function(side) return { x = 0, y = 0, z = 0 } end
 coord.LLtoMGRS = function(lat, lon)
     return { UTMZone = "38T", MGRSDigraph = "KM", Easting = 1234.6, Northing = 56789.2 }
@@ -568,3 +601,71 @@ def test_no_autolase_without_the_option() -> None:
     _load_with_jtac(h, autolase=False)
     assert h.to_python(h.lua.eval("lases")) in ([], {}, None)
     h.assert_no_lua_errors()
+
+
+_PLAYER_GROUPS = """
+local units = {}
+local Unit = {}
+Unit.__index = Unit
+function Unit:GetName() return self.name end
+function Unit:GetPlayerName() return self.player end
+function Unit:IsAlive() return true end
+function Unit:IsPlayer() return self.player ~= nil end
+function Unit:IsHelicopter() return true end
+function Unit:GetGroup() return self.group end
+local function group(name, players)
+    local g = { name = name, units = {} }
+    function g:GetUnits() return self.units end
+    function g:GetFirstUnitAlive() return self.units[1] end
+    for i, player in ipairs(players) do
+        local u = setmetatable({ name = name .. "-" .. i, player = player, group = g }, Unit)
+        units[u.name] = u
+        g.units[i] = u
+    end
+    return g
+end
+UNIT = { FindByName = function(_, name) return units[name] end }
+pair = group("Huey 1", { "Alpha", "Bravo" })
+solo = group("Huey 2", { "Charlie" })
+local groups = { pair, solo }
+pilots = { GetSetObjects = function() return groups end }
+ctlds[1].PilotGroups = pilots
+ctlds[1]:_RefreshF10Menus()
+"""
+
+
+def test_each_player_in_a_two_player_flight_gets_a_ctld_menu() -> None:
+    h = DcsPluginHarness()
+    _load(
+        h,
+        flights=[_flight(["Huey 1-1", "Huey 1-2"], "UH-1H", "Huey 1")],
+        transports=[_transport("UH-1H", 8, paradrop=False)],
+    )
+    h.lua.execute(_PLAYER_GROUPS)
+    log = _log(h)
+    assert "drop Huey 1-1 CTLD Alpha" in log
+    assert "drop Huey 1-2 CTLD Bravo" in log
+    assert "drop Huey 2-1 MENU_CTLD" in log
+    assert sorted(h.to_python(_ctld(h).CtldUnits)) == [
+        "Huey 1-1",
+        "Huey 1-2",
+        "Huey 2-1",
+    ]
+    assert h.lua.eval("pair.RetLabCtldMenus['Huey 1-1'].CTLDTopmenu.removed") is None
+    assert h.lua.eval("solo.RetLabCtldMenus") is None
+    assert h.lua.eval("ctlds[1].PilotGroups == pilots") is True
+    assert h.lua.eval("rawget(ctlds[1], '_GetEntryForGroup')") is None
+
+    h.lua.execute(
+        "ctlds[1]:_RefreshDropTroopsMenu(pair, UNIT:FindByName('Huey 1-2'))"
+        " ctlds[1]:_RefreshQuantityMenusForGroup()"
+    )
+    log = _log(h)
+    assert log.count("drop Huey 1-2 CTLD Bravo") == 2
+    for unit in ("Huey 1-1", "Huey 1-2", "Huey 2-1"):
+        assert f"qty {unit} {unit}" in log
+    assert sorted(h.to_python(_ctld(h).CtldUnits)) == [
+        "Huey 1-1",
+        "Huey 1-2",
+        "Huey 2-1",
+    ]
