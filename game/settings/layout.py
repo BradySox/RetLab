@@ -274,8 +274,6 @@ _LAYOUT_SPEC: list[tuple[str, list[tuple[str, list[str]]]]] = [
             (
                 "Commander economy",
                 [
-                    "adaptive_procurement",
-                    "auto_repair_air_defenses",
                     "auto_procurement_balance",
                     "frontline_reserves_factor",
                     "reserves_procurement_target",
@@ -553,8 +551,6 @@ FEATURE_GATE_FIELDS: dict[str, list[str]] = {
         "single_sead_escort_flavour",  # §69
         "front_line_sead_escort",  # §69
         "route_around_sams",  # §69
-        "adaptive_procurement",  # §68
-        "auto_repair_air_defenses",  # §68
     ],
     "Pilots & careers": [
         "pilot_career_logbook",  # §96

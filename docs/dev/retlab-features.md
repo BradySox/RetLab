@@ -6756,39 +6756,26 @@ Gone: `game/retlab/weather_planning.py`, the setting (dropped from old saves), t
 
 ---
 
-## §68 — Adaptive procurement (SAM repair + price-weighted choice)
+## §68 — Adaptive procurement — REMOVED (2026-12-08)
 
-**What it is.** The AI economy reads the war. `ProcurementAi` was the flattest brain in the
-engine — a fixed air/ground budget slider, doctrine-fixed class ratios, and
-`random.choice` over whatever was affordable — coupled to nothing built since. `game/retlab/adaptive_procurement.py`
-adds two couplings:
+**Removed 2026-12-08 (DM call), with the planner trim.** Procurement is upstream's again.
+Built 2026-07-17, two settings on the Campaign Management page:
 
-1. **Air-defense site repair** (`repair_air_defenses`, its own gate): nothing ever rebuilt
-   a dead SAM — the enemy IADS only decayed, so Rollback was a one-way ratchet. Each turn
-   the AI commander repairs up to `MAX_AIR_DEFENSE_REPAIRS_PER_TURN` (2) destroyed units at
-   surviving `aa`/`ewr` TGOs, paying the **full unit price** (the same pay-and-flip-alive
-   repair the player's base card has always offered), prioritised degraded-but-alive sites
-   first (restoring a blinded site's radar buys the most capability per dollar), then
-   priciest unit first (radars over launchers). It mirrors `TheaterUnit.kill()`'s threat-poly
-   invalidation and the Qt repair's wreck-marker cleanup (without which the repaired unit
-   spawns next to its own burnt-out model). **Command centers and comms nodes are never
-   repaired** — §51/§52 decapitation stays a permanent strategic payoff. Wired into
-   `ProcurementAi.spend_budget` after runway repairs, inside the `manage_runways` block —
-   so BLUE only auto-spends here when the player has delegated repairs
-   (`automate_runway_repair`); RED is always automated. The spend shows in the Finances
-   dialog as its own "SAM / EWR site repairs" row (`last_expenses["air_defenses"]`).
-2. **Capability-weighted unit choice** (`ProcurementAi.affordable_ground_unit_of_class`):
-   the ground-unit buy weights the roll by price — the capability proxy the model actually
-   has — so the commander fields its better hardware more often than its gun trucks while
-   keeping variety (a weighting, not a max).
+- **Price-weighted AI ground purchases** (`adaptive_procurement`, in the RetLab planner
+  suite): each side's ground buys were weighted by unit price instead of a uniform random
+  pick.
+- **AI repairs SAM & EWR sites** (`auto_repair_air_defenses`): each side's commander paid
+  full price to bring back 2 destroyed SAM/EWR units a turn at surviving sites, degraded
+  sites and radars first; command posts and comms stayed dead. Shown in Finances as
+  "SAM / EWR site repairs".
 
-Gating: the weighted-choice under `adaptive_procurement` (Campaign Management → Commander
-economy, default **OFF since the 2026-08-09 re-convergence** — the planner-suite preset turns
-it on); the site repair under `auto_repair_air_defenses` (same section, default **OFF** —
-it materially changes campaign difficulty: the SAM belt regenerates unless the player keeps
-pressure on it). Not preseeded anywhere (Red Tide is feature-locked). Tests:
-`tests/retlab/test_adaptive_procurement.py` (the repair's gate/cap/priority/budget-skip/category-exclusions/wreck-cleanup, the weighted-choice gate). Checklist B20 — needs an in-game pass (red visibly rebuilds a
-struck SAM site over following turns with the toggle on).
+B20 passed headless on 2026-11-14 (Red Tide, three turns); neither half was flown. Desert
+Storm preseeded `auto_repair_air_defenses` (KARI repaired between strikes); the preseed and
+its test went with it.
+
+Gone: `game/retlab/adaptive_procurement.py` and its tests, both settings (dropped from old
+saves), the Finances row, the planner-suite entry and the B20 check in
+`tools/row_checks.py`.
 
 ---
 

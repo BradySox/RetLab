@@ -1,0 +1,10 @@
+date: 2026-12-08
+title: Adaptive procurement removed
+change: >-
+  Two Campaign Management options are gone: Price-weighted AI ground
+  purchases and AI repairs SAM & EWR sites. The AI buys ground units at
+  random among what it can afford, as upstream, and no longer rebuilds
+  destroyed SAM and EWR units. Desert Storm no longer turns the SAM repair on.
+watch: >-
+  A SAM site you destroy stays destroyed on later turns, and Finances shows
+  no SAM / EWR site repairs line.

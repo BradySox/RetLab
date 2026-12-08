@@ -169,7 +169,9 @@ knowable. Test 9's "full deck" was 24 on CVN-72 and launched clean, so the ceili
 - **Pass:** on a rain/storm turn no Strike/DEAD/Armed Recon package carries the optional TARPS/recon add-on flight (player-planned recon still plannable by hand); on a thunderstorm turn the offensive plan leads with strikes/OCA/IADS and the front-line CAS/BAI packages sit later in the plan (they still exist if jets remain); on a clear turn the ATO is indistinguishable from the setting OFF.
 - **Fail signature:** recon birds fragged into a thunderstorm (the gate didn't reach `_maybe_plan_tarps_recon` — check `recon_suppressed` reads the right game); CAS vanishes entirely in a storm (demotion should reorder, never remove — check `demote_weather_hostile_methods` keeps the set); a clear-sky ATO differs with the setting toggled (the no-op contract broke); a crash on an old save without conditions (the getattr guards).
 
-### B20 — Adaptive procurement: SAM repair + price-weighted choice · §68 · ◇ AUTO-PASS (2026-11-14, `tools/row_checks.py`; was ☐ UNTESTED)
+### B20 — Adaptive procurement: SAM repair + price-weighted choice · §68 · ⊘ RETIRED (removed 2026-12-08, DM: planner trim)
+
+**2026-12-08:** Adaptive procurement (§68) was removed. Nothing to test.
 
 **2026-11-14, `python tools/row_checks.py B20`** (Germany - Red Tide, new game, three turns passed with no mission, no DCS): **passes.** One red SAM site lost its two priciest units, a second lost all ten, and a command post was destroyed. Turn 1 rebuilt the damaged site (5/5); the dead site came back two units a turn after that (2/10, then 4/10), priciest first, and its threat ring went from 0 to 27 NM. The command post stayed dead. With the setting off, sites stayed dead for three turns. Not seen: the spend in red's budget readout (the repair pays the unit price in code), and wrecks beside a repaired unit in the mission.
 

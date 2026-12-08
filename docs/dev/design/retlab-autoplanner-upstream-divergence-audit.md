@@ -211,7 +211,8 @@ Weather-aware planning (§67) and TARCAP behind SEAD (§69) are removed, and the
 Armed Recon engagement ranges leave the suite: upstream's 10 / 5 NM are the only values the
 app sets. Climb-out floor (#1175) reverted. The suite keeps `barcap_overlap_time`,
 `sead_strike_coordination`, `single_sead_escort_flavour`, `front_line_sead_escort` and
-`continuous_campaign_clock` (and `adaptive_procurement` until its own removal).
+`continuous_campaign_clock`. Adaptive procurement (§68, `adaptive_procurement` and
+`auto_repair_air_defenses`) was removed the same day.
 
 ### Amendment 2026-10-12 — no SEAD tasking for a jet the date left without an ARM, ungated (DM call)
 
