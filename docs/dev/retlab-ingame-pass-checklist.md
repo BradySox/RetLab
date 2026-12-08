@@ -153,7 +153,9 @@ knowable. Test 9's "full deck" was 24 on CVN-72 and launched clean, so the ceili
 - **Pass:** the player jet spawns somewhere other than the six-pack (fantail/island/elevator spots); AI flights spawn elsewhere too, taxi to the cats, and launch without deadlocking on the player; the late-TOT player flight's slots are pickable from ~mission start (jet parked cold, engines off) and its AI members only crank at the planned push time; flipping the setting to "Players spawn on the six-pack" puts the player back on the six-pack.
 - **Fail signature:** the player still spawns on the six-pack under last resort (the 1s activation didn't fire — check `FlightLateActivationTrigger<gid>` exists in the miz triggers); a delayed player flight's slots missing until push time (the uncontrolled path didn't take — check the group is `uncontrolled` with a `FlightStartTrigger<gid>`); AI wingmen of the delayed flight crank at mission start (StartCommand push not holding); aircraft spawning stacked/inside each other when the deck is heavily loaded (DCS refused to overflow gracefully — fall back to exempting overflow flights at generation, we know the deck count); a client slot unenterable in MP after the 1s activation (late-activated client groups misbehaving — revert clients to spawn-at-start and accept the six-pack in that mode).
 
-### B19 — Weather-aware auto-planning · §67 · ◇ AUTO-PASS (2026-11-10, `tools/row_checks.py`; was ☐ UNTESTED)
+### B19 — Weather-aware auto-planning · §67 · ⊘ RETIRED (removed 2026-12-08, DM: planner trim)
+
+**2026-12-08:** Weather-aware auto-planning (§67) was removed. Nothing to test.
 
 **2026-11-10, `python tools/row_checks.py B19`, after the fix** (same campaign and turn): **passes.** Clear sky, and a storm with the setting off, give the stock plan on both sides. A storm with the setting on plans every Anti-ship, DEAD and Strike package first; the held CAS (both sides) and red's BAI and Armed Recon found no jets left and did not fly. Blue planned one more DEAD and red one more Strike and two more DEAD in their place. The recon half of the pass line went with the automatic recon flight on 2026-10-12.
 
@@ -2502,7 +2504,9 @@ Unit-tested (`test_a_staggered_departure_is_written_where_dcs_reads_it`).
 - **Also:** no civil IL-76 takes off from a field above 2,000 m (on Afghanistan: Bamyan,
   Gardez, Chaghcharan, Sharana, Ghazni); any IL-76 routed there appears airborne en route.
 
-### B147 — A TARCAP reaches the target with its package's SEAD, not ahead of it · §69 · ☐ UNTESTED
+### B147 — A TARCAP reaches the target with its package's SEAD, not ahead of it · §69 · ⊘ RETIRED (removed 2026-12-08, DM: planner trim)
+
+**2026-12-08:** TARCAP behind SEAD was removed before this row was flown. Nothing to test.
 
 Built 2026-09-23 from test 40, on the DM's call. Upstream starts TARCAP 2 min before the
 package's join, over the target; SARDINE's four F-15Cs sat 5 NM from an SA-11 for 17 minutes

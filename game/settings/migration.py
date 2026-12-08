@@ -224,6 +224,10 @@ def migrate_legacy_settings(state: dict[str, Any]) -> dict[str, Any]:
         "voice_awacs_frequency",
         "voice_awacs_callsign",
         "package_controller",
+        # §67 weather-aware planning and §69's TARCAP behind SEAD, REMOVED 2026-12-08
+        # (DM call, planner trim).
+        "weather_aware_planning",
+        "tarcap_behind_sead",
         "coin_hvt",
         "coin_dispersed_cells",
         "coin_harassment",

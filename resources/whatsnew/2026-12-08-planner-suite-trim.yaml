@@ -1,0 +1,12 @@
+date: 2026-12-08
+title: Planner suite trimmed
+change: >-
+  Two options are gone: Auto-planner reads the weather, and TARCAP arrives
+  with the package's SEAD. A thunderstorm no longer moves CAS and BAI to the
+  back of the plan, and a TARCAP starts its orbit 2 minutes before its
+  package's join, as upstream. The RetLab suite button also leaves the CAS and
+  Armed Recon engagement ranges at 10 and 5 NM.
+watch: >-
+  An old save with either option ticked loads with it gone. A save where the
+  suite set the engagement ranges to 15 and 10 NM keeps those values until you
+  change them.

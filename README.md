@@ -113,8 +113,7 @@ Most of this is opt-in. Full list with toggles, defaults and known limitations:
   their wait. The mission starts up to 30 minutes early when a flight needs it to make its TOT.
 - Cold-start allowances follow the airframe where the time is known.
 - One continuous clock: time advances a few hours per turn and weather evolves from the last
-  turn. A thunderstorm holds low-level CAS and BAI. Optionally, with the ATMOS-X cloud pack,
-  the turn's weather is a live METAR.
+  turn. Optionally, with the ATMOS-X cloud pack, the turn's weather is a live METAR.
 - Also: overlapping BARCAP waves, ASAP tankers and AWACS, weighted off-mission combat
   resolution, a custom briefing-screen picture (`briefing.png` in `Saved Games\DCS\Retribution`).
 

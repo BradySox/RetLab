@@ -175,7 +175,6 @@ _LAYOUT_SPEC: list[tuple[str, list[tuple[str, list[str]]]]] = [
                     "hq_priority_targets",
                     "hq_requests",
                     "c2_decapitation_effects",
-                    "weather_aware_planning",
                     "sead_strike_coordination",
                     "single_sead_escort_flavour",
                 ],
@@ -553,12 +552,10 @@ FEATURE_GATE_FIELDS: dict[str, list[str]] = {
         "region_priorities",  # §93
         "hq_priority_targets",  # §103
         "hq_requests",  # §112
-        "weather_aware_planning",  # §67
         "sead_strike_coordination",  # §69
         "single_sead_escort_flavour",  # §69
         "front_line_sead_escort",  # §69
         "route_around_sams",  # §69
-        "tarcap_behind_sead",  # §69
         "adaptive_procurement",  # §68
         "auto_repair_air_defenses",  # §68
     ],

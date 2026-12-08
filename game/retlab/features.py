@@ -479,17 +479,11 @@ FEATURES: tuple[Feature, ...] = (
         66,
     ),
     Feature(
-        # §67 weather-aware planning: the theater commander reads game.conditions
-        # (game/retlab/weather_planning.py). A thunderstorm
-        # demotes the low-level visual-attack HTN methods (front-line CAS,
-        # battle-position BAI, convoy interdiction) to the offensive tail
-        # (PlanNextAction._offensive_order). Both coalitions -- same sky; clear
-        # weather is byte-identical. Night is deliberately out: no per-airframe
-        # night-capability data exists to gate on.
+        # REMOVED 2026-12-08 on the DM's call, with the planner trim.
         "weather_aware_planning",
         "Weather-aware auto-planning",
         67,
-        settings_fields=("weather_aware_planning",),
+        retired=True,
     ),
     Feature(
         # §68 adaptive procurement (game/retlab/adaptive_procurement.py):
@@ -523,7 +517,6 @@ FEATURES: tuple[Feature, ...] = (
             "sead_strike_coordination",
             "front_line_sead_escort",
             "route_around_sams",
-            "tarcap_behind_sead",
             # One suppression flight per package; filed under §77 until its
             # escort jammer was removed on 2026-10-12.
             "single_sead_escort_flavour",

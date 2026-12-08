@@ -1,0 +1,1 @@
+* **[Planning]** The RetLab planner suite is smaller. Auto-planner reads the weather and TARCAP arrives with the package's SEAD are removed, and the suite no longer widens the CAS and Armed Recon engagement ranges (they stay at upstream's 10 and 5 NM).

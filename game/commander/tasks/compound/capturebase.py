@@ -16,11 +16,10 @@ from game.theater import ControlPoint, FrontLine, Player
 @dataclass(frozen=True)
 class CaptureBase(CompoundTask[TheaterState]):
     front_line: FrontLine
-    plan_cas: bool = True
 
     def each_valid_method(self, state: TheaterState) -> Iterator[Method[TheaterState]]:
         yield [BreakthroughAttack(self.front_line, state.context.coalition.player)]
-        yield [DestroyEnemyGroundUnits(self.front_line, self.plan_cas)]
+        yield [DestroyEnemyGroundUnits(self.front_line)]
         if self.worth_destroying_ammo_depots(state):
             yield [ReduceEnemyFrontLineCapacity(self.enemy_cp(state))]
 

@@ -78,9 +78,9 @@ pass checklist `§N` is unregistered, or this table drifts.
 | §64 | Carrier deck spawn policy (AI off the six-pack + MP slot timing) | — | — |
 | §65 | Curated carrier comms (CV Operations Data cleanup) | — | — |
 | §66 | Generated-mission archive | — | — |
-| §67 | Weather-aware auto-planning | — | `weather_aware_planning` |
+| §67 | Weather-aware auto-planning _(retired)_ | — | — |
 | §68 | Adaptive procurement (price-weighted buys + SAM repair) | — | `adaptive_procurement`, `auto_repair_air_defenses` |
-| §69 | Cross-package SEAD-before-strike coordination | — | `sead_strike_coordination`, `front_line_sead_escort`, `route_around_sams`, `tarcap_behind_sead`, `single_sead_escort_flavour` |
+| §69 | Cross-package SEAD-before-strike coordination | — | `sead_strike_coordination`, `front_line_sead_escort`, `route_around_sams`, `single_sead_escort_flavour` |
 | §70 | COMINT collection (blue-side communications intelligence) _(retired)_ | — | — |
 | §71 | Expanded F-4E Weapons Pack (AGM-78/-88 Weasel fits) | — | — |
 | §72 | Carrier deck decorations (campaign A deck dressing) | — | `carrier_deck_decorations` |

@@ -307,22 +307,6 @@ class DoctrineSettings:
             "centers is unaffected."
         ),
     )
-    weather_aware_planning: bool = boolean_option(
-        "Auto-planner reads the weather",
-        page=CAMPAIGN_DOCTRINE_PAGE,
-        section=GENERAL_SECTION,
-        # Stock default (2026-08-09 re-convergence): upstream ignores weather.
-        # RetLab planner suite preset turns this on.
-        default=False,
-        detail=(
-            "The theater commander accounts for the sky when planning (both "
-            "sides). A thunderstorm "
-            "pushes low-level visual attack -- front-line CAS, battle-position "
-            "BAI, convoy interdiction -- to the back of the offensive plan so "
-            "weather-tolerant strikes claim the jets first. Clear skies change "
-            "nothing, and player-planned flights are never touched."
-        ),
-    )
     single_sead_escort_flavour: bool = boolean_option(
         "One SEAD flavor per package",
         page=CAMPAIGN_DOCTRINE_PAGE,
@@ -374,22 +358,6 @@ class DoctrineSettings:
             "target or a route point are still flown through, and the package "
             "window names any ring a flight still crosses. Your flights avoid only "
             "the sites you know. Helicopters are unaffected."
-        ),
-    )
-    tarcap_behind_sead: bool = boolean_option(
-        "TARCAP arrives with the package's SEAD, not before it",
-        page=CAMPAIGN_DOCTRINE_PAGE,
-        section=GENERAL_SECTION,
-        # Stock default: upstream starts TARCAP 2 min before the package's join.
-        # RetLab planner suite turns this on.
-        default=False,
-        detail=(
-            "A TARCAP orbits over the target and normally starts 2 minutes before the "
-            "package reaches its join point, which can put it over the target's SAMs "
-            "long before anyone suppresses them. With this on, a TARCAP in a package "
-            "that has a SEAD, SEAD Sweep, SEAD Escort or DEAD flight starts its orbit "
-            "no earlier than the first of those flights' time over target. Packages "
-            "without one are unchanged."
         ),
     )
     sead_strike_coordination: bool = boolean_option(
@@ -557,8 +525,7 @@ class DoctrineSettings:
         "CAS engagement range (NM)",
         page=CAMPAIGN_DOCTRINE_PAGE,
         section=DOCTRINE_DISTANCES_SECTION,
-        # Stock default (2026-09-22 DM call, extending the 08-09 re-convergence);
-        # the RetLab planner suite sets 15.
+        # Upstream's default. Left the RetLab planner suite 2026-12-08 (DM call).
         default=10,
         min=0,
         max=100,
@@ -567,7 +534,7 @@ class DoctrineSettings:
         "Armed Recon engagement range (NM)",
         page=CAMPAIGN_DOCTRINE_PAGE,
         section=DOCTRINE_DISTANCES_SECTION,
-        # Stock default, as above; the RetLab planner suite sets 10.
+        # Upstream's default, as above.
         default=5,
         min=0,
         max=25,
