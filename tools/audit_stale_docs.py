@@ -585,13 +585,33 @@ REMOVED: tuple[Removed, ...] = (
         r"Voice ATC|voice_atc|`voiceatc`|ATC card|F10 ATC menu",
     ),
     Removed(
-        # S116, S117 and S120, and Vacuum's calls (S118 keeps the orbit). Not a bare
-        # "Vacuum" or "Strike": both are still live names.
+        # S116, S117 and S120, and Vacuum's calls. Not a bare "Strike": it is still
+        # a live name. S118's orbit has its own row below.
         "the SkyEye voice bots and the ABCCC",
         "2026-12-06",
         r"SkyEye|ABCCC|Voice AWACS|Voice bots|`pkgcontrol`|[Pp]ackage control"
         r"|Talking to Vacuum|Vacuum calls",
         allow=("removed", "Removed", "no longer"),
+    ),
+    Removed(
+        # S118, the silent orbit left after the voice bots went.
+        "Vacuum ELINT (S118)",
+        "2026-12-08",
+        r"Vacuum ELINT|vacuum_elint|\bVacuum\b",
+        allow=("removed", "Removed", "no longer"),
+    ),
+    Removed(
+        # S103's planner weight; the ranking and the panel line stay.
+        "the HQ priority targets planner weight (S103)",
+        "2026-12-08",
+        r"HQ priority targets|hq_priority_targets|leans toward the top third",
+    ),
+    Removed(
+        # S67 and S69's TARCAP gate, from the 2026-12-08 planner trim.
+        "weather-aware planning (S67) and TARCAP behind SEAD",
+        "2026-12-08",
+        r"weather_aware_planning|Auto-planner reads the weather|[Ww]eather-aware (auto-)?planning"
+        r"|[Tt]hunderstorm (holds|pushes)|tarcap_behind_sead|TARCAP arrives with",
     ),
     Removed(
         # S68, from the 2026-12-08 planner trim.

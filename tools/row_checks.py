@@ -115,44 +115,6 @@ def check_b6() -> list[str]:
     ]
 
 
-def check_b19() -> list[str]:
-    """Weather-aware planning: a storm puts front-line attack behind the deep work."""
-    from game.weather.weather import ClearSkies, Thunderstorm
-
-    game = build_game(CARRIER_CAMPAIGN)
-    conditions = game.conditions
-    args = (
-        game.theater.seasonal_conditions,
-        conditions.start_time.date(),
-        conditions.time_of_day,
-    )
-    front = {"CAS", "BAI", "Armed Recon"}
-    plans: dict[tuple[str, bool], dict[str, list[str]]] = {}
-    for name, weather in (("clear", ClearSkies(*args)), ("storm", Thunderstorm(*args))):
-        for enabled in (False, True):
-            conditions.weather = weather
-            game.settings.weather_aware_planning = enabled
-            _replan(game)
-            plans[name, enabled] = {s: _tasks(game, s) for s in ("blue", "red")}
-
-    stock = plans["clear", False]
-    assert plans["clear", True] == stock, "a clear-sky plan changes with the setting"
-    assert plans["storm", False] == stock, "a storm changes the plan with it off"
-    stormy = plans["storm", True]
-    evidence = []
-    for side in ("blue", "red"):
-        assert front & set(stock[side]), f"{side} plans no front-line attack when clear"
-        assert stormy[side] != stock[side], f"the storm left {side}'s plan alone"
-        seen_front = False
-        for task in stormy[side]:
-            seen_front = seen_front or task in front
-            deep = task in {"Strike", "DEAD", "Anti-ship", "OCA/Runway", "OCA/Aircraft"}
-            assert not (seen_front and deep), f"{side}: {task} planned after CAS or BAI"
-        evidence.append(f"{side} clear or setting off: {stock[side]}")
-        evidence.append(f"{side} thunderstorm, setting on: {stormy[side]}")
-    return evidence
-
-
 def check_b65() -> list[str]:
     """A cut-off base recovers no strength, an air-supplied one a quarter; retaken, full."""
     import random
@@ -795,7 +757,6 @@ def check_b197() -> list[str]:
 CHECKS: dict[str, Check] = {
     "B6": check_b6,
     "B92": check_b92,
-    "B19": check_b19,
     "B65": check_b65,
     "B161": check_b161,
     "B180": check_b180,

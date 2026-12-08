@@ -1,0 +1,9 @@
+date: 2026-12-08
+title: HQ priority targets setting removed
+change: >-
+  The auto-planner no longer leans toward the targets HQ ranks highest, and
+  the HQ priority targets setting is gone. A target's panel still says why it
+  matters, and HQ requests still pick from the top of each kind.
+watch: >-
+  An old save with the setting ticked loads with it gone and plans as before
+  it was ticked.

@@ -1,19 +1,16 @@
-"""HQ priority targets (§103) — what losing each enemy target costs the enemy.
+"""HQ target ranking (§103) — what losing each enemy target costs the enemy.
 
-Design: docs/dev/design/retlab-hq-priority-targets-notes.md. The objective half of
-juanjux's High Command, without its prizes.
+docs/dev/retlab-features.md §103. Read by HQ requests (§112) and the target panel's
+Why it matters line; the auto-planner weight went 2026-12-08 (DM call).
 
 - Each target is measured in its own family's unit, from numbers the game already
   keeps (no exchange rate between a factory's income and a SAM's price).
 - Ranked only within its §93 family. Unmeasured targets stay neutral.
-- A weight on BLUE's auto-planner, never a fence, and gentler than §93 so the
-  player's own emphasis outranks HQ's. Red's planner never reads it.
-- Sites hidden on blue's map are neither ranked nor weighted (§3 fog).
+- Sites hidden on blue's map are not ranked (§3 fog).
 """
 
 from __future__ import annotations
 
-import math
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, Iterator, Optional
 
@@ -24,13 +21,6 @@ from game.theater.player import Player
 if TYPE_CHECKING:
     from game import Game
     from game.theater.theatergroundobject import TheaterGroundObject
-
-#: Sort-key factors for the top and bottom third of a family. §93 uses 0.5/2.0.
-TOP_FACTOR = 0.75
-BOTTOM_FACTOR = 1.25
-
-#: Below this many measured targets a family is not ranked.
-MIN_RANKED = 3
 
 
 @dataclass(frozen=True)
@@ -47,7 +37,6 @@ class Standing:
     family: str
     rank: int
     of: int
-    factor: float
 
 
 def _offensive_package_ceiling(alive: int, total: int) -> int:
@@ -136,18 +125,6 @@ def _enemy_targets(game: Game) -> Iterator[TheaterGroundObject]:
             yield tgo
 
 
-def _factor(higher: int, lower: int, of: int) -> float:
-    """Top third ranks closer, bottom third farther; ties share a tier."""
-    if of < MIN_RANKED:
-        return 1.0
-    third = math.ceil(of / 3)
-    if higher < third:
-        return TOP_FACTOR
-    if lower < third:
-        return BOTTOM_FACTOR
-    return 1.0
-
-
 class HqStandings:
     """Blue's view of every visible enemy target's standing, built once."""
 
@@ -164,30 +141,17 @@ class HqStandings:
 
         for family, entries in by_family.items():
             scores = [i.score for _, i in entries if i.score is not None]
-            distinct = len(set(scores))
             for tgo, importance in entries:
                 if importance.score is None:
-                    self._standings[id(tgo)] = Standing(importance, family, 0, 0, 1.0)
+                    self._standings[id(tgo)] = Standing(importance, family, 0, 0)
                     continue
                 higher = sum(1 for s in scores if s > importance.score)
-                lower = sum(1 for s in scores if s < importance.score)
-                factor = 1.0
-                if distinct > 1:
-                    factor = _factor(higher, lower, len(scores))
                 self._standings[id(tgo)] = Standing(
-                    importance, family, higher + 1, len(scores), factor
+                    importance, family, higher + 1, len(scores)
                 )
 
     def standing(self, tgo: Any) -> Optional[Standing]:
         return self._standings.get(id(tgo))
-
-    def factor(self, tgo: Any) -> float:
-        standing = self.standing(tgo)
-        return 1.0 if standing is None else standing.factor
-
-
-def planning_enabled(game: Game, is_blue: bool) -> bool:
-    return is_blue and bool(getattr(game.settings, "hq_priority_targets", False))
 
 
 def why_it_matters(tgo: Any, game: Game, viewer: Player) -> Optional[str]:

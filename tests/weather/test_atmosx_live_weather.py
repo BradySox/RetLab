@@ -480,32 +480,6 @@ def test_live_weather_reaches_every_turn_not_only_the_first(
     assert Conditions.advance(previous, _theater()).weather is not observed
 
 
-def test_the_weather_aware_planner_sees_a_live_storm() -> None:
-    """§67 tested isinstance(Raining, Thunderstorm); a LiveWeather is neither, so a
-    real thunderstorm read as clear and low-level attack stayed."""
-    from game.retlab import weather_planning
-
-    game = SimpleNamespace(
-        settings=SimpleNamespace(weather_aware_planning=True),
-        conditions=SimpleNamespace(weather=_stormy_live_weather()),
-    )
-    assert weather_planning.storm(game)  # type: ignore[arg-type]
-    assert weather_planning.poor_visibility_weather(game)  # type: ignore[arg-type]
-
-
-def test_a_clear_observation_leaves_the_planner_alone() -> None:
-    from game.retlab import weather_planning
-
-    game = SimpleNamespace(
-        settings=SimpleNamespace(weather_aware_planning=True),
-        conditions=SimpleNamespace(
-            weather=LiveWeather("LCLK", parse_preset(PRESET)["vdata"])
-        ),
-    )
-    assert not weather_planning.storm(game)  # type: ignore[arg-type]
-    assert not weather_planning.poor_visibility_weather(game)  # type: ignore[arg-type]
-
-
 # --- the DCS wind ceiling ---------------------------------------------------------
 
 

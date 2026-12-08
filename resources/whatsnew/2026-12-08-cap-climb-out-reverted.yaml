@@ -1,0 +1,10 @@
+date: 2026-12-08
+title: CAP climb-out time removed
+change: >-
+  A CAP, AWACS or tanker over its own field is planned as upstream does it
+  again. The added climb-out time made those flights take off too early: in
+  two test missions they were level at altitude 7 to 14 minutes before their
+  on-station time.
+watch: >-
+  A CAP over its own field shows RACETRACK START soon after TAKEOFF on the
+  Waypoints tab, as before October 9.

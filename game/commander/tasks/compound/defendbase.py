@@ -12,10 +12,8 @@ from game.theater import FrontLine
 @dataclass(frozen=True)
 class DefendBase(CompoundTask[TheaterState]):
     front_line: FrontLine
-    plan_cas: bool = True
 
     def each_valid_method(self, state: TheaterState) -> Iterator[Method[TheaterState]]:
         yield [DefensiveStance(self.front_line, state.context.coalition.player)]
         yield [RetreatStance(self.front_line, state.context.coalition.player)]
-        if self.plan_cas:
-            yield [PlanCas(self.front_line)]
+        yield [PlanCas(self.front_line)]

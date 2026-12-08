@@ -153,7 +153,9 @@ knowable. Test 9's "full deck" was 24 on CVN-72 and launched clean, so the ceili
 - **Pass:** the player jet spawns somewhere other than the six-pack (fantail/island/elevator spots); AI flights spawn elsewhere too, taxi to the cats, and launch without deadlocking on the player; the late-TOT player flight's slots are pickable from ~mission start (jet parked cold, engines off) and its AI members only crank at the planned push time; flipping the setting to "Players spawn on the six-pack" puts the player back on the six-pack.
 - **Fail signature:** the player still spawns on the six-pack under last resort (the 1s activation didn't fire — check `FlightLateActivationTrigger<gid>` exists in the miz triggers); a delayed player flight's slots missing until push time (the uncontrolled path didn't take — check the group is `uncontrolled` with a `FlightStartTrigger<gid>`); AI wingmen of the delayed flight crank at mission start (StartCommand push not holding); aircraft spawning stacked/inside each other when the deck is heavily loaded (DCS refused to overflow gracefully — fall back to exempting overflow flights at generation, we know the deck count); a client slot unenterable in MP after the 1s activation (late-activated client groups misbehaving — revert clients to spawn-at-start and accept the six-pack in that mode).
 
-### B19 — Weather-aware auto-planning · §67 · ◇ AUTO-PASS (2026-11-10, `tools/row_checks.py`; was ☐ UNTESTED)
+### B19 — Weather-aware auto-planning · §67 · ⊘ RETIRED (removed 2026-12-08, DM: planner trim)
+
+**2026-12-08:** Weather-aware auto-planning (§67) was removed. Nothing to test.
 
 **2026-11-10, `python tools/row_checks.py B19`, after the fix** (same campaign and turn): **passes.** Clear sky, and a storm with the setting off, give the stock plan on both sides. A storm with the setting on plans every Anti-ship, DEAD and Strike package first; the held CAS (both sides) and red's BAI and Armed Recon found no jets left and did not fly. Blue planned one more DEAD and red one more Strike and two more DEAD in their place. The recon half of the pass line went with the automatic recon flight on 2026-10-12.
 
@@ -2395,7 +2397,10 @@ it against the saves. An app check across turns, not a flight. It is also B66's 
   the arrows. Unticking **Front lines** greys out **Front movement last turn**.
 - **Fail signatures:** an arrow pointing against the line's movement; an arrow on a front that
   did not move; an arrow still showing after a skipped turn; red's stance in the tooltip.
-### B140 — HQ priority targets: the panel names what a target is worth, and the planner leans to the top third · §103 · ☐ UNTESTED
+### B140 — HQ target ranking: the panel names what a target is worth · §103 · ☐ UNTESTED
+
+**2026-12-08:** the planner weight (HQ priority targets) was removed before this row was
+checked; skip the planner pass. The panel pass stands.
 
 Built 2026-09-23. Unit-tested; this row checks the app. An app check, not a flight.
 
@@ -2404,11 +2409,7 @@ Built 2026-09-23. Unit-tested; this row checks the app. An app check, not a flig
 - **Pass (panel):** an engaged target's **Why it matters** row gives its measure — enemy income a
   turn, front-line vehicles, the package ceiling, or equipment price — and `#N of M` among its
   kind; the unengaged one reads "Unknown (not engaged)"; a friendly target has no row.
-- **Pass (planner):** with **HQ priority targets** off, note the auto-planned strike targets.
-  Tick it, re-roll blue's ATO: strikes shift toward top-ranked targets of similar distance, never
-  onto a site hidden on the map, and red's ATO is unchanged.
-- **Fail signatures:** a price shown for an unengaged site; a hidden site in the ATO; red's ATO
-  changing with the setting; a power plant pushed down the list.
+- **Fail signatures:** a price shown for an unengaged site.
 
 ### B141 — Packages route around a SAM ring that covers none of their targets · §69 · ☐ UNTESTED
 
@@ -2504,7 +2505,9 @@ Unit-tested (`test_a_staggered_departure_is_written_where_dcs_reads_it`).
 - **Also:** no civil IL-76 takes off from a field above 2,000 m (on Afghanistan: Bamyan,
   Gardez, Chaghcharan, Sharana, Ghazni); any IL-76 routed there appears airborne en route.
 
-### B147 — A TARCAP reaches the target with its package's SEAD, not ahead of it · §69 · ☐ UNTESTED
+### B147 — A TARCAP reaches the target with its package's SEAD, not ahead of it · §69 · ⊘ RETIRED (removed 2026-12-08, DM: planner trim)
+
+**2026-12-08:** TARCAP behind SEAD was removed before this row was flown. Nothing to test.
 
 Built 2026-09-23 from test 40, on the DM's call. Upstream starts TARCAP 2 min before the
 package's join, over the target; SARDINE's four F-15Cs sat 5 NM from an SA-11 for 17 minutes

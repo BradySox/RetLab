@@ -24,7 +24,7 @@ from game.utils import Distance, Heading, Speed, knots, meters, nautical_miles
 AEWC_ORBIT_SPACING = nautical_miles(20)
 
 #: Flights that share an AEW&C station and must not fly the same racetrack.
-STATION_TASKS = frozenset({FlightType.AEWC, FlightType.ELINT})
+STATION_TASKS = frozenset({FlightType.AEWC})
 
 
 class AewcFlightPlan(PatrollingFlightPlan[PatrollingLayout]):

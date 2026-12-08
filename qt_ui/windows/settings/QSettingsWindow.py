@@ -916,9 +916,8 @@ class PlannerSuiteBar(QGroupBox):
             "One click sets the RetLab planner gates together: stock plans like "
             "upstream DCS Retribution; the RetLab suite turns on overlapping "
             "BARCAP waves, SEAD-window strike timing, one suppression flight per "
-            "package, SEAD escorts for front-line CAS, "
-            "weather-aware planning, the continuous clock, and wider CAS and "
-            "Armed Recon engagement ranges. Each can still be changed on its own afterwards."
+            "package, SEAD escorts for front-line CAS and the continuous "
+            "clock. Each can still be changed on its own afterwards."
         )
         intro.setWordWrap(True)
         outer.addWidget(intro)

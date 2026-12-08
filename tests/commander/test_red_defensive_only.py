@@ -20,17 +20,22 @@ def test_the_setting_is_off_by_default() -> None:
     assert Settings().red_air_defensive_only is False
 
 
+OFFENSIVE = {
+    "InterdictReinforcements",
+    "AttackBattlePositions",
+    "CaptureBases",
+    "AttackAirInfrastructure",
+    "AttackBuildings",
+    "AttackShips",
+    "DegradeIads",
+}
+
+
 def _methods(
     monkeypatch: pytest.MonkeyPatch, player: Player, enabled: bool
 ) -> list[str]:
-    monkeypatch.setattr(PlanNextAction, "_storm_holds_cas", lambda self, s: False)
     monkeypatch.setattr(
         PlanNextAction, "_offensive_tempo_exhausted", lambda self, s: False
-    )
-    monkeypatch.setattr(
-        PlanNextAction,
-        "_offensive_order",
-        lambda self, s: list(PlanNextAction._OFFENSIVE_FACTORIES),
     )
     state = MagicMock()
     state.context.coalition.player = player
@@ -43,7 +48,7 @@ def test_red_plans_only_defense(monkeypatch: pytest.MonkeyPatch) -> None:
     names = _methods(monkeypatch, Player.RED, enabled=True)
     assert ProtectAirSpace.__name__ in names
     assert DefendBases.__name__ in names
-    assert not set(names) & set(PlanNextAction._OFFENSIVE_FACTORIES)
+    assert not set(names) & OFFENSIVE
 
 
 @pytest.mark.parametrize("player, enabled", [(Player.BLUE, True), (Player.RED, False)])
@@ -51,7 +56,7 @@ def test_offense_stays_otherwise(
     monkeypatch: pytest.MonkeyPatch, player: Player, enabled: bool
 ) -> None:
     names = _methods(monkeypatch, player, enabled)
-    assert set(PlanNextAction._OFFENSIVE_FACTORIES) <= set(names)
+    assert OFFENSIVE <= set(names)
 
 
 def _settings(enabled: bool) -> SimpleNamespace:

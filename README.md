@@ -113,8 +113,7 @@ Most of this is opt-in. Full list with toggles, defaults and known limitations:
   their wait. The mission starts up to 30 minutes early when a flight needs it to make its TOT.
 - Cold-start allowances follow the airframe where the time is known.
 - One continuous clock: time advances a few hours per turn and weather evolves from the last
-  turn. A thunderstorm holds low-level CAS and BAI. Optionally, with the ATMOS-X cloud pack,
-  the turn's weather is a live METAR.
+  turn. Optionally, with the ATMOS-X cloud pack, the turn's weather is a live METAR.
 - Also: overlapping BARCAP waves, ASAP tankers and AWACS, weighted off-mission combat
   resolution, a custom briefing-screen picture (`briefing.png` in `Saved Games\DCS\Retribution`).
 
@@ -159,8 +158,6 @@ Most of this is opt-in. Full list with toggles, defaults and known limitations:
   sight.
 - **Strike channel.** Each package has its own frequency, named Strike on the comm card and
   kneeboard. Only the AI flights in your package are on it.
-- **Vacuum ELINT.** On turns with SEAD or DEAD a KC-135 (a C-130J-30 if none is free) orbits
-  behind the AWACS. It makes no calls. Off by default.
 - **JAMMING** turns the player C-130J into an EC-130H/RC-130H-style EW and ISR platform.
 - Fixed-wing transports fly Air Assault as a paradrop, players with the CTLD *Drop Troops*
   call, AI automatically over the drop zone.
@@ -234,8 +231,8 @@ Most of this is opt-in. Full list with toggles, defaults and known limitations:
 - **Missile-site targets.** Pick a target for your own SCUD site in its window.
 - **Target priorities** weight the auto-planner by base, single target or kind of target. Off by
   default.
-- **HQ priority targets.** A target's panel says why it matters and where it ranks. With the
-  setting on, the auto-planner leans toward the top third. Off by default.
+- **Why it matters.** A target's panel says what losing it costs the enemy and where it ranks
+  among targets of its kind.
 - **HQ requests.** Each turn HQ asks for up to three targets the auto-planner left alone, ringed
   in gold on the map. No prize; the SITREP notes the ones you destroy.
 - **The bullseye stays put** for the campaign, never on a ship, and the kneeboard names the

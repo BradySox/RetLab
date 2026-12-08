@@ -1540,15 +1540,12 @@ Design notes: `docs/dev/design/retlab-air-defense-planning-notes.md` (read this 
   (`PlanRefueling.asap`) and every AEW&C station (`PlanAewc.asap`, which the
   planner had ignored; only the first AWACS was ASAP). Tankers had been on the
   random strike spread, so a tanker could arrive 50 min into a 60 min mission.
-- Climb-out floor (2026-10-09, row B205): the leg out of the TAKEOFF waypoint of a
-  ground-started patrol plan (`PatrollingFlightPlan`: BARCAP, TARCAP, AEW&C, tanker,
-  King) takes at least `JOIN_UP_TIME` (2 min) plus the climb to the next waypoint at
-  `CLIMB_RATE_FT_PER_MIN` (3,000), in `game/ato/flightplans/patrolling.py`. Upstream
-  times every leg as distance over speed, so a CAP over its own field was on station
-  6 seconds after takeoff (Anatolian Reach turn 1). A floor, not an addition: a long
-  first leg is unchanged. Formation and strike plans are untouched (DM call). The
-  numbers are an estimate, erring early; B205 measures them. `InFlight` spends the
-  same leg time so the turn simulation keeps pace.
+- Climb-out floor — REVERTED 2026-12-08 (DM call, row B205 failed). From 2026-10-09
+  (#1175) the leg out of the TAKEOFF waypoint of a ground-started patrol plan took at
+  least 2 min of join-up plus the climb at 3,000 ft/min. Flown in tests 55 and 62, every
+  own-field CAP was level 7 to 14 min before its on-station time: DCS AI climbs at 4,300
+  to 7,000 ft/min. Patrol legs are upstream's distance over speed again, and `InFlight`
+  spends the extra leg time only at a REFUEL waypoint.
 - BARCAP volume is upstream's flat allocation: `2 * barcap_rounds` for a fleet CP,
   `barcap_rounds` otherwise, over `ObjectiveFinder.vulnerable_control_points()`
   (upstream's airfield-proximity rule with its unseeded per-call aggressiveness roll).
@@ -6742,55 +6739,20 @@ here, only a file copy.
 
 ---
 
-## §67 — Weather-aware auto-planning
+## §67 — Weather-aware auto-planning — REMOVED (2026-12-08)
 
-**What it is.** The theater commander reads the sky. The §47 continuous clock gave the
-campaign an evolving weather system, but the planner never consulted it: it fragged TARPS
-photo recon into thunderstorms and led its offensive plan with low-level visual attack in
-weather that grounds it (`game/commander/` had literally zero references to weather or
-time-of-day). `game/retlab/weather_planning.py` is the read — two pure classifiers over
-`game.conditions.weather` plus two planner couplings, both applying to BOTH coalitions (it
-is the same sky):
+**Removed 2026-12-08 (DM call), with the planner trim.** With **Auto-planner reads the
+weather** (`weather_aware_planning`, in the RetLab planner suite) on, a thunderstorm moved
+battle-position BAI, Armed Recon and convoy interdiction to the back of the offensive plan
+and, from 2026-11-10 (#1484), held front-line CAS behind it too. Built 2026-07-17; its
+rain-keeps-recon-home half went with the automatic recon flight on 2026-10-12. B19 passed
+headless only; it was never flown.
 
-**Coupling 1 below was removed 2026-10-12 with the automatic recon flight it gated; coupling 2 is the whole of §67 now.**
-
-1. **Recon stays home in the weather.** `recon_suppressed` gates
-   `PackageFulfiller._maybe_plan_tarps_recon`: while it is raining or storming the optional
-   auto-added recon bird (the Strike/DEAD BDA pass, the Armed Recon overwatch drone) is
-   omitted — optical and IR alike photograph cloud deck, so the sortie banks nothing. Same
-   non-scrubbing contract as a missing TARPS squadron; player-planned recon flights are
-   never touched.
-2. **Storms demote low-level visual attack.** In a `Thunderstorm`,
-   `demote_weather_hostile_methods` moves the offensive HTN methods that live at low level
-   under the weather — `AttackBattlePositions` and
-   `InterdictReinforcements` (the `VISUAL_ATTACK_METHODS` tuple, name-coupled to
-   `PlanNextAction._OFFENSIVE_FACTORIES` and lock-tested) — to the tail of the offensive
-   order, AFTER the §40 phase / §55 posture emphasis is applied
-   (`PlanNextAction._offensive_order` calls it on both the stock and emphasis paths). Soft
-   demotion in the §40/§55 discipline: nothing is removed, the planner still services them
-   if jets are left after the weather-tolerant strikes claim theirs. Rain does NOT demote
-   (only the recon gate fires in rain) — DCS AI flies fine in rain; the storm is the
-   grounding sky.
-   **Front-line CAS is held the same way since 2026-11-10.** CAS is planned by
-   `DefendBase` (the fixed lead) and `CaptureBase`, not by a demotable root method, so a
-   storm used to leave it first. `storm_holds_cas` now has `PlanNextAction` pass
-   `plan_cas=False` to both and plan the CAS from `DelayedFrontLineCas` after the
-   offensive middle, outside the §52 throttle. Found by a real planner run for row B19;
-   on Long Road to H3 turn 1 the held CAS found no jets left on either side and did not
-   fly, which is the "if jets are left" rule doing its job.
-
-**Deliberately absent: night.** The model carries no per-airframe night-capability data, so
-demoting night CAS would wrongly ground an A-10C II alongside an A-1. Night awareness is
-blocked on that data existing, not forgotten.
-
-Gated by `weather_aware_planning` (Air Doctrine → Auto-planner behavior, default **OFF since
-the 2026-08-09 re-convergence**, the planner-suite preset turns it on —
-clear skies are a byte-identical no-op, so the toggle only matters while the weather is
-actually bad; every read is getattr-guarded so headless fakes and old saves degrade to
-"clear"). Tests: `tests/retlab/test_weather_planning.py` (classifiers, gates, the
-demotion's order-preservation + the factory-name lock, the HTN integration) + the storm
-case in `tests/test_armed_recon_planning.py`. Checklist B19 — needs an in-game pass (does a
-stormy turn's ATO visibly lead with strikes and drop the recon add-ons).
+Gone: `game/retlab/weather_planning.py`, the setting (dropped from old saves), the
+`plan_cas` flag on `DefendBases`, `DefendBase`, `CaptureBases`, `CaptureBase` and
+`DestroyEnemyGroundUnits`, `DelayedFrontLineCas`, and `PlanNextAction`'s name-keyed
+`_OFFENSIVE_FACTORIES` reorder: the offensive methods are upstream's fixed order again.
+`tools/row_checks.py` loses its B19 check.
 
 ---
 
@@ -6875,13 +6837,13 @@ of the navmesh path with the same `detour`. Changes with it:
 - Long Road to H3 turn 1, blue: leg crossings 26 -> 12, all attack runs, racetracks or escort
   holds. Turn planning about 5 s slower on that campaign. Row B334.
 
-**TARCAP behind SEAD (2026-09-23, `tarcap_behind_sead`, RetLab planner suite).** Upstream starts a
-TARCAP's orbit 2 min before the package's JOIN TOT (`Package.escort_start_time`), but the
-racetrack is on the target. Test 40: SARDINE's F-15C TARCAP reached a racetrack 5 NM from
-SLUG (SA-11), the target of its own SEAD, at t≈1650; the SEAD sweep's TOT was t=2771. All four
-died in 11 s. With the gate on, `TarCapFlightPlan.patrol_start_time` is no earlier than the
-earliest TOT of a SEAD, SEAD Sweep, SEAD Escort or DEAD flight in the package. Packages with
-none are unchanged. `tests/ato/flightplans/test_tarcap_behind_sead.py`; row B147 owns the fly.
+**TARCAP behind SEAD — REMOVED 2026-12-08 (DM call, planner trim).** From 2026-09-23 the
+`tarcap_behind_sead` gate (RetLab planner suite) held a TARCAP's orbit start to the package's
+first SEAD, SEAD Sweep, SEAD Escort or DEAD TOT. TARCAP timing is upstream's again: the orbit
+starts 2 min before the package's JOIN TOT (`Package.escort_start_time`), over the target.
+**The flown finding it came from stands:** on test 40 SARDINE's four F-15Cs reached a
+racetrack 5 NM from SLUG (SA-11), their own SEAD's target, about 18 min before the SEAD and all
+died in 11 s. The setting is dropped from old saves; B147 retired.
 
 **What it is.** Packages were timed independently — the generic scheduler branch spreads
 each package's TOT randomly across the mission window, so nothing stopped a strike from
@@ -10723,12 +10685,18 @@ point numbers.
 
 ---
 
-## §103 — HQ priority targets
+## §103 — HQ target ranking (planner weight REMOVED 2026-12-08)
 
-What losing each enemy target costs the enemy, shown on the target panel and optionally used
-to weight blue's auto-planner. The objective half of juanjux's High Command (his
-`game/highcommand/`, #421–#429), rebuilt from our numbers; no prize, no ticket. Design note:
+What losing each enemy target costs the enemy, shown on the target panel and read by HQ
+requests (§112). The objective half of juanjux's High Command (his `game/highcommand/`,
+#421–#429), rebuilt from our numbers; no prize, no ticket. Design note:
 `docs/dev/design/retlab-hq-priority-targets-notes.md`. Built 2026-09-23, not flown.
+
+**The auto-planner weight and its setting, HQ priority targets (`hq_priority_targets`), were
+removed 2026-12-08 (DM call)**, with the planner trim that cut §118 and §68. The weight was
+off by default and never flown. Old saves drop the setting. Kept: the measure and the rank
+(`HqStandings`), because §112 picks its targets from the top half of a family and prints
+`why_it_matters` on each request, and the target panel's **Why it matters** line.
 
 ### The measure
 
@@ -10744,22 +10712,16 @@ no exchange rate between kinds — rule 4, no invented costs.
 | Power, comms, bunkers | none | neutral |
 | Everything else | equipment price | `TheaterGroundObject.value` |
 
-### Ranking and the weight
+### Ranking
 
 - Ranked within its §93 family only (`family_of`). Unmeasured targets are neutral and not counted.
-- A family with fewer than 3 measured targets, or all equal, is not ranked.
-- Top third: sort key × 0.75. Bottom third: × 1.25. Ties share a tier. §93 uses 0.5 / 2.0, so the
-  player's own emphasis outranks HQ's.
-- Applied beside §93 in `ObjectiveFinder._targets_by_range(weighted=True)` and `strike_targets`:
-  strike targets, threatening ships, motorpools. DEAD and BAI ordering is untouched.
-- Blue only, `hq_priority_targets` on (default off). Red's planner never reads it.
-- Only red targets **not** hidden on blue's map (`fogofwar.hidden_from`) are ranked; a hidden site
-  is neither ranked nor weighted.
+  Ties share a rank.
+- Only red targets **not** hidden on blue's map (`fogofwar.hidden_from`) are ranked.
 
 ### The panel line
 
-`QGroundObjectMenu.target_intel_rows()` adds **Why it matters** for blue looking at a red target,
-whatever the setting: the measure, and `#N of M <family> targets` when ranked. An unengaged site
+`QGroundObjectMenu.target_intel_rows()` adds **Why it matters** for blue looking at a red target:
+the measure, and `#N of M <family> targets` when ranked. An unengaged site
 reads "Unknown (not engaged)" — its price would give away its composition (§3).
 
 ### Tests
@@ -11470,34 +11432,22 @@ field's DCS tower again. `Game.__setstate__` drops the three pinned-frequency ta
 Learned in flight and kept here: in light wind (under about 12 kt) DCS's AI at many fields keeps a
 fixed runway end regardless of wind, so anything that briefs a runway should show both ends then.
 
-## §118 — Vacuum ELINT
+## §118 — Vacuum ELINT — REMOVED (2026-12-08)
 
-An **ELINT** flight type, callsign **Vacuum**, for the KC-135 (and KC-135 MPRS) in any era
-and the C-130J-30. With **Vacuum ELINT flight** on (Mission Generator > Aircraft start
-types, and the RetLab Features page; off by default) the planner adds one to the land AWACS
-package on a turn with at least one SEAD, SEAD Escort or DEAD flight (`plan_vacuum`, run
-after the theater commander). A KC-135 is picked first and a C-130J-30 only when no KC-135
-is free. It can also be fragged by hand. It flies the AWACS plan one 20 NM slot behind the
-E-3 (`STATION_TASKS` in `aewc.py`), radio silent and weapons hold (`configure_elint`).
+**Removed 2026-12-08 (DM call).** An ELINT flight type, callsign **Vacuum**, for the KC-135
+(and KC-135 MPRS) and the C-130J-30. With **Vacuum ELINT flight** on, the planner added one
+to the land AWACS package on a turn with a SEAD, SEAD Escort or DEAD flight; it flew the
+AWACS plan one 20 NM slot behind the E-3, radio silent and weapons hold. Built 2026-10-20.
+From 2026-10-20 to 2026-12-06 the `vacuum` plugin called red SAM radars through SkyEye and
+revealed the sites it heard; that went with the voice bots, which left a flight with no use.
 
-**It makes no calls since 2026-12-06 (DM call).** From 2026-10-20 the `vacuum` plugin called
-each red SAM radar by bullseye through SkyEye as it came on, answered player calls (check
-in, emitters, target status, mud), and revealed every site it heard after the turn (§3).
-All of that went with the voice bots; the flight stays as an orbit (Brady: "a flight without
-use"). Old saves drop `TheaterGroundObject.vacuum_fix_m`; the squadron flag
-`skyeye_roles_seeded` keeps its name for old saves and now seeds ELINT only.
+Gone: the `ELINT` flight type (`_LEGACY_FLIGHT_TYPE_VALUES` maps it to Transport and
+`Migrator._drop_abccc_flights` removes it from an old save's AWACS package), the
+`vacuum_elint` setting (dropped from old saves), `game/retlab/vacuum.py`, the ELINT task on
+the C-130J-30, KC-135 and KC-135 MPRS, the Vacuum role callsign and the squadron flag
+`skyeye_roles_seeded` (dropped from old saves).
 
-### Files
-
-- `game/retlab/vacuum.py`: the planner rule.
-- `resources/units/aircraft/C-130J-30.yaml`, `KC-135.yaml`, `KC135MPRS.yaml`: `ELINT` task.
-- `tests/retlab/test_vacuum.py`.
-
-### Constraints
-
-- The C-130J EW plugin claims every C-130J-30 by airframe, so an ELINT flight is on its
-  deny-list (`_ew_excluded_c130j_groups`).
-- Never an AWACS task on it: DCS would make it a second AWACS voice.
+No flown-test constraint to lift: it was never flown.
 
 ## §116 — Voice AWACS on SRS — REMOVED (2026-12-06)
 

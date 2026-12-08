@@ -479,17 +479,11 @@ FEATURES: tuple[Feature, ...] = (
         66,
     ),
     Feature(
-        # §67 weather-aware planning: the theater commander reads game.conditions
-        # (game/retlab/weather_planning.py). A thunderstorm
-        # demotes the low-level visual-attack HTN methods (front-line CAS,
-        # battle-position BAI, convoy interdiction) to the offensive tail
-        # (PlanNextAction._offensive_order). Both coalitions -- same sky; clear
-        # weather is byte-identical. Night is deliberately out: no per-airframe
-        # night-capability data exists to gate on.
+        # REMOVED 2026-12-08 on the DM's call, with the planner trim.
         "weather_aware_planning",
         "Weather-aware auto-planning",
         67,
-        settings_fields=("weather_aware_planning",),
+        retired=True,
     ),
     Feature(
         # REMOVED 2026-12-08 on the DM's call, with the planner trim.
@@ -518,7 +512,6 @@ FEATURES: tuple[Feature, ...] = (
             "sead_strike_coordination",
             "front_line_sead_escort",
             "route_around_sams",
-            "tarcap_behind_sead",
             # One suppression flight per package; filed under §77 until its
             # escort jammer was removed on 2026-10-12.
             "single_sead_escort_flavour",
@@ -853,12 +846,11 @@ FEATURES: tuple[Feature, ...] = (
     Feature("my_aircraft", "My aircraft and saved points", 102),
     Feature(
         # What losing each enemy target costs the enemy, ranked within its §93
-        # family; a Target Intel line always, a blue-only planner weight when on.
-        # docs/dev/design/retlab-hq-priority-targets-notes.md.
+        # family: the Target Intel line and §112's pick. The planner weight and
+        # its setting went 2026-12-08 (DM call).
         "hq_priority_targets",
-        "HQ priority targets",
+        "HQ target ranking",
         103,
-        settings_fields=("hq_priority_targets",),
     ),
     Feature(
         # Always on, no setting (DM call 2026-09-23). FlightPlan.estimate_ground_ops
@@ -966,11 +958,11 @@ FEATURES: tuple[Feature, ...] = (
         retired=True,
     ),
     Feature(
-        # The orbit only since 2026-12-06: its SkyEye calls went with the voice bots.
+        # REMOVED 2026-12-08 on the DM's call: silent since the voice bots went.
         "vacuum_elint",
         "Vacuum ELINT",
         118,
-        settings_fields=("vacuum_elint",),
+        retired=True,
     ),
     Feature(
         # REMOVED 2026-11-28 on the DM's call: never switched on in his settings.

@@ -78,9 +78,9 @@ pass checklist `§N` is unregistered, or this table drifts.
 | §64 | Carrier deck spawn policy (AI off the six-pack + MP slot timing) | — | — |
 | §65 | Curated carrier comms (CV Operations Data cleanup) | — | — |
 | §66 | Generated-mission archive | — | — |
-| §67 | Weather-aware auto-planning | — | `weather_aware_planning` |
+| §67 | Weather-aware auto-planning _(retired)_ | — | — |
 | §68 | Adaptive procurement (price-weighted buys + SAM repair) _(retired)_ | — | — |
-| §69 | Cross-package SEAD-before-strike coordination | — | `sead_strike_coordination`, `front_line_sead_escort`, `route_around_sams`, `tarcap_behind_sead`, `single_sead_escort_flavour` |
+| §69 | Cross-package SEAD-before-strike coordination | — | `sead_strike_coordination`, `front_line_sead_escort`, `route_around_sams`, `single_sead_escort_flavour` |
 | §70 | COMINT collection (blue-side communications intelligence) _(retired)_ | — | — |
 | §71 | Expanded F-4E Weapons Pack (AGM-78/-88 Weasel fits) | — | — |
 | §72 | Carrier deck decorations (campaign A deck dressing) | — | `carrier_deck_decorations` |
@@ -114,7 +114,7 @@ pass checklist `§N` is unregistered, or this table drifts.
 | §100 | King on-scene commander | `opscsar` | — |
 | §101 | Dynamic spawn templates | — | `dynamic_slots_templates` |
 | §102 | My aircraft and saved points | — | — |
-| §103 | HQ priority targets | — | `hq_priority_targets` |
+| §103 | HQ target ranking | — | — |
 | §104 | Runway queue at busy fields | — | — |
 | §105 | RetLab Iran Air Defense Pack (3rd Khordad, Bavar-373) | — | — |
 | §106 | Package route | — | — |
@@ -129,7 +129,7 @@ pass checklist `§N` is unregistered, or this table drifts.
 | §115 | Phone map _(retired)_ | — | — |
 | §116 | Voice AWACS on SRS _(retired)_ | — | — |
 | §117 | Airborne package control _(retired)_ | — | — |
-| §118 | Vacuum ELINT | — | `vacuum_elint` |
+| §118 | Vacuum ELINT _(retired)_ | — | — |
 | §119 | Voice ATC _(retired)_ | — | — |
 | §120 | Voice bots on Take Off _(retired)_ | — | — |
 | §121 | Radio discipline _(retired)_ | — | — |
