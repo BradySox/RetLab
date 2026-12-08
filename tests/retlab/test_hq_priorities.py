@@ -1,20 +1,11 @@
 from typing import Any, Optional, cast
 
-from game.commander.objectivefinder import ObjectiveFinder
-from game.retlab.hq_priorities import (
-    BOTTOM_FACTOR,
-    TOP_FACTOR,
-    HqStandings,
-    importance_of,
-    planning_enabled,
-    why_it_matters,
-)
+from game.retlab.hq_priorities import HqStandings, importance_of, why_it_matters
 from game.theater.player import Player
 
 
 class FakeSettings:
-    def __init__(self, on: bool = True, c2: bool = False) -> None:
-        self.hq_priority_targets = on
+    def __init__(self, c2: bool = False) -> None:
         self.c2_decapitation_effects = c2
         self.enemy_income_multiplier = 1.0
 
@@ -96,53 +87,46 @@ def test_income_building_is_measured_in_enemy_income() -> None:
     assert importance.reason == "$5.0M a turn of enemy income"
 
 
-def test_a_family_is_split_into_thirds() -> None:
+def _rank(standings: HqStandings, tgo: Any) -> tuple[int, int]:
+    standing = standings.standing(tgo)
+    assert standing is not None
+    return standing.rank, standing.of
+
+
+def test_a_family_is_ranked_by_what_a_loss_costs() -> None:
     game, cp = _game()
     low = FakeTgo(cp, "factory", buildings=1)
     mid = FakeTgo(cp, "factory", buildings=2)
     high = FakeTgo(cp, "oil", buildings=1)
     standings = _standings(game)
-    assert standings.factor(high) == TOP_FACTOR
-    assert standings.factor(mid) == 1.0
-    assert standings.factor(low) == BOTTOM_FACTOR
+    assert _rank(standings, high) == (1, 3)
+    assert _rank(standings, mid) == (2, 3)
+    assert _rank(standings, low) == (3, 3)
 
 
-def test_ties_share_a_tier() -> None:
+def test_ties_share_a_rank() -> None:
     game, cp = _game()
     top = [FakeTgo(cp, "factory", buildings=2) for _ in range(3)]
     bottom = [FakeTgo(cp, "factory", buildings=1) for _ in range(3)]
     standings = _standings(game)
-    assert all(standings.factor(t) == TOP_FACTOR for t in top)
-    assert all(standings.factor(t) == BOTTOM_FACTOR for t in bottom)
+    assert all(_rank(standings, t) == (1, 6) for t in top)
+    assert all(_rank(standings, t) == (4, 6) for t in bottom)
 
 
-def test_an_unmeasured_target_stays_neutral_and_is_not_counted() -> None:
+def test_an_unmeasured_target_is_not_counted() -> None:
     game, cp = _game()
     power = FakeTgo(cp, "power")
     for buildings in (1, 2, 3):
         FakeTgo(cp, "factory", buildings=buildings)
-    standings = _standings(game)
-    assert standings.factor(power) == 1.0
-    standing = standings.standing(power)
-    assert standing is not None and standing.of == 0
+    assert _rank(_standings(game), power) == (0, 0)
 
 
-def test_a_family_under_three_is_not_ranked() -> None:
-    game, cp = _game()
-    a = FakeTgo(cp, "factory", buildings=1)
-    b = FakeTgo(cp, "factory", buildings=4)
-    standings = _standings(game)
-    assert standings.factor(a) == standings.factor(b) == 1.0
-
-
-def test_a_site_hidden_on_the_map_is_neither_ranked_nor_weighted() -> None:
+def test_a_site_hidden_on_the_map_is_not_ranked() -> None:
     game, cp = _game()
     hidden = FakeTgo(cp, "oil", buildings=5, hidden=True)
     for buildings in (1, 2, 3):
         FakeTgo(cp, "factory", buildings=buildings)
-    standings = _standings(game)
-    assert standings.standing(hidden) is None
-    assert standings.factor(hidden) == 1.0
+    assert _standings(game).standing(hidden) is None
 
 
 def test_friendly_targets_are_not_ranked() -> None:
@@ -175,23 +159,6 @@ def test_equipment_is_measured_by_price() -> None:
     importance = importance_of(sam, cast(Any, game))
     assert importance is not None
     assert importance.reason == "$120M of equipment"
-
-
-def test_only_blue_with_the_setting_on_plans_with_it() -> None:
-    game, _ = _game(FakeSettings(on=True))
-    assert planning_enabled(cast(Any, game), is_blue=True)
-    assert not planning_enabled(cast(Any, game), is_blue=False)
-    game_off, _ = _game(FakeSettings(on=False))
-    assert not planning_enabled(cast(Any, game_off), is_blue=True)
-
-
-def test_the_objective_finder_applies_it_for_blue_only() -> None:
-    game, cp = _game()
-    targets = [FakeTgo(cp, "factory", buildings=b) for b in (1, 2, 3)]
-    blue = ObjectiveFinder(cast(Any, game), Player.BLUE)
-    red = ObjectiveFinder(cast(Any, game), Player.RED)
-    assert blue._hq_factor(cast(Any, targets[2])) == TOP_FACTOR
-    assert red._hq_factor(cast(Any, targets[2])) == 1.0
 
 
 def test_the_panel_line_names_the_rank() -> None:

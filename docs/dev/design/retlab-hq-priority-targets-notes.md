@@ -118,6 +118,9 @@ Reporting: an achieved priority is a SITREP line (`game/sitrep.py`, pattern:
 - The panel line shows whatever the setting, so the measure has a reader even with the planner
   weight off.
 
+**2026-12-08 (DM call): the planner weight and its setting are removed.** The measure, the
+rank and the panel line stay; §112 reads them.
+
 ## 9. HQ requests, §112 (built 2026-10-12)
 
 The order half of his High Command, without the prizes. Brady's call on 2026-10-12: "I like

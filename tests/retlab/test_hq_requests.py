@@ -22,7 +22,6 @@ NM = 1852.0
 class FakeSettings:
     def __init__(self, on: bool = True) -> None:
         self.hq_requests = on
-        self.hq_priority_targets = False
         self.c2_decapitation_effects = False
         self.enemy_income_multiplier = 1.0
 

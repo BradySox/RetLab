@@ -594,6 +594,12 @@ REMOVED: tuple[Removed, ...] = (
         allow=("removed", "Removed", "no longer"),
     ),
     Removed(
+        # S103's planner weight; the ranking and the panel line stay.
+        "the HQ priority targets planner weight (S103)",
+        "2026-12-08",
+        r"HQ priority targets|hq_priority_targets|leans toward the top third",
+    ),
+    Removed(
         # The DM ejected the mod: Defender flagged its 3.5.3 flight-model DLL.
         "F-15EX V3 mod support",
         "2026-12-07",

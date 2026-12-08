@@ -2393,7 +2393,10 @@ it against the saves. An app check across turns, not a flight. It is also B66's 
   the arrows. Unticking **Front lines** greys out **Front movement last turn**.
 - **Fail signatures:** an arrow pointing against the line's movement; an arrow on a front that
   did not move; an arrow still showing after a skipped turn; red's stance in the tooltip.
-### B140 — HQ priority targets: the panel names what a target is worth, and the planner leans to the top third · §103 · ☐ UNTESTED
+### B140 — HQ target ranking: the panel names what a target is worth · §103 · ☐ UNTESTED
+
+**2026-12-08:** the planner weight (HQ priority targets) was removed before this row was
+checked; skip the planner pass. The panel pass stands.
 
 Built 2026-09-23. Unit-tested; this row checks the app. An app check, not a flight.
 
@@ -2402,11 +2405,7 @@ Built 2026-09-23. Unit-tested; this row checks the app. An app check, not a flig
 - **Pass (panel):** an engaged target's **Why it matters** row gives its measure — enemy income a
   turn, front-line vehicles, the package ceiling, or equipment price — and `#N of M` among its
   kind; the unengaged one reads "Unknown (not engaged)"; a friendly target has no row.
-- **Pass (planner):** with **HQ priority targets** off, note the auto-planned strike targets.
-  Tick it, re-roll blue's ATO: strikes shift toward top-ranked targets of similar distance, never
-  onto a site hidden on the map, and red's ATO is unchanged.
-- **Fail signatures:** a price shown for an unengaged site; a hidden site in the ATO; red's ATO
-  changing with the setting; a power plant pushed down the list.
+- **Fail signatures:** a price shown for an unengaged site.
 
 ### B141 — Packages route around a SAM ring that covers none of their targets · §69 · ☐ UNTESTED
 
