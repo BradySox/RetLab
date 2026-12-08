@@ -790,7 +790,6 @@ class LuaGenerator:
             FlightType.TRANSPORT,
             FlightType.AIR_ASSAULT,
             FlightType.CSAR,
-            FlightType.ELINT,
         )
         c130j = AircraftType.named("C-130J-30")
         return [

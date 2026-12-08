@@ -30,7 +30,6 @@ _SUPPORT_TASKS = frozenset(
     {
         FlightType.REFUELING,
         FlightType.AEWC,
-        FlightType.ELINT,
         FlightType.BARCAP,
     }
 )

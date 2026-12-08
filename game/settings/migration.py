@@ -224,6 +224,8 @@ def migrate_legacy_settings(state: dict[str, Any]) -> dict[str, Any]:
         "voice_awacs_frequency",
         "voice_awacs_callsign",
         "package_controller",
+        # §118 Vacuum ELINT, REMOVED 2026-12-08 (DM call).
+        "vacuum_elint",
         # §103's auto-planner weight, REMOVED 2026-12-08 (DM call); the ranking stays.
         "hq_priority_targets",
         "coin_hvt",

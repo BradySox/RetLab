@@ -117,11 +117,6 @@ class Squadron:
     csar_auto_assign_seeded: bool = field(
         init=False, hash=False, compare=False, default=False
     )
-    #: The same once-only opt-in for the ELINT role (§118). The name is kept for
-    #: old saves; the ABCCC it also seeded went 2026-12-06.
-    skyeye_roles_seeded: bool = field(
-        init=False, hash=False, compare=False, default=False
-    )
 
     #: Points the player saved for the aircraft flown out of here. On the squadron,
     #: not the flight: a flight is cancelled and rebuilt several times a turn.
@@ -166,8 +161,8 @@ class Squadron:
         if "csar_auto_assign_seeded" not in state:
             # Pre-CSAR save: let the migrator opt this squadron in once.
             state["csar_auto_assign_seeded"] = False
-        if "skyeye_roles_seeded" not in state:
-            state["skyeye_roles_seeded"] = False
+        # The ABCCC/ELINT opt-in flag; both roles are gone (2026-12-08).
+        state.pop("skyeye_roles_seeded", None)
         self.__dict__.update(state)
 
     def __str__(self) -> str:
@@ -269,15 +264,6 @@ class Squadron:
         """
         if self.capable_of(FlightType.CSAR):
             self.auto_assignable_mission_types.add(FlightType.CSAR)
-
-    def enable_elint_if_capable(self) -> None:
-        """Seeds the ELINT role (§118), which no campaign lists.
-
-        Its setting decides whether it is planned at all. Same reason and call
-        sites as ``enable_csar_if_capable``.
-        """
-        if self.capable_of(FlightType.ELINT):
-            self.auto_assignable_mission_types.add(FlightType.ELINT)
 
     def claim_new_pilot_if_allowed(self) -> Optional[Pilot]:
         if self.pilot_limits_enabled:

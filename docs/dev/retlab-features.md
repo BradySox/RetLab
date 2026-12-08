@@ -11483,34 +11483,22 @@ field's DCS tower again. `Game.__setstate__` drops the three pinned-frequency ta
 Learned in flight and kept here: in light wind (under about 12 kt) DCS's AI at many fields keeps a
 fixed runway end regardless of wind, so anything that briefs a runway should show both ends then.
 
-## §118 — Vacuum ELINT
+## §118 — Vacuum ELINT — REMOVED (2026-12-08)
 
-An **ELINT** flight type, callsign **Vacuum**, for the KC-135 (and KC-135 MPRS) in any era
-and the C-130J-30. With **Vacuum ELINT flight** on (Mission Generator > Aircraft start
-types, and the RetLab Features page; off by default) the planner adds one to the land AWACS
-package on a turn with at least one SEAD, SEAD Escort or DEAD flight (`plan_vacuum`, run
-after the theater commander). A KC-135 is picked first and a C-130J-30 only when no KC-135
-is free. It can also be fragged by hand. It flies the AWACS plan one 20 NM slot behind the
-E-3 (`STATION_TASKS` in `aewc.py`), radio silent and weapons hold (`configure_elint`).
+**Removed 2026-12-08 (DM call).** An ELINT flight type, callsign **Vacuum**, for the KC-135
+(and KC-135 MPRS) and the C-130J-30. With **Vacuum ELINT flight** on, the planner added one
+to the land AWACS package on a turn with a SEAD, SEAD Escort or DEAD flight; it flew the
+AWACS plan one 20 NM slot behind the E-3, radio silent and weapons hold. Built 2026-10-20.
+From 2026-10-20 to 2026-12-06 the `vacuum` plugin called red SAM radars through SkyEye and
+revealed the sites it heard; that went with the voice bots, which left a flight with no use.
 
-**It makes no calls since 2026-12-06 (DM call).** From 2026-10-20 the `vacuum` plugin called
-each red SAM radar by bullseye through SkyEye as it came on, answered player calls (check
-in, emitters, target status, mud), and revealed every site it heard after the turn (§3).
-All of that went with the voice bots; the flight stays as an orbit (Brady: "a flight without
-use"). Old saves drop `TheaterGroundObject.vacuum_fix_m`; the squadron flag
-`skyeye_roles_seeded` keeps its name for old saves and now seeds ELINT only.
+Gone: the `ELINT` flight type (`_LEGACY_FLIGHT_TYPE_VALUES` maps it to Transport and
+`Migrator._drop_abccc_flights` removes it from an old save's AWACS package), the
+`vacuum_elint` setting (dropped from old saves), `game/retlab/vacuum.py`, the ELINT task on
+the C-130J-30, KC-135 and KC-135 MPRS, the Vacuum role callsign and the squadron flag
+`skyeye_roles_seeded` (dropped from old saves).
 
-### Files
-
-- `game/retlab/vacuum.py`: the planner rule.
-- `resources/units/aircraft/C-130J-30.yaml`, `KC-135.yaml`, `KC135MPRS.yaml`: `ELINT` task.
-- `tests/retlab/test_vacuum.py`.
-
-### Constraints
-
-- The C-130J EW plugin claims every C-130J-30 by airframe, so an ELINT flight is on its
-  deny-list (`_ew_excluded_c130j_groups`).
-- Never an AWACS task on it: DCS would make it a second AWACS voice.
+No flown-test constraint to lift: it was never flown.
 
 ## §116 — Voice AWACS on SRS — REMOVED (2026-12-06)
 
