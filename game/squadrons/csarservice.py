@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+from enum import Enum, auto
 from typing import Optional, TYPE_CHECKING
 
 from dcs.mapping import Point
@@ -23,6 +24,17 @@ _FRONT_LINE_DANGER = nautical_miles(30)
 
 #: Fallback scatter radius (metres) when a loss has no DCS-reported position.
 _FALLBACK_SCATTER_METERS = 5000.0
+
+
+class _Fate(Enum):
+    """What a control point within reach does with a pilot on the ground."""
+
+    #: A friendly base or ship: they are picked up and go into recovery.
+    RECOVER = auto()
+    #: An enemy land base: taken prisoner, and held there until it is retaken.
+    CAPTURE = auto()
+    #: An enemy ship: lost, with nowhere that could ever be retaken to free them.
+    MISSING = auto()
 
 
 class CsarService:
@@ -85,47 +97,102 @@ class CsarService:
         )
         return downed
 
+    def _nearest_base(self, position: Point) -> Optional[ControlPoint]:
+        """The nearest control point that has a side, ships included.
+
+        Carriers and LHAs count, or a pilot in the water beside their own boat is
+        measured against an airfield over the horizon. Neutral bases do not: they
+        neither bring anyone home nor take prisoners until somebody captures them.
+        """
+        nearest = self.game.theater.closest_control_point(
+            position, allow_naval=True, include_neutral=False
+        )
+        if nearest.captured.is_neutral:
+            # Only possible if every control point is neutral.
+            return None
+        return nearest
+
+    def _fate_within_radius(
+        self, position: Point, player: Player
+    ) -> Optional[tuple[_Fate, ControlPoint]]:
+        """What happens to a pilot at ``position`` without any rescue flight.
+
+        None unless they are inside csar_control_point_radius of the nearest
+        base, in which case that base settles it.
+        """
+        radius = nautical_miles(self.game.settings.csar_control_point_radius)
+        if radius.meters <= 0:
+            return None
+
+        nearest = self._nearest_base(position)
+        if nearest is None:
+            return None
+        if nearest.position.distance_to_point(position) > radius.meters:
+            return None
+
+        if nearest.is_friendly(player):
+            return _Fate.RECOVER, nearest
+        if nearest.is_fleet:
+            # A ship cannot be captured, so a prisoner aboard could never be freed.
+            return _Fate.MISSING, nearest
+        return _Fate.CAPTURE, nearest
+
+    def _recovery_turns(self, was_player: bool) -> int:
+        settings = self.game.settings
+        if was_player:
+            return settings.csar_player_recovery_turns
+        return settings.csar_ai_recovery_turns
+
+    def _apply_fate(
+        self, fate: _Fate, control_point: ControlPoint, pilot: Pilot, was_player: bool
+    ) -> None:
+        """Carries out a fate from ``_fate_within_radius`` on a Downed pilot."""
+        if fate is _Fate.RECOVER:
+            turns = self._recovery_turns(was_player)
+            pilot.begin_recovery(turns)
+            if control_point.is_fleet:
+                where = f"was picked up near {control_point.name}"
+            else:
+                where = f"is inside friendly lines near {control_point.name}"
+            self.game.message(
+                "Pilot recovered",
+                f"{pilot.name} {where}. Recovered by Control Point. They return "
+                f"to duty in {turns} turn(s).",
+            )
+        elif fate is _Fate.CAPTURE:
+            # Held by the base that took them, so retaking it brings them home.
+            pilot.go_mia(held_at=control_point.id)
+            self.game.message(
+                "Pilot captured",
+                f"{pilot.name} is inside enemy lines near {control_point.name} "
+                f"and is now held there.",
+            )
+        else:
+            pilot.go_mia()
+            self.game.message(
+                "Pilot missing in action",
+                f"{pilot.name} was lost near the enemy ships of "
+                f"{control_point.name} and is now missing in action.",
+            )
+
     def _resolve_near_control_point(
         self, pilot: Pilot, position: Point, player: Player, was_player: bool
     ) -> bool:
         """Settles a pilot who came down on top of a control point, if they did.
 
-        Close enough to a base and there is nothing for a rescue flight to do: on
-        friendly ground they walk back and go into recovery, on enemy ground they
-        are captured. Returns whether the pilot was dealt with here.
+        By a friendly base or ship they are brought in and go into recovery, by
+        an enemy base they are captured, by enemy ships they are lost. Returns
+        whether the pilot was dealt with here.
         """
-        radius = nautical_miles(self.game.settings.csar_control_point_radius)
-        if radius.meters <= 0:
+        resolved = self._fate_within_radius(position, player)
+        if resolved is None:
             return False
-
-        nearest = self.game.theater.closest_control_point(position)
-        if nearest.position.distance_to_point(position) > radius.meters:
-            return False
+        fate, control_point = resolved
 
         # They did come down, whatever happens next. Also what lets go_mia()
         # accept them: it only transitions a pilot who is already Downed.
         pilot.go_down()
-        if nearest.is_friendly(player):
-            turns = (
-                self.game.settings.csar_player_recovery_turns
-                if was_player
-                else self.game.settings.csar_ai_recovery_turns
-            )
-            pilot.begin_recovery(turns)
-            self.game.message(
-                "Pilot recovered",
-                f"{pilot.name} came down inside friendly lines near {nearest.name}. "
-                f"Recovered by Control Point. They return to duty in {turns} "
-                f"turn(s).",
-            )
-        else:
-            # Held by the base that took them, so retaking it brings them home.
-            pilot.go_mia(held_at=nearest.id)
-            self.game.message(
-                "Pilot captured",
-                f"{pilot.name} came down inside enemy lines near {nearest.name} "
-                f"and is now held there.",
-            )
+        self._apply_fate(fate, control_point, pilot, was_player)
         return True
 
     def fallback_position_for(self, flight: Flight) -> Point:
@@ -138,8 +205,11 @@ class CsarService:
         settings = self.game.settings
         theater = self.game.theater
 
-        nearest_cp = theater.closest_control_point(position)
-        in_hostile_territory = not nearest_cp.is_friendly(player)
+        # Neutral ground is nobody's, so it does not make territory hostile.
+        nearest_cp = self._nearest_base(position)
+        in_hostile_territory = nearest_cp is not None and not nearest_cp.is_friendly(
+            player
+        )
 
         near_front = False
         for front_line in theater.conflicts():
@@ -158,12 +228,7 @@ class CsarService:
 
     def rescue(self, downed: DownedPilot) -> None:
         """Removes a downed pilot from the map and puts them into recovery."""
-        settings = self.game.settings
-        turns = (
-            settings.csar_player_recovery_turns
-            if downed.was_player
-            else settings.csar_ai_recovery_turns
-        )
+        turns = self._recovery_turns(downed.was_player)
         downed.pilot.begin_recovery(turns)
         self._remove(downed)
         self.game.message(
@@ -197,14 +262,17 @@ class CsarService:
         Only a pilot in enemy territory and within csar_capture_radius of that
         base is captured; anyone else is missing. Without the distance test every
         unrescued pilot was held by the nearest enemy base, however far away
-        (upstream #929, 12e340f7).
+        (upstream #929, 12e340f7). Neutral bases and enemy ships take nobody: a
+        prisoner there could never be freed.
         """
         radius = nautical_miles(self.game.settings.csar_capture_radius)
         if radius.meters <= 0:
             return None
 
-        nearest = self.game.theater.closest_control_point(downed.position)
-        if nearest.is_friendly(downed.player):
+        nearest = self._nearest_base(downed.position)
+        if nearest is None or nearest.is_friendly(downed.player):
+            return None
+        if nearest.is_fleet:
             return None
         if nearest.position.distance_to_point(downed.position) > radius.meters:
             return None
@@ -218,17 +286,16 @@ class CsarService:
         prisoners in it, and a base can be taken by the side already holding them.
         """
         for coalition in (self.game.blue, self.game.red):
-            turns = (
-                self.game.settings.csar_player_recovery_turns
-                if coalition.player.is_blue
-                else self.game.settings.csar_ai_recovery_turns
-            )
             if not control_point.is_friendly(coalition.player):
                 continue
             for squadron in coalition.air_wing.iter_squadrons():
                 for pilot in list(squadron.missing_pilots):
                     if pilot.held_at != control_point.id:
                         continue
+                    # Per pilot: whether a human flew them picks the recovery
+                    # setting. Keyed off the coalition, every blue pilot got the
+                    # player figure.
+                    turns = self._recovery_turns(pilot.player)
                     pilot.release_from_captivity(turns)
                     self.game.message(
                         "Prisoner of war freed",
@@ -247,10 +314,12 @@ class CsarService:
             pass
 
     def advance_turn_for(self, coalition: Coalition) -> None:
-        """Decrements a coalition's downed pilots' countdowns, expiring to MIA.
+        """Ages a coalition's downed pilots, expiring to MIA.
 
-        Called at coalition turn end. Iterates a copy since ``go_mia`` mutates the
-        underlying list.
+        First, anyone a base can now reach is settled without a rescue flight, as
+        if they had just come down there: a carrier sails closer, a base changes
+        hands. Called at coalition turn end, after the turn's captures are
+        committed. Iterates a copy since resolving a pilot mutates the list.
         """
         for downed in list(coalition.downed_pilots):
             if not downed.pilot.downed:
@@ -261,6 +330,12 @@ class CsarService:
                     downed.pilot.name,
                     downed.pilot.status.name,
                 )
+                self._remove(downed)
+                continue
+            resolved = self._fate_within_radius(downed.position, downed.player)
+            if resolved is not None:
+                fate, control_point = resolved
+                self._apply_fate(fate, control_point, downed.pilot, downed.was_player)
                 self._remove(downed)
                 continue
             downed.turns_remaining -= 1
