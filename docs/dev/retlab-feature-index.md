@@ -129,7 +129,7 @@ pass checklist `§N` is unregistered, or this table drifts.
 | §115 | Phone map _(retired)_ | — | — |
 | §116 | Voice AWACS on SRS _(retired)_ | — | — |
 | §117 | Airborne package control _(retired)_ | — | — |
-| §118 | Vacuum ELINT | — | `vacuum_elint` |
+| §118 | Vacuum ELINT _(retired)_ | — | — |
 | §119 | Voice ATC _(retired)_ | — | — |
 | §120 | Voice bots on Take Off _(retired)_ | — | — |
 | §121 | Radio discipline _(retired)_ | — | — |

@@ -339,7 +339,6 @@ linked design note.
 112. **HQ requests** — up to three targets a turn that the auto-planner left alone. No prize.
 113. **AI fills empty player flights** — an AI copy launches when nobody takes a flight's player seats.
 114. **Coordinated TOT** — a hand-planned package lands 2 to 8 min behind its SEAD; else ASAP with a warning.
-118. **Vacuum ELINT** — a KC-135 (C-130J-30 backup) orbits behind the AWACS on turns with SEAD or DEAD; no calls since 2026-12-06. Off by default.
 122. **Exact site layouts** — a campaign group named `FIXED ...` generates as drawn, every unit on its spot.
 123. **Trains** — a Train group drawn in the .miz is a rail line; supply between its bases goes by train. A dead train loses its whole cargo.
 124. **Carry-over ship damage** — a damaged ship starts the next mission damaged, through DCS's native set-life action; 34 points repaired a turn. Ships only.
@@ -402,6 +401,7 @@ Kept numbered so old notes and saves stay readable. Details and rationale in the
 | 117 | Airborne package control (the ABCCC and `pkgcontrol`) | Removed 2026-12-06 — with the voice bots; the package frequency stays, named Strike |
 | 120 | Voice bots on Take Off (File > Voice bots) | Removed 2026-12-06 — with the voice bots |
 | 67 | Weather-aware auto-planning (storms held CAS and BAI) | Removed 2026-12-08 — planner trim, back to upstream's order |
+| 118 | Vacuum ELINT (the ELINT flight type) | Removed 2026-12-08 — a silent orbit with no use once its calls went |
 
 Also removed: the blank-start campaign maker (2026-08-02), the SOF capture economy (2026-07-01),
 the MOOSE MANTIS IADS bridge with its MIST shim (removed 2026-09-12), and §50's convoy ambush

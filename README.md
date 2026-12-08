@@ -158,8 +158,6 @@ Most of this is opt-in. Full list with toggles, defaults and known limitations:
   sight.
 - **Strike channel.** Each package has its own frequency, named Strike on the comm card and
   kneeboard. Only the AI flights in your package are on it.
-- **Vacuum ELINT.** On turns with SEAD or DEAD a KC-135 (a C-130J-30 if none is free) orbits
-  behind the AWACS. It makes no calls. Off by default.
 - **JAMMING** turns the player C-130J into an EC-130H/RC-130H-style EW and ISR platform.
 - Fixed-wing transports fly Air Assault as a paradrop, players with the CTLD *Drop Troops*
   call, AI automatically over the drop zone.

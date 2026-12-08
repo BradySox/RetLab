@@ -1,0 +1,1 @@
+* **[Planning]** CAP, AWACS and tanker legs out of their own field are timed as distance over speed again, as upstream. The climb-out floor made own-field CAPs take off too early: flown, they were level 7 to 14 minutes before their on-station time.

@@ -324,7 +324,6 @@ _LAYOUT_SPEC: list[tuple[str, list[tuple[str, list[str]]]]] = [
                     "opfor_air_start",
                     "support_air_start",
                     "csar_start_type",
-                    "vacuum_elint",
                 ],
             ),
             (
@@ -589,7 +588,6 @@ FEATURE_GATE_FIELDS: dict[str, list[str]] = {
     "AI air operations": [
         "cap_tanker_trips",  # §8
         "silence_ai_atc",  # §132
-        "vacuum_elint",  # §118
         "red_air_defensive_only",  # §134
     ],
     "Host & event tools": [

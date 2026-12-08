@@ -585,12 +585,19 @@ REMOVED: tuple[Removed, ...] = (
         r"Voice ATC|voice_atc|`voiceatc`|ATC card|F10 ATC menu",
     ),
     Removed(
-        # S116, S117 and S120, and Vacuum's calls (S118 keeps the orbit). Not a bare
-        # "Vacuum" or "Strike": both are still live names.
+        # S116, S117 and S120, and Vacuum's calls. Not a bare "Strike": it is still
+        # a live name. S118's orbit has its own row below.
         "the SkyEye voice bots and the ABCCC",
         "2026-12-06",
         r"SkyEye|ABCCC|Voice AWACS|Voice bots|`pkgcontrol`|[Pp]ackage control"
         r"|Talking to Vacuum|Vacuum calls",
+        allow=("removed", "Removed", "no longer"),
+    ),
+    Removed(
+        # S118, the silent orbit left after the voice bots went.
+        "Vacuum ELINT (S118)",
+        "2026-12-08",
+        r"Vacuum ELINT|vacuum_elint|\bVacuum\b",
         allow=("removed", "Removed", "no longer"),
     ),
     Removed(

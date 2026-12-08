@@ -31,8 +31,7 @@ def test_role_callsign_by_type_and_airframe() -> None:
     assert role_callsign(FlightType.SANDY, is_helicopter=True) == "Sandy"
     # Everything else keeps its normal callsign.
     assert role_callsign(FlightType.CAS, is_helicopter=False) is None
-    assert role_callsign(FlightType.ELINT, is_helicopter=False) == "Vacuum"
-    assert set(ROLE_CALLSIGNS) == {"Toxic", "Sandy", "Vacuum"}
+    assert set(ROLE_CALLSIGNS) == {"Toxic", "Sandy"}
 
 
 def _spawner(callsign_name: str, category: str, pool: list[str]) -> Any:
