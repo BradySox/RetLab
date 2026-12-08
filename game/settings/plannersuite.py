@@ -18,6 +18,9 @@ if TYPE_CHECKING:
 # and ships with #929's defaults either way. Route-aware fuel tanks (§46) left
 # the suite when work order C reverted the feature outright -- there is no gate
 # to flip any more. `route_around_sams` left it on 2026-11-12: it is on for new games.
+# 2026-12-08 (DM call): weather-aware planning (§67) and TARCAP behind SEAD were
+# removed, and the CAS and Armed Recon engagement ranges left the suite (upstream's
+# 10 and 5 NM stay).
 #
 #: The settings page the one-click bar is prepended to. It lives beside the values
 #: rather than in the dialog because a page name nothing resolves to renders no bar
@@ -30,12 +33,8 @@ PLANNER_SUITE_VALUES: dict[str, tuple[Any, Any]] = {
     "sead_strike_coordination": (False, True),
     "single_sead_escort_flavour": (False, True),
     "front_line_sead_escort": (False, True),
-    "tarcap_behind_sead": (False, True),
-    "weather_aware_planning": (False, True),
     "adaptive_procurement": (False, True),
     "continuous_campaign_clock": (False, True),
-    "cas_engagement_range_distance": (10, 15),
-    "armed_recon_engagement_range_distance": (5, 10),
 }
 
 

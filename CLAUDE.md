@@ -302,7 +302,6 @@ linked design note.
 64. **Carrier deck spawn policy** — AI clear of the six-pack; players spawn at mission start.
 65. **Curated carrier comms** — per-hull TACAN, ICLS, Link 4 and ATC.
 66. **Generated-mission archive** — a dated copy of every generation.
-67. **Weather-aware auto-planning** — storms demote low attack.
 68. **Adaptive procurement** — price-weighted buys, optional SAM repair.
 69. **SEAD-before-strike coordination** — strikes retimed behind their suppressor.
 71. **Expanded F-4E Weapons Pack** — AGM-78 fits gated on pylon legality.
@@ -401,6 +400,7 @@ Kept numbered so old notes and saves stay readable. Details and rationale in the
 | 116 | Voice AWACS on SRS (SkyEye) | Removed 2026-12-06 — every SkyEye voice bot cut; blue AWACS talk as DCS AI |
 | 117 | Airborne package control (the ABCCC and `pkgcontrol`) | Removed 2026-12-06 — with the voice bots; the package frequency stays, named Strike |
 | 120 | Voice bots on Take Off (File > Voice bots) | Removed 2026-12-06 — with the voice bots |
+| 67 | Weather-aware auto-planning (storms held CAS and BAI) | Removed 2026-12-08 — planner trim, back to upstream's order |
 | 118 | Vacuum ELINT (the ELINT flight type) | Removed 2026-12-08 — a silent orbit with no use once its calls went |
 
 Also removed: the blank-start campaign maker (2026-08-02), the SOF capture economy (2026-07-01),

@@ -607,6 +607,13 @@ REMOVED: tuple[Removed, ...] = (
         r"HQ priority targets|hq_priority_targets|leans toward the top third",
     ),
     Removed(
+        # S67 and S69's TARCAP gate, from the 2026-12-08 planner trim.
+        "weather-aware planning (S67) and TARCAP behind SEAD",
+        "2026-12-08",
+        r"weather_aware_planning|Auto-planner reads the weather|[Ww]eather-aware (auto-)?planning"
+        r"|[Tt]hunderstorm (holds|pushes)|tarcap_behind_sead|TARCAP arrives with",
+    ),
+    Removed(
         # The DM ejected the mod: Defender flagged its 3.5.3 flight-model DLL.
         "F-15EX V3 mod support",
         "2026-12-07",

@@ -74,9 +74,6 @@ per-sortie limit. The plugin that scored an overflight that way was removed in A
 reveal rules left it with nothing to feed. A drone can be fragged as the recon bird like any other
 TARPS-capable airframe, but a drone flying some other tasking contributes nothing.
 
-Weather still matters one step earlier: in rain or storms the auto-planner stops appending recon
-flights at all.
-
 ### The aircraft
 
 TARPS is airframe-agnostic — any aircraft tagged with the `TARPS` task can fly it.

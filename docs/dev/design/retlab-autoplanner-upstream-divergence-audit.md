@@ -79,7 +79,7 @@ One line each. Ref = the flown/documented reason where one exists.
 | `barcap_overlap_time` | 15 min | 0 |
 | `sead_strike_coordination` | ON | off |
 | `auto_add_tarps_recon` (removed 2026-10-12) | ON | off |
-| `weather_aware_planning` | ON | off (no-op in clear skies) |
+| `weather_aware_planning` (removed 2026-12-08) | ON | off (no-op in clear skies) |
 | `max_escort_jammers` (removed 2026-10-12 with §77) | 4 | 0 (needs a Growler/Prowler anyway) |
 | `region_priorities` | OFF | off — §93 (2026-08-20): per-CP blue emphasis weighting `_targets_by_range`; identity while off |
 | `csar_enabled(_red)` | ON | off (#929 brings it upstream anyway) |
@@ -204,6 +204,14 @@ re-convergence: neither the Ungated list nor the defaults flip covered it, so ev
 still planned with the wider ranges. Found by the 2026-09-22 settings audit's upstream diff.
 Defaults are upstream's 10 / 5 again; the planner suite sets 15 / 10. No campaign preseeded
 either field. `test_fresh_settings_are_stock` now covers both.
+
+### Amendment 2026-12-08 — planner trim (DM call)
+
+Weather-aware planning (§67) and TARCAP behind SEAD (§69) are removed, and the CAS and
+Armed Recon engagement ranges leave the suite: upstream's 10 / 5 NM are the only values the
+app sets. Climb-out floor (#1175) reverted. The suite keeps `barcap_overlap_time`,
+`sead_strike_coordination`, `single_sead_escort_flavour`, `front_line_sead_escort` and
+`continuous_campaign_clock` (and `adaptive_procurement` until its own removal).
 
 ### Amendment 2026-10-12 — no SEAD tasking for a jet the date left without an ARM, ungated (DM call)
 

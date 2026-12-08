@@ -6739,55 +6739,20 @@ here, only a file copy.
 
 ---
 
-## §67 — Weather-aware auto-planning
+## §67 — Weather-aware auto-planning — REMOVED (2026-12-08)
 
-**What it is.** The theater commander reads the sky. The §47 continuous clock gave the
-campaign an evolving weather system, but the planner never consulted it: it fragged TARPS
-photo recon into thunderstorms and led its offensive plan with low-level visual attack in
-weather that grounds it (`game/commander/` had literally zero references to weather or
-time-of-day). `game/retlab/weather_planning.py` is the read — two pure classifiers over
-`game.conditions.weather` plus two planner couplings, both applying to BOTH coalitions (it
-is the same sky):
+**Removed 2026-12-08 (DM call), with the planner trim.** With **Auto-planner reads the
+weather** (`weather_aware_planning`, in the RetLab planner suite) on, a thunderstorm moved
+battle-position BAI, Armed Recon and convoy interdiction to the back of the offensive plan
+and, from 2026-11-10 (#1484), held front-line CAS behind it too. Built 2026-07-17; its
+rain-keeps-recon-home half went with the automatic recon flight on 2026-10-12. B19 passed
+headless only; it was never flown.
 
-**Coupling 1 below was removed 2026-10-12 with the automatic recon flight it gated; coupling 2 is the whole of §67 now.**
-
-1. **Recon stays home in the weather.** `recon_suppressed` gates
-   `PackageFulfiller._maybe_plan_tarps_recon`: while it is raining or storming the optional
-   auto-added recon bird (the Strike/DEAD BDA pass, the Armed Recon overwatch drone) is
-   omitted — optical and IR alike photograph cloud deck, so the sortie banks nothing. Same
-   non-scrubbing contract as a missing TARPS squadron; player-planned recon flights are
-   never touched.
-2. **Storms demote low-level visual attack.** In a `Thunderstorm`,
-   `demote_weather_hostile_methods` moves the offensive HTN methods that live at low level
-   under the weather — `AttackBattlePositions` and
-   `InterdictReinforcements` (the `VISUAL_ATTACK_METHODS` tuple, name-coupled to
-   `PlanNextAction._OFFENSIVE_FACTORIES` and lock-tested) — to the tail of the offensive
-   order, AFTER the §40 phase / §55 posture emphasis is applied
-   (`PlanNextAction._offensive_order` calls it on both the stock and emphasis paths). Soft
-   demotion in the §40/§55 discipline: nothing is removed, the planner still services them
-   if jets are left after the weather-tolerant strikes claim theirs. Rain does NOT demote
-   (only the recon gate fires in rain) — DCS AI flies fine in rain; the storm is the
-   grounding sky.
-   **Front-line CAS is held the same way since 2026-11-10.** CAS is planned by
-   `DefendBase` (the fixed lead) and `CaptureBase`, not by a demotable root method, so a
-   storm used to leave it first. `storm_holds_cas` now has `PlanNextAction` pass
-   `plan_cas=False` to both and plan the CAS from `DelayedFrontLineCas` after the
-   offensive middle, outside the §52 throttle. Found by a real planner run for row B19;
-   on Long Road to H3 turn 1 the held CAS found no jets left on either side and did not
-   fly, which is the "if jets are left" rule doing its job.
-
-**Deliberately absent: night.** The model carries no per-airframe night-capability data, so
-demoting night CAS would wrongly ground an A-10C II alongside an A-1. Night awareness is
-blocked on that data existing, not forgotten.
-
-Gated by `weather_aware_planning` (Air Doctrine → Auto-planner behavior, default **OFF since
-the 2026-08-09 re-convergence**, the planner-suite preset turns it on —
-clear skies are a byte-identical no-op, so the toggle only matters while the weather is
-actually bad; every read is getattr-guarded so headless fakes and old saves degrade to
-"clear"). Tests: `tests/retlab/test_weather_planning.py` (classifiers, gates, the
-demotion's order-preservation + the factory-name lock, the HTN integration) + the storm
-case in `tests/test_armed_recon_planning.py`. Checklist B19 — needs an in-game pass (does a
-stormy turn's ATO visibly lead with strikes and drop the recon add-ons).
+Gone: `game/retlab/weather_planning.py`, the setting (dropped from old saves), the
+`plan_cas` flag on `DefendBases`, `DefendBase`, `CaptureBases`, `CaptureBase` and
+`DestroyEnemyGroundUnits`, `DelayedFrontLineCas`, and `PlanNextAction`'s name-keyed
+`_OFFENSIVE_FACTORIES` reorder: the offensive methods are upstream's fixed order again.
+`tools/row_checks.py` loses its B19 check.
 
 ---
 
@@ -6885,13 +6850,13 @@ of the navmesh path with the same `detour`. Changes with it:
 - Long Road to H3 turn 1, blue: leg crossings 26 -> 12, all attack runs, racetracks or escort
   holds. Turn planning about 5 s slower on that campaign. Row B334.
 
-**TARCAP behind SEAD (2026-09-23, `tarcap_behind_sead`, RetLab planner suite).** Upstream starts a
-TARCAP's orbit 2 min before the package's JOIN TOT (`Package.escort_start_time`), but the
-racetrack is on the target. Test 40: SARDINE's F-15C TARCAP reached a racetrack 5 NM from
-SLUG (SA-11), the target of its own SEAD, at t≈1650; the SEAD sweep's TOT was t=2771. All four
-died in 11 s. With the gate on, `TarCapFlightPlan.patrol_start_time` is no earlier than the
-earliest TOT of a SEAD, SEAD Sweep, SEAD Escort or DEAD flight in the package. Packages with
-none are unchanged. `tests/ato/flightplans/test_tarcap_behind_sead.py`; row B147 owns the fly.
+**TARCAP behind SEAD — REMOVED 2026-12-08 (DM call, planner trim).** From 2026-09-23 the
+`tarcap_behind_sead` gate (RetLab planner suite) held a TARCAP's orbit start to the package's
+first SEAD, SEAD Sweep, SEAD Escort or DEAD TOT. TARCAP timing is upstream's again: the orbit
+starts 2 min before the package's JOIN TOT (`Package.escort_start_time`), over the target.
+**The flown finding it came from stands:** on test 40 SARDINE's four F-15Cs reached a
+racetrack 5 NM from SLUG (SA-11), their own SEAD's target, about 18 min before the SEAD and all
+died in 11 s. The setting is dropped from old saves; B147 retired.
 
 **What it is.** Packages were timed independently — the generic scheduler branch spreads
 each package's TOT randomly across the mission window, so nothing stopped a strike from
