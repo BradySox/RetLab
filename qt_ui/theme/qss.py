@@ -37,7 +37,6 @@ _EW = ("JAMMING",)
 _RECON = ("TARPS",)
 _SUPPORT = (
     "AEWC",
-    "ELINT",
     "REFUELING",
     "TRANSPORT",
     "FERRY",

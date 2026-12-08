@@ -1,0 +1,8 @@
+date: 2026-12-08
+title: Vacuum ELINT removed
+change: >-
+  The Vacuum ELINT flight and its setting are gone. It made no calls after the
+  voice bots went, so it was an orbit with no use.
+watch: >-
+  An old save with a Vacuum flight loads with that flight removed from its
+  AWACS package and the tanker back in the squadron.

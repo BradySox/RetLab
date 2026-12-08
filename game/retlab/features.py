@@ -971,11 +971,11 @@ FEATURES: tuple[Feature, ...] = (
         retired=True,
     ),
     Feature(
-        # The orbit only since 2026-12-06: its SkyEye calls went with the voice bots.
+        # REMOVED 2026-12-08 on the DM's call: silent since the voice bots went.
         "vacuum_elint",
         "Vacuum ELINT",
         118,
-        settings_fields=("vacuum_elint",),
+        retired=True,
     ),
     Feature(
         # REMOVED 2026-11-28 on the DM's call: never switched on in his settings.

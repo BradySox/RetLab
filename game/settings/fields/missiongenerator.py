@@ -422,18 +422,6 @@ class MissionGeneratorSettings:
             "spam; Radio silence suppresses all AI calls. AWACS flights are unaffected."
         ),
     )
-    vacuum_elint: bool = boolean_option(
-        "Vacuum ELINT flight",
-        page=MISSION_GENERATOR_PAGE,
-        section=GAMEPLAY_SECTION,
-        default=False,
-        detail=(
-            "Adds a Vacuum ELINT flight, a KC-135 or, with none free, a C-130J-30, to the AWACS "
-            "package on turns with a SEAD, SEAD Escort or DEAD flight. "
-            "It flies the orbit one slot behind the AWACS and makes no calls. It can "
-            "also be fragged by hand."
-        ),
-    )
     silence_ai_atc: bool = boolean_option(
         "Silence AI ATC",
         page=MISSION_GENERATOR_PAGE,

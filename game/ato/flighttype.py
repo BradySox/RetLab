@@ -69,9 +69,6 @@ class FlightType(Enum):
     # by the A-10 and the Apache. Hand-fragged only -- nothing in the HTN
     # proposes it, and every capable airframe lists it under secondary_tasks.
     SANDY = "Sandy"
-    # Vacuum (§118): an ELINT orbit one slot behind the AWACS. A C-130J-30 or a
-    # KC-135; it makes no calls (the voice bots went 2026-12-06), jams or lases.
-    ELINT = "ELINT"
 
     @classmethod
     def _missing_(cls, value: object) -> FlightType | None:
@@ -200,7 +197,6 @@ class FlightType(Enum):
             FlightType.STRIKE: AirEntity.ATTACK_STRIKE,
             FlightType.SWEEP: AirEntity.FIGHTER,
             FlightType.JAMMING: AirEntity.ELECTRONIC_COMBAT_JAMMER,
-            FlightType.ELINT: AirEntity.RECONNAISSANCE,
             FlightType.TARPS: AirEntity.RECONNAISSANCE,
             FlightType.TARCAP: AirEntity.FIGHTER,
             FlightType.TRANSPORT: AirEntity.UTILITY,
@@ -227,6 +223,9 @@ _LEGACY_FLIGHT_TYPE_VALUES: dict[str, FlightType] = {
     # §117 ABCCC, removed 2026-12-06 with the voice bots. The migrator drops a
     # saved one (a Transport in an AWACS package), DM call.
     "ABCCC": FlightType.TRANSPORT,
+    # §118 Vacuum ELINT, removed 2026-12-08 (DM call). Same drop as the ABCCC: a
+    # saved one is a Transport in an AWACS package, which the migrator removes.
+    "ELINT": FlightType.TRANSPORT,
     # The retired SOF capture-economy insert (a C-130 airdrop). The whole
     # commander-capture loop is dead code removed 2026-07-01; a persisted SOF
     # flight degrades to the closest surviving C-130 task.

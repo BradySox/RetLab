@@ -1,4 +1,5 @@
-"""§117's ABCCC went 2026-12-06: an old save's ABCCC flight is dropped on load."""
+"""§117's ABCCC (2026-12-06) and §118's Vacuum ELINT (2026-12-08): an old save's
+flight of either is dropped on load."""
 
 from __future__ import annotations
 
@@ -11,6 +12,10 @@ from game.migrator import Migrator
 
 def test_a_saved_abccc_unpickles_as_a_transport() -> None:
     assert FlightType("ABCCC") is FlightType.TRANSPORT
+
+
+def test_a_saved_vacuum_elint_unpickles_as_a_transport() -> None:
+    assert FlightType("ELINT") is FlightType.TRANSPORT
 
 
 class _Package:
