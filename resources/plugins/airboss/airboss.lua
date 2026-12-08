@@ -58,6 +58,11 @@ end
 -- Track carriers that Airboss was created for (keyed by UNIT name)
 AirbossCarriers = AirbossCarriers or {}
 
+-- AIRBOSS instance per carrier (keyed by carrier UNIT name), so delayed callbacks
+-- (rescue helo/tanker/AWACS ready) can look up the right instance instead of relying
+-- on the AirbossRetribution global, which gets overwritten as each carrier is set up.
+AirbossInstances = AirbossInstances or {}
+
 -- Per-unit despawn state
 AirbossPendingDespawnUnit = AirbossPendingDespawnUnit or {} -- unitName -> true
 AirbossShutdownSeenUnit   = AirbossShutdownSeenUnit   or {} -- unitName -> true
@@ -188,12 +193,13 @@ function AddRescueHelo(nameOfCarrier)
 
         function rescueheloTED:OnAfterStart(From, Event, To)
             local unitName = self:GetUnitName()
-            if AirbossRetribution then
-                env.info("AIRBOSS: Setting relay units to Rescue Helo: " .. unitName)
-                AirbossRetribution:SetRadioRelayMarshal(unitName)
-                AirbossRetribution:SetRadioRelayLSO(unitName)
+            local airbossInstance = AirbossInstances[nameOfCarrier]
+            if airbossInstance then
+                env.info("AIRBOSS: Setting relay units to Rescue Helo: " .. unitName .. " for carrier " .. nameOfCarrier)
+                airbossInstance:SetRadioRelayMarshal(unitName)
+                airbossInstance:SetRadioRelayLSO(unitName)
             else
-                env.info("AIRBOSS: Rescue Helo not found, relay units not set")
+                env.info("AIRBOSS: No Airboss instance found for carrier " .. nameOfCarrier .. ", relay units not set")
             end
         end
 
@@ -318,11 +324,12 @@ function AddTrickOrTreat(nameOfCarrier)
         S3TED:__Start(1)
 
         function S3TED:OnAfterStart(From, Event, To)
-            if AirbossRetribution then
-                env.info("AIRBOSS: DETECTED FOR TANKER")
-                AirbossRetribution:SetRecoveryTanker(S3TED)
+            local airbossInstance = AirbossInstances[nameOfCarrier]
+            if airbossInstance then
+                env.info("AIRBOSS: DETECTED FOR TANKER on carrier " .. nameOfCarrier)
+                airbossInstance:SetRecoveryTanker(S3TED)
             else
-                env.info("AIRBOSS: NOT DETECTED FOR TANKER")
+                env.info("AIRBOSS: No Airboss instance found for carrier " .. nameOfCarrier .. ", tanker not set")
             end
         end
     end)
@@ -447,11 +454,12 @@ function AddShipAWACS(nameOfCarrier)
         awacsTED:__Start(1)
 
         function awacsTED:OnAfterStart(From, Event, To)
-            if AirbossRetribution then
-                env.info("AIRBOSS: DETECTED FOR AWACS")
-                AirbossRetribution:SetAWACS(awacsTED)
+            local airbossInstance = AirbossInstances[nameOfCarrier]
+            if airbossInstance then
+                env.info("AIRBOSS: DETECTED FOR AWACS on carrier " .. nameOfCarrier)
+                airbossInstance:SetAWACS(awacsTED)
             else
-                env.info("AIRBOSS: NOT DETECTED FOR AWACS")
+                env.info("AIRBOSS: No Airboss instance found for carrier " .. nameOfCarrier .. ", AWACS not set")
             end
         end
     end)
@@ -500,6 +508,7 @@ function SetupAirboss(nameOfCarrier, carrierType)
     local carrierData = airboss_carrier_data[nameOfCarrier]
 
     AirbossRetribution = AIRBOSS:New(nameOfCarrier)
+    AirbossInstances[nameOfCarrier] = AirbossRetribution
     AirbossRetribution:SetMenuRecovery(30, 20, true)
     AirbossRetribution:SetCarrierControlledArea(airboss_options.rescueHeloDistance)
     AirbossRetribution:SetSoundfilesFolder("l10n/DEFAULT/")
