@@ -51,10 +51,8 @@ settings:
   # on reactive hot-alert, fewer standing forward orbits.
   opfor_default_qra_reserve: 4
   # KARI's C2 is real and destroyable here, so its loss is felt in red's planning
-  # quality (s52) -- and KARI historically repaired and relocated between strikes,
-  # so red's AI may rebuild dead SAM sites (s68).
+  # quality (s52).
   c2_decapitation_effects: true
-  auto_repair_air_defenses: true
   # Blue-side COMINT (s70): read the KARI net for the ambient take, put a collector
   # over the fence for the tasking leak, and hunt the transmitting nodes on the DF
   # gear. Bomb-it-or-tap-it.

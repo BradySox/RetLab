@@ -188,7 +188,7 @@ lesson): `campaign_phases` (authored arc below), `vietnam_political_will` (the w
 economy — which also makes POWs an **indefinite running sore**, the real POW-parade
 story, repatriated on the negotiated win), `c2_decapitation_effects` (§52 — KARI's 4
 command centers degrade red's planning), `auto_repair_air_defenses` (§68 — KARI
-historically repaired between strikes), `comint_collection` + `red_comms_net` (§70
+historically repaired between strikes; removed with §68 on 2026-12-08), `comint_collection` + `red_comms_net` (§70
 C0+C1 — bomb-it-or-tap-it on the same nine nets), `convoy_ambush` (§50, removed 2026-10-11),
 `host_red_scramble` + `redscramble.hostPlayers: Flash` (§61, dropped 2026-11-08: the host's
 own setting now), plugins

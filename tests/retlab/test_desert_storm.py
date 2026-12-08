@@ -77,7 +77,6 @@ def test_desert_storm_campaign_definition() -> None:
         "restrict_weapons_by_date",
         "restrict_props_by_date",
         "c2_decapitation_effects",
-        "auto_repair_air_defenses",
     ):
         assert data["settings"][key] is True, key
 

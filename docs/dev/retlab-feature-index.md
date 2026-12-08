@@ -79,7 +79,7 @@ pass checklist `§N` is unregistered, or this table drifts.
 | §65 | Curated carrier comms (CV Operations Data cleanup) | — | — |
 | §66 | Generated-mission archive | — | — |
 | §67 | Weather-aware auto-planning | — | `weather_aware_planning` |
-| §68 | Adaptive procurement (price-weighted buys + SAM repair) | — | `adaptive_procurement`, `auto_repair_air_defenses` |
+| §68 | Adaptive procurement (price-weighted buys + SAM repair) _(retired)_ | — | — |
 | §69 | Cross-package SEAD-before-strike coordination | — | `sead_strike_coordination`, `front_line_sead_escort`, `route_around_sams`, `tarcap_behind_sead`, `single_sead_escort_flavour` |
 | §70 | COMINT collection (blue-side communications intelligence) _(retired)_ | — | — |
 | §71 | Expanded F-4E Weapons Pack (AGM-78/-88 Weasel fits) | — | — |

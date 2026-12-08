@@ -492,16 +492,11 @@ FEATURES: tuple[Feature, ...] = (
         settings_fields=("weather_aware_planning",),
     ),
     Feature(
-        # §68 adaptive procurement (game/retlab/adaptive_procurement.py):
-        # the AI economy reads the war. Ground buys are price-weighted instead of
-        # uniform random, and -- its own gate -- each side's commander repairs a
-        # couple of destroyed SAM/EWR units per turn at surviving sites (full
-        # price, degraded sites and radars first; C2/comms stay permanently dead),
-        # so a rolled-back IADS stops being a one-way ratchet.
+        # REMOVED 2026-12-08 on the DM's call, with the planner trim.
         "adaptive_procurement",
         "Adaptive procurement (price-weighted buys + SAM repair)",
         68,
-        settings_fields=("adaptive_procurement", "auto_repair_air_defenses"),
+        retired=True,
     ),
     Feature(
         # §69 cross-package coordination (MissionScheduler._coordinate_sead_windows):

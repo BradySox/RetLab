@@ -32,7 +32,6 @@ PLANNER_SUITE_VALUES: dict[str, tuple[Any, Any]] = {
     "front_line_sead_escort": (False, True),
     "tarcap_behind_sead": (False, True),
     "weather_aware_planning": (False, True),
-    "adaptive_procurement": (False, True),
     "continuous_campaign_clock": (False, True),
     "cas_engagement_range_distance": (10, 15),
     "armed_recon_engagement_range_distance": (5, 10),

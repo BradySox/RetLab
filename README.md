@@ -175,8 +175,6 @@ Most of this is opt-in. Full list with toggles, defaults and known limitations:
 - Red plans no package that cannot arrive before the mission ends.
 - **Red flies air patrols only** (Campaign Doctrine): red flies its CAPs, support and CAS over
   its own front, nothing offensive. On in Syrian Shield.
-- Enemy procurement favors its better hardware. Optional SAM repair regenerates a couple of
-  units a turn unless pressured.
 - **Outside AI.** Developer tools > Copy AI connect link gives an AI on your PC (Claude Code,
   for example) a read-only view of red's turn to review. With **Outside AI plans red** ticked,
   it plans red's packages, stances and buys instead. It never sees your packages. Ported from

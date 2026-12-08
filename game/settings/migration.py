@@ -224,6 +224,10 @@ def migrate_legacy_settings(state: dict[str, Any]) -> dict[str, Any]:
         "voice_awacs_frequency",
         "voice_awacs_callsign",
         "package_controller",
+        # §68 adaptive procurement and its SAM repair, REMOVED 2026-12-08 (DM call,
+        # planner trim): procurement is upstream's.
+        "adaptive_procurement",
+        "auto_repair_air_defenses",
         "coin_hvt",
         "coin_dispersed_cells",
         "coin_harassment",

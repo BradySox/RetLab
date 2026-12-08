@@ -740,37 +740,6 @@ class CampaignManagementSettings:
             "The number of units that will be bought as reserves for applicable control points."
         ),
     )
-    adaptive_procurement: bool = boolean_option(
-        "Price-weighted AI ground purchases",
-        CAMPAIGN_MANAGEMENT_PAGE,
-        HQ_AUTOMATION_SECTION,
-        # Stock default (2026-08-09 re-convergence): upstream buys uniformly at
-        # random. RetLab planner suite preset turns this on.
-        default=False,
-        detail=(
-            "Each side's AI commander weights its ground-unit buys by price, the "
-            "capability proxy the model has, so it fields its better hardware more "
-            "often than its cheapest. A weighting, not a maximum: variety is kept. "
-            "With this off, each buy is a uniform random pick among the units it "
-            "can afford."
-        ),
-    )
-    auto_repair_air_defenses: bool = boolean_option(
-        "AI repairs SAM & EWR sites",
-        CAMPAIGN_MANAGEMENT_PAGE,
-        HQ_AUTOMATION_SECTION,
-        default=False,
-        detail=(
-            "Each side's AI commander spends budget repairing a couple of "
-            "destroyed SAM/EWR units per turn at surviving sites (full unit "
-            "price -- the same repair the base card offers you), degraded sites "
-            "and radars first. The enemy air-defense belt regenerates unless you "
-            "keep pressure on it, so a rolled-back IADS stops being a one-way "
-            "ratchet. Command centers and comms nodes are never repaired -- "
-            "decapitation stays permanent. For your own side this only runs "
-            "when runway repairs are automated."
-        ),
-    )
     # Flight Planner Automation
     #: The weight used for 2-ships.
     fpa_2ship_weight: int = bounded_int_option(

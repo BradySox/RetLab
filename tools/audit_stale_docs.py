@@ -594,6 +594,13 @@ REMOVED: tuple[Removed, ...] = (
         allow=("removed", "Removed", "no longer"),
     ),
     Removed(
+        # S68, from the 2026-12-08 planner trim.
+        "adaptive procurement (S68)",
+        "2026-12-08",
+        r"adaptive_procurement|auto_repair_air_defenses|[Pp]rice-weighted AI ground"
+        r"|AI repairs SAM|[Oo]ptional SAM repair|procurement favors its better hardware",
+    ),
+    Removed(
         # The DM ejected the mod: Defender flagged its 3.5.3 flight-model DLL.
         "F-15EX V3 mod support",
         "2026-12-07",

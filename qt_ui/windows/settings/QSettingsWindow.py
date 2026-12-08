@@ -917,9 +917,8 @@ class PlannerSuiteBar(QGroupBox):
             "upstream DCS Retribution; the RetLab suite turns on overlapping "
             "BARCAP waves, SEAD-window strike timing, one suppression flight per "
             "package, SEAD escorts for front-line CAS, "
-            "weather-aware planning, price-weighted AI ground "
-            "purchases, the continuous clock, and wider CAS and Armed Recon "
-            "engagement ranges. Each can still be changed on its own afterwards."
+            "weather-aware planning, the continuous clock, and wider CAS and "
+            "Armed Recon engagement ranges. Each can still be changed on its own afterwards."
         )
         intro.setWordWrap(True)
         outer.addWidget(intro)
