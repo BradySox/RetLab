@@ -4,6 +4,17 @@ Moved out of `CLAUDE.md` 2026-09-23. The standing rules it implies are summarise
 *Upstream PRs — standing rules*; this file is the PR-by-PR record. Its counts go stale fast —
 re-verify with GitHub before acting on any line.
 
+**2026-12-07: adopted six upstream changes into RetLab (Brady's picks from a sweep of upstream's open and recent PRs).** One RetLab PR each; upstream authors kept as commit authors.
+
+- **#994** Airboss with more than one carrier: RetLab #1576. The SRS coordinate loop is left out; RetLab never calls `EnableSRS`.
+- **#916** Bases captured row in the debrief: RetLab #1577. Fork addition: a base going neutral no longer counts as lost.
+- **#982** air-start spacing (2,000 ft AGL floor, 500 ft stack): RetLab #1578.
+- **#991 + #992** AI wingmen of a player flight burn real fuel: RetLab #1579. The `handle_ew_jamming` hunk is left out (§77 is removed).
+- **#929** CSAR, the November commits: RetLab #1580, the CSAR service hand-ported. See `retlab-csar-notes.md`.
+- **#981** idea only (it was on the dropped list): each player in a multi-player CTLD flight gets a menu, as a plugin-side patch on Ops.CTLD: RetLab #1581.
+- **Already in RetLab, checked in the same sweep:** #897 · #902 · #915 · #928 · #953 · #957 · #958–#962 · #963 · #964 · #976.
+- **Remove from the watch list:** #916 · #982 · #991/#992 · #963 · #902.
+
 **2026-12-07: closed #984 (F-15EX V3 mod support, draft).** DM call: the mod is off his PC (Defender flagged the 3.5.3 flight-model DLL) and RetLab dropped its support the same day. Branch `feature/f15ex-v3` stays on the PR fork.
 
 **2026-11-15: open-PR roundup and watch-list cull.** Upstream `dev` is still `49e8067f` (2026-08-29); nothing has merged in 11 weeks. 71 PRs were open, 54 of them not ours. We have no push rights upstream, so we cannot close anyone else's.
