@@ -151,6 +151,7 @@ class MissionImpactGrid(QGridLayout):
             capture.control_point.name
             for capture in debriefing.base_captures
             if capture.captured_by_player.is_red
+            and capture.control_point.captured.is_blue
         ]
         runways = [airfield.name for airfield in debriefing.damaged_runways]
 

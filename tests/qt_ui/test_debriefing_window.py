@@ -54,7 +54,9 @@ class _Debriefing:
     scenery_losses_by_type = _none
 
     def loss_counts(self, player: Player) -> Any:
-        return SimpleNamespace(aircraft=0, front_line=0, ground_objects=0, bases_lost=0)
+        return SimpleNamespace(
+            aircraft=0, front_line=0, ground_objects=0, bases_captured=0, bases_lost=0
+        )
 
     def rescued_pilots_for(self, player: Player) -> list[Any]:
         return []

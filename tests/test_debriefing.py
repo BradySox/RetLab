@@ -24,8 +24,11 @@ def _airlift(cargo_size: int) -> Any:
     return SimpleNamespace(cargo=list(range(cargo_size)))
 
 
-def _capture(captured_by: Player) -> BaseCaptureEvent:
-    return BaseCaptureEvent(cast(ControlPoint, MagicMock()), captured_by)
+def _capture(captured_by: Player, owner: Player | None = None) -> BaseCaptureEvent:
+    """A capture of a base ``owner`` held (the other side unless given)."""
+    control_point = MagicMock()
+    control_point.captured = captured_by.opponent if owner is None else owner
+    return BaseCaptureEvent(cast(ControlPoint, control_point), captured_by)
 
 
 def _sample_debriefing() -> Debriefing:
@@ -76,6 +79,7 @@ def test_loss_counts_blue_side() -> None:
         airlift_cargo=2,
         ground_objects=5,
         scenery=0,
+        bases_captured=2,
         bases_lost=1,  # one base captured by RED == one base Blue lost
         runways_destroyed=1,
         pilots_rescued=0,
@@ -93,6 +97,7 @@ def test_loss_counts_red_side() -> None:
         airlift_cargo=4,  # 1 + 3
         ground_objects=2,
         scenery=1,
+        bases_captured=1,
         bases_lost=2,  # two bases captured by BLUE == two bases Red lost
         runways_destroyed=2,
         pilots_rescued=0,
@@ -119,6 +124,7 @@ def test_loss_counts_partition_matches_combined_totals() -> None:
         list(debriefing.ground_object_losses)
     )
     assert blue.scenery + red.scenery == len(list(debriefing.scenery_object_losses))
+    assert blue.bases_captured + red.bases_captured == len(debriefing.base_captures)
     assert blue.bases_lost + red.bases_lost == len(debriefing.base_captures)
     assert blue.runways_destroyed + red.runways_destroyed == len(
         list(debriefing.damaged_runways)
@@ -173,3 +179,14 @@ def test_motorpool_losses_by_type_counts_per_side() -> None:
 
     assert debriefing.motorpool_losses_by_type(Player.BLUE) == {t90: 2, bmp: 1}
     assert debriefing.motorpool_losses_by_type(Player.RED) == {bmp: 1}
+
+
+def test_a_neutral_base_taken_is_a_capture_and_nobody_s_loss() -> None:
+    debriefing = _sample_debriefing()
+    debriefing.base_captures = [_capture(Player.BLUE, owner=Player.NEUTRAL)]
+
+    blue = debriefing.loss_counts(Player.BLUE)
+    red = debriefing.loss_counts(Player.RED)
+
+    assert (blue.bases_captured, blue.bases_lost) == (1, 0)
+    assert (red.bases_captured, red.bases_lost) == (0, 0)

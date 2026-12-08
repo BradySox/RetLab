@@ -574,8 +574,10 @@ class MissionGeneratorSettings:
         GAMEPLAY_SECTION,
         default=True,
         detail=(
-            "AI aircraft have unlimited fuel applied at start, removed at join/racetrack start,"
-            " and reapplied at split/racetrack end for applicable flights."
+            "AI wingmen in a player flight have unlimited fuel for the whole mission,"
+            " however the flight starts. Other AI flights have unlimited fuel applied at"
+            " start, removed at join/racetrack start, and reapplied at split/racetrack"
+            " end for applicable flights. Player-flown aircraft are unaffected."
         ),
     )
     cap_tanker_trips: bool = boolean_option(

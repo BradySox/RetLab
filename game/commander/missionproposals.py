@@ -49,7 +49,8 @@ class ProposedFlight:
     #: A surge flight: planned when a squadron has the jets, dropped silently when
     #: not -- it never scrubs the package and never places a purchase order. Used by
     #: the Alpha Strike fan (PlanStrike) so the extra sections mass onto the target
-    #: only as deep as the live inventory allows.
+    #: only as deep as the live inventory allows, and for CSAR's escorts (upstream
+    #: #929), so a missing escort never cancels a rescue.
     optional: bool = field(default=False)
 
     def __str__(self) -> str:

@@ -113,6 +113,7 @@ class SideLossCounts:
     airlift_cargo: int
     ground_objects: int
     scenery: int
+    bases_captured: int
     bases_lost: int
     runways_destroyed: int
     pilots_rescued: int
@@ -606,10 +607,17 @@ class Debriefing:
             airlift_cargo=sum(len(loss.cargo) for loss in airlifts),
             ground_objects=len(ground_objects),
             scenery=len(scenery),
+            bases_captured=sum(
+                1
+                for capture in self.base_captures
+                if capture.captured_by_player == player
+            ),
+            # A neutral base taken by one side is no loss for the other.
             bases_lost=sum(
                 1
                 for capture in self.base_captures
                 if capture.captured_by_player == player.opponent
+                and capture.control_point.captured == player
             ),
             runways_destroyed=len(airfields),
             pilots_rescued=len(self.rescued_pilots_for(player)),

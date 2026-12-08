@@ -339,9 +339,12 @@ class PackageFulfiller:
                     ignore_range,
                 )
 
+        # Escorts that were only ever a nice-to-have are not worth ordering aircraft
+        # for, or cancelling the mission over.
+        required_escorts = [e for e in escorts if not e.optional]
         if missing_types:
             self.scrub_mission_missing_aircraft(
-                mission, builder, missing_types, escorts, purchase_multiplier
+                mission, builder, missing_types, required_escorts, purchase_multiplier
             )
             return None
 
@@ -392,9 +395,13 @@ class PackageFulfiller:
             ):
                 planned_before = len(builder.package.flights)
                 with tracer.trace("Flight planning"):
-                    self.plan_flight(
-                        mission, escort, builder, missing_types, purchase_multiplier
-                    )
+                    if escort.optional:
+                        # Take one if there is one. No order, no scrub.
+                        builder.plan_flight(escort, ignore_range)
+                    else:
+                        self.plan_flight(
+                            mission, escort, builder, missing_types, purchase_multiplier
+                        )
                 if (
                     escort.escort_type is EscortType.Sead
                     and len(builder.package.flights) > planned_before
@@ -412,7 +419,11 @@ class PackageFulfiller:
                 missing_types.clear()
             else:
                 self.scrub_mission_missing_aircraft(
-                    mission, builder, missing_types, escorts, purchase_multiplier
+                    mission,
+                    builder,
+                    missing_types,
+                    required_escorts,
+                    purchase_multiplier,
                 )
                 return None
 

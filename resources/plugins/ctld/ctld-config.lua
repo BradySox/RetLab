@@ -116,6 +116,164 @@ local function paradrop(ctld, unit, isPlayer)
     return true
 end
 
+-- Per-aircraft menus ------------------------------------------------------------------------
+
+-- MOOSE builds CTLD's F10 menus for the first player of a group only, as group menus kept on
+-- the GROUP, so a wingman in a two-player transport flight had none (upstream #981). Such a
+-- group gets one "CTLD <player>" tree per aircraft: each tree's fields are kept per unit and
+-- swapped onto the group around every MOOSE call that reads them.
+local MENU_FIELDS = { "CTLDTopmenu", "MyTopTroopsMenu", "MyTopCratesMenu", "MyLoadCratesMenu",
+    "CTLD_TroopMenus", "CTLD_CrateMenus" }
+local UNIT_MENU_REFRESHES = { "_RefreshCrateQuantityMenus", "_RefreshTroopQuantityMenus",
+    "_RefreshLoadCratesMenu", "_RefreshPackMenus", "_RefreshDropCratesMenu", "_RefreshDropTroopsMenu" }
+
+local function loadMenus(group, unitName)
+    local saved = group.RetLabCtldMenus[unitName] or {}
+    for _, field in ipairs(MENU_FIELDS) do
+        group[field] = saved[field]
+    end
+    group.RetLabCtldActive = unitName
+end
+
+local function stashMenus(group, unitName)
+    local saved = {}
+    for _, field in ipairs(MENU_FIELDS) do
+        saved[field] = group[field]
+    end
+    group.RetLabCtldMenus[unitName] = saved
+    group.RetLabCtldActive = nil
+end
+
+-- Run fn on one aircraft's own menus. A nested call runs on the menus already loaded.
+local function onUnitMenus(group, unitName, fn)
+    if group.RetLabCtldActive then
+        return fn()
+    end
+    loadMenus(group, unitName)
+    local ok, result = pcall(fn)
+    stashMenus(group, unitName)
+    if not ok then
+        error(result, 0)
+    end
+    return result
+end
+
+local function cargoPlayers(ctld, group)
+    local players = {}
+    for _, unit in ipairs(group:GetUnits() or {}) do
+        if unit:IsAlive() and unit:IsPlayer()
+            and (unit:IsHelicopter() or (ctld.enableFixedWing and ctld:IsFixedWing(unit))) then
+            players[#players + 1] = unit
+        end
+    end
+    return players
+end
+
+local function setOf(groups)
+    return { GetSetObjects = function() return groups end }
+end
+
+local function perAircraftMenus(ctld)
+    local stockMenus = ctld._RefreshF10Menus
+    local stockQuantities = ctld._RefreshQuantityMenusForGroup
+    if not (stockMenus and stockQuantities) then
+        return
+    end
+
+    function ctld:_RefreshF10Menus()
+        local shared, split = {}, {}
+        for _, group in pairs(self.PilotGroups:GetSetObjects()) do
+            local players = cargoPlayers(self, group)
+            if #players > 1 or (group.RetLabCtldMenus and #players > 0) then
+                split[#split + 1] = { group = group, players = players }
+            else
+                shared[#shared + 1] = group
+            end
+        end
+        if #split == 0 then
+            return stockMenus(self)
+        end
+        local pilots, allowCA = self.PilotGroups, self.allowCATransport
+        local ownEntry, entry = rawget(self, "_GetEntryForGroup"), self._GetEntryForGroup
+        self.PilotGroups = setOf(shared)
+        local ok, err = pcall(stockMenus, self)
+        local units = self.CtldUnits or {}
+        self.allowCATransport = false
+        for _, s in ipairs(split) do
+            s.group.RetLabCtldMenus = s.group.RetLabCtldMenus or {}
+            for _, unit in ipairs(s.players) do
+                if ok then
+                    local name = unit:GetName()
+                    local label = "CTLD " .. (unit:GetPlayerName() or name)
+                    self.PilotGroups = setOf({ { GetFirstUnitAlive = function() return unit end } })
+                    self._GetEntryForGroup = function(c, id, g)
+                        if id == "MENU_CTLD" then
+                            return label
+                        end
+                        return entry(c, id, g)
+                    end
+                    ok, err = pcall(onUnitMenus, s.group, name, function() return stockMenus(self) end)
+                    units[name] = name
+                end
+            end
+        end
+        self.PilotGroups, self.allowCATransport, self._GetEntryForGroup = pilots, allowCA, ownEntry
+        self.CtldUnits = units
+        if not ok then
+            error(err, 0)
+        end
+        return self
+    end
+
+    -- With no arguments MOOSE walks every CTLD unit and reads its group's menus.
+    function ctld:_RefreshQuantityMenusForGroup(group, unit)
+        if group and unit then
+            if not group.RetLabCtldMenus then
+                return stockQuantities(self, group, unit)
+            end
+            return onUnitMenus(group, unit:GetName(), function() return stockQuantities(self, group, unit) end)
+        end
+        local all, shared, split = self.CtldUnits or {}, {}, {}
+        for name in pairs(all) do
+            local u = UNIT:FindByName(name)
+            local g = u and u:GetGroup()
+            if g and g.RetLabCtldMenus then
+                split[name] = g
+            else
+                shared[name] = name
+            end
+        end
+        if next(split) == nil then
+            return stockQuantities(self)
+        end
+        self.CtldUnits = shared
+        local ok, err = pcall(stockQuantities, self)
+        for name, g in pairs(split) do
+            if ok then
+                self.CtldUnits = { [name] = name }
+                ok, err = pcall(onUnitMenus, g, name, function() return stockQuantities(self) end)
+            end
+        end
+        self.CtldUnits = all
+        if not ok then
+            error(err, 0)
+        end
+        return self
+    end
+
+    for _, method in ipairs(UNIT_MENU_REFRESHES) do
+        local stock = ctld[method]
+        if stock then
+            ctld[method] = function(self, group, unit, cargo)
+                if not (group and unit and group.RetLabCtldMenus) then
+                    return stock(self, group, unit, cargo)
+                end
+                return onUnitMenus(group, unit:GetName(), function() return stock(self, group, unit, cargo) end)
+            end
+        end
+    end
+end
+
 -- One coalition's CTLD --------------------------------------------------------------------
 
 local function buildSide(side, flights, transports, templates, options)
@@ -190,6 +348,7 @@ local function buildSide(side, flights, transports, templates, options)
         return stockUnload(self, Group, Unit)
     end
 
+    perAircraftMenus(ctld)
     ctld:__Start(1)
     if not toboolean(options.smoke) then
         smokeZones = {}
