@@ -264,7 +264,7 @@ Most of this is opt-in. Full list with toggles, defaults and known limitations:
 | Fulda Gap 1985 | Germany | The 52nd TFW's Phantoms at Spangdahlem against the 8th Guards Army and the 16th Air Army |
 | Northern Shield 1988 | Germany | Red Tide from the north: NATO across the Baltic takes the East German coast by air assault |
 | Central Front 1989 | Germany | Day 1 of a Pact attack: the 1989 squadrons at their real fields, four fronts |
-| Exercise Snake Eyes | Nevada | Vegas Nerve run the other way: one small wing at Laughlin against a red-held Las Vegas, then north to Tonopah |
+| Exercise Snake Eyes | Nevada | Vegas Nerve run the other way: one small wing at Laughlin and Jean against a red-held Las Vegas, then north to Tonopah |
 | Eastern Reach 2025 | Persian Gulf | Marines at Jask drive up the highway to Kerman; every deep strike needs a tanker |
 
 - **Red Tide** — the Pact overran the Fulda Gap, took Hamburg and seized Copenhagen; the thrust
@@ -352,10 +352,10 @@ Most of this is opt-in. Full list with toggles, defaults and known limitations:
   real ones, with one SA-5 at Badingen and three SA-10s. Take Gotha, Allstedt and Magdeburg
   to win, lose Frankfurt and you lose. Stock DCS units only.
 - **Exercise Snake Eyes** — fictional: a Red Flag-style exercise in the style of Starfire's
-  Vegas Nerve, run the other way. A very small USA 2005 wing, 16 aircraft, holds only Laughlin;
-  an OPFOR flying Iraq 2000's jets holds every field from Jean and Boulder
+  Vegas Nerve, run the other way. A very small USA 2005 wing holds Laughlin (12 fighters) and Jean (4 Apaches), with its AWACS and tanker off the map;
+  an OPFOR flying Iraq 2000's jets holds every field from Boulder
   City to Tonopah, with more money, 13 SA-2/SA-3/SA-6 sites, a Skynet IADS and two SCUD sites in
-  the northern ranges. One front runs up US-95 to Boulder City; then the push goes north up US-95.
+  the northern ranges. Fronts run up US-95 to Boulder City and up I-15 to Henderson; then the push goes north up US-95.
   Stock DCS units only.
 
 The Vietnam campaign layer also changes how the enemy fights: Hanoi answers the campaign clock

@@ -9,11 +9,12 @@ description:
   style of Exercise Vegas Nerve, run the other way up the valley.</p>
   <p>Vegas Nerve proved the Red Force could be beaten from the north. For Snake Eyes the
   exercise staff turned the board around. The OPFOR, flying the jets and the doctrine of
-  a sanctions-era Iraqi air force, has been handed every field from Jean and Boulder City
+  a sanctions-era Iraqi air force, has been handed every field from Boulder City
   through Las Vegas and up the ranges to Tonopah, along with a deep belt of SA-2, SA-3
   and SA-6 sites and two SCUD batteries hidden somewhere in the northern ranges.</p>
   <p>Your wing is one squadron's worth of jets at Laughlin, on the Colorado River, sixty
-  miles south of the Strip. The OPFOR has more money and fifteen times the aircraft.
+  miles south of the Strip, and four Apaches at Jean on I-15. The AWACS and the tanker
+  fly up the river from the south. The OPFOR has more money and fifteen times the aircraft.
   You have the better pilots.</p>
   <p>Take the valley first. Then go north up US-95 to Tonopah. Roll the dice,
   Commander.</p>
@@ -39,9 +40,9 @@ settings:
 # Nellis.
 squadrons:
   # --- Blue ----------------------------------------------------------------------
-  # Laughlin is blue's only field: 12 fixed-wing stands (2 take a big jet) and 4 for
-  # helicopters.
-  Laughlin:
+  # The big jets spawn off the map; Laughlin's 12 fixed-wing stands take the fighters
+  # and Jean's 4 the Apaches.
+  Colorado River:
     - primary: AEW&C
       aircraft:
         - E-3A
@@ -50,6 +51,7 @@ squadrons:
       aircraft:
         - KC-135 Stratotanker
       size: 1
+  Laughlin:
     - primary: BARCAP
       secondary: air-to-air
       aircraft:
@@ -64,7 +66,8 @@ squadrons:
       secondary: air-to-ground
       aircraft:
         - A-10C Thunderbolt II (Suite 7)
-      size: 2
+      size: 4
+  Jean:
     - primary: BAI
       secondary: any
       aircraft:

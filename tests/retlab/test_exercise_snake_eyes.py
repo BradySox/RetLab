@@ -1,6 +1,6 @@
 """Nevada - Exercise Snake Eyes laydown guards.
 
-Vegas Nerve run the other way: blue starts at Laughlin alone. What these pin is what
+Vegas Nerve run the other way: blue's fighters start at Laughlin. What these pin is what
 fails silently:
 
 * a red control point without the invert flag stays red in an inverted game;
@@ -8,7 +8,7 @@ fails silently:
 * every squadron flies a stock DCS jet, so the campaign needs no mod box ticked;
 * only four Nevada fields park a big jet, so a tanker or bomber elsewhere never spawns;
 * a motor pool inside a base's capture zone blocks its capture.
-* blue starts 50 miles out, not on top of a front.
+* blue's jets start 50 miles out, not on top of a front.
 
 Design note: docs/dev/design/retlab-snake-eyes-campaign-notes.md
 """
@@ -33,10 +33,11 @@ from game.theater.start_generator import ModSettings
 YAML = Path("resources/campaigns/exercise_snake_eyes.yaml")
 MIZ = Path("resources/campaigns/exercise_snake_eyes.miz")
 
-#: Blue starts at Laughlin alone (the DM's call, 2026-12-08).
-BLUE = {"Laughlin"}
-#: Boulder City, Henderson and Jean are red's forward fields, with no squadrons.
-FORWARD = {"Boulder City", "Henderson Executive", "Jean"}
+#: Fighters at Laughlin, helicopters at Jean, the big jets off the map (the DM's
+#: calls, 2026-12-08).
+BLUE = {"Laughlin", "Jean", "Colorado River"}
+#: Boulder City and Henderson are red's forward fields, with no squadrons.
+FORWARD = {"Boulder City", "Henderson Executive"}
 RED = FORWARD | {
     "McCarran International",
     "North Las Vegas",
@@ -46,8 +47,11 @@ RED = FORWARD | {
     "Tonopah Test Range",
     "Tonopah",
 }
-#: US-95 through Searchlight.
-FRONTS = {frozenset(("Laughlin", "Boulder City"))}
+#: US-95 through Searchlight, I-15 from Jean.
+FRONTS = {
+    frozenset(("Laughlin", "Boulder City")),
+    frozenset(("Jean", "Henderson Executive")),
+}
 
 
 def _miz() -> Mission:
@@ -98,7 +102,7 @@ def test_every_road_leaves_its_bases_off_road() -> None:
         for group in country.vehicle_group
         if group.units[0].type == "M-113"
     ]
-    assert len(roads) == 11
+    assert len(roads) == 12
     for group in roads:
         assert group.points[0].action.value == "Off Road", group.name
         assert group.points[-1].action.value == "Off Road", group.name
@@ -111,6 +115,8 @@ def test_no_base_oversubscribes_a_stand_class(
     campaign, theater = loaded
     config = campaign.load_air_wing_config(theater)
     for cp, squadrons in config.by_location.items():
+        if cp.name == "Colorado River":
+            continue  # off-map spawn: no stands
         assert isinstance(cp, Airfield), cp.name
         airport = cp.airport
         wanted: dict[int, int] = defaultdict(int)
@@ -186,11 +192,15 @@ def test_two_scud_sites(loaded: tuple[Campaign, ConflictTheater]) -> None:
     assert all(cp.starting_coalition.is_red for cp, _ in sites)
 
 
-def test_blue_starts_well_back(loaded: tuple[Campaign, ConflictTheater]) -> None:
-    """Henderson, 7 miles from McCarran, started blue on top of the front (2026-12-08)."""
+def test_blue_jets_start_well_back(loaded: tuple[Campaign, ConflictTheater]) -> None:
+    """Henderson, 7 miles from McCarran, started blue on top of the front (2026-12-08).
+
+    Jean, the helicopter field, is meant to be near Vegas.
+    """
     _, theater = loaded
-    blue = [cp for cp in theater.controlpoints if cp.starting_coalition.is_blue]
     red = [cp for cp in theater.controlpoints if cp.starting_coalition.is_red]
-    for cp in blue:
+    for cp in theater.controlpoints:
+        if cp.name != "Laughlin":
+            continue
         nearest = min(cp.position.distance_to_point(r.position) for r in red)
         assert nearest > 25 * 1852, cp.name

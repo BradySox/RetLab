@@ -1,7 +1,7 @@
 # Nevada — Exercise Snake Eyes
 
-**Status: BUILT 2026-12-08; headless-verified (a fresh turn 0 stocks 16 blue and 230 red
-aircraft and plans 3 blue and 12 red packages). Not flown. New game required.**
+**Status: BUILT 2026-12-08; headless-verified (a fresh turn 0 stocks 18 blue and 230 red
+aircraft and plans 4 blue and 18 red packages). Not flown. New game required.**
 
 Owner: this note. CI lock: `tests/retlab/test_exercise_snake_eyes.py`.
 
@@ -26,11 +26,15 @@ Area 51 (Creech and Nellis against Groom). Snake Eyes takes the one axis none of
   (Henderson is 7 miles from McCarran), asked for everything at Laughlin or fields near it,
   and, told Laughlin is the only field in the south (16 stands), first chose Laughlin, Mesquite
   and Echo Bay, then dropped Mesquite and Echo Bay: "it'll just be a very small
-  campaign." Blue is Laughlin alone. Boulder City, Henderson and Jean became red forward fields with no
-  squadrons, so they can be fought over. The war opens up US-95 to Boulder City, then goes north up US-95 to Tonopah.
+  campaign." Then: "move the large aircraft to off map spawns, and move the helos to a
+  heliport/airport close to vegas". The E-3A and KC-135 spawn off the south edge near Lake
+  Havasu (Colorado River); the Apaches went to Jean, the field nearest Vegas he picked over
+  a new FARP. Boulder City and Henderson are red forward fields with no squadrons, so they
+  can be fought over. The war opens up US-95 to Boulder City and up I-15 to Henderson,
+  then goes north up US-95 to Tonopah.
 - **Red is Iraq 2000** (he asked for "early 00s"; there is no Russia 2000 faction).
 - **Blue is USA 2005, set in 2011**, Vegas Nerve's own era.
-- **Red is richer**, as in Vegas Nerve: $3,000 to $2,000 and 1.25 income, about 230 aircraft to 16. Blue has Laughlin's 16 stands until it takes a field.
+- **Red is richer**, as in Vegas Nerve: $3,000 to $2,000 and 1.25 income, about 230 aircraft to 18. Blue has Laughlin's 12 fixed-wing stands and Jean's 4 until it takes a field.
 - **Stock jets only**: none of Vegas Nerve's F-22 or Super Hornet mods.
 - **Red holds all seven fields**: McCarran, North Las Vegas, Nellis, Creech, Groom Lake,
   Tonopah Test Range and Tonopah. Pahute Mesa and Beatty stay neutral.
@@ -49,11 +53,9 @@ Area 51 (Creech and Nellis against Groom). Snake Eyes takes the one axis none of
 A KC-135, E-3, B-1 or B-52 fits only at Laughlin (2 stands), McCarran (5), Nellis (6) and
 Tonopah Test Range (2); every other Nevada field takes fighters and helicopters only (pydcs
 stand sizes). Medium jets are tight too: McCarran's 15 stands take 7 MiG-21s and Groom's 52
-only 5 Su-24s, so every Su-24 flies from Nellis. Laughlin has 12 fixed-wing stands (2 big)
-and 4 for helicopters: the E-3A, the KC-135, 4 F-15Cs, 4 F-16s, 2 A-10s and 4 Apaches
-fill it. Blue's two big stands at
-Laughlin hold the E-3A and the KC-135, so blue has no bombers until it takes McCarran or
-Nellis. The KC-135 is the boom tanker because every blue
+only 5 Su-24s, so every Su-24 flies from Nellis. Laughlin has 12 fixed-wing stands (2 big):
+4 F-15Cs, 4 F-16s and 4 A-10s fill it. Jean's 4 stands take the 4 Apaches. The E-3A and the
+KC-135 fly from the off-map spawn. The KC-135 is the boom tanker because every blue
 fixed-wing jet but the A-10 takes the boom; there are no Hornets.
 
 ## The laydown
@@ -81,9 +83,10 @@ fixed-wing jet but the A-10 takes the boom; there are no Hornets.
 
 ## Roads and fronts
 
-Eleven M-113 routes trace NV-163 and US-95 through Searchlight, I-15, I-11, Craig Road, US-95 north through Indian
-Springs, Mercury, Beatty and Goldfield, and US-93 and NV-375 to Groom. One joins opposite
-sides and is the front: US-95 from Laughlin to Boulder City. Every route leaves its bases off road.
+Twelve M-113 routes trace NV-163 and US-95 through Searchlight, Nipton Road, I-15, I-11, Craig Road, US-95 north through Indian
+Springs, Mercury, Beatty and Goldfield, and US-93 and NV-375 to Groom. Two join opposite
+sides and are the fronts: US-95 from Laughlin to Boulder City, and I-15 from Jean to
+Henderson Executive. Every route leaves its bases off road.
 
 ## Deferred
 

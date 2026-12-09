@@ -26,7 +26,7 @@ import sys
 from pathlib import Path
 from typing import Any, Optional
 
-from dcs import vehicles
+from dcs import planes, vehicles
 from dcs.unittype import StaticType
 from dcs.mapping import LatLng, Point
 from dcs.mission import Mission
@@ -51,12 +51,14 @@ SRC = CAMPAIGNS / "exercise_vegas_nerve.miz"
 DST = CAMPAIGNS / "exercise_snake_eyes.miz"
 NAME = "exercise_snake_eyes"
 
-#: Blue starts at Laughlin alone, 50 miles out: a very small campaign (DM call,
-#: 2026-12-08: Henderson put blue on top of the front).
-BLUE_FIELDS = ["Laughlin"]
-#: Boulder City, Henderson and Jean are red's forward fields, with no squadrons.
+#: A very small campaign (DM calls, 2026-12-08): fighters at Laughlin, 50 miles out;
+#: helicopters at Jean, the field nearest Vegas; the E-3 and KC-135 off the map.
+BLUE_FIELDS = ["Laughlin", "Jean"]
+#: Off-map spawn for blue's big jets, off the south edge near Lake Havasu.
+OFF_MAP = ("Colorado River", (34.500, -114.350))
+#: Boulder City and Henderson are red's forward fields, with no squadrons.
 RED_FIELDS = [
-    "Boulder City", "Henderson Executive", "Jean", "McCarran International", "North Las Vegas", "Nellis", "Creech", "Groom Lake",
+    "Boulder City", "Henderson Executive", "McCarran International", "North Las Vegas", "Nellis", "Creech", "Groom Lake",
     "Tonopah Test Range", "Tonopah",
 ]  # fmt: skip
 
@@ -102,20 +104,25 @@ SCUDS: list[tuple[str, tuple[float, float]]] = [
     ("Yucca Flat", (37.050, -116.050)),
     ("Gold Flat", (37.460, -116.320)),
 ]
-#: (from, to, waypoints in driving order). Every pair is one M-113 route; the two that
+#: (from, to, waypoints in driving order). Every pair is one M-113 route; those that
 #: join opposite sides are the fronts.
 ROADS: list[tuple[str, str, list[tuple[float, float]]]] = [
-    # The front: US-95 through Searchlight.
+    # The fronts: US-95 through Searchlight, and I-15 from Jean to Henderson.
     ("Laughlin", "Boulder City", [
         (35.200, -114.700), (35.225, -114.870), (35.465, -114.920),
         (35.700, -114.900), (35.930, -114.880),
     ]),
-    # Red's forward roads: I-11, I-15 and the Boulder Highway.
-    ("Boulder City", "Henderson Executive", [
-        (36.000, -114.940), (36.020, -115.020), (36.010, -115.090),
-    ]),
     ("Jean", "Henderson Executive", [
         (35.850, -115.310), (35.940, -115.210), (35.990, -115.170),
+    ]),
+    # Blue rear: Nipton Road from I-15 to Searchlight, then US-95.
+    ("Jean", "Laughlin", [
+        (35.610, -115.390), (35.470, -115.470), (35.466, -115.272),
+        (35.465, -114.920), (35.225, -114.870), (35.200, -114.700),
+    ]),
+    # Red's forward roads: I-11 and the Boulder Highway.
+    ("Boulder City", "Henderson Executive", [
+        (36.000, -114.940), (36.020, -115.020), (36.010, -115.090),
     ]),
     ("Henderson Executive", "McCarran International", [
         (36.030, -115.180), (36.060, -115.170),
@@ -169,8 +176,13 @@ LAYOUT_CLEAR_M = 650.0
 
 
 class SnakePlacer(Placer):
+    #: Set after a NeedsCheck: place on the ground already read and leave the rest.
+    read_only = False
+
     def _usable(self, request: Any) -> list[Any]:
         out = super()._usable(request)
+        if self.read_only:
+            out = [c for c in out if self.cache.get(c.x, c.y) is not None]
         if request.job not in (Job.DEPOT, Job.GARRISON):
             return out
         near = [
@@ -232,7 +244,19 @@ def main(argv: Optional[list[str]] = None) -> int:
     sides = {"blue": blue, "red": red}
     blue.vehicle_group.clear()
     red.vehicle_group.clear()
-    blue.plane_group.clear()  # the off-map bomber spawns: no off-map bases
+    blue.plane_group.clear()  # Vegas Nerve's off-map spawns, replaced below
+    # An F-15C plane group is the loader's off-map spawn marker.
+    label, (lat, lon) = OFF_MAP
+    spawn = m.flight_group(
+        blue,
+        label,
+        planes.F_15C,
+        airport=None,
+        position=Point(*_xy(terrain, lat, lon), terrain),
+        altitude=6000,
+        group_size=1,
+    )
+    spawn.add_waypoint(Point(*_xy(terrain, lat + 0.3, lon), terrain), 6000)
     # Vegas Nerve's statics stay: its six motor pools and the TTR helipads. Its scenery
     # targets (trigger zones) are the strike targets and red's IADS nodes (DM call,
     # 2026-12-08: reuse Vegas Nerve's targets).
@@ -309,9 +333,20 @@ def main(argv: Optional[list[str]] = None) -> int:
         waiting: list[str] = []
     except NeedsCheck as needed:
         print(needed)
+        unread = placer.unread()
+        placer.read_only = True
+        read = placer.resolve()
+        placer.read_only = False
+        placer.unread = lambda: unread  # type: ignore[method-assign]
         placements, waiting = {}, []
-        taken: list[tuple[float, float]] = []
+        taken: list[tuple[float, float]] = [
+            (p.x, p.y) for p in read.values() if p.x is not None
+        ]
         for r in placer.requests:
+            got = read[r.name]
+            if got.x is not None:
+                placements[r.name] = (got.x, got.y)
+                continue
             if r.job is Job.SPOT:
                 xy: Any = (r.x, r.y)
             else:
