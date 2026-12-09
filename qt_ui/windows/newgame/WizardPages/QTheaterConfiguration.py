@@ -468,6 +468,20 @@ def _map_label(theater_key: str) -> str:
         return theater_key
 
 
+def campaign_list_label(campaign: Campaign) -> str:
+    """The campaign's line in the list: its name, then its map in brackets.
+
+    Two maps of the same place (the modern and the WWII Marianas) were otherwise
+    told apart only by the icon, which comes from the DCS install."""
+    name = campaign.name
+    map_label = _map_label(campaign.data.get("theater", ""))
+    if map_label:
+        name = f"{name} ({map_label})"
+    if not campaign.is_compatible:
+        name = f"[INCOMPATIBLE] {name}"
+    return name
+
+
 class QCampaignItem(QStandardItem):
     def __init__(self, campaign: Campaign) -> None:
         super(QCampaignItem, self).__init__()
@@ -484,11 +498,7 @@ class QCampaignItem(QStandardItem):
 
         self.setIcon(QtGui.QIcon(QPixmap(str(icon_path))))
         self.setEditable(False)
-        if campaign.is_compatible:
-            name = campaign.name
-        else:
-            name = f"[INCOMPATIBLE] {campaign.name}"
-        self.setText(name)
+        self.setText(campaign_list_label(campaign))
 
 
 class QCampaignList(QListView):
