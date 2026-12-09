@@ -161,7 +161,7 @@ def test_red_is_richer(loaded: tuple[Campaign, ConflictTheater]) -> None:
     total = {True: 0, False: 0}
     for cp, squadrons in config.by_location.items():
         total[cp.starting_coalition.is_blue] += sum(s.max_size for s in squadrons)
-    assert total[False] > 5 * total[True]
+    assert total[False] > 4 * total[True]
 
 
 def test_motor_pools_sit_outside_the_capture_zone() -> None:

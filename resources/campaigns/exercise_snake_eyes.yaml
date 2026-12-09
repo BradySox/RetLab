@@ -13,8 +13,8 @@ description:
   through Las Vegas and up the ranges to Tonopah, along with a deep belt of SA-2, SA-3
   and SA-6 sites and two SCUD batteries hidden somewhere in the northern ranges.</p>
   <p>Your wing is one squadron's worth of jets at Laughlin, on the Colorado River, sixty
-  miles south of the Strip, and four Apaches at Jean on I-15. The AWACS and the tanker
-  fly up the river from the south. The OPFOR has more money and fifteen times the aircraft.
+  miles south of the Strip, and four Apaches at Jean on I-15. The AWACS, the tanker and
+  three more squadrons fly up the river from the south. The OPFOR has more money and four times the aircraft.
   You have the better pilots.</p>
   <p>Take the valley first. Then go north up US-95 to Tonopah. Roll the dice,
   Commander.</p>
@@ -40,7 +40,8 @@ settings:
 # Nellis.
 squadrons:
   # --- Blue ----------------------------------------------------------------------
-  # The big jets spawn off the map; Laughlin's 12 fixed-wing stands take the fighters
+  # The big jets and 36 more fighters spawn off the map (the DM's call, 2026-12-08:
+  # "add more blue fighters so that it's fair"); Laughlin's 12 fixed-wing stands take the fighters
   # and Jean's 4 the Apaches.
   Colorado River:
     - primary: AEW&C
@@ -51,6 +52,21 @@ squadrons:
       aircraft:
         - KC-135 Stratotanker
       size: 1
+    - primary: BARCAP
+      secondary: air-to-air
+      aircraft:
+        - F-15C Eagle
+      size: 12
+    - primary: DEAD
+      secondary: any
+      aircraft:
+        - F-16CM Fighting Falcon (Block 50)
+      size: 12
+    - primary: Strike
+      secondary: air-to-ground
+      aircraft:
+        - F-15E Strike Eagle (Suite 4+)
+      size: 12
   Laughlin:
     - primary: BARCAP
       secondary: air-to-air
