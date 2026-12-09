@@ -1,0 +1,89 @@
+# Nevada — Exercise Snake Eyes
+
+**Status: BUILT 2026-12-08; headless-verified (a fresh turn 0 stocks 16 blue and 230 red
+aircraft and plans 3 blue and 12 red packages). Not flown. New game required.**
+
+Owner: this note. CI lock: `tests/retlab/test_exercise_snake_eyes.py`.
+
+| | |
+|---|---|
+| Files | `resources/campaigns/exercise_snake_eyes.yaml` + `.miz` |
+| `.miz` | Built by `tools/build_snake_eyes_miz.py` from `exercise_vegas_nerve.miz`. Once the DM saves it in the Mission Editor, his save is the record and the tool is deleted |
+| Factions | `USA 2005` against `Iraq 2000`, both stock DCS |
+| Checklist row | B362 |
+
+## Why it exists
+
+The DM asked (2026-12-08) for a new Nevada campaign in the style of Starfire's Exercise
+Vegas Nerve, with a fictional scenario. Nevada already had three: Vegas Nerve (blue at the
+Tonopah fields pushing south), Red Flag 81-2 (blue at Nellis pushing north) and Battle for
+Area 51 (Creech and Nellis against Groom). Snake Eyes takes the one axis none of them use.
+
+## The DM's calls (2026-12-08)
+
+- **In from the edges.** First pick: south up the valley from Boulder City, Henderson
+  Executive, Laughlin and Jean. On the review map he called blue too close to the front
+  (Henderson is 7 miles from McCarran), asked for everything at Laughlin or fields near it,
+  and, told Laughlin is the only field in the south (16 stands), first chose Laughlin, Mesquite
+  and Echo Bay, then dropped Mesquite and Echo Bay: "it'll just be a very small
+  campaign." Blue is Laughlin alone. Boulder City, Henderson and Jean became red forward fields with no
+  squadrons, so they can be fought over. The war opens up US-95 to Boulder City, then goes north up US-95 to Tonopah.
+- **Red is Iraq 2000** (he asked for "early 00s"; there is no Russia 2000 faction).
+- **Blue is USA 2005, set in 2011**, Vegas Nerve's own era.
+- **Red is richer**, as in Vegas Nerve: $3,000 to $2,000 and 1.25 income, about 230 aircraft to 16. Blue has Laughlin's 16 stands until it takes a field.
+- **Stock jets only**: none of Vegas Nerve's F-22 or Super Hornet mods.
+- **Red holds all seven fields**: McCarran, North Las Vegas, Nellis, Creech, Groom Lake,
+  Tonopah Test Range and Tonopah. Pahute Mesa and Beatty stay neutral.
+- **Two SCUD-B sites** in the northern ranges (Yucca Flat, Gold Flat).
+
+## What came from Vegas Nerve
+
+- Its `.miz` as the base: the weather, its scenery strike-target zones (the Hoover Dam
+  substations, the Red Horse HQ, the McCarran fuel farm, the Goldfield oil field and the
+  rest) and its helipads at Tonopah Test Range. Scenery targets bind to the nearest base.
+- The exercise framing, the lopsided money and the full squadrons from turn 0.
+- Not its two off-map bomber spawns: RetLab campaigns have no off-map bases.
+
+## Parking for big jets
+
+A KC-135, E-3, B-1 or B-52 fits only at Laughlin (2 stands), McCarran (5), Nellis (6) and
+Tonopah Test Range (2); every other Nevada field takes fighters and helicopters only (pydcs
+stand sizes). Medium jets are tight too: McCarran's 15 stands take 7 MiG-21s and Groom's 52
+only 5 Su-24s, so every Su-24 flies from Nellis. Laughlin has 12 fixed-wing stands (2 big)
+and 4 for helicopters: the E-3A, the KC-135, 4 F-15Cs, 4 F-16s, 2 A-10s and 4 Apaches
+fill it. Blue's two big stands at
+Laughlin hold the E-3A and the KC-135, so blue has no bombers until it takes McCarran or
+Nellis. The KC-135 is the boom tanker because every blue
+fixed-wing jet but the A-10 takes the boom; there are no Hornets.
+
+## The laydown
+
+- **Vegas Nerve's targets** (DM call, 2026-12-08: reuse them for the static map objects):
+  its scenery target zones are every strike target and every IADS node, and its six motor
+  pools stay where it put them. Each binds to its nearest base, and every one is red's
+  now. Vegas Nerve's IADS zones are 7 power (Hoover Dam, Boulder City, the water plant,
+  Nellis, the Desert Shores solar plant and two more around the valley) and 4 comms (the
+  North Las Vegas tower, two in the city, TTR). It has no command-center zone, so red's
+  Skynet net has no HQ node.
+- **Hand-picked places** (lat/lon in the tool, none taken from another campaign): 13 red
+  medium SAM markers (a five-site Las Vegas ring, Indian Springs and Mercury on US-95, three
+  around Groom, three at Tonopah), a Hawk-class site at
+  Laughlin for blue, 7 EWRs and two SCUD sites. Iraq 2000's air-defense presets are all
+  MERAD (SA-2, SA-3, SA-6, HQ-2); the marker type is only what the editor shows.
+- **Placed by job** (`tools/campaign_placement.py`): each base's AAA and SHORAD under the
+  approaches, front bases' garrison armor, every base's convoy spawn.
+- Nevada had no ground readings before this campaign; until the DM runs the check mission
+  the job markers sit at their first clear candidate.
+- New Game's airfield clearance warns about three Vegas Nerve scenery zones on airfield
+  buildings (Creech, North Las Vegas, Tonopah). They are map buildings, not spawned units.
+
+## Roads and fronts
+
+Eleven M-113 routes trace NV-163 and US-95 through Searchlight, I-15, I-11, Craig Road, US-95 north through Indian
+Springs, Mercury, Beatty and Goldfield, and US-93 and NV-375 to Groom. One joins opposite
+sides and is the front: US-95 from Laughlin to Boulder City. Every route leaves its bases off road.
+
+## Deferred
+
+- The DM's Mission Editor pass, after which the tool goes.
+- A flown pass (B362).
