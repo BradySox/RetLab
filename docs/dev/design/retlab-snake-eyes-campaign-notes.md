@@ -72,8 +72,10 @@ fixed-wing jet but the A-10 takes the boom; there are no Hornets.
   MERAD (SA-2, SA-3, SA-6, HQ-2); the marker type is only what the editor shows.
 - **Placed by job** (`tools/campaign_placement.py`): each base's AAA and SHORAD under the
   approaches, front bases' garrison armor, every base's convoy spawn.
-- Nevada had no ground readings before this campaign; until the DM runs the check mission
-  the job markers sit at their first clear candidate.
+- Nevada had no ground readings before this campaign. The DM ran the check mission
+  2026-12-08 and `Saved Games\DCS\RetLab placement\Nevada.json` now holds them; the
+  placement report flags 0 of the 85 units (the 14 unread are Vegas Nerve's own motor
+  pools and helipads).
 - New Game's airfield clearance warns about three Vegas Nerve scenery zones on airfield
   buildings (Creech, North Las Vegas, Tonopah). They are map buildings, not spawned units.
 
