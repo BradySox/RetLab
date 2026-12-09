@@ -16,7 +16,6 @@ from game.theater import MissionTarget, TheaterGroundObject
 from game.theater.theatergroup import SceneryUnit, TheaterUnit
 from game.utils import Distance, nautical_miles, Speed, feet
 from game.theater.theatergroundobject import MotorpoolGroundObject
-from . import alignpoint
 from .flightplan import FlightPlan
 from .formation import FormationFlightPlan, FormationLayout
 from .ibuilder import IBuilder
