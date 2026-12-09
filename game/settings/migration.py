@@ -236,6 +236,8 @@ def migrate_legacy_settings(state: dict[str, Any]) -> dict[str, Any]:
         # planner trim): procurement is upstream's.
         "adaptive_procurement",
         "auto_repair_air_defenses",
+        # §126's departure hold, REMOVED 2026-12-08 (DM call): upstream's hold.
+        "player_departure_hold",
         "coin_hvt",
         "coin_dispersed_cells",
         "coin_harassment",

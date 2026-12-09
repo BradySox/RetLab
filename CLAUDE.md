@@ -344,7 +344,7 @@ linked design note.
 123. **Trains** — a Train group drawn in the .miz is a rail line; supply between its bases goes by train. A dead train loses its whole cargo.
 124. **Carry-over ship damage** — a damaged ship starts the next mission damaged, through DCS's native set-life action; 34 points repaired a turn. Ships only.
 125. **Missile-site targets** — pick a target for your own SCUD site in its window; fog-gated, kept until it dies, else random.
-126. **Runway line-up and departure hold** — player flights get ALIGN on final (carriers on the angled deck) and hold straight out the runway. Never AI.
+126. **Runway line-up** — player flights get ALIGN on final (carriers on the angled deck). Never AI. The departure hold went 2026-12-08.
 128. **Saved loadouts** — your own named fits for every campaign, in RetLab's own file; pick one per flight or make it a blue squadron's fit for a task. Never a preset name, never red.
 129. **Civilian air traffic** — real civil types fly all mission, a steady stream clear of the fronts and known SAM rings. Off / Light / Normal / Busy, default Light.
 130. **Fill support** — a package-window button adds a 2-ship escort and one SEAD flight where the route needs them; known SAM sites only.

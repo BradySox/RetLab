@@ -574,7 +574,6 @@ FEATURE_GATE_FIELDS: dict[str, list[str]] = {
         "dtc_data_cartridges",  # §74
         "generate_sitrep_kneeboard",  # §29
         "player_runway_lineup",  # §126
-        "player_departure_hold",  # §126
     ],
     "Carrier": [
         "carrier_deck_decorations",  # §72

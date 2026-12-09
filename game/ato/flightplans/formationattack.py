@@ -601,9 +601,6 @@ class FormationAttackBuilder(IBuilder[FlightPlanT, LayoutT], ABC):
 
     def _hold_point(self) -> Point:
         assert self.package.waypoints is not None
-        runway_hold = alignpoint.hold_point(self.flight)
-        if runway_hold is not None:
-            return runway_hold
         origin = self.flight.departure.position
         target = self.package.target.position
         join = self.package.waypoints.join

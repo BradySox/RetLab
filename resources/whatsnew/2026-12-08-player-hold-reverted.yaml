@@ -1,0 +1,8 @@
+date: 2026-12-08
+title: Player hold back to the usual spot
+change: >-
+  Your flight's HOLD is placed as it is for AI flights again, on the way to the
+  join, instead of straight out the runway you take off from. The RetLab Features
+  option for it is gone. The ALIGN point on final stays.
+watch: >-
+  Your HOLD may sit off to one side of the departure runway.

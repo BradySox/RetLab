@@ -108,7 +108,7 @@ Most of this is opt-in. Full list with toggles, defaults and known limitations:
 - **Fill support** in the package window adds a 2-ship escort (TARCAP for CAS) and one 2-ship
   SEAD flight where the route needs them, from free jets in range.
 - Player flights get an **ALIGN** point 15 NM out on final (on a carrier, 50 NM astern on the
-  angled deck) and a **HOLD** straight out the departure runway. AI flights keep the usual route.
+  angled deck). AI flights keep the usual route.
 - At a busy airfield, flights queue for the runway at 45 seconds per jet and spawn early by
   their wait. The mission starts up to 30 minutes early when a flight needs it to make its TOT.
 - Cold-start allowances follow the airframe where the time is known.

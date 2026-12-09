@@ -11504,11 +11504,11 @@ waypoints. Supply between those bases goes by train. Design and probe findings:
 | Tests | `tests/retlab/test_trains.py`, `tests/lua/test_train_losses_runtime.py` |
 | In-game pass | B285 |
 
-## §126 — Runway line-up and departure hold
+## §126 — Runway line-up
 
-Player flights get two points from the runway they use. Adapted from juanjux's
+Player flights get an ALIGN point on final for the runway they land on. Adapted from juanjux's
 `dcs-escalation` (`game/ato/flightplans/alignpoint.py`, LGPL-3.0), checked 2026-10-29.
-Both are **player-only** by the DM's call: the 2026-10-26 runway probes showed AI keep a
+It is **player-only** by the DM's call: the 2026-10-26 runway probes showed AI keep a
 fixed runway end in light wind whatever the app picks, so an AI ALIGN point could sit on
 the wrong end.
 
@@ -11528,21 +11528,21 @@ the wrong end.
   the hull's `landing_deck_angle`, from where the ship will have steamed by the flight's
   landing time. The ship stops at the end of the leg `steam_into_wind` gives it, so the
   steamed distance is capped there. A plan with no TOT yet measures from the ship's start.
-- **HOLD:** a player flight's hold (strike-family and sweep plans) goes straight out the
-  departure runway, or ahead of the carrier on its course, at the doctrine hold distance
-  (25 / 15 / 10 NM). The usual `HoldZoneGeometry` hold is kept when that point is inside an
-  enemy threat ring. A runway pointing away from the join still holds out there (DM call).
+- **The departure HOLD was REMOVED 2026-12-08 (DM call, planner trim).** A player flight's
+  hold went straight out the departure runway (or ahead of the carrier) at the doctrine hold
+  distance, setting `player_departure_hold`. Every flight now holds where upstream's
+  `HoldZoneGeometry` puts it; old saves drop the setting (`migration.py`).
 - **A late player seat:** most player seats are ticked after the planner built the route.
   A pilot change in the flight dialog calls `Flight.refresh_player_route`, which re-places
-  ALIGN and the hold in place. It never re-plans, so edits elsewhere on the route stay.
-- Distances are fixed; the two settings are on/off only (DM call).
+  ALIGN in place. It never re-plans, so edits elsewhere on the route stay.
+- Distances are fixed; the setting is on/off only (DM call).
 
 | Area | Path |
 |---|---|
 | Points | `game/ato/flightplans/alignpoint.py` |
 | Centerline | `game/runways.py` (`runway_centerline`), `game/dcs/beacons.py` (`Beacon.direction`) |
-| Hooks | `game/ato/flightplans/ibuilder.py`, `formationattack.py`, `sweep.py`, `game/ato/flight.py`, `qt_ui/windows/mission/flight/settings/QGeneralFlightSettingsTab.py` |
-| Settings | `player_runway_lineup`, `player_departure_hold` (RetLab Features page, Cockpit & kneeboard) |
+| Hooks | `game/ato/flightplans/ibuilder.py`, `game/ato/flight.py`, `qt_ui/windows/mission/flight/settings/QGeneralFlightSettingsTab.py` |
+| Settings | `player_runway_lineup` (RetLab Features page, Cockpit & kneeboard) |
 | Tests | `tests/ato/flightplans/test_align_point.py` |
 | In-game pass | B300 |
 ## §125 — Missile-site targets
