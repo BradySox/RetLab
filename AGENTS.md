@@ -138,6 +138,9 @@ hard-constraints list or a surviving note. The deleted debt register is at
   then extract only that range with `pdftotext -f N -l M <pdf> -` (the Read tool can't open
   them here). Use them for procedure and systems, **not** loadouts, weapon dates or unit stats.
   The `dcs-aircraft-manuals` skill wraps this.
+- [.claude/skills/update-pydcs/](.claude/skills/update-pydcs/SKILL.md) — upstream's pydcs
+  update workflow for a new DCS patch (adopted from upstream #1000). Its `RETLAB.md` covers
+  both modes, upstream PRs and RetLab's own `BradySox/pydcs` pin, and this PC's paths.
 - [docs/wiki/](docs/wiki/) — the player and contributor wiki, mirrored to the GitHub wiki by
   `wiki-sync.yml` on every push to `main`. **Edit pages here, never in the wiki UI.** Also
   carries the adopted upstream dev-process standards, each with **RetLab:** delta notes.
