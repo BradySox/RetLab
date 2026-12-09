@@ -1,4 +1,4 @@
-"""The player-only runway line-up (ALIGN) waypoint and departure hold (§126)."""
+"""The player-only runway line-up (ALIGN) waypoint (§126)."""
 
 from __future__ import annotations
 
@@ -61,13 +61,11 @@ def _flight(
     *,
     players: int = 1,
     lineup: bool = True,
-    hold: bool = True,
     helicopter: bool = False,
     wind_toward: float = 0.0,
     wind_mps: float = 0.0,
-    threatened: bool = False,
 ) -> Any:
-    settings = SimpleNamespace(player_runway_lineup=lineup, player_departure_hold=hold)
+    settings = SimpleNamespace(player_runway_lineup=lineup)
     conditions = SimpleNamespace(
         start_time=START,
         weather=SimpleNamespace(
@@ -83,10 +81,6 @@ def _flight(
         client_count=players,
         coalition=SimpleNamespace(
             game=SimpleNamespace(settings=settings, conditions=conditions),
-            doctrine=SimpleNamespace(hold_distance=nautical_miles(25)),
-            opponent=SimpleNamespace(
-                threat_zone=SimpleNamespace(threatened=lambda point: threatened)
-            ),
         ),
     )
 
@@ -113,14 +107,12 @@ def _bearing_and_range(origin: Point, point: Point) -> tuple[float, float]:
 def test_ai_flights_get_nothing() -> None:
     flight = _flight(_Airfield(), players=0)
     assert alignpoint.align_waypoint(flight, _plan()) is None
-    assert alignpoint.hold_point(flight) is None
 
 
-def test_each_setting_turns_its_point_off() -> None:
+def test_the_setting_turns_the_point_off() -> None:
     assert (
         alignpoint.align_waypoint(_flight(_Airfield(), lineup=False), _plan()) is None
     )
-    assert alignpoint.hold_point(_flight(_Airfield(), hold=False)) is None
 
 
 def test_airfield_lineup_is_15_nm_out_on_final() -> None:
@@ -147,7 +139,6 @@ def test_helicopters_line_up_2_nm_out_at_the_floor() -> None:
 def test_a_field_without_runways_gets_nothing() -> None:
     flight = _flight(_Airfield(runway=""))
     assert alignpoint.align_waypoint(flight, _plan()) is None
-    assert alignpoint.hold_point(flight) is None
 
 
 def test_the_localizer_centerline_wins_over_the_rounded_heading(
@@ -159,12 +150,10 @@ def test_the_localizer_centerline_wins_over_the_rounded_heading(
     monkeypatch.setattr(alignpoint, "runway_centerline", lambda *_: (center, 96.0))
     flight = _flight(field)
     waypoint = alignpoint.align_waypoint(flight, _plan())
-    hold = alignpoint.hold_point(flight)
-    assert waypoint is not None and hold is not None
+    assert waypoint is not None
     assert _bearing_and_range(center, waypoint.position)[0] == pytest.approx(
         276, abs=0.1
     )
-    assert _bearing_and_range(center, hold)[0] == pytest.approx(96, abs=0.1)
 
 
 def test_adana_centerline_is_the_beam_not_the_pydcs_heading() -> None:
@@ -208,28 +197,6 @@ def test_an_untimed_plan_measures_from_the_ship_as_it_starts() -> None:
     assert waypoint is not None
     _, distance = _bearing_and_range(carrier.position, waypoint.position)
     assert distance == pytest.approx(50, abs=0.01)
-
-
-def test_hold_is_straight_out_the_runway_at_the_doctrine_distance() -> None:
-    field = _Airfield(heading=90)
-    hold = alignpoint.hold_point(_flight(field))
-    assert hold is not None
-    bearing, distance = _bearing_and_range(field.position, hold)
-    assert bearing == pytest.approx(90, abs=0.1)
-    assert distance == pytest.approx(25, abs=0.01)
-
-
-def test_hold_inside_a_threat_ring_keeps_the_usual_hold() -> None:
-    assert alignpoint.hold_point(_flight(_Airfield(), threatened=True)) is None
-
-
-def test_carrier_hold_is_ahead_on_its_course() -> None:
-    carrier = _Carrier()
-    hold = alignpoint.hold_point(_flight(carrier, wind_toward=0.0, wind_mps=0.0))
-    assert hold is not None
-    bearing, distance = _bearing_and_range(carrier.position, hold)
-    assert bearing == pytest.approx(180, abs=0.1)
-    assert distance == pytest.approx(25, abs=0.01)
 
 
 def test_update_align_follows_the_seats() -> None:

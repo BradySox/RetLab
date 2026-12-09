@@ -621,6 +621,13 @@ REMOVED: tuple[Removed, ...] = (
         r"|AI repairs SAM|[Oo]ptional SAM repair|procurement favors its better hardware",
     ),
     Removed(
+        # S126's departure hold; the ALIGN point stays.
+        "the player departure hold (S126)",
+        "2026-12-08",
+        r"player_departure_hold|[Hh]olds? straight out the (departure )?runway"
+        r"|HOLD\*{0,2} straight out",
+    ),
+    Removed(
         # The DM ejected the mod: Defender flagged its 3.5.3 flight-model DLL.
         "F-15EX V3 mod support",
         "2026-12-07",

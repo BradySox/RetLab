@@ -1,4 +1,4 @@
-"""Runway line-up (ALIGN) waypoint and departure hold for player flights.
+"""Runway line-up (ALIGN) waypoint for player flights.
 
 Adapted from juanjux/dcs-escalation's alignpoint.py (LGPL-3.0). Player flights only:
 the 2026-10-26 runway probes showed AI ignore the app's runway pick in light wind.
@@ -156,31 +156,6 @@ def align_waypoint(flight: Flight, plan: Any) -> Optional[FlightWaypoint]:
     if isinstance(arrival, NavalControlPoint):
         return _carrier_waypoint(flight, arrival, plan)
     return None
-
-
-def hold_point(flight: Flight) -> Optional[Point]:
-    """Straight out the departure runway, or None to keep the usual hold."""
-    from game.theater.controlpoint import Airfield, NavalControlPoint
-
-    if not _for_players(flight, "player_departure_hold"):
-        return None
-    departure = flight.departure
-    if isinstance(departure, Airfield):
-        runway = _airfield_runway(flight, departure)
-        if runway is None:
-            return None
-        origin, course = _airfield_axis(departure, runway)
-    elif isinstance(departure, NavalControlPoint):
-        origin = departure.position
-        course, _, _ = carrier_course(flight, departure)
-    else:
-        return None
-    point = origin.point_from_heading(
-        course, flight.coalition.doctrine.hold_distance.meters
-    )
-    if flight.coalition.opponent.threat_zone.threatened(point):
-        return None
-    return point
 
 
 def update_align(flight: Flight, plan: Any) -> None:

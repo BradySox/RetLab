@@ -997,9 +997,9 @@ FEATURES: tuple[Feature, ...] = (
     Feature(
         # Player flights only (game/ato/flightplans/alignpoint.py); from juanjux's fork.
         "runway_lineup",
-        "Runway line-up and departure hold",
+        "Runway line-up",
         126,
-        settings_fields=("player_runway_lineup", "player_departure_hold"),
+        settings_fields=("player_runway_lineup",),
     ),
     Feature(
         # REMOVED 2026-11-28 on the DM's call: never switched on.

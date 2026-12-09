@@ -599,7 +599,7 @@ class Flight(
                 results.kill_pilot(self, pilot)
 
     def refresh_player_route(self) -> None:
-        """Re-place the player-only ALIGN and HOLD points after a seat changes."""
+        """Re-place the player-only ALIGN point after a seat changes."""
         self._ensure_flight_plan_builder()
         self._flight_plan_builder.refresh_for_players()
 

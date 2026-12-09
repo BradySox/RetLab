@@ -126,18 +126,6 @@ class MissionGeneratorSettings:
             "the one the kneeboard names first. AI flights never get it."
         ),
     )
-    player_departure_hold: bool = boolean_option(
-        "Hold straight out the departure runway for player flights",
-        MISSION_GENERATOR_PAGE,
-        GAMEPLAY_SECTION,
-        default=True,
-        detail=(
-            "Puts a player flight's HOLD on the centerline of the runway it takes off "
-            "from, or ahead of the carrier on its course, at the doctrine's hold "
-            "distance. The usual hold is kept when that point is inside an enemy "
-            "threat ring. AI flights keep the usual hold."
-        ),
-    )
     datalink_policy: DatalinkPolicy = choices_option(
         "Datalink (EPLRS task)",
         page=MISSION_GENERATOR_PAGE,

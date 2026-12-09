@@ -137,7 +137,7 @@ pass checklist `§N` is unregistered, or this table drifts.
 | §123 | Trains on drawn rail lines | — | — |
 | §124 | Carry-over ship damage | — | `ship_damage_carry_over`, `ship_damage_repair_percent` |
 | §125 | Missile-site targets | — | — |
-| §126 | Runway line-up and departure hold | — | `player_runway_lineup`, `player_departure_hold` |
+| §126 | Runway line-up | — | `player_runway_lineup` |
 | §127 | Record radios for Tacview _(retired)_ | — | — |
 | §128 | Saved loadouts | — | — |
 | §129 | Civilian air traffic | `civtraffic` | `civil_air_traffic` |

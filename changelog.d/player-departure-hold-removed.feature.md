@@ -1,0 +1,1 @@
+* **[Flight Planner]** Player flights hold where upstream puts them again, not straight out the departure runway. The Hold straight out the departure runway setting is removed; the ALIGN point on final stays.

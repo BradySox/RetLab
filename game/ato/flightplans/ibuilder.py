@@ -53,19 +53,15 @@ class IBuilder(ABC, Generic[FlightPlanT, LayoutT]):
             ) from ex
 
     def refresh_for_players(self) -> None:
-        """Re-place the player-only ALIGN and HOLD after a player seat changes.
+        """Re-place the player-only ALIGN after a player seat changes.
 
-        Moves those two points in place rather than re-planning, so the rest of the
-        route and any edits to it stay as they are.
+        Moves that point in place rather than re-planning, so the rest of the route
+        and any edits to it stay as they are.
         """
         plan = self._flight_plan
         if plan is None:
             return
         alignpoint.update_align(self.flight, plan)
-        hold = getattr(plan.layout, "hold", None)
-        hold_point = getattr(self, "_hold_point", None)
-        if hold is not None and hold_point is not None:
-            hold.position = hold_point()
 
     def refresh_targets(self) -> None:
         """Bring the built plan's target snapshot up to date. Never re-plans."""
