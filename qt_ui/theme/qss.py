@@ -30,11 +30,12 @@ _A2G = (
     "OCA_AIRCRAFT",
     "ARMED_RECON",
     "SANDY",
+    "KICAS",
 )
 _DEAD = ("DEAD", "SEAD_SWEEP")
 _SEAD = ("SEAD", "SEAD_ESCORT")
 _EW = ("JAMMING",)
-_RECON = ("TARPS",)
+_RECON = ("TARPS", "RECON")
 _SUPPORT = (
     "AEWC",
     "REFUELING",

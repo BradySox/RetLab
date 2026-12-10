@@ -427,6 +427,8 @@ class AircraftType(UnitType[Type[FlyingType]]):
             # Armed Recon from the bomber's CAS/BAI priority; strip it so a strategic
             # bomber carries no Armed Recon capability at all.
             self.task_priorities.pop(FlightType.ARMED_RECON, None)
+            self.task_priorities.pop(FlightType.RECON, None)
+            self.task_priorities.pop(FlightType.KICAS, None)
             # Same reasoning one step further: CAS is troops-in-contact at the FLOT,
             # which is not a called-coordinate drop. A B-52 fragged onto a front line
             # is a danger-close carpet (brady.retribution, 2026-08-17). BAI -- the
@@ -980,6 +982,13 @@ class AircraftType(UnitType[Type[FlyingType]]):
                 task_priorities[FlightType.ARMED_RECON] = task_priorities[
                     FlightType.BAI
                 ]
+        # Recon and KICAS (upstream #1004) go to every jet that can sweep: the
+        # boxes are 50 to 100 NM across, too far for a helicopter.
+        if FlightType.ARMED_RECON in task_priorities:
+            for task in (FlightType.RECON, FlightType.KICAS):
+                task_priorities.setdefault(
+                    task, task_priorities[FlightType.ARMED_RECON]
+                )
         # Derive CSAR capability. Helicopters only: a CSAR aircraft has to actually
         # set down at an unprepared pickup site, and fixed-wing transports (the
         # C-130/Hercules mod included) cannot -- the DCS AI Land task is

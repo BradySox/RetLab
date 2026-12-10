@@ -7,4 +7,5 @@ from .missiontarget import (
     HomeBaseDefenseZone,
     MissionTarget,
 )
+from .searcharea import SearchArea
 from .theatergroundobject import SamGroundObject

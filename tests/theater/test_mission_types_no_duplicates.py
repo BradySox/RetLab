@@ -8,6 +8,7 @@ import pytest
 # parametrization below discovers them all.
 import game.theater.controlpoint  # noqa: F401
 import game.theater.theatergroundobject  # noqa: F401
+from game.ato.flighttype import FlightType
 from game.theater.missiontarget import MissionTarget
 
 
@@ -42,6 +43,8 @@ def test_mission_types_have_no_duplicates(
     target: Any = object.__new__(cls)
     target.is_friendly = MagicMock(return_value=friendly)
     target.total_aircraft_parking = MagicMock(return_value=1)
+    # A search box (§135) yields only the role it was made for.
+    target.role = FlightType.RECON
 
     # RetLab recon feature: TheaterGroundObject.mission_types() also consults the
     # warrants_recon property, whose building/IADS overrides read category/units

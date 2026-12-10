@@ -8,6 +8,7 @@ from .airassault import AirAssaultFlightPlan
 from .airlift import AirliftFlightPlan
 from .antiship import AntiShipFlightPlan
 from .armedrecon import ArmedReconFlightPlan
+from .searcharea import SearchAreaFlightPlan
 from .bai import BaiFlightPlan
 from .barcap import BarCapFlightPlan
 from .cas import CasFlightPlan
@@ -79,6 +80,8 @@ class FlightPlanBuilderTypes:
             FlightType.AIR_ASSAULT: AirAssaultFlightPlan.builder_type(),
             FlightType.CSAR: CsarFlightPlan.builder_type(),
             FlightType.ARMED_RECON: ArmedReconFlightPlan.builder_type(),
+            FlightType.RECON: SearchAreaFlightPlan.builder_type(),
+            FlightType.KICAS: SearchAreaFlightPlan.builder_type(),
             # The rescue escort: a CAS track straddling the survivor rather than
             # the FLOT. See game/ato/flightplans/sandy.py.
             FlightType.SANDY: SandyFlightPlan.builder_type(),

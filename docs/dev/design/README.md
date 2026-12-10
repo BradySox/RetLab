@@ -45,7 +45,8 @@ One line each; the status is the note's own. Read the note, not this line, befor
   campaigns; why Syria's Levant template was dropped; how to find pads)
 - **EW / ISR / comms** — `retlab-c130-ew-isr-notes.md`, `retlab-gps-jamming-notes.md`,
   `retlab-iads-c2-consequences-notes.md`
-- **Recon** — `retlab-recon-role-scoping-notes.md` (candidate A built 2026-08-18; B and C scoping)
+- **Recon** — `retlab-recon-role-scoping-notes.md` (candidate A built 2026-08-18; B and C scoping),
+  `retlab-recon-kicas-notes.md` (§135: the Recon and KICAS search boxes from upstream #1004)
 - **CSAR** — `retlab-csar-notes.md` (the one CSAR doc)
 - **Naval** — `retlab-cruise-missile-raids-notes.md`, `retlab-naval-magazines-notes.md`,
   `retlab-carrier-deck-decor-notes.md`, `retlab-antiship-deal-notes.md` (which ship each

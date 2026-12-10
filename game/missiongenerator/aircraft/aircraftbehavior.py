@@ -83,6 +83,10 @@ class AircraftBehavior:
             self.configure_cas(group, flight)
         elif self.task == FlightType.ARMED_RECON:
             self.configure_armed_recon(group, flight)
+        elif self.task == FlightType.RECON:
+            self.configure_recon(group, flight)
+        elif self.task == FlightType.KICAS:
+            self.configure_kicas(group, flight)
         elif self.task == FlightType.DEAD:
             self.configure_dead(group, flight)
         elif self.task in [FlightType.SEAD, FlightType.SEAD_SWEEP]:
@@ -264,6 +268,31 @@ class AircraftBehavior:
         )
 
     def configure_armed_recon(self, group: FlyingGroup[Any], flight: Flight) -> None:
+        self.configure_task(flight, group, CAS, [AFAC, AntishipStrike])
+        self.configure_behavior(
+            flight,
+            group,
+            react_on_threat=OptReactOnThreat.Values.EvadeFire,
+            roe=OptROE.Values.OpenFire,
+            rtb_winchester=OptRTBOnOutOfAmmo.Values.All,
+            restrict_jettison=True,
+        )
+
+    def configure_recon(self, group: FlyingGroup[Any], flight: Flight) -> None:
+        self.configure_task(flight, group, CAS, [AFAC, AntishipStrike])
+        self.configure_behavior(
+            flight,
+            group,
+            react_on_threat=OptReactOnThreat.Values.EvadeFire,
+            # Recon looks and reports; the player decides any shooting.
+            roe=OptROE.Values.WeaponHold,
+            rtb_winchester=OptRTBOnOutOfAmmo.Values.All,
+            restrict_jettison=True,
+        )
+
+    def configure_kicas(self, group: FlyingGroup[Any], flight: Flight) -> None:
+        # No engage task: the AI wingmen attack only what the player orders
+        # from the F10 menu (kicas.lua).
         self.configure_task(flight, group, CAS, [AFAC, AntishipStrike])
         self.configure_behavior(
             flight,

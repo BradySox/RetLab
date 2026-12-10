@@ -383,12 +383,42 @@ class QTopPanel(QFrame):
         mbox.exec_()
         return True
 
+    def check_player_only_flights(self) -> bool:
+        """Recon and KICAS report from the F10 menu, so they need a player."""
+        empty = [
+            (package, flight)
+            for package in self.game.blue.ato.packages
+            for flight in package.flights
+            if flight.flight_type.requires_client and flight.client_count < 1
+        ]
+        if not empty:
+            return False
+        formatted = "<br />".join(
+            [f"{f.flight_type.value} {p.target.name}: {f}" for p, f in empty]
+        )
+        mbox = QMessageBox(
+            QMessageBox.Icon.Critical,
+            "Flights need a player",
+            (
+                "Recon and KICAS flights are flown by players only. These have "
+                f"no player seat:<br /><br />{formatted}<br /><br />"
+                "Put a player in each one or delete it."
+            ),
+            parent=self,
+        )
+        mbox.setEscapeButton(mbox.addButton(QMessageBox.StandardButton.Close))
+        mbox.exec_()
+        return True
+
     def launch_mission(self):
         """Finishes planning and waits for mission completion."""
         if not self.game.ato_has_clients() and not self.confirm_no_client_launch():
             return
 
         if self.check_no_missing_pilots():
+            return
+
+        if self.check_player_only_flights():
             return
 
         from game.agent.service import run_fallback_if_needed

@@ -1,12 +1,58 @@
 from uuid import UUID
 
+from dcs.mapping import LatLng
 from fastapi import APIRouter, Depends, HTTPException, status
+from pydantic import BaseModel
 
 from game import Game
+from game.ato.flighttype import FlightType
+from game.theater.player import Player
+from game.theater.searcharea import SEARCH_AREA_SIZES, manual_search_area
 from ..dependencies import GameContext, QtCallbacks, QtContext
 from ..supplyroutes.models import interdiction_target_for_route_id
 
 router: APIRouter = APIRouter(prefix="/qt")
+
+
+class NewSearchAreaPackage(BaseModel):
+    """A Recon or KICAS box the player placed on the map."""
+
+    role: str
+    lat: float
+    lng: float
+
+
+@router.post(
+    "/create-package/search-area",
+    operation_id="open_new_search_area_package_dialog",
+    status_code=status.HTTP_200_OK,
+)
+def new_search_area_package(
+    spec: NewSearchAreaPackage,
+    game: Game = Depends(GameContext.require),
+    qt: QtCallbacks = Depends(QtContext.get),
+) -> None:
+    try:
+        role = FlightType.from_name(spec.role)
+    except KeyError:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=f"Unknown mission type {spec.role}. Use Recon or KICAS.",
+        ) from None
+    if role not in SEARCH_AREA_SIZES:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=f"{role.value} is not flown against a search box.",
+        )
+    area = manual_search_area(
+        game.theater, LatLng(spec.lat, spec.lng), role, game.coalition_for(Player.BLUE)
+    )
+    if area is None:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="That point is off the map. Pick a point inside the map.",
+        )
+    qt.create_new_package(area)
 
 
 @router.post(

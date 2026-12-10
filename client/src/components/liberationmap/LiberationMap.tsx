@@ -4,6 +4,7 @@ import CoordinatePicker from "../coordinatepicker";
 import SavedPointsLayer from "../coordinatepicker/SavedPointsLayer";
 import MapLayersControl from "../maplayers/MapLayersControl";
 import LeafletRuler from "../ruler/Ruler";
+import SearchAreaCreationMenu from "../searchareas/SearchAreaCreationMenu";
 import "./LiberationMap.css";
 import { Map } from "leaflet";
 import { useEffect, useRef } from "react";
@@ -22,6 +23,7 @@ export default function LiberationMap() {
       <MapLayersControl />
       <SavedPointsLayer />
       <CoordinatePicker />
+      <SearchAreaCreationMenu />
     </MapContainer>
   );
 }

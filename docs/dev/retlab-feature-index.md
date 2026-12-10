@@ -146,5 +146,6 @@ pass checklist `§N` is unregistered, or this table drifts.
 | §132 | Silence AI ATC | — | `silence_ai_atc` |
 | §133 | Foothold export | — | — |
 | §134 | Red flies air patrols only | — | `red_air_defensive_only` |
+| §135 | Recon and KICAS | — | — |
 | — | Skynet IADS engine | `skynetiads` | — |
 | — | Splash Damage (RetLab tuned) | `splashdamage3` | — |

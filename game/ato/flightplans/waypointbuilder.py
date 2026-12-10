@@ -571,6 +571,20 @@ class WaypointBuilder:
         )
 
     @staticmethod
+    def search_area_corner(position: Point, altitude: Distance) -> FlightWaypoint:
+        """A corner of a Recon/KICAS search box. No task: the flight flies the edge."""
+        baro: AltitudeReference = "BARO"
+        return FlightWaypoint(
+            "SEARCH AREA",
+            FlightWaypointType.CUSTOM,
+            position,
+            altitude,
+            "RADIO" if altitude.feet <= AGL_TRANSITION_ALT else baro,
+            description="Search box corner",
+            pretty_name="Search box corner",
+        )
+
+    @staticmethod
     def race_track_end(position: Point, altitude: Distance) -> FlightWaypoint:
         """Creates a racetrack end waypoint.
 

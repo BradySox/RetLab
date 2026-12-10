@@ -12005,3 +12005,33 @@ A Campaign Doctrine switch that keeps the red auto-planner on defense (Brady's p
 | Campaign | `resources/campaigns/operation_syrian_shield.yaml` |
 | Tests | `tests/commander/test_red_defensive_only.py` |
 | In-game pass | B355 |
+
+## §135 — Recon and KICAS
+
+Two player-only flight types from upstream #1004 (Geoff Franks), cut down on the DM's calls of
+2026-12-10. Read `docs/dev/design/retlab-recon-kicas-notes.md` first: it lists what was left
+out (#1004's own fog setting, its expiring intel store, auto-planning, the voice clips).
+
+- **The box:** right-click bare map and pick **New Recon box here** (100 x 100 NM) or **New
+  KICAS box here** (50 x 50 NM). The package dialog opens on that box. A box takes only its own
+  role.
+- **The route:** out to the box's northeast corner, clockwise round all four corners back to
+  it, then home. No engage task.
+- **ROE:** Recon is weapons hold; KICAS is open fire with no engage task, so the AI wingmen
+  shoot only what the player orders (the F10 orders arrive with PR 2).
+- **Player only:** the flight creator refuses a Recon or KICAS flight with no player pilot,
+  Take Off refuses one that lost its player, and §113's AI fill skips both.
+- **Kneeboard:** a page with the box's center, four corners and size.
+- **Aircraft:** every jet that can fly Armed Recon gets both roles at the same weight; heavy
+  bombers and helicopters do not.
+
+| Area | Path |
+|---|---|
+| Flight types | `game/ato/flighttype.py` |
+| Box | `game/theater/searcharea.py` |
+| Flight plan | `game/ato/flightplans/searcharea.py` |
+| Map menu | `client/src/components/searchareas/SearchAreaCreationMenu.tsx`, `game/server/qt/routes.py` |
+| Checks | `qt_ui/windows/mission/flight/QFlightCreator.py`, `qt_ui/widgets/QTopPanel.py` |
+| Kneeboard | `game/missiongenerator/kneeboard/taskpages.py` |
+| Tests | `tests/theater/test_searcharea.py`, `tests/ato/flightplans/test_searcharea_plan.py` |
+| In-game pass | B363 |

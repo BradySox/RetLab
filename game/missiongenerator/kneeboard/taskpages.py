@@ -1,4 +1,4 @@
-"""Per-task target pages for SEAD/DEAD and Strike flights."""
+"""Per-task target pages for SEAD/DEAD, Strike, and Recon/KICAS flights."""
 
 from pathlib import Path
 from typing import Iterator, List, Optional, Tuple
@@ -15,6 +15,7 @@ from game.coordinates import (
 from game.data.alic import AlicCodes
 from game.missiongenerator import f15ecc
 from game.theater import TheaterGroundObject, TheaterUnit
+from game.theater.searcharea import SearchArea
 from game.theater.bullseye import Bullseye
 from game.theater.theatergroup import SceneryUnit
 from game.utils import meters, true_bearing
@@ -326,3 +327,44 @@ class StrikeTaskPage(KneeboardPage):
             if slot is not None:
                 return f"{display_name} (CC {slot[0]}/{slot[1]})"
         return display_name
+
+
+class SearchAreaTaskPage(KneeboardPage):
+    """Where a Recon or KICAS box is (upstream #1004). Geometry only: the box is
+    never derived from enemy positions, so the page hints at nothing inside it."""
+
+    CORNER_LABELS = ["NE corner", "SE corner", "SW corner", "NW corner"]
+
+    def __init__(self, flight: FlightData, dark_kneeboard: bool) -> None:
+        self.flight = flight
+        self.dark_kneeboard = dark_kneeboard
+
+    def rows(self) -> List[List[str]]:
+        area = self.flight.package.target
+        assert isinstance(area, SearchArea)
+        rows = [["Center", format_dms_suffix(area.position.latlng())]]
+        rows.extend(
+            [label, format_dms_suffix(corner.latlng())]
+            for label, corner in zip(self.CORNER_LABELS, area.corners())
+        )
+        rows.append(
+            [
+                "Size",
+                f"{area.width.nautical_miles:.0f} x {area.length.nautical_miles:.0f} NM",
+            ]
+        )
+        return rows
+
+    def write(self, path: Path) -> None:
+        writer = KneeboardPageWriter(dark_theme=self.dark_kneeboard)
+        task = self.flight.flight_type.value
+        writer.title(f"{self.flight.callsign} {task} Search Box")
+        writer.table(self.rows(), headers=["Point", "Location"])
+        writer.text("")
+        writer.text("Report what you find from the F10 menu. A report marks")
+        writer.text("the site on the campaign map after the mission.")
+        if self.flight.flight_type is FlightType.KICAS:
+            writer.text("After a report, answer SAFE or UNSAFE, then order your")
+            writer.text("wingmen onto a target. Do not hit civilian buildings:")
+            writer.text("one costs the whole turn's income.")
+        writer.write(path)
