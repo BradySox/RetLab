@@ -43,8 +43,8 @@ Most of this is opt-in. Full list with toggles, defaults and known limitations:
 
 - Every enemy site is on your map from turn one, at its real position. What is parked there —
   unit types, counts, threat and detection rings — stays hidden until you engage it.
-- Engaging means ordnance on the site, or any ground-attack sortie that reaches it. Recon
-  overflight does not reveal.
+- Engaging means ordnance on the site, or any ground-attack sortie that reaches it. A TARPS
+  overflight does not reveal; a Recon or KICAS pilot's F10 report does (below).
 - Once engaged, a site is known completely and permanently, damage included. There is no
   separate BDA pass.
 - Fixed SAM sites (SA-2, SA-3, SA-5, SA-10/20, S-400, Patriot and Hawk) are always known.
@@ -52,7 +52,10 @@ Most of this is opt-in. Full list with toggles, defaults and known limitations:
 - Enemy command posts are hidden outright. TARPS recon (F-14, RF-101B, RA-5C) finds one within
   3 NM of its target; capturing the enemy commander reveals them all.
 - **Recon and KICAS** (from upstream #1004): right-click bare map to place a 100 NM Recon box
-  or a 50 NM KICAS box. Player-flown only, planned by hand.
+  or a 50 NM KICAS box. Player-flown only, planned by hand. Sites you see go in the F10
+  **Overlord Intel** menu; a reported site is known for good after the mission. On KICAS,
+  call the area SAFE to send your AI wingmen at it. A KICAS jet that destroys a civilian
+  building loses the next turn's income.
 - Also: mobile SAMs hidden from player datalink, a fog reveal toggle for the host.
 
 ### Air defense

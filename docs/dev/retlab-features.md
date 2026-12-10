@@ -12018,7 +12018,20 @@ out (#1004's own fog setting, its expiring intel store, auto-planning, the voice
 - **The route:** out to the box's northeast corner, clockwise round all four corners back to
   it, then home. No engage task.
 - **ROE:** Recon is weapons hold; KICAS is open fire with no engage task, so the AI wingmen
-  shoot only what the player orders (the F10 orders arrive with PR 2).
+  shoot only what the player orders.
+- **F10 reports:** the `reconkicas` plugin (data-gated, loads only with a player Recon or
+  KICAS flight) lists contacts under **Overlord Intel**. A contact is seen only three ways: a
+  player jet within 10 NM with terrain line of sight, an enemy SAM radar tracking the flight,
+  or the flight's own AI wingmen detecting it visually or on sensors. A reported site is
+  revealed after the mission, permanently, as if struck: one more reveal key on §3, no expiry
+  (DM call 2026-12-10). The report resolves through the unit map, so a stale name reveals
+  nothing.
+- **KICAS SAFE call:** a KICAS report asks SAFE or UNSAFE. SAFE adds **Overlord Strike >
+  Engage ...** orders that send the AI wingmen at that site; **Recall wingmen** brings them
+  back. Text messages only, to the flight's own players.
+- **Collateral penalty:** a civilian building destroyed by a KICAS jet (its kill, or its last
+  hit within two minutes; anything ambiguous is never charged) forfeits the next turn-end's
+  income. `Coalition.collateral_forfeiture_turn`, read with getattr for older saves.
 - **Player only:** the flight creator refuses a Recon or KICAS flight with no player pilot,
   Take Off refuses one that lost its player, and §113's AI fill skips both.
 - **Kneeboard:** a page with the box's center, four corners and size.
@@ -12033,5 +12046,8 @@ out (#1004's own fog setting, its expiring intel store, auto-planning, the voice
 | Map menu | `client/src/components/searchareas/SearchAreaCreationMenu.tsx`, `game/server/qt/routes.py` |
 | Checks | `qt_ui/windows/mission/flight/QFlightCreator.py`, `qt_ui/widgets/QTopPanel.py` |
 | Kneeboard | `game/missiongenerator/kneeboard/taskpages.py` |
-| Tests | `tests/theater/test_searcharea.py`, `tests/ato/flightplans/test_searcharea_plan.py` |
-| In-game pass | B363 |
+| Reports and SAFE call (Lua) | `resources/plugins/reconkicas/` |
+| Mission data | `game/missiongenerator/reconkicasmetadata.py` |
+| Reveal and penalty | `game/debriefing.py`, `game/collateral.py`, `game/sim/missionresultsprocessor.py`, `game/coalition.py` |
+| Tests | `tests/theater/test_searcharea.py`, `tests/ato/flightplans/test_searcharea_plan.py`, `tests/test_recon_kicas_reports.py`, `tests/lua/reconkicas/` |
+| In-game pass | B363, B364 |

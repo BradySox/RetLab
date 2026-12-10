@@ -21,6 +21,7 @@ from game.missiongenerator.interceptattrition import (
     fielded_qra_by_squadron,
     reconcile_intercept_losses,
 )
+from game.collateral import CollateralResult, parse_collateral_records
 from game.losscauses import KillCause
 from game.retlab.ship_damage import parse_ship_health
 from game.sortierecord import SortieRecord, parse_sortie_records
@@ -190,6 +191,13 @@ class StateData:
     #: carry-over ship damage off or on a state file from before it.
     ship_health: Dict[str, float] = field(default_factory=dict)
 
+    #: §135: Recon/KICAS F10 reports as written, ``{site, units: [{name}]}``.
+    #: Resolved against the unit map by ``Debriefing.recon_reported_sites``.
+    recon_reports: tuple[Dict[str, Any], ...] = ()
+
+    #: §135: civilian buildings destroyed this mission and who is blamed.
+    collateral: tuple[CollateralResult, ...] = ()
+
     @classmethod
     def from_json(cls, data: Dict[str, Any], unit_map: UnitMap) -> StateData:
         def clean_unit_list(unit_list: List[Any]) -> List[str]:
@@ -298,7 +306,23 @@ class StateData:
             crash_positions=crash_positions,
             kill_causes=KillCause.parse(data.get("kill_causes")),
             ship_health=parse_ship_health(data.get("ship_health")),
+            recon_reports=parse_recon_reports(data.get("recon_reporting")),
+            collateral=parse_collateral_records(
+                data["recon_reporting"].get("collateral")
+                if isinstance(data.get("recon_reporting"), dict)
+                else None
+            ),
         )
+
+
+def parse_recon_reports(payload: Any) -> tuple[Dict[str, Any], ...]:
+    """The report records, defensively: a missing or odd payload is no reports."""
+    if not isinstance(payload, dict):
+        return ()
+    reports = payload.get("reports")
+    if not isinstance(reports, list):
+        return ()
+    return tuple(r for r in reports if isinstance(r, dict))
 
 
 class Debriefing:
@@ -322,6 +346,32 @@ class Debriefing:
         #: MissionResultsProcessor) can't double-count the same rescue.
         self.rescued_pilots: Dict[UUID, RescuedPilot] = {}
         self._collect_reported_rescues()
+
+    def recon_reported_sites(self) -> list[UUID]:
+        """Sites a Recon or KICAS pilot reported from the F10 menu (§135).
+
+        A report counts only when one of its units resolves through the unit
+        map to the site it names: a stale or edited payload reveals nothing.
+        """
+        sites: list[UUID] = []
+        for report in self.state_data.recon_reports:
+            try:
+                site_id = UUID(str(report.get("site")))
+            except ValueError:
+                continue
+            units = report.get("units")
+            if not isinstance(units, list):
+                continue
+            for unit in units:
+                name = unit.get("name") if isinstance(unit, dict) else None
+                mapping = (
+                    self.unit_map.theater_units(name) if isinstance(name, str) else None
+                )
+                if mapping and mapping.theater_unit.ground_object.id == site_id:
+                    if site_id not in sites:
+                        sites.append(site_id)
+                    break
+        return sites
 
     def _collect_reported_rescues(self) -> None:
         """Records rescues confirmed in-mission and reported via state.json."""

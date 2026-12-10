@@ -40,6 +40,9 @@ class Coalition:
         self.player = player
         self.faction = faction
         self.budget = budget
+        #: §135: the turn a KICAS flight destroyed a civilian building. That
+        #: turn's income is forfeit. Read with getattr: older saves lack it.
+        self.collateral_forfeiture_turn: Optional[int] = None
         self.ato = AirTaskingOrder()
         self.transit_network = TransitNetwork()
         self.procurement_requests: OrderedSet[AircraftProcurementRequest] = OrderedSet()
@@ -233,6 +236,10 @@ class Coalition:
             return True
         return False
 
+    def income_forfeited(self, completed_turn: int) -> bool:
+        """§135: a KICAS collateral kill in ``completed_turn`` costs its income."""
+        return getattr(self, "collateral_forfeiture_turn", None) == completed_turn
+
     def end_turn(self, events: GameUpdateEvents) -> None:
         """Processes coalition-specific turn finalization.
 
@@ -245,7 +252,14 @@ class Coalition:
 
         CsarService(self.game).advance_turn_for(self)
         self.air_wing.end_turn()
-        self.budget += Income(self.game, self.player).total
+        if self.income_forfeited(self.game.turn - 1):
+            self.game.message(
+                "Income forfeited",
+                "A KICAS flight destroyed a civilian building last turn. "
+                "No income this turn.",
+            )
+        else:
+            self.budget += Income(self.game, self.player).total
 
         # Need to recompute before transfers and deliveries to account for captures.
         # This happens in in initialize_turn as well, because cheating doesn't advance a

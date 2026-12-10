@@ -6,4 +6,3 @@ change: >-
   players only and planned by hand. From upstream PR 1004 by Geoff Franks.
 watch: >-
   The flight creator refuses a Recon or KICAS flight with no player pilot.
-  Reporting from the F10 menu and KICAS wingman attacks come in a later update.

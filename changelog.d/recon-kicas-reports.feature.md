@@ -1,0 +1,1 @@
+* **[Missions]** Recon and KICAS F10 reports, from upstream #1004 by Geoff Franks: a site you report from the Overlord Intel menu is known for good after the mission. On KICAS, calling the area SAFE lets you send your AI wingmen at it. A KICAS jet that destroys a civilian building loses the next turn's income.

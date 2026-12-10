@@ -41,6 +41,7 @@ from .interceptluadata import (
 from .civiltrafficluadata import populate_civil_traffic_lua
 from .cruisemissileluadata import populate_cruise_missiles_lua
 from .idleplugins import MissionWork, idle_reason
+from .reconkicasmetadata import populate_recon_kicas_lua
 from .missiondata import MissionData
 from .gpsjammingluadata import populate_gps_jamming_lua
 from .navalmagazineluadata import populate_naval_magazines_lua
@@ -564,6 +565,10 @@ class LuaGenerator:
         # rescue-capable type whitelist and the Ops.CSAR flags) for the opscsar
         # plugin. Always emitted; the plugin gates on the per-side enable flags.
         self.generate_csar_data(lua_data)
+
+        # Recon and KICAS (§135) -- emits dcsRetribution.ReconReporting and
+        # .Collateral only when a player Recon/KICAS flight is in the mission.
+        populate_recon_kicas_lua(lua_data, self.mission_data, self.unit_map)
 
         self._mission_work = self._mission_work_for(lua_data, iads_nodes)
 
