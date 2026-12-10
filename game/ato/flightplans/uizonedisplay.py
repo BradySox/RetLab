@@ -10,6 +10,8 @@ from game.utils import Distance
 class UiZone:
     points: list[Point]
     radius: Distance
+    #: Draw the exact polygon through ``points`` instead of a ``radius`` buffer.
+    polygon: bool = False
 
 
 class UiZoneDisplay(abc.ABC):

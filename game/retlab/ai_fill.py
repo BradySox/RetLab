@@ -29,7 +29,7 @@ if TYPE_CHECKING:
 
 #: Tasks an AI copy cannot fly the way the players would: cargo and troop moves
 #: (CTLD is keyed to the client group), support orbits (a second tanker or AEW&C
-#: registration), and the player-only roles (photo recon, rescue, the C-130J EW
+#: registration), and the player-only roles (photo recon, Recon and KICAS, rescue, the C-130J EW
 #: suite).
 NO_AI_FILL_TASKS: frozenset[FlightType] = frozenset(
     {
@@ -40,6 +40,8 @@ NO_AI_FILL_TASKS: frozenset[FlightType] = frozenset(
         FlightType.REFUELING,
         FlightType.RECOVERY,
         FlightType.TARPS,
+        FlightType.RECON,
+        FlightType.KICAS,
         FlightType.CSAR,
         FlightType.JAMMING,
     }

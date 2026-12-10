@@ -1055,6 +1055,8 @@ FEATURES: tuple[Feature, ...] = (
         134,
         settings_fields=("red_air_defensive_only",),
     ),
+    # Upstream #1004 (Geoff Franks), hand-planned only; its fog was left out.
+    Feature("recon_kicas", "Recon and KICAS", 135),
     # Always-on engine plugins — major RetLab machinery documented in design notes
     # rather than a numbered "Features at a Glance" entry.
     Feature("skynet_iads", "Skynet IADS engine", plugin_id="skynetiads"),

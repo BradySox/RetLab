@@ -205,6 +205,8 @@ class Package(RadioFrequencyContainer):
             FlightType.CSAR,
             FlightType.SANDY,
             FlightType.ARMED_RECON,
+            FlightType.RECON,
+            FlightType.KICAS,
             FlightType.TARPS,
             FlightType.SEAD,
             FlightType.SEAD_SWEEP,

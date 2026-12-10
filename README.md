@@ -51,6 +51,8 @@ Most of this is opt-in. Full list with toggles, defaults and known limitations:
   Mobile SAMs (SA-6, SA-11 and the rest) are fogged like any other site.
 - Enemy command posts are hidden outright. TARPS recon (F-14, RF-101B, RA-5C) finds one within
   3 NM of its target; capturing the enemy commander reveals them all.
+- **Recon and KICAS** (from upstream #1004): right-click bare map to place a 100 NM Recon box
+  or a 50 NM KICAS box. Player-flown only, planned by hand.
 - Also: mobile SAMs hidden from player datalink, a fog reveal toggle for the host.
 
 ### Air defense

@@ -38,7 +38,7 @@ from .support import (
 )
 from .pages import KneeboardIndexPage, NotesPage, SavedPointsPage, SitrepPage
 from .packagesmap import PackagesMapPage, _abbreviated_target_name
-from .taskpages import SeadTaskPage, StrikeTaskPage
+from .taskpages import SearchAreaTaskPage, SeadTaskPage, StrikeTaskPage
 from .threatintel import (
     ThreatCard,
     ThreatIntelBriefPage,
@@ -233,6 +233,8 @@ class KneeboardGenerator(MissionInfoGenerator):
             )
         elif flight.flight_type is FlightType.STRIKE:
             return StrikeTaskPage(flight, self.dark_kneeboard)
+        elif flight.flight_type in (FlightType.RECON, FlightType.KICAS):
+            return SearchAreaTaskPage(flight, self.dark_kneeboard)
         return None
 
     def generate_flight_kneeboard(

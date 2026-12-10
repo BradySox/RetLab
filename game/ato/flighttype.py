@@ -69,6 +69,10 @@ class FlightType(Enum):
     # by the A-10 and the Apache. Hand-fragged only -- nothing in the HTN
     # proposes it, and every capable airframe lists it under secondary_tasks.
     SANDY = "Sandy"
+    # Player-only search-box roles (upstream dcs-retribution#1004, Geoff Franks).
+    # Hand-fragged only; a report from either reveals the site (§3).
+    RECON = "Recon"
+    KICAS = "KICAS"
 
     @classmethod
     def _missing_(cls, value: object) -> FlightType | None:
@@ -120,6 +124,8 @@ class FlightType(Enum):
             FlightType.SEAD_SWEEP,
             FlightType.ARMED_RECON,
             FlightType.SANDY,
+            FlightType.RECON,
+            FlightType.KICAS,
         }
 
     @property
@@ -128,6 +134,12 @@ class FlightType(Enum):
             FlightType.ESCORT,
             FlightType.SEAD_ESCORT,
         }
+
+    @property
+    def requires_client(self) -> bool:
+        """Roles that are only flown by players: Recon and KICAS report from
+        the F10 menu, so a flight with no player seat can never do its job."""
+        return self in {FlightType.RECON, FlightType.KICAS}
 
     @property
     def requires_helicopter(self) -> bool:
@@ -157,6 +169,8 @@ class FlightType(Enum):
             FlightType.ARMED_RECON,
             FlightType.AIR_ASSAULT,
             FlightType.TARPS,
+            FlightType.RECON,
+            FlightType.KICAS,
         }
 
     @property
@@ -189,6 +203,8 @@ class FlightType(Enum):
             FlightType.INTERCEPTION: AirEntity.FIGHTER,
             FlightType.OCA_AIRCRAFT: AirEntity.ATTACK_STRIKE,
             FlightType.OCA_RUNWAY: AirEntity.ATTACK_STRIKE,
+            FlightType.KICAS: AirEntity.ATTACK_STRIKE,
+            FlightType.RECON: AirEntity.RECONNAISSANCE,
             FlightType.RECOVERY: AirEntity.TANKER,
             FlightType.REFUELING: AirEntity.TANKER,
             FlightType.SEAD: AirEntity.SUPPRESSION_OF_ENEMY_AIR_DEFENCE,

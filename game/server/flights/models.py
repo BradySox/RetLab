@@ -5,7 +5,8 @@ from typing import TYPE_CHECKING
 from uuid import UUID
 
 from pydantic import BaseModel
-from shapely.geometry import LineString, Point as ShapelyPoint
+from shapely.geometry import LineString, Point as ShapelyPoint, Polygon
+from shapely.geometry.base import BaseGeometry
 
 from game.ato.flightplans.tacticaloverlay import TacticalOverlay, TacticalOverlayDisplay
 from game.ato.flightplans.uizonedisplay import UiZone, UiZoneDisplay
@@ -69,13 +70,18 @@ class TacticalOverlayJs(BaseModel):
     def from_ui_zone(zone: UiZone, theater: ConflictTheater) -> TacticalOverlayJs:
         # Preserve the legacy commit-boundary look (a thin outline) for flights that only
         # expose ui_zone: players, support flights, and AI types without a bespoke overlay.
-        if len(zone.points) == 1:
-            center: ShapelyPoint | LineString = ShapelyPoint(
-                zone.points[0].x, zone.points[0].y
-            )
+        poly: BaseGeometry
+        if zone.polygon:
+            # A search box is drawn as the exact rectangle.
+            poly = Polygon([(p.x, p.y) for p in zone.points])
         else:
-            center = LineString([(p.x, p.y) for p in zone.points])
-        poly = center.buffer(zone.radius.meters)
+            if len(zone.points) == 1:
+                center: ShapelyPoint | LineString = ShapelyPoint(
+                    zone.points[0].x, zone.points[0].y
+                )
+            else:
+                center = LineString([(p.x, p.y) for p in zone.points])
+            poly = center.buffer(zone.radius.meters)
         return TacticalOverlayJs(
             reach=[
                 TacticalReachJs(

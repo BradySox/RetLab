@@ -1,0 +1,9 @@
+date: 2026-12-10
+title: Recon and KICAS search boxes
+change: >-
+  Right-click bare map to place a Recon box (100 x 100 NM) or a KICAS box
+  (50 x 50 NM). The flight flies round the box's edge. Both are flown by
+  players only and planned by hand. From upstream PR 1004 by Geoff Franks.
+watch: >-
+  The flight creator refuses a Recon or KICAS flight with no player pilot.
+  Reporting from the F10 menu and KICAS wingman attacks come in a later update.

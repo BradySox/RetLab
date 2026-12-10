@@ -355,6 +355,7 @@ linked design note.
 132. **Silence AI ATC** — every airfield and FARP tower starts the mission silent; carriers keep theirs. Off by default, as upstream.
 133. **Foothold export** — the Export to Foothold button writes a campaign into Leka's Foothold mission for its map; his scripts run the war. His GPL code is never in the repo.
 134. **Red flies air patrols only** — a doctrine switch: red's auto-planner flies its CAPs, support and front-line CAS, nothing offensive. On in Syrian Shield.
+135. **Recon and KICAS** — player-only search boxes (100 NM and 50 NM) placed by right-clicking the map. From upstream #1004. Hand-planned only.
 
 ### Retired, removed or shelved — do not restore
 

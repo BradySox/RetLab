@@ -476,6 +476,10 @@ class Loadout:
         # OCA/Aircraft falls back to BAI, which falls back to CAS.
         loadout_names[FlightType.BAI].extend(loadout_names[FlightType.CAS])
         loadout_names[FlightType.ARMED_RECON].extend(loadout_names[FlightType.CAS])
+        # KICAS carries an armed-recon fit; Recon a light CAS fit for self-defense.
+        loadout_names[FlightType.KICAS].extend(loadout_names[FlightType.ARMED_RECON])
+        loadout_names[FlightType.KICAS].extend(loadout_names[FlightType.BAI])
+        loadout_names[FlightType.RECON].extend(loadout_names[FlightType.CAS])
         # The Sandy carries what it would carry on a CAS tasking.
         loadout_names[FlightType.SANDY].extend(loadout_names[FlightType.CAS])
         loadout_names[FlightType.OCA_AIRCRAFT].extend(loadout_names[FlightType.BAI])

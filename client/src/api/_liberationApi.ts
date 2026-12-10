@@ -171,6 +171,16 @@ const injectedRtkApi = api.injectEndpoints({
         method: "POST",
       }),
     }),
+    openNewSearchAreaPackageDialog: build.mutation<
+      OpenNewSearchAreaPackageDialogApiResponse,
+      OpenNewSearchAreaPackageDialogApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/qt/create-package/search-area`,
+        method: "POST",
+        body: queryArg,
+      }),
+    }),
     openControlPointInfoDialog: build.mutation<
       OpenControlPointInfoDialogApiResponse,
       OpenControlPointInfoDialogApiArg
@@ -398,6 +408,13 @@ export type OpenNewControlPointPackageDialogApiResponse =
   /** status 200 Successful Response */ any;
 export type OpenNewControlPointPackageDialogApiArg = {
   cpId: string;
+};
+export type OpenNewSearchAreaPackageDialogApiResponse =
+  /** status 200 Successful Response */ any;
+export type OpenNewSearchAreaPackageDialogApiArg = {
+  role: string;
+  lat: number;
+  lng: number;
 };
 export type OpenControlPointInfoDialogApiResponse =
   /** status 200 Successful Response */ any;
@@ -754,6 +771,7 @@ export const {
   useOpenNewDownedPilotPackageDialogMutation,
   useOpenTgoInfoDialogMutation,
   useOpenNewControlPointPackageDialogMutation,
+  useOpenNewSearchAreaPackageDialogMutation,
   useOpenControlPointInfoDialogMutation,
   useSelectFlightMutation,
   useListSupplyRoutesQuery,

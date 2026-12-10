@@ -221,6 +221,14 @@ class QFlightCreator(QDialog):
             return f"Flight must have at least one aircraft."
         if self.custom_name_text and "|" in self.custom_name_text:
             return f"Cannot include | in flight name"
+        task: Optional[FlightType] = self.task_selector.currentData()
+        roster = self.roster_editor.roster
+        if task is not None and task.requires_client:
+            if roster is None or roster.player_count < 1:
+                return (
+                    f"{task.value} is flown by players only. Pick a player "
+                    "pilot for one of the seats."
+                )
         return None
 
     def create_flight(self) -> None:
