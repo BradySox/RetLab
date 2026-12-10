@@ -219,6 +219,25 @@ local function ship_health_poll()
     ship_health_last = now
 end
 
+-- §135 Recon/KICAS: the reconkicas plugin's reports and collateral records. Nil
+-- when that plugin is not in the mission, so the key is left out of the file.
+function recon_reporting_payload()
+    local payload = {}
+    if recon_reporting ~= nil and type(recon_reporting.export) == "function" then
+        local ok, value = pcall(recon_reporting.export)
+        if ok and type(value) == "table" then
+            payload = value
+        end
+    end
+    if collateral ~= nil and type(collateral.writer) == "function" then
+        local ok, value = pcall(collateral.writer)
+        if ok and type(value) == "table" then
+            payload.collateral = value.results
+        end
+    end
+    return next(payload) and payload or nil
+end
+
 function write_state()
     local _debriefing_file_location = debriefing_file_location
     if not debriefing_file_location or debriefing_file_location == "" then
@@ -249,6 +268,7 @@ function write_state()
         ["ejection_events"] = ejection_events,
         ["crash_positions"] = crash_positions,
         ["csar_rescued"] = csar_rescued,
+        ["recon_reporting"] = recon_reporting_payload(),
         -- Tracks ride only on the final write: this file is rewritten every 15 s
         -- and a 60v60 track set is ~1 MB to encode. See sortie_recorder.lua.
         ["sortie_records"] = (sortie_recorder_payload
@@ -547,6 +567,9 @@ local function onEvent(event)
     if event.id == world.event.S_EVENT_MISSION_END then
         mission_ended = true
         dirty_state = true
+        if recon_reporting ~= nil and type(recon_reporting.finalize) == "function" then
+            pcall(recon_reporting.finalize)
+        end
         if pcall(write_state) then
             dirty_state = false
         end

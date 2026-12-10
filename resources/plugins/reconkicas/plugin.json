@@ -1,0 +1,22 @@
+{
+    "skipUI": true,
+    "nameInUI": "Recon and KICAS",
+    "descriptionInUI": "F10 sighting reports for Recon and KICAS flights, and the KICAS wingman attack orders. Loads only when a player Recon or KICAS flight is in the mission.",
+    "defaultValue": true,
+    "specificOptions": [],
+    "scriptsWorkOrders": [
+        {
+            "file": "recon_reporting.lua",
+            "mnemonic": "recon_reporting"
+        },
+        {
+            "file": "collateral.lua",
+            "mnemonic": "collateral"
+        },
+        {
+            "file": "kicas.lua",
+            "mnemonic": "kicas"
+        }
+    ],
+    "configurationWorkOrders": []
+}

@@ -21,6 +21,7 @@ DATA_GATED_PLUGINS: dict[str, str] = {
     "gpsjamming": "gpsJamming",
     "navalmagazines": "navalMagazines",
     "neutralborder": "neutralBorder",
+    "reconkicas": "ReconReporting",
     "redscramble": "redScramble",
     "vietnamops": "VietnamOps",
 }

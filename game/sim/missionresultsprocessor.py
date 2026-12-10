@@ -96,6 +96,10 @@ class MissionResultsProcessor:
                 self.commit_ground_losses(debriefing, events)
             with logged_duration("reveal_scouted_command_posts"):
                 self.reveal_scouted_command_posts(debriefing, events)
+            with logged_duration("reveal_reported_sites"):
+                self.reveal_reported_sites(debriefing, events)
+            with logged_duration("commit_collateral"):
+                self.commit_collateral(debriefing)
             with logged_duration("commit_damaged_runways"):
                 self.commit_damaged_runways(debriefing)
             # Score the front line before capturing bases: casualty_count
@@ -593,6 +597,37 @@ class MissionResultsProcessor:
                     f"Photo interpretation has fixed {tgo.name} "
                     f"({tgo.control_point.name} area). Marked on the map.",
                 )
+
+    def reveal_reported_sites(
+        self, debriefing: Debriefing, events: GameUpdateEvents
+    ) -> None:
+        """§135: a Recon or KICAS F10 report reveals the site for good.
+
+        One more key on §3's rule, not a second fog: the site becomes known
+        exactly as if it had been struck (DM call 2026-12-10). Command posts
+        hidden by ``scar_command_post_intel`` are revealed the same way.
+        """
+        for site_id in debriefing.recon_reported_sites():
+            tgo = self.game.db.tgos.objects.get(site_id)
+            if tgo is None or tgo.is_friendly(Player.BLUE):
+                continue
+            if not tgo.discovered_by_player:
+                tgo.discovered_by_player = True
+                events.update_tgo(tgo)
+                self.game.message(
+                    "Recon report",
+                    f"{tgo.name} ({tgo.control_point.name} area) is marked on the map.",
+                )
+
+    def commit_collateral(self, debriefing: Debriefing) -> None:
+        """§135: a KICAS kill on a civilian building forfeits the turn's income."""
+        if any(r.qualifies for r in debriefing.state_data.collateral):
+            self.game.blue.collateral_forfeiture_turn = self.game.turn
+            self.game.message(
+                "Collateral damage",
+                "A KICAS flight destroyed a civilian building. This turn's "
+                "income is forfeited.",
+            )
 
     def hidden_command_posts(self) -> list[TheaterGroundObject]:
         """Enemy command posts still hidden from the player's map."""

@@ -1,0 +1,11 @@
+date: 2026-12-10
+title: Recon and KICAS reports
+change: >-
+  Recon and KICAS pilots get an F10 Overlord Intel menu listing what they
+  can see. A reported site shows its contents and rings on the map for good
+  after the mission. On KICAS, answer SAFE to send your AI wingmen at the
+  site; Recall wingmen brings them back. From upstream PR 1004 by Geoff
+  Franks.
+watch: >-
+  A KICAS jet that destroys a civilian building costs the next turn's
+  income. Other flights' hits never count.
