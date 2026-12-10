@@ -90,6 +90,29 @@ squadrons:
         - AH-64D Apache Longbow
       size: 4
   # --- OPFOR ---------------------------------------------------------------------
+  # Red's forward fields (DM call, 2026-12-09: no empty red fields).
+  Boulder City:
+    - primary: CAS
+      secondary: air-to-ground
+      aircraft:
+        - Su-25 Frogfoot
+      size: 16
+    - primary: CAS
+      secondary: any
+      aircraft:
+        - Mi-24P Hind-F
+      size: 8
+  Henderson Executive:
+    - primary: BARCAP
+      secondary: air-to-air
+      aircraft:
+        - MiG-21bis Fishbed-N
+      size: 8
+    - primary: BAI
+      secondary: any
+      aircraft:
+        - L-39ZA Albatros
+      size: 12
   Nellis:
     - primary: BARCAP
       secondary: air-to-air
@@ -127,16 +150,6 @@ squadrons:
       aircraft:
         - Mirage-F1EQ
       size: 16
-    - primary: CAS
-      secondary: air-to-ground
-      aircraft:
-        - Su-25 Frogfoot
-      size: 16
-    - primary: CAS
-      secondary: any
-      aircraft:
-        - Mi-24P Hind-F
-      size: 8
   McCarran International:
     - primary: BARCAP
       secondary: air-to-air
@@ -180,11 +193,6 @@ squadrons:
       secondary: air-to-ground
       aircraft:
         - Su-25 Frogfoot
-      size: 12
-    - primary: BAI
-      secondary: any
-      aircraft:
-        - L-39ZA Albatros
       size: 12
     - primary: Strike
       secondary: air-to-ground

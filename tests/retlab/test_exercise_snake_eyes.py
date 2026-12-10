@@ -36,7 +36,7 @@ MIZ = Path("resources/campaigns/exercise_snake_eyes.miz")
 #: Fighters at Laughlin, helicopters at Jean, the big jets off the map (the DM's
 #: calls, 2026-12-08).
 BLUE = {"Laughlin", "Jean", "Colorado River"}
-#: Boulder City and Henderson are red's forward fields, with no squadrons.
+#: Boulder City and Henderson are red's forward fields.
 FORWARD = {"Boulder City", "Henderson Executive"}
 RED = FORWARD | {
     "McCarran International",
@@ -79,7 +79,7 @@ def test_who_holds_what(loaded: tuple[Campaign, ConflictTheater]) -> None:
     blue = {cp.name for cp in theater.controlpoints if cp.starting_coalition.is_blue}
     red = {cp.name for cp in theater.controlpoints if cp.starting_coalition.is_red}
     assert (blue, red) == (BLUE, RED)
-    assert set(campaign.data["squadrons"]) == BLUE | RED - FORWARD
+    assert set(campaign.data["squadrons"]) == BLUE | RED
     for cp in theater.controlpoints:
         assert cp.captured_invert is cp.starting_coalition.is_red, cp.name
 

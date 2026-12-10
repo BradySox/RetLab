@@ -56,7 +56,7 @@ NAME = "exercise_snake_eyes"
 BLUE_FIELDS = ["Laughlin", "Jean"]
 #: Off-map spawn for blue's big jets, off the south edge near Lake Havasu.
 OFF_MAP = ("Colorado River", (34.500, -114.350))
-#: Boulder City and Henderson are red's forward fields, with no squadrons.
+#: Boulder City and Henderson are red's forward fields.
 RED_FIELDS = [
     "Boulder City", "Henderson Executive", "McCarran International", "North Las Vegas", "Nellis", "Creech", "Groom Lake",
     "Tonopah Test Range", "Tonopah",

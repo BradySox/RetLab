@@ -1,6 +1,6 @@
 # Nevada — Exercise Snake Eyes
 
-**Status: BUILT 2026-12-08; headless-verified (a fresh turn 0 stocks 54 blue and 230 red
+**Status: BUILT 2026-12-08; headless-verified (a fresh turn 0 stocks 54 blue and 238 red
 aircraft and plans 9 blue and 19 red packages). Not flown. New game required.**
 
 Owner: this note. CI lock: `tests/retlab/test_exercise_snake_eyes.py`.
@@ -29,12 +29,14 @@ Area 51 (Creech and Nellis against Groom). Snake Eyes takes the one axis none of
   campaign." Then: "move the large aircraft to off map spawns, and move the helos to a
   heliport/airport close to vegas". The E-3A and KC-135 spawn off the south edge near Lake
   Havasu (Colorado River); the Apaches went to Jean, the field nearest Vegas he picked over
-  a new FARP. Boulder City and Henderson are red forward fields with no squadrons, so they
-  can be fought over. The war opens up US-95 to Boulder City and up I-15 to Henderson,
+  a new FARP. Boulder City and Henderson are red's forward fields. They
+  started empty; then "spread out red so that red airfields are not empty" (2026-12-09)
+  moved North Las Vegas's Su-25s and Mi-24s to Boulder City and TTR's L-39s to Henderson,
+  with 8 new MiG-21s there. The war opens up US-95 to Boulder City and up I-15 to Henderson,
   then goes north up US-95 to Tonopah.
 - **Red is Iraq 2000** (he asked for "early 00s"; there is no Russia 2000 faction).
 - **Blue is USA 2005, set in 2011**, Vegas Nerve's own era.
-- **Red is richer**, as in Vegas Nerve: $3,000 to $2,000 and 1.25 income, about 230 aircraft to 54 (he added 36 off-map fighters, 12 each of F-15C, F-16CM and F-15E: "add more blue fighters so that it's fair"). Blue has Laughlin's 12 fixed-wing stands and Jean's 4 until it takes a field.
+- **Red is richer**, as in Vegas Nerve: $3,000 to $2,000 and 1.25 income, about 238 aircraft to 54 (he added 36 off-map fighters, 12 each of F-15C, F-16CM and F-15E: "add more blue fighters so that it's fair"). Blue has Laughlin's 12 fixed-wing stands and Jean's 4 until it takes a field.
 - **Stock jets only**: none of Vegas Nerve's F-22 or Super Hornet mods.
 - **Red holds all seven fields**: McCarran, North Las Vegas, Nellis, Creech, Groom Lake,
   Tonopah Test Range and Tonopah. Pahute Mesa and Beatty stay neutral.
