@@ -2,7 +2,7 @@
 
 **Status:** built 2026-12-11 by `tools/build_rolling_thunder_1967_miz.py`. CI lock
 `tests/retlab/test_rolling_thunder_1967.py`. Unflown: checklist row in
-`docs/dev/checklist-rows/` (search "Rolling Thunder 1967").
+`docs/dev/checklist-rows/B366.md`.
 
 The 1967 air war over North Vietnam on the Caucasus, laid north to south. 1968 Yankee Station
 keeps its own layout, which puts North Vietnam in Georgia; this is the other way round, so
@@ -14,8 +14,9 @@ files, 2026); nothing of theirs is copied.
 - **North of the map is North Vietnam, south is South Vietnam.**
 - **1967, not Linebacker II.** The F-100 left Vietnam in 1971 and the F-104 in 1967; in 1967
   all four of the F-4E, F-100D, A-4E and F-104 fit.
-- **The F-104G** (stock, from upstream #1007) joins at Soganlug once RetLab carries it,
-  standing in for the USAF's F-104C.
+- **The F-104G** (stock, upstream #1007, RetLab #1594) flies MiGCAP escort from Soganlug,
+  standing in for the USAF's F-104C. It needs DCS 2.9.33. It is also in the
+  *USA 1970 Vietnam War* faction now, so Yankee Station can buy it.
 
 ## Layout
 

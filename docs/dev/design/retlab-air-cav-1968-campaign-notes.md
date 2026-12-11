@@ -2,7 +2,7 @@
 
 **Status:** built 2026-12-11 by `tools/build_air_cav_1968_miz.py`. CI lock
 `tests/retlab/test_marianas_air_cav.py`. Unflown: checklist row in
-`docs/dev/checklist-rows/` (search "Air Cav 1968").
+`docs/dev/checklist-rows/B367.md`.
 
 A helicopter-first Vietnam campaign on the Marianas WWII map. Ideas from two free DCS user
 files, SimMotionTuning's *Marianas WWII - Air Cav* and *Seawolves*; nothing of theirs is
@@ -16,7 +16,8 @@ copied.
   assault from Rota.
 - **Red has no aircraft.** The NVA did not fly over the South. Red fights with ground troops
   and guns; no SAMs.
-- **The F-104G** (stock, from upstream #1007) joins at Gurguan Point once RetLab carries it.
+- **The F-104G** (stock, upstream #1007, RetLab #1594) flies from Gurguan Point, standing in
+  for the USAF's F-104C. It needs DCS 2.9.33.
 
 ## Layout
 
@@ -28,7 +29,7 @@ copied.
 | Marpi (Saipan) | blue | Marine field | A-4E |
 | Ushi (Tinian) | blue | Cam Ranh | F-4E, KC-135 |
 | Airfield 3 (Tinian) | blue | lift | C-130J |
-| Gurguan Point (Tinian) | blue | Udorn | (F-104G later) |
+| Gurguan Point (Tinian) | blue | Udorn | F-104G |
 | Charon Kanoa (Saipan) | blue | spare | none |
 | Agana, Orote (Guam) | red | NVA-held | none |
 | Pagan | neutral | — | never a control point |

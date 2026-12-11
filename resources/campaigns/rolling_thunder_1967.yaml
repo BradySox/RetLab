@@ -144,9 +144,14 @@ squadrons:
         - EC-121D Warning Star
       size: 1
 
-  # Thailand: Udorn (Soganlug, 5 stands): the photo bird. The F-104G squadron joins
-  # here once RetLab carries the stock F-104G.
+  # Thailand: Udorn (Soganlug, 5 stands). The stock F-104G stands in for the 435th
+  # TFS's F-104Cs, which flew MiGCAP escort; the photo bird takes the fifth stand.
   Soganlug:
+    - primary: Escort
+      secondary: air-to-air
+      aircraft:
+        - F-104G Starfighter
+      size: 4
     - primary: TARPS
       aircraft:
         - RF-101B Voodoo

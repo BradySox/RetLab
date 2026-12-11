@@ -150,6 +150,20 @@ squadrons:
         - KC-135 Stratotanker
       size: 1
 
+  # Gurguan Point (Tinian) plays Udorn. The stock F-104G stands in for the USAF's
+  # F-104C, which flew from Udorn into 1967.
+  Gurguan Point:
+    - primary: CAS
+      secondary: air-to-ground
+      aircraft:
+        - F-104G Starfighter
+      size: 4
+    - primary: BAI
+      secondary: air-to-ground
+      aircraft:
+        - F-104G Starfighter
+      size: 4
+
   # Airfield 3 (Tinian): lift.
   Airfield 3:
     - primary: Transport
