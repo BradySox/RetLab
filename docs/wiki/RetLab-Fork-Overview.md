@@ -133,7 +133,7 @@ Full detail: [Air Defense and the Air War](Air-Defense-and-the-Air-War).
 
 ## Content and tools
 
-- **Built campaigns**: Red Tide (Germany 1988), 1968 Yankee Station (Vietnam), Red Flag 81-2 (Nevada 1981), Umm al-Ma'arik (Desert Storm 1991), Desert Aladeen: The H-3 Front (Iraq 2012), Second Island Chain (Marianas 2027),
+- **Built campaigns**: Red Tide (Germany 1988), 1968 Yankee Station (Vietnam), Rolling Thunder 1967 (Vietnam, Caucasus), Air Cav 1968 (Vietnam, Marianas WWII), Red Flag 81-2 (Nevada 1981), Umm al-Ma'arik (Desert Storm 1991), Desert Aladeen: The H-3 Front (Iraq 2012), Second Island Chain (Marianas 2027),
   Operation Baltic Fury, Anatolian Reach (Syria 2004), Northern Flank 1985 (Kola), Operation
   Corporate 1982 and Mount Pleasant 2032 (Falklands), Red Bear 1985 (Afghanistan), Fulda Gap 1985, Northern Shield 1988 and Central Front 1989 (Germany), Eastern Reach 2025 (Persian Gulf). Briefing
   packs for several are in the

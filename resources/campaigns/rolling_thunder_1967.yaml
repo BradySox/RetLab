@@ -1,0 +1,291 @@
+---
+name: Caucasus - Rolling Thunder 1967
+era: vietnam
+theater: Caucasus
+authors: RetLab
+recommended_player_faction: USA 1970 Vietnam War
+recommended_enemy_faction: Vietnam 1970
+description: >-
+  <p><strong>Note -</strong> A fictional recreation of the 1967 air war over North
+  Vietnam, played on the Caucasus map laid north to south. Built for the A-4E, OV-10A and
+  OH-6 mods, Vietnam War Vessels, CurrentHill's Russia Asset Pack and High Digit SAMs; New
+  Game ticks them all. 1968 Yankee Station uses the same map the other way round.</p>
+  <p>May 1967. Rolling Thunder has been bombing the North for two years, and Washington
+  has finally released the targets that matter: the MiG fields at Kep and Phuc Yen, the
+  Thai Nguyen steel works and Hanoi's power plant.</p>
+  <p>The Krasnodar plain plays the Red River delta. Hanoi is Krasnodar, Phuc Yen is
+  Pashkovsky, Kep is Krymsk and Haiphong is Novorossiysk and Anapa. The DMZ is the Tuapse
+  coast, where the ridge meets the sea. South Vietnam runs down the coast from Sochi to
+  Batumi, with Khe Sanh in the valley above Sochi. The Air Force flies from Thailand at
+  the three Tbilisi fields, and the Navy from Yankee Station off Sochi. The Trail comes
+  out of Laos at Beslan and runs over the Mamison road into the highlands.</p>
+  <p>You will not take Hanoi. Break the North's air force, or cut the Trail, and hold
+  Khe Sanh while you do it.</p>
+miz: rolling_thunder_1967.miz
+performance: 2
+recommended_start_date: 1967-05-13
+recommended_player_money: 3000
+recommended_enemy_money: 1500
+recommended_player_income_multiplier: 1.6
+recommended_enemy_income_multiplier: 1.4
+version: "10.9"
+advanced_iads: true
+
+victory:
+  description: >-
+    You will never take Hanoi. Win by breaking the North's air arm, or by
+    cutting the Trail.
+  win_when:
+    - label: "The North's air arm is broken"
+      min_turn: 8
+      enemy_air_below: 0.30
+    - label: "The Trail is cut"
+      min_turn: 10
+      capture_cps: [FOB Tchepone, FOB Ban Karai]
+  lose_when:
+    - label: "Khe Sanh falls"
+      lose_cps: [FOB Khe Sanh]
+
+settings:
+  vietnam_arc_light: true
+  vietnam_flak_gauntlet: true
+  vietnam_naval_gunfire: true
+  vietnam_convoy_interdiction: true
+  vietnam_super_gaggle: true
+  vietnam_fac_marking: true
+  vietnam_snake_and_nape: true
+  restrict_weapons_by_date: true
+  aewc_threat_buffer_min_distance: 25
+  tanker_threat_buffer_min_distance: 20
+  # Red flies a GCI-ambush war: more MiGs on hot alert, fewer standing patrols.
+  opfor_default_qra_reserve: 4
+  automate_runway_repair: true
+  automate_front_line_reinforcements: true
+  automate_aircraft_reinforcements: false
+  squadron_start_full: true
+  no_enemy_navy: false
+  desired_player_mission_duration: 60
+  external_views_allowed: true
+  max_frontline_width: 30
+
+  # Mods to be used
+  a4_skyhawk: true
+  high_digit_sams: true
+  ov10a_bronco: true
+  vietnamwarvessels: true
+  russianmilitaryassetspack: true
+  oh_6: true
+  oh_6_vietnamassetpack: true
+
+  player_skill: "Excellent"
+  enemy_skill: "Average"
+  enemy_vehicle_skill: "Average"
+  invulnerable_player_pilots: true
+  manpads: false
+  night_day_missions: NightMissions.OnlyDay
+  labels: "Dot Only"
+
+# The Air Force crosses the ridge from Thailand, the Navy flies the coast from Yankee
+# Station, and the in-country wing works the DMZ and the Trail. No SEAD squadrons: the
+# Vietnam doctrine drops SEAD (Iron Hand rides the strike packages). Every base fits
+# its parking; tests/retlab/test_rolling_thunder_1967.py checks it.
+squadrons:
+  # Yankee Station.
+  Naval-1:
+    - primary: BARCAP
+      secondary: air-to-air
+      aircraft:
+        - F-8E Crusader
+      size: 4
+    - primary: Strike
+      secondary: air-to-ground
+      aircraft:
+        - A-4E Skyhawk
+      size: 4
+    - primary: BAI
+      secondary: air-to-ground
+      aircraft:
+        - A-4E Skyhawk
+      size: 2
+    - primary: AEW&C
+      aircraft:
+        - VAW-123 #Screwtops - E-2 Hawkeye
+      size: 1
+    - primary: Refueling
+      aircraft:
+        - A-6E Tanker
+      size: 1
+
+  # Thailand: Korat and Takhli (Vaziani).
+  Vaziani:
+    - primary: Escort
+      secondary: air-to-air
+      aircraft:
+        - F-4E-45MC Phantom II
+      size: 4
+    - primary: Strike
+      secondary: air-to-ground
+      aircraft:
+        - F-4E-45MC Phantom II
+      size: 4
+
+  # Thailand: U-Tapao (Lochini), the Arc Light cell, the tankers and College Eye.
+  Tbilisi-Lochini:
+    - primary: Strike
+      aircraft:
+        - 307th Strategic Wing #B-52H Stratofortress (U-Tapao)
+      size: 4
+    - primary: Refueling
+      aircraft:
+        - KC-135 Stratotanker
+      size: 2
+    - primary: AEW&C
+      aircraft:
+        - EC-121D Warning Star
+      size: 1
+
+  # Thailand: Udorn (Soganlug, 5 stands): the photo bird. The F-104G squadron joins
+  # here once RetLab carries the stock F-104G.
+  Soganlug:
+    - primary: TARPS
+      aircraft:
+        - RF-101B Voodoo
+      size: 1
+
+  # Phu Cat (Senaki) and Tuy Hoa (Kobuleti): the Super Sabres.
+  Senaki-Kolkhi:
+    - primary: Strike
+      secondary: air-to-ground
+      aircraft:
+        - F-100D Super Sabre
+      size: 4
+    - primary: BAI
+      secondary: air-to-ground
+      aircraft:
+        - F-100D Super Sabre
+      size: 4
+  Kobuleti:
+    - primary: CAS
+      secondary: air-to-ground
+      aircraft:
+        - F-100D Super Sabre
+      size: 4
+
+  # Da Nang (Sukhumi): Marine Skyhawks and Phantoms, Navy Skyraiders.
+  Sukhumi-Babushara:
+    - primary: CAS
+      secondary: air-to-ground
+      aircraft:
+        - A-4E Skyhawk
+      size: 4
+    - primary: BARCAP
+      secondary: air-to-air
+      aircraft:
+        - F-4E-45MC Phantom II
+      size: 2
+    - primary: CAS
+      secondary: air-to-ground
+      aircraft:
+        - A-1H Skyraider
+      size: 2
+
+  # Dong Ha (Sochi): the DMZ helicopter field and the FACs; the Super Gaggle launches here.
+  Sochi-Adler:
+    - primary: Air Assault
+      secondary: any
+      aircraft:
+        - UH-1H Iroquois
+      size: 4
+    - primary: Transport
+      secondary: any
+      aircraft:
+        - CH-47D
+      size: 2
+    - primary: CAS
+      secondary: air-to-ground
+      aircraft:
+        - OV-10A Bronco
+      size: 2
+
+  # Phu Bai (Gudauta): the King.
+  Gudauta:
+    - primary: Transport
+      secondary: any
+      aircraft:
+        - C-130J-30
+      size: 1
+
+  # Pleiku (Kutaisi): the highland wing on the Trail.
+  Kutaisi:
+    - primary: BAI
+      secondary: air-to-ground
+      aircraft:
+        - A-1H Skyraider
+      size: 2
+    - primary: Air Assault
+      secondary: any
+      aircraft:
+        - UH-1H Iroquois
+      size: 2
+
+  # Khe Sanh: the hill base, sized to its 6 helipads.
+  FOB Khe Sanh:
+    - primary: Transport
+      secondary: any
+      aircraft:
+        - UH-1H Iroquois
+      size: 2
+
+  # --- North Vietnam: a GCI-ambush MiG force, defensive only ---
+  Krasnodar-Center:
+    - primary: BARCAP
+      secondary: air-to-air
+      aircraft:
+        - MiG-17F Fresco-C
+      size: 6
+    - primary: Transport
+      aircraft:
+        - Mi-8MTV2 Hip
+      size: 2
+  Krasnodar-Pashkovsky:
+    - primary: BARCAP
+      secondary: air-to-air
+      aircraft:
+        - MiG-21bis Fishbed-N
+      size: 6
+  Krymsk:
+    - primary: BARCAP
+      secondary: air-to-air
+      aircraft:
+        - MiG-17F Fresco-C
+      size: 6
+  Maykop-Khanskaya:
+    - primary: BARCAP
+      secondary: air-to-air
+      aircraft:
+        - MiG-17F Fresco-C
+      size: 4
+  Anapa-Vityazevo:
+    - primary: Transport
+      aircraft:
+        - An-26B
+      size: 2
+  Beslan:
+    - primary: Transport
+      aircraft:
+        - Mi-8MTV2 Hip
+      size: 2
+
+carriers:
+  Naval-1:
+    preferred_name: CVA-31 USS Bon Homme Richard
+    preferred_type: "[VWV] CVA-31 Bon Homme Richard"
+
+# The naval gunfire gun line off the DMZ.
+ground_forces:
+  Gun Line: Vietnam Gun Line
+
+red_tempo:
+  - from_turn: 1
+    name: Rolling Thunder
+    trail_surge: 1.5

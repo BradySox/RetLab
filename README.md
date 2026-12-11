@@ -258,6 +258,8 @@ Most of this is opt-in. Full list with toggles, defaults and known limitations:
 |---|---|---|
 | Red Tide | Germany | 1988 NATO counteroffensive through the Fulda Gap |
 | 1968 Yankee Station | Caucasus | Vietnam air war, coastal ladder from Hanoi to the DMZ |
+| Rolling Thunder 1967 | Caucasus | Vietnam laid north to south: Hanoi at Krasnodar, Thailand at Tbilisi |
+| Air Cav 1968 | Marianas WWII | The NVA hold Guam; Hueys from Rota take it back by air assault |
 | Red Flag 81-2 | Nevada | The exercise, played as the war it rehearses |
 | Umm al-Ma'arik | Iraq | Desert Storm 1991, fought from the H-3 strips inward |
 | Desert Aladeen: The H-3 Front | Iraq | Starfire's Desert Aladeen reversed: 2012, east from H-3 |
@@ -278,6 +280,13 @@ Most of this is opt-in. Full list with toggles, defaults and known limitations:
   the coast to a DMZ front at Tuapse, Khe Sanh besieged on Route 9, carriers on Yankee Station
   and a battleship off the DMZ, the Air Force crossing from the Thailand fields. The Ho Chi Minh
   Trail runs over the mountains to Tchepone and is a real, cuttable supply line.
+- **Rolling Thunder 1967** — the same war with the map the other way up. Hanoi, Phuc Yen and
+  Kep sit on the Krasnodar plain behind 16 SA-2 sites, the DMZ is the Tuapse coast, Khe Sanh
+  is the valley above Sochi, and the Trail comes out of Laos at Beslan and over the Mamison
+  road to Kutaisi. The Air Force flies from the Tbilisi fields, the Navy from off Sochi.
+- **Air Cav 1968** — on the Marianas WWII map. The NVA hold Guam end to end and fly
+  nothing. The 1st Cav stages its Hueys from Rota; F-100Ds, F-4Es and A-4Es fly from the old
+  bomber fields on Saipan and Tinian, and a carrier stands off Guam.
 - **Red Flag 81-2** — Aggressor F-5Es, the Constant Peg MiGs out of Tonopah, an emulator SAM
   array, KS-19 flak belts. The Groom Lake box never opens.
 - **Umm al-Ma'arik** — blue holds only the three H-3 desert strips seized on the border, with
