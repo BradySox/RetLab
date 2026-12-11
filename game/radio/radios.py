@@ -395,6 +395,17 @@ RADIOS: List[Radio] = [
             ),
         ),
     ),
+    # F-104G
+    Radio(
+        "ARC-552",
+        (
+            RadioRange(
+                MHz(225), MHz(400), kHz(50), Modulation.AM, frozenset((MHz(243),))
+            ),
+        ),
+    ),
+    # F-104G auxiliary set: only two channels, 242 and 244 MHz.
+    Radio("TR-3", (RadioRange(MHz(242), MHz(245), MHz(2), Modulation.AM),)),
     # F-22A (Grinnelli Designs mod).
     #
     # NOT an AN/ARC-210, despite the real jet's UHF-capable CNI suite. The mod's

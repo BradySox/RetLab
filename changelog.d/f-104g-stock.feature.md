@@ -1,0 +1,1 @@
+* **[Engine]** Support for DCS 2.9.33.31054 and the stock F-104G Starfighter (from upstream #1007). Factions that listed the F-104G now get the stock jet; the VSN mod's version is "[VSN] F-104G Starfighter".

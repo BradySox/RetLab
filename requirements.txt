@@ -34,7 +34,7 @@ pluggy==1.5.0
 pre-commit==4.2.0
 pydantic==2.11.0b2
 pydantic-settings==2.8.1
-pydcs @ git+https://github.com/BradySox/pydcs@791c3e8bac2edcc0d5febaf285fc0fd481a1f83d
+pydcs @ git+https://github.com/BradySox/pydcs@aacd9f34b7f4f7594fe010b520cf592020b8a6b4
 pyinstaller==6.19.0
 pyinstaller-hooks-contrib==2026.0
 pyparsing==3.2.1
