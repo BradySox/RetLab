@@ -15,6 +15,7 @@ CLEAN_PYLONS: dict[str, frozenset[int]] = {
     "CH_Su-27P1M": frozenset({2, 3, 4, 5, 6, 7, 8, 9}),
     "EA_6B": frozenset({1, 2, 3, 4, 5}),
     "F-100D": frozenset({1, 2, 3, 5, 6, 7}),
+    "F-104G": frozenset({1, 2, 3, 4, 5, 6}),
     "F-14A-135-GR": frozenset({3, 4, 5, 6, 7, 8}),
     "F-14A-135-GR-Early": frozenset({3, 4, 5, 6, 7, 8}),
     "F-14A-95-GR": frozenset({4, 5, 6, 7}),
