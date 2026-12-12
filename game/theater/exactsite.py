@@ -64,6 +64,8 @@ EXTRA_CLASSES = {
 }
 
 LAUNCHER_CLASSES = {UnitClass.LAUNCHER, UnitClass.TELAR}
+#: The units that make a drawn site a SAM site rather than a radar or gun site.
+KEY_CLASSES = LAUNCHER_CLASSES | {UnitClass.TRACK_RADAR, UnitClass.SEARCH_TRACK_RADAR}
 GUN_CLASSES = {UnitClass.SHORAD, UnitClass.AAA, UnitClass.MANPAD}
 RADAR_CLASSES = {
     UnitClass.SEARCH_RADAR,
@@ -111,19 +113,33 @@ def _best_match(
 
 def classify(types: list[Type[VehicleType]]) -> Optional[GroupTask]:
     """The air-defense task of the preset group the drawn units match best."""
+    classes = {unit_class_of(t) for t in types}
+    # A lone search radar or gun group ties with every SAM preset that holds it,
+    # and a tie goes to the longest range; only a launcher or tracking radar
+    # makes a site a SAM.
+    if not classes & KEY_CLASSES:
+        task = _unit_class_task(classes)
+        if task is not None:
+            return task
     task, _ = _best_match(ForceGroup.preset_groups(), _core_ids(types))
     if task is not None:
         return task
     # Factions field EWRs and many SHORAD and AAA systems from single units, not
     # preset groups, so no preset names them.
-    classes = {unit_class_of(t) for t in types}
-    for unit_class, fallback in (
-        (UnitClass.SHORAD, GroupTask.SHORAD),
-        (UnitClass.AAA, GroupTask.AAA),
-        (UnitClass.EARLY_WARNING_RADAR, GroupTask.EARLY_WARNING_RADAR),
+    return _unit_class_task(classes)
+
+
+def _unit_class_task(classes: set[UnitClass]) -> Optional[GroupTask]:
+    for unit_classes, task in (
+        ({UnitClass.SHORAD}, GroupTask.SHORAD),
+        ({UnitClass.AAA}, GroupTask.AAA),
+        (
+            {UnitClass.EARLY_WARNING_RADAR, UnitClass.SEARCH_RADAR},
+            GroupTask.EARLY_WARNING_RADAR,
+        ),
     ):
-        if unit_class in classes:
-            return fallback
+        if classes & unit_classes:
+            return task
     return None
 
 
