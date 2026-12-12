@@ -36,6 +36,7 @@ if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
 from game.campaignloader.mizcampaignloader import MizCampaignLoader  # noqa: E402
+from tools.campaign_labels import Region, draw_labels  # noqa: E402
 from tools.campaign_placement import (  # noqa: E402
     Job,
     NeedsCheck,
@@ -314,6 +315,26 @@ def _author_roads(mission: Mission, anchors: dict[str, Point]) -> None:
         print(f"  {group.name} ({len(points)} waypoints)")
 
 
+#: The real place each field plays, drawn on the map for reference (DM ask 2026-12-12).
+FIELD_LABELS = {
+    "Isley": "Bien Hoa",
+    "Kagman": "Pleiku (FAC field)",
+    "Marpi": "Chu Lai (Marines)",
+    "Ushi": "Cam Ranh Bay",
+    "Airfield 3": "Tan Son Nhut (airlift)",
+    "Gurguan Point": "Udorn",
+    "Rota": "An Khe (1st Cav)",
+    "Agana": "NVA base",
+    "Orote": "NVA base",
+}
+
+REGION_LABELS = [
+    Region("NVA-HELD HIGHLANDS", 13.42, 145.12),
+    Region("SOUTH VIETNAM", 15.08, 146.02),
+    Region("1ST CAV STAGING", 14.08, 145.42),
+]
+
+
 def main() -> None:
     import dcs.countries as countries
 
@@ -337,6 +358,7 @@ def main() -> None:
     unplaced = _author(mission, placer, anchors)
     print(f"\ncopied {_copy_forager_routes(mission)} Forager routes and lanes")
     _author_roads(mission, anchors)
+    draw_labels(mission, FIELD_LABELS, REGION_LABELS)
 
     name, lat, lon = CARRIER
     position = _xy(mission.terrain, lat, lon)

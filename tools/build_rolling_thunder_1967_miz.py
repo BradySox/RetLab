@@ -41,6 +41,7 @@ if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
 from game.campaignloader.mizcampaignloader import MizCampaignLoader  # noqa: E402
+from tools.campaign_labels import Region, draw_labels  # noqa: E402
 from tools.campaign_placement import (  # noqa: E402
     Job,
     NeedsCheck,
@@ -472,6 +473,42 @@ def _author_sea(mission: Mission, landmap: Any) -> None:
         _report(name, position, block)
 
 
+#: The real place each field plays, drawn on the map for reference (DM ask 2026-12-12).
+FIELD_LABELS = {
+    "Krasnodar-Center": "Hanoi / Gia Lam",
+    "Krasnodar-Pashkovsky": "Phuc Yen",
+    "Krymsk": "Kep",
+    "Maykop-Khanskaya": "Yen Bai",
+    "Anapa-Vityazevo": "Haiphong / Cat Bi",
+    "Novorossiysk": "Haiphong / Kien An",
+    "Gelendzhik": "Thanh Hoa",
+    "Mineralnye Vody": "Vientiane",
+    "Nalchik": "Plain of Jars",
+    "Beslan": "Mu Gia Pass (Trail head)",
+    "Mozdok": "Luang Prabang",
+    "Sochi-Adler": "Dong Ha",
+    "Gudauta": "Phu Bai",
+    "Sukhumi-Babushara": "Da Nang",
+    "Senaki-Kolkhi": "Phu Cat",
+    "Kobuleti": "Tuy Hoa",
+    "Kutaisi": "Pleiku",
+    "Batumi": "Saigon / Tan Son Nhut",
+    "Tbilisi-Lochini": "U-Tapao",
+    "Vaziani": "Korat",
+    "Soganlug": "Udorn",
+}
+
+REGION_LABELS = [
+    Region("NORTH VIETNAM", 45.25, 39.60),
+    Region("GULF OF TONKIN", 44.30, 37.60),
+    Region("DMZ", 44.05, 39.45),
+    Region("SOUTH VIETNAM", 42.45, 41.90),
+    Region("LAOS", 43.85, 43.30),
+    Region("HO CHI MINH TRAIL", 42.85, 43.75),
+    Region("THAILAND", 41.55, 44.90),
+]
+
+
 def main() -> None:
     import dcs.countries as countries
 
@@ -493,6 +530,7 @@ def main() -> None:
     unplaced = _author(mission, placer, anchors)
     _author_roads(mission, anchors)
     _author_sea(mission, landmap)
+    draw_labels(mission, FIELD_LABELS, REGION_LABELS)
 
     write_review_map(
         REVIEW_MAP,
