@@ -1,6 +1,6 @@
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field, fields, replace
 from datetime import timedelta
-from typing import FrozenSet, Mapping, Optional
+from typing import Any, FrozenSet, Mapping, Optional
 
 from game.ato.flighttype import FlightType
 from game.data.units import HEAVY_BOMBER_DCS_IDS, UnitClass
@@ -174,6 +174,10 @@ class Doctrine:
     #: B-52s flew naked. 0 = stock behaviour. Simple ``= 0`` default (save-safe).
     strike_escort_reserve: int = 0
 
+    #: BAI skips a target inside a radar SAM ring. The Vietnam strike-escort reserve
+    #: leaves BAI unescorted and there is no SEAD, so a lone 2-ship flew into SA-2 cover.
+    bai_avoids_sam_rings: bool = False
+
     #: Authored low-level attack profile: when set, CAS/BAI/Armed-Recon flight plans
     #: (LOW_LEVEL_ATTACK_TASKS) cap their combat-altitude legs -- ingress, the attack
     #: run, egress, and the attack plan's nav legs -- at this altitude instead of the
@@ -195,6 +199,17 @@ class Doctrine:
     #: escort = 8 of 10 fighters). Vietnam sends the fighters with the strikes
     #: instead. True = stock behaviour (save-safe class attr).
     escort_support_aircraft: bool = True
+
+    def __setstate__(self, state: dict[str, Any]) -> None:
+        # A field added after the save was made takes its named doctrine's value, not
+        # the class default, so an old Vietnam save gets the Vietnam rules.
+        self.__dict__.update(state)
+        current = next((d for d in ALL_DOCTRINES if d.name == state.get("name")), None)
+        if current is None:
+            return
+        for f in fields(self):
+            if f.name not in state:
+                self.__dict__[f.name] = getattr(current, f.name)
 
     def display_name_for(self, flight_type: FlightType) -> str:
         """The doctrine's display label for a tasking (the rename layer)."""
@@ -247,6 +262,7 @@ class Doctrine:
             always_escort_strikes=self.always_escort_strikes,
             gci_ambush=self.gci_ambush,
             strike_escort_reserve=self.strike_escort_reserve,
+            bai_avoids_sam_rings=self.bai_avoids_sam_rings,
             low_level_attack_altitude=self.low_level_attack_altitude,
             escort_support_aircraft=self.escort_support_aircraft,
         )
@@ -502,6 +518,7 @@ VIETNAM_DOCTRINE = replace(
     # Hold two escort sections' worth of fighters out of BARCAP so the forced
     # strike escorts can actually fill (the Linebacker naked-B-52 playtest).
     strike_escort_reserve=4,
+    bai_avoids_sam_rings=True,
     # ...and stop the support orbits from hoarding them first: AWACS/tanker
     # escorts consumed 8 of 10 fighters before any strike could propose one.
     escort_support_aircraft=False,

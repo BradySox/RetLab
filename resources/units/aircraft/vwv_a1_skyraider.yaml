@@ -14,7 +14,7 @@ manufacturer: Douglas
 origin: USA
 price: 5    # reference: Skyhawk = 7, Bronco = 4
 role: Carrier-based Attack Aircraft
-max_range: 1000    # combat range [nmi]
+max_range: 260    # combat radius with 2,000 lb of bombs [nmi]; 1,000+ is ferry range
 gunfighter: true
 variants:
   A-1H Skyraider: {}
