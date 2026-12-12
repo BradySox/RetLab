@@ -1,6 +1,6 @@
 """Reference labels for a campaign .miz: the real place each stand-in field plays.
 
-Text boxes on the mission editor's Author layer, as 1968 Yankee Station carries them.
+Text boxes on the Common layer, which RetLab carries to every mission's F10 map (§136).
 Used by the Vietnam build tools (Rolling Thunder 1967, Air Cav 1968).
 """
 
@@ -31,7 +31,7 @@ class Region:
 
 def draw_labels(mission: Mission, fields: dict[str, str], regions: list[Region]) -> int:
     """Draw one label per field (DCS name -> real name) and one per region."""
-    layer = mission.drawings.get_layer(StandardLayer.Author)
+    layer = mission.drawings.get_layer(StandardLayer.Common)
     airports = mission.terrain.airports
     drawn = 0
     for field_name, real_name in fields.items():

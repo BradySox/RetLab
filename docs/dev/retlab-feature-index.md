@@ -147,5 +147,6 @@ pass checklist `§N` is unregistered, or this table drifts.
 | §133 | Foothold export | — | — |
 | §134 | Red flies air patrols only | — | `red_air_defensive_only` |
 | §135 | Recon and KICAS | — | — |
+| §136 | Campaign map labels | — | — |
 | — | Skynet IADS engine | `skynetiads` | — |
 | — | Splash Damage (RetLab tuned) | `splashdamage3` | — |

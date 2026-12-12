@@ -347,9 +347,24 @@ class DrawingsGenerator:
             )
             label.name = f"CAP {name} label"
 
+    def generate_map_labels(self) -> None:
+        """§136: the campaign's own reference text, on the layer both sides see."""
+        layer = self.mission.drawings.get_layer(StandardLayer.Common)
+        for label in self.game.theater.map_labels:
+            box = layer.add_text_box(
+                label.position,
+                label.text,
+                color=label.color,
+                fill=label.fill,
+                font_size=label.font_size,
+                border_thickness=0,
+            )
+            box.name = label.text.splitlines()[0]
+
     def generate(self) -> None:
         self.generate_territory()
         self.generate_frontlines_drawing()
         self.generate_routes()
         self.generate_cps_markers()
         self.generate_support_orbits()
+        self.generate_map_labels()

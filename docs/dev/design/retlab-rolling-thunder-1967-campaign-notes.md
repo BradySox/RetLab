@@ -2,7 +2,7 @@
 
 **Status:** built 2026-12-11 by `tools/build_rolling_thunder_1967_miz.py`. CI lock
 `tests/retlab/test_rolling_thunder_1967.py`. Unflown: checklist row in
-`docs/dev/checklist-rows/B366.md`.
+`docs/dev/checklist-rows/B368.md`.
 
 The 1967 air war over North Vietnam on the Caucasus, laid north to south. 1968 Yankee Station
 keeps its own layout, which puts North Vietnam in Georgia; this is the other way round, so

@@ -42,6 +42,7 @@ from game.theater.controlpoint import (
     OffMapSpawn,
 )
 from game.theater.presetlocation import ExactSitePreset, PresetLocation
+from game.theater.maplabels import labels_from_mission
 from game.utils import Distance, meters, feet, Heading
 
 if TYPE_CHECKING:
@@ -1097,6 +1098,7 @@ class MizCampaignLoader:
         self.apply_control_point_strengths()
         self.add_rebel_zones()
         self.add_neutral_border_zones()
+        self.theater.map_labels = labels_from_mission(self.mission)
 
     def get_ctld_zones(self, prefix: str) -> List[Tuple[Point, float]]:
         zones = [t for t in self.mission.triggers.zones() if prefix + " CTLD" in t.name]

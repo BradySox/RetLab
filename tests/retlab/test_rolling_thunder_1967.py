@@ -132,3 +132,12 @@ def test_victory_needs_the_trail_cut_and_khe_sanh_held() -> None:
     trail = next(w for w in victory["win_when"] if "capture_cps" in w)
     assert set(trail["capture_cps"]) == {"FOB Tchepone", "FOB Ban Karai"}
     assert victory["lose_when"][0]["lose_cps"] == ["FOB Khe Sanh"]
+
+
+def test_every_field_carries_its_vietnam_name_for_the_f10_map() -> None:
+    from game.theater.maplabels import labels_from_mission
+
+    texts = [label.text for label in labels_from_mission(load_mission())]
+    assert len(texts) == 28
+    assert "Hanoi / Gia Lam\n(Krasnodar-Center)" in texts
+    assert "SOUTH VIETNAM" in texts

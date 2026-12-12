@@ -2,7 +2,7 @@
 
 **Status:** built 2026-12-11 by `tools/build_air_cav_1968_miz.py`. CI lock
 `tests/retlab/test_marianas_air_cav.py`. Unflown: checklist row in
-`docs/dev/checklist-rows/B367.md`.
+`docs/dev/checklist-rows/B369.md`.
 
 A helicopter-first Vietnam campaign on the Marianas WWII map. Ideas from two free DCS user
 files, SimMotionTuning's *Marianas WWII - Air Cav* and *Seawolves*; nothing of theirs is

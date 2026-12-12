@@ -127,3 +127,12 @@ def test_it_points_at_the_wwii_theater() -> None:
     campaign = load_campaign()
     assert campaign["theater"] == "MarianasWWII"
     assert campaign["recommended_enemy_faction"] == "NVA 1970"
+
+
+def test_every_field_carries_its_vietnam_name_for_the_f10_map() -> None:
+    from game.theater.maplabels import labels_from_mission
+
+    texts = [label.text for label in labels_from_mission(load_mission())]
+    assert len(texts) == 12
+    assert "Bien Hoa\n(Isley)" in texts
+    assert "NVA-HELD HIGHLANDS" in texts

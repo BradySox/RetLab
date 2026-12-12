@@ -12054,3 +12054,19 @@ out (#1004's own fog setting, its expiring intel store, auto-planning, the voice
 | Reveal and penalty | `game/debriefing.py`, `game/collateral.py`, `game/sim/missionresultsprocessor.py`, `game/coalition.py` |
 | Tests | `tests/theater/test_searcharea.py`, `tests/ato/flightplans/test_searcharea_plan.py`, `tests/test_recon_kicas_reports.py`, `tests/lua/reconkicas/` |
 | In-game pass | B363, B364 |
+
+## §136 — Campaign map labels
+
+Text a campaign draws for players reaches every generated mission's F10 map (DM call 2026-12-12).
+
+- **What is carried:** text boxes on the campaign .miz's **Common** layer. The Author layer is
+  the campaign author's notebook and stays in the editor (1968 Yankee Station keeps its
+  18 notes there).
+- **Where:** read at New Game into `ConflictTheater.map_labels` (`game/theater/maplabels.py`),
+  drawn by `DrawingsGenerator.generate_map_labels` on the mission's Common layer, so both
+  sides see them. Text, position, size and colors are kept; the border is dropped.
+- **Saves:** an older save has none (`__setstate__` defaults the list); a new game picks them up.
+- **Authors:** `tools/campaign_labels.py` draws a field label 3 km north of the field and
+  region names; Rolling Thunder 1967 and Air Cav 1968 use it.
+- **Tests:** `tests/theater/test_map_labels.py`; the two campaign locks count their labels.
+- **Row:** B370.

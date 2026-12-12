@@ -1,0 +1,1 @@
+* **[Campaign]** Campaign map labels: text a campaign draws on its Common layer now shows on every generated mission's F10 map. Rolling Thunder 1967 and Air Cav 1968 label each field with the real place it stands in for.

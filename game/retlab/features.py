@@ -1057,6 +1057,7 @@ FEATURES: tuple[Feature, ...] = (
     ),
     # Upstream #1004 (Geoff Franks), hand-planned only; its fog was left out.
     Feature("recon_kicas", "Recon and KICAS", 135),
+    Feature("campaign_map_labels", "Campaign map labels", 136),
     # Always-on engine plugins — major RetLab machinery documented in design notes
     # rather than a numbered "Features at a Glance" entry.
     Feature("skynet_iads", "Skynet IADS engine", plugin_id="skynetiads"),
