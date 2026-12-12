@@ -264,12 +264,6 @@ squadrons:
       aircraft:
         - MiG-17F Fresco-C
       size: 6
-  Maykop-Khanskaya:
-    - primary: BARCAP
-      secondary: air-to-air
-      aircraft:
-        - MiG-17F Fresco-C
-      size: 4
   Anapa-Vityazevo:
     - primary: Transport
       aircraft:
@@ -280,6 +274,11 @@ squadrons:
       aircraft:
         - Mi-8MTV2 Hip
       size: 2
+    - primary: BARCAP
+      secondary: air-to-air
+      aircraft:
+        - MiG-17F Fresco-C
+      size: 4
 
 carriers:
   Naval-1:

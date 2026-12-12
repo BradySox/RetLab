@@ -14,6 +14,9 @@ files, 2026); nothing of theirs is copied.
 - **North of the map is North Vietnam, south is South Vietnam.**
 - **1967, not Linebacker II.** The F-100 left Vietnam in 1971 and the F-104 in 1967; in 1967
   all four of the F-4E, F-100D, A-4E and F-104 fit.
+- **Red air on the Laos front** (DM call 2026-12-12): Maykop's MiG-17 4-ship sits at Beslan.
+  With every fighter in the Krasnodar cluster, Lang Vei and Ban Karai only got CAP from
+  250-290 NM away.
 - **The F-104G** (stock, upstream #1007, RetLab #1594) flies MiGCAP escort from Soganlug,
   standing in for the USAF's F-104C. It needs DCS 2.9.33. It is also in the
   *USA 1970 Vietnam War* faction now, so Yankee Station can buy it.
