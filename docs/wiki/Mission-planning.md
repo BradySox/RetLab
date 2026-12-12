@@ -234,6 +234,9 @@ planning is aimed at the sites that actually warrant a deliberate package. See
   site to hold suppression. With decoys the principle is identical — estimate the decoy's TOT.
 - **AI limitations:** AI may kill the emitter incidentally but won't reliably finish the site —
   that's DEAD's job. It flies one pass from the SEAD Search point and does not orbit there.
+- **RetLab:** a SEAD flight armed only with Shrikes works from a SEAD Search point 8 NM from
+  the site, inside the Shrike's reach. It orbits there until 5 minutes after the package TOT,
+  so the radar has time to come on, and it is Weapon Free from the ingress.
 - **IADS notes:** Sites shut radars down reactively, so HARMs are **less** likely to score
   emitter kills than against a dumb SAM. Plan SEAD as genuine suppression; let DEAD close the
   kill.

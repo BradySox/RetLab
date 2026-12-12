@@ -1,0 +1,1 @@
+* **[Mission Generation]** An AI SEAD flight armed only with Shrikes waits 8 NM from the site, inside Shrike range, until 5 minutes after the package TOT, and is Weapon Free from the ingress. It used to turn for home 18.6 NM from an SA-2 without firing.

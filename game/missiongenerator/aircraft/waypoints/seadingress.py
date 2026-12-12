@@ -8,6 +8,7 @@ from dcs.task import (
     OptECMUsing,
     WeaponType as DcsWeaponType,
     OptRestrictAfterburner,
+    OptROE,
 )
 
 from game.theater import TheaterGroundObject
@@ -26,6 +27,11 @@ class SeadIngressBuilder(PydcsWaypointBuilder):
                 target.__class__.__name__,
             )
             return
+
+        # A Shrike SEAD under Open Fire passed a dark SA-2 and went home (2026-12-12);
+        # Weapon Free was the one ROE that fired ARMs in the HARM probes (B293).
+        if self.flight.short_arm_reach is not None:
+            waypoint.tasks.append(OptROE(OptROE.Values.OpenFireWeaponFree))
 
         # Preemptively use ECM to better avoid getting swatted.
         ecm_option = OptECMUsing(value=OptECMUsing.Values.UseIfDetectedLockByRadar)

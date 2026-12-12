@@ -16,6 +16,7 @@ from dcs import Point
 from dcs.terrain import Caucasus
 
 from game.ato.flighttype import FlightType
+from game.ato.flightplans.waypointbuilder import WaypointBuilder
 from game.ato.packagewaypoints import PackageWaypoints
 from game.utils import Distance, nautical_miles
 
@@ -113,7 +114,11 @@ def test_the_escorts_own_range_is_ignored_on_a_stand_off_package() -> None:
     assert _hold_nm(package) == pytest.approx(62)
 
 
-def _sead_flight(has_arm: bool = True, task: FlightType = FlightType.SEAD) -> Any:
+def _sead_flight(
+    has_arm: bool = True,
+    task: FlightType = FlightType.SEAD,
+    shrike_reach: Optional[Distance] = None,
+) -> Any:
     flight = SimpleNamespace(
         flight_type=task,
         # A HARM's authored range: what put the old hold out on the ingress.
@@ -124,6 +129,7 @@ def _sead_flight(has_arm: bool = True, task: FlightType = FlightType.SEAD) -> An
             )
         ),
         any_member_has_weapon_of_type=lambda _weapon: has_arm,
+        short_arm_reach=shrike_reach,
     )
     return flight
 
@@ -158,3 +164,17 @@ def test_the_nearest_sead_search_point_sets_the_hold() -> None:
 def test_a_sead_search_point_inside_the_ip_keeps_the_ip() -> None:
     package = _sead_package(_sead_flight(), threat_nm=5)
     assert PackageWaypoints.escort_hold_point(package) is package.waypoints.initial
+
+
+def test_a_shrike_sead_works_from_inside_its_reach() -> None:
+    # A 10 nm Shrike holds at 0.8x its reach, not 0.8x the SA-2's 25 nm ring: from
+    # 18.6 nm the F-100Ds never fired and went home (2026-12-12).
+    package = _sead_package(_sead_flight(shrike_reach=nautical_miles(10)))
+    search = WaypointBuilder.sead_search_point(package.flights[0], package.target)
+    assert search.distance_to_point(package.target.position) / 1852 == pytest.approx(8)
+
+
+def test_a_shrike_never_stands_further_off_than_the_threat_rule() -> None:
+    package = _sead_package(_sead_flight(shrike_reach=nautical_miles(10)), threat_nm=5)
+    search = WaypointBuilder.sead_search_point(package.flights[0], package.target)
+    assert search.distance_to_point(package.target.position) / 1852 == pytest.approx(4)

@@ -59,7 +59,7 @@ One line each. Ref = the flown/documented reason where one exists.
 - U36 CAP band no longer collapses/negative when the defended point is inside the threat zone (upstream bug).
 - U37 BARCAP orbit biased up to 75% forward in the band by threat (0 threat = upstream).
 - U38 DEAD/SEAD get per-unit TARGET_POINTs at default EXACT intel (APPROXIMATE = one fuzzed area point; no value reproduces upstream).
-- U39 SEAD loiter: bounded `SEAD_LOITER` orbit (20 min cap or package-mate-gated); standoff 0.8× for everyone — non-ARM was 1.1×. Quiet default shift.
+- U39 SEAD loiter: bounded `SEAD_LOITER` orbit (20 min cap or package-mate-gated); standoff 0.8× for everyone — non-ARM was 1.1×. Quiet default shift. **Amended 2026-12-12 (DM call):** a plain SEAD flight whose every ARM is a Shrike orbits at an 8 NM search point until TOT + 5 min (features doc §8, row B371). HARM SEAD stays reverted.
 - U40 Armed Recon steerpoint pushed ≥5 NM off the garrison center (the #406 road sweep was tried and reverted).
 - U41 Helo transit 500 ft AGL, was 200 (Red Tide M1 CFIT pattern).
 - U42 10 NM FLOT hazard capsule in the navmesh (3× cost) — transits cross the front, not loiter over it.

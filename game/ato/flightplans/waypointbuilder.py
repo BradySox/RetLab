@@ -694,6 +694,10 @@ class WaypointBuilder:
             # ground truth (viewer=None).
             max_threat = max(x.threat_range() for x in target.strike_targets).meters
             threat_range = factor * max_threat
+        shrike_reach = flight.short_arm_reach
+        if shrike_reach is not None:
+            # A Shrike flight works from inside its own reach, at the same 0.8x.
+            threat_range = min(threat_range, 0.8 * shrike_reach.meters)
         return WaypointBuilder._offset_toward(target.position, ingress, threat_range)
 
     def escort_hold(self, start: Point) -> FlightWaypoint:

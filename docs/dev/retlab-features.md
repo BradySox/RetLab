@@ -2021,6 +2021,18 @@ that code.
   case is byte-unchanged in behaviour. Covers the shot-down primary too, which had the same
   hole. Same test file.
 - **AI packages were timed to arrive after the mission ended (2026-08-24).**
+- **AI Shrike SEAD flights went home without firing (2026-12-12).** In a Rolling Thunder
+  1967 turn, an F-100D SEAD flight with two AGM-45As flew to its SEAD Search point 18.6 NM
+  from an SA-2 (0.8x the SA-2's ring, sized for a HARM), turned there, and went home: a
+  Shrike reaches about 10 NM, and the site was dark as it passed. The AGM-45A and B now carry
+  `range: 10`. `Flight.short_arm_reach` is that reach for a flight whose every ARM is that
+  short (15 NM or less; a HARM or an unranged ARM on any jet keeps the old rule).
+  `sead_search_point` uses 0.8x the reach for such a flight (8 NM). A plain SEAD Shrike flight
+  also orbits at that point until 5 minutes after the package TOT
+  (`ShrikeSeadSearchBuilder`), and goes Weapon Free at ingress, the one ROE that fired ARMs
+  in the B293 probes. The orbit is the one exception to U39's revert of upstream #772's SEAD
+  orbit, on the DM's call of 2026-12-12; HARM SEAD flies upstream's run. Tests
+  `tests/ato/test_short_arm_reach.py` and `test_escort_hold_standoff.py`. Row B371.
 
 ---
 

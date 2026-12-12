@@ -1,5 +1,6 @@
 name: AGM-45B Shrike ARM (Imp)
 type: ARM
+range: 10
 year: 1972
 fallback: AGM-45A Shrike ARM
 clsids:

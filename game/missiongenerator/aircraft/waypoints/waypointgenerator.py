@@ -16,6 +16,7 @@ from dcs.triggers import Event, TriggerOnce, TriggerRule
 from dcs.unitgroup import FlyingGroup
 
 from game.ato import Flight, FlightWaypoint, FlightType
+from game.ato.flightplans.sead import SeadFlightPlan
 from game.ato.flightstate import InFlight, WaitingForStart
 from game.ato.flightwaypointtype import FlightWaypointType
 from game.ato.starttype import StartType
@@ -46,6 +47,7 @@ from .racetrack import RaceTrackBuilder
 from .racetrackend import RaceTrackEndBuilder
 from .refuel import RefuelPointBuilder
 from .seadingress import SeadIngressBuilder
+from .seadsearch import ShrikeSeadSearchBuilder
 from .seadsweepingress import SeadSweepIngressBuilder
 from .splitpoint import SplitPointBuilder
 from .strikeingress import StrikeIngressBuilder
@@ -501,6 +503,8 @@ class WaypointGenerator:
             FlightWaypointType.TARGET_POINT: TargetBuilder,
         }
         builder = builders.get(waypoint.waypoint_type, DefaultWaypointBuilder)
+        if self._is_shrike_sead_search(waypoint):
+            builder = ShrikeSeadSearchBuilder
         return builder(
             waypoint,
             self.group,
@@ -508,6 +512,15 @@ class WaypointGenerator:
             self.mission,
             self.time,
             self.mission_data,
+        )
+
+    def _is_shrike_sead_search(self, waypoint: FlightWaypoint) -> bool:
+        plan = self.flight.flight_plan
+        return (
+            self.flight.flight_type is FlightType.SEAD
+            and isinstance(plan, SeadFlightPlan)
+            and plan.layout.initial is waypoint
+            and self.flight.short_arm_reach is not None
         )
 
     def _estimate_min_fuel_for(self, waypoints: list[FlightWaypoint]) -> None:
