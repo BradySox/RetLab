@@ -1,0 +1,207 @@
+---
+name: Nevada - Exercise Snake Eyes
+theater: Nevada
+authors: RetLab
+recommended_player_faction: USA 2005
+recommended_enemy_faction: Iraq 2000
+description:
+  <p><strong>Note -</strong> Every unit is stock DCS; no mods are needed. Built in the
+  style of Exercise Vegas Nerve, run the other way up the valley.</p>
+  <p>Vegas Nerve proved the Red Force could be beaten from the north. For Snake Eyes the
+  exercise staff turned the board around. The OPFOR, flying the jets and the doctrine of
+  a sanctions-era Iraqi air force, has been handed every field from Boulder City
+  through Las Vegas and up the ranges to Tonopah, along with a deep belt of SA-2, SA-3
+  and SA-6 sites and two SCUD batteries hidden somewhere in the northern ranges.</p>
+  <p>Your wing is one squadron's worth of jets at Laughlin, on the Colorado River, sixty
+  miles south of the Strip, and four Apaches at Jean on I-15. The AWACS, the tanker and
+  three more squadrons fly up the river from the south. The OPFOR has more money and four times the aircraft.
+  You have the better pilots.</p>
+  <p>Take the valley first. Then go north up US-95 to Tonopah. Roll the dice,
+  Commander.</p>
+miz: exercise_snake_eyes.miz
+performance: 2
+recommended_start_date: 2011-04-11
+version: "10.9"
+# The OPFOR is the richer side, as in Vegas Nerve (DM call, 2026-12-08).
+recommended_player_money: 2000
+recommended_enemy_money: 3000
+recommended_player_income_multiplier: 1.0
+recommended_enemy_income_multiplier: 1.25
+# The OPFOR net is wired by range from the .miz's command centres, comms towers and
+# power sources. Blue has no nodes.
+advanced_iads: true
+settings:
+  squadron_start_full: true
+  plugins:
+    skynetiads: true
+# Big jets fit only at Laughlin (2 stands), McCarran (5), Nellis (6) and Tonopah Test
+# Range (2); every other Nevada field takes fighters and helicopters only. McCarran's
+# 15 stands take 7 MiG-21s and Groom's 52 only 5 Su-24s, so every Su-24 flies from
+# Nellis.
+squadrons:
+  # --- Blue ----------------------------------------------------------------------
+  # The big jets and 36 more fighters spawn off the map (the DM's call, 2026-12-08:
+  # "add more blue fighters so that it's fair"); Laughlin's 12 fixed-wing stands take the fighters
+  # and Jean's 4 the Apaches.
+  Colorado River:
+    - primary: AEW&C
+      aircraft:
+        - E-3A
+      size: 1
+    - primary: Refueling
+      aircraft:
+        - KC-135 Stratotanker
+      size: 1
+    - primary: BARCAP
+      secondary: air-to-air
+      aircraft:
+        - F-15C Eagle
+      size: 12
+    - primary: DEAD
+      secondary: any
+      aircraft:
+        - F-16CM Fighting Falcon (Block 50)
+      size: 12
+    - primary: Strike
+      secondary: air-to-ground
+      aircraft:
+        - F-15E Strike Eagle (Suite 4+)
+      size: 12
+  Laughlin:
+    - primary: BARCAP
+      secondary: air-to-air
+      aircraft:
+        - F-15C Eagle
+      size: 4
+    - primary: SEAD
+      secondary: any
+      aircraft:
+        - F-16CM Fighting Falcon (Block 50)
+      size: 4
+    - primary: CAS
+      secondary: air-to-ground
+      aircraft:
+        - A-10C Thunderbolt II (Suite 7)
+      size: 4
+  Jean:
+    - primary: BAI
+      secondary: any
+      aircraft:
+        - AH-64D Apache Longbow
+      size: 4
+  # --- OPFOR ---------------------------------------------------------------------
+  # Red's forward fields (DM call, 2026-12-09: no empty red fields).
+  Boulder City:
+    - primary: CAS
+      secondary: air-to-ground
+      aircraft:
+        - Su-25 Frogfoot
+      size: 16
+    - primary: CAS
+      secondary: any
+      aircraft:
+        - Mi-24P Hind-F
+      size: 8
+  Henderson Executive:
+    - primary: BARCAP
+      secondary: air-to-air
+      aircraft:
+        - MiG-21bis Fishbed-N
+      size: 8
+    - primary: BAI
+      secondary: any
+      aircraft:
+        - L-39ZA Albatros
+      size: 12
+  Nellis:
+    - primary: BARCAP
+      secondary: air-to-air
+      aircraft:
+        - MIG-29-FULCRUM
+      size: 16
+    - primary: Escort
+      secondary: air-to-air
+      aircraft:
+        - MiG-23ML Flogger-G
+      size: 16
+    - primary: Strike
+      secondary: air-to-ground
+      aircraft:
+        - Su-24M Fencer-D
+      size: 16
+    - primary: SEAD
+      secondary: air-to-ground
+      aircraft:
+        - Su-24M Fencer-D
+      size: 12
+    - primary: Strike
+      secondary: air-to-ground
+      aircraft:
+        - Tu-22M3 Backfire-C
+      size: 4
+    - primary: DEAD
+      secondary: air-to-ground
+      aircraft:
+        - Su-24M Fencer-D
+      size: 12
+  North Las Vegas:
+    - primary: BAI
+      secondary: any
+      aircraft:
+        - Mirage-F1EQ
+      size: 16
+  McCarran International:
+    - primary: BARCAP
+      secondary: air-to-air
+      aircraft:
+        - MiG-21bis Fishbed-N
+      size: 6
+  Creech:
+    - primary: BAI
+      secondary: air-to-ground
+      aircraft:
+        - Su-22M4 Fitter-K
+      size: 16
+    - primary: BARCAP
+      secondary: air-to-air
+      aircraft:
+        - MiG-25PD Foxbat-E
+      size: 6
+    - primary: Air Assault
+      secondary: any
+      aircraft:
+        - Mi-8MTV2 Hip
+      size: 8
+  Groom Lake:
+    - primary: Escort
+      secondary: air-to-air
+      aircraft:
+        - MIG-29-FULCRUM
+      size: 16
+    - primary: CAS
+      secondary: air-to-ground
+      aircraft:
+        - Su-25 Frogfoot
+      size: 8
+  Tonopah Test Range:
+    - primary: BARCAP
+      secondary: air-to-air
+      aircraft:
+        - MiG-23ML Flogger-G
+      size: 16
+    - primary: CAS
+      secondary: air-to-ground
+      aircraft:
+        - Su-25 Frogfoot
+      size: 12
+    - primary: Strike
+      secondary: air-to-ground
+      aircraft:
+        - Tu-16 Badger
+      size: 2
+  Tonopah:
+    - primary: BARCAP
+      secondary: air-to-air
+      aircraft:
+        - MiG-21bis Fishbed-N
+      size: 12

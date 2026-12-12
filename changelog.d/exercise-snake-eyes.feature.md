@@ -1,0 +1,1 @@
+* **[Campaigns]** New campaign: Nevada - Exercise Snake Eyes. Vegas Nerve run the other way: a small USA 2005 wing starts at Laughlin and Jean, with 36 more fighters, its AWACS and its tanker off the map, against a richer Iraq 2000 OPFOR holding every field from Boulder City to Tonopah, with 13 SA-2/SA-3/SA-6 sites, a Skynet IADS and two SCUD sites. Stock DCS only.
