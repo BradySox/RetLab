@@ -96,8 +96,8 @@ class WeaponsVWV:
     }
     Tiny_Tim = {
         "clsid": "{vwv_tinytim}",
-        "name": "[VWV] Tiny Tim",
-        "weight": 85,
+        "name": "[VWV]Tiny Tim",
+        "weight": 50,
     }
     ab_212_cable = {
         "clsid": "{ab_212_cable}",
@@ -132,12 +132,12 @@ class WeaponsVWV:
     M36_Incendiary = {
         "clsid": "{m36}",
         "name": "M36 - 100lb Incendiary Bomb LD",
-        "weight": 31.75,
+        "weight": 31.7514659,
     }
     M36_Rack = {
         "clsid": "{m36_rack}",
         "name": "2 x M36 - 100lb Incendiary Bomb LD",
-        "weight": 83.5,
+        "weight": 83.5029318,
     }
     B57G_Bay_Mk_82 = {
         "clsid": "{b57g_bay_mk82}",
@@ -152,7 +152,7 @@ class WeaponsVWV:
     B57G_Bay_M36 = {
         "clsid": "{b57g_bay_m36}",
         "name": "6 x M36 - 100lb Incendiary Bomb LD",
-        "weight": 190.5,
+        "weight": 190.5087954,
     }
     SH2F_MAD = {
         "clsid": "{SH2F_MAD}",
@@ -2420,14 +2420,7 @@ class vwv_b_57g(PlaneType):
     width = 19.2
     length = 21.29
     fuel_max = 5500
-    max_speed = 900
-    chaff = 0
-    flare = 0
-    charge_total = 0
-    chaff_charge_size = 0
-    flare_charge_size = 0
-    category = "Bomber"
-    radio_frequency = 251
+    max_speed = 864
 
     livery_name = "VWV_B-57G"  # from type
 
@@ -3167,7 +3160,7 @@ class vwv_cgo_usConex(unittype.StaticType):
     name = "[VWV] US Conex (half), Cargo"
     shape_name = "vwv_us_connex"
     category = "Cargos"
-    rate = 10
+    rate = 2
     can_cargo = True
 
 
@@ -3177,7 +3170,7 @@ class vwv_cgo_usBlu82C130(unittype.StaticType):
     name = "[VWV] US blu82 for C130, Cargo"
     shape_name = "vwv_us_blu82_c130"
     category = "Cargos"
-    rate = 10
+    rate = 2
     can_cargo = True
 
 
