@@ -9,6 +9,7 @@
     "en_US"
   ],
   "aircrafts": [
+    "B-57G Canberra",
     "CH-47D",
     "CH-47F Block I",
     "CH-53E",
@@ -79,6 +80,10 @@
     "Hawk"
   ],
   "naval_units": [
+    "[VWV] DE-1041 USS Bradley 1969",
+    "[VWV] DE-1048 USS Sample 1969",
+    "[VWV] DEG-1 USS Brooke 1969",
+    "[VWV] AOE-1 USS Sacramento",
     "[VWV] CVAN-65 USS Enterprise '66",
     "[VWV] CVA-31 Bon Homme Richard",
     "CV-59 Forrestal",
@@ -107,7 +112,7 @@
   "jtac_unit": "OV-10A Bronco",
   "requirements": {
     "OV-10A Bronco": "https://forum.dcs.world/topic/307951-ov-10a-bronco-mod-by-split-air-teamand-more/",
-    "Vietnam War Vessels (v3.2.0)": "https://forum.dcs.world/topic/338387-tetets-vietnam-war-vessels/"
+    "Vietnam War Vessels (v3.4.2)": "https://forum.dcs.world/topic/338387-tetets-vietnam-war-vessels/"
   },
   "doctrine": "vietnam",
   "liveries_overrides": {

@@ -54,6 +54,7 @@
     "Boat Schnellboot type S130"
   ],
   "air_defense_units": [
+    "[VWV] DShK HMG",
     "AAA KS-19 100mm",
     "SAM P19 \"Flat Face\" SR (SA-2/3)",
     "S-60 57mm",
@@ -63,7 +64,7 @@
     "ZSU-23-4 Shilka"
   ],
   "requirements": {
-    "Vietnam War Vessels (v3.2.0)": "https://forum.dcs.world/topic/338387-tetets-vietnam-war-vessels/"
+    "Vietnam War Vessels (v3.4.2)": "https://forum.dcs.world/topic/338387-tetets-vietnam-war-vessels/"
   },
   "doctrine": "vietnam_air_defense",
   "weapons_introduction_year_overrides": {

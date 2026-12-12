@@ -1,0 +1,23 @@
+class: Plane
+id: vwv_b-57g
+description: The Martin B-57G Canberra "Tropic Moon III" was a night intruder conversion
+  of the B-57B with a forward-looking radar, FLIR, a low-light TV camera and a laser
+  designator. Sixteen were converted, and they flew trail interdiction against trucks
+  on the Ho Chi Minh Trail from Ubon in 1970 and 1971. AI only in DCS.
+introduced: 1970
+manufacturer: Martin
+origin: USA
+price: 10
+role: Night Interdiction Bomber
+max_range: 800    # combat range [nmi]
+gunfighter: false
+carrier_capable: false
+has_built_in_target_pod: true    # laser designator in the nose turret (b57g.lua)
+variants:
+  B-57G Canberra: {}
+tasks:
+  Armed Recon: 600
+  BAI: 600
+  CAS: 400
+  OCA/Runway: 300
+  Strike: 500
