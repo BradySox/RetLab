@@ -23,7 +23,10 @@ from game.missiongenerator.a10cdu import enable_route_vnav
 from game.retlab.range_fuel import flight_external_fuel_lbs
 from game.missiongenerator.aircraft.waypoints.cargostop import CargoStopBuilder
 from game.missiongenerator.missiondata import MissionData
-from game.missiongenerator.refuelrendezvous import refuel_rendezvous
+from game.missiongenerator.refuelrendezvous import (
+    refuel_rendezvous,
+    too_far_off_route,
+)
 from game.settings import Settings
 from game.utils import KG_TO_LBS, feet, nautical_miles, pairwise
 from .airassaultingress import AirAssaultIngressBuilder
@@ -112,12 +115,19 @@ class WaypointGenerator:
         layout = getattr(self.flight.flight_plan, "layout", None)
         pre_push = getattr(layout, "pre_push_refuel", None)
         unneeded = self.gets_home_without_the_tanker()
-        for point in self.flight.points:
+        for index, point in enumerate(self.flight.points):
             if point.waypoint_type is not FlightWaypointType.REFUEL:
                 continue
             is_pre_push = point is pre_push
             rendezvous = self.resolve_refuel_position(point.position, is_pre_push)
-            if rendezvous is None or (unneeded and not is_pre_push):
+            if (
+                rendezvous is None
+                or (unneeded and not is_pre_push)
+                or (
+                    not is_pre_push
+                    and too_far_off_route(self.flight.points, index, rendezvous)
+                )
+            ):
                 self.dropped_refuels.append(point)
             else:
                 # The layout owns this waypoint and both lists here iterate it,

@@ -2120,6 +2120,14 @@ that code.
   The `ControlledTask` on the waypoint is still upstream's and is still a *window* rather
   than a low-fuel trigger — it starts when every unit is **above** 0.20 and stops above
   0.50, so a flight below 0.20 never refuels. Untouched; it is upstream's call to make.
+- **A tanker stop far off the way home (fixed 2026-12-12, test 72).** Moving the stop after
+  the strike onto the nearest tanker that can serve the jet had no distance limit. FLOUNDER's
+  split was near Vaziani; its stop went onto the KC-135 track 115 NM west, and #2 flew the
+  230 NM dogleg and crashed short of home. The stop is now dropped when going via the
+  tanker adds more than **40 NM** (`MAX_POST_REFUEL_DETOUR`) to the leg it sits on
+  (`too_far_off_route` in `refuelrendezvous.py`), at generation and in the fuel brief alike.
+  The stop before a push or station is exempt: it was asked for on the flight. Tests
+  `tests/missiongenerator/test_refuel_detour_cap.py`.
 - **Refuel waypoints on flights with no tanker to meet (fixed 2026-08-16).**
 - **The refuel waypoint was planned whether or not a tanker was flying, and the fuel readout believed it (fixed 2026-08-17).**
 - **The refuel waypoint pointed at a place no tanker was (fixed 2026-08-17).**

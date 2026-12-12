@@ -29,6 +29,7 @@ from game.retlab.range_fuel import external_fuel_lbs, is_fuel_tank
 from game.missiongenerator.refuelrendezvous import (
     planned_tankers,
     refuel_rendezvous,
+    too_far_off_route,
 )
 from game.utils import KG_TO_LBS
 
@@ -180,16 +181,19 @@ def _as_generated(
     layout = getattr(getattr(flight, "flight_plan", None), "layout", None)
     pre_push = getattr(layout, "pre_push_refuel", None)
     resolved = []
-    for waypoint in waypoints:
+    for index, waypoint in enumerate(waypoints):
         if waypoint.waypoint_type is FlightWaypointType.REFUEL:
+            is_pre_push = waypoint is pre_push
             rendezvous = refuel_rendezvous(
                 flight.unit_type,
                 flight.blue.is_blue,
                 waypoint.position,
                 tankers,
-                theater_only=waypoint is pre_push,
+                theater_only=is_pre_push,
             )
             if rendezvous is None:
+                continue
+            if not is_pre_push and too_far_off_route(waypoints, index, rendezvous):
                 continue
             if rendezvous is not waypoint.position:
                 waypoint = copy.copy(waypoint)
