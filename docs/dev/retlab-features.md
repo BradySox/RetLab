@@ -4123,6 +4123,11 @@ TIC has no artillery path of its own — its `TaskFireAtPoint` is combatants' di
   **opposing** ground target within gun range. Because ships sit offshore and the range gate is ~10 NM, this
   only ever reaches **coastal** targets — the feature is coastal-by-construction and **no-ops inland** (Khe
   Sanh), exactly as intended. Toggleable (`ngfsAuto`).
+  It skips the groups in `navalGunfire.skip[] = { group, coalition }` (2026-12-12, test 72, where the
+  New Jersey destroyed the SA-2 a DEAD package was fragged on 17 min before it arrived):
+  `_bombardment_skips` lists a side's own package targets, and for blue every site
+  `fogofwar.hidden_from(Player.BLUE, tgo)` (the fog gate every automatic blue pick takes). The
+  player's call-for-fire is not filtered.
 
 Symmetric (either side's gun ships). `pcall`-guarded; inert without the `navalGunfire` node.
 
@@ -4133,7 +4138,7 @@ Symmetric (either side's gun ships). `pcall`-guarded; inert without the `navalGu
 | Emitter | `game/missiongenerator/vietnamopsluadata.py` (`_populate_naval_gunfire`, `NAVAL_GUN_SHIP_CLASSES`) |
 | Runtime | `resources/plugins/vietnamops/vietnamops-config.lua` (NGFS section) |
 | Setting / options | `game/settings/` (`vietnam_naval_gunfire`); plugin `specificOptions` (range/rounds/salvo/auto/cadence) |
-| Tests | `game/missiongenerator/tests/test_vietnamops_luadata.py` (gun-ship classification + coalition, carrier excluded, off / no-gun-ship = no node) |
+| Tests | `game/missiongenerator/tests/test_vietnamops_luadata.py` (gun-ship classification + coalition, carrier excluded, off / no-gun-ship = no node, the skip list); `tests/lua/test_vietnamops_runtime.py` (`TestNavalGunfire`: auto fire skips a listed group) |
 
 ### Gotchas / deferred — in-game pass done (checklist L3)
 
