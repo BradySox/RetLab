@@ -87,6 +87,7 @@ our file, each with a `RetLab:` comment. Harness: `test_skynet_engine.py`. Row B
 | FPS-117 and FPS-117 Dome EWRs | Skynet 3.3.0 |
 | P-37 moved into the S-200 `searchRadar` block; 1L119 Nebo-SVU and 55G6U Nebo-U EWRs | ours (found by the coverage test) |
 | Fire Can (`SON_9`, HDS `Fire Can radar`) as an EWR, 2026-11-02: a KS-19 site reached Skynet as an EWR named after its Fire Can, which reported nothing. **Reversed 2026-11-28 (DM call):** a gun-laying radar tracks one target for its own guns and fed no SAM regiment, so `is_gun_radar_group` keeps a KS-19 site out of the network (node, connection, map and outside-AI view, old saves included) and the database entry is gone. Row B303 retired | ours (seen in a shipped F-4E mission's Skynet table) |
+| Every flak group out of the network, 2026-12-12: a Shilka 0.8 NM from WHALE's SA-2 (Rolling Thunder 1967) was its Skynet parent, so the SA-2 stayed dark all mission while a player flew over it and Shrike shooters passed. **DM call:** `is_gun_radar_group` now matches any EWR-role group holding an AAA or AAA_RADAR unit (Shilka, Gepard, radarless guns). An SA-2 with only flak nearby is autonomous: plain DCS AI, radiating from mission start. Row B373 | ours |
 | LvS-103, RBS 70, RBS 98, IRIS-T SLM under `CHAP_` ids | Juan; RBS 90 ours |
 | HARM detection rolls for every radar that sees the HARM (the evaluated list aliased the contact's own) | Skynet 3.3.0 |
 | A zero-speed contact skips only itself in the HARM scan, instead of `return` | Juan |
