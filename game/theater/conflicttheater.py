@@ -16,6 +16,7 @@ from .daytimemap import DaytimeMap
 from .frontline import FrontLine
 from .iadsnetwork.iadsnetwork import IadsNetwork
 from .landmap import poly_contains, load_landmap
+from .maplabels import MapLabel
 from .neutralborder import NeutralBorderZone, pin_postures
 from .player import Player
 from .seasonalconditions import SeasonalConditions
@@ -51,6 +52,8 @@ class ConflictTheater:
         self.neutral_border_zones: list[NeutralBorderZone] = []
         #: The campaign's ``neutral_border_postures:``, re-pinned on every re-read.
         self.neutral_border_postures: dict[str, str] = {}
+        #: §136: the campaign's Common-layer text, drawn on every mission's F10 map.
+        self.map_labels: list[MapLabel] = []
 
     def __setstate__(self, state: dict[str, Any]) -> None:
         if "landmap_path" not in state:
@@ -71,6 +74,7 @@ class ConflictTheater:
         # state and is never touched; that is what `from_terrain` distinguishes.
         # An unmarked list predates the flag, so it is left alone.
         state.setdefault("neutral_border_postures", {})
+        state.setdefault("map_labels", [])
         existing = state.get("neutral_border_zones")
         if not existing or all(
             getattr(zone, "from_terrain", False) for zone in existing

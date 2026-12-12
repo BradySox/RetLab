@@ -26,6 +26,8 @@ Read before touching a campaign's `.yaml`, `.miz` or build tool.
 | Afghanistan — Red Bear 1985 | `retlab-red-bear-1985-campaign-notes.md` — the `.miz` is the DM's hand laydown, no build tool; Camp Bastion is a rear base with no road |
 | Any campaign build tool | `retlab-campaign-placement-notes.md` — place units by job and check them against DCS's own ground (`tools/campaign_placement.py`); why the DM moved most generated laydowns |
 | Caucasus — Iron Gate | `retlab-iron-gate-campaign-notes.md` |
+| Caucasus — Rolling Thunder 1967 | `retlab-rolling-thunder-1967-campaign-notes.md` — built by `tools/build_rolling_thunder_1967_miz.py`; north of the map is North Vietnam, the reverse of Yankee Station |
+| Marianas — Air Cav 1968 | `retlab-air-cav-1968-campaign-notes.md` — built by `tools/build_air_cav_1968_miz.py` on the WWII map; red holds Guam and flies nothing |
 | Nevada — Red Flag 81-2 | `retlab-red-flag-81-campaign-notes.md` |
 | Kola — Northern Flank 1985 | `retlab-northern-flank-campaign-notes.md` — Sweden and Finland hold nothing; Luostari has no jet stands |
 | Vietnam set | `retlab-vietnam-retribution-HANDOFF.md`, `retlab-vietnam-retribution-notes.md`, `retlab-vietnam-ops-notes.md`, `retlab-vietnam-red-tempo-notes.md` |

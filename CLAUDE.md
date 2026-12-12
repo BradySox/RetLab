@@ -356,6 +356,7 @@ linked design note.
 133. **Foothold export** — the Export to Foothold button writes a campaign into Leka's Foothold mission for its map; his scripts run the war. His GPL code is never in the repo.
 134. **Red flies air patrols only** — a doctrine switch: red's auto-planner flies its CAPs, support and front-line CAS, nothing offensive. On in Syrian Shield.
 135. **Recon and KICAS** — player-only search boxes (100 NM and 50 NM) placed by right-clicking the map; F10 reports reveal a site for good; KICAS wingmen attack on a SAFE call; a KICAS civilian kill costs a turn's income. From upstream #1004. Hand-planned only.
+136. **Campaign map labels** — text on a campaign .miz's Common layer shows on every mission's F10 map; Rolling Thunder and Air Cav name each field's real place.
 
 ### Retired, removed or shelved — do not restore
 

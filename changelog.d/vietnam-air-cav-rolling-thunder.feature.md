@@ -1,0 +1,2 @@
+* **[Campaign]** New campaign: Marianas - Air Cav 1968. The NVA hold all of Guam on the Marianas WWII map; Hueys from Rota take it back by air assault, with F-100Ds, F-4Es, F-104Gs and A-4Es from Saipan and Tinian.
+* **[Campaign]** New campaign: Caucasus - Rolling Thunder 1967. North Vietnam is the north of the map and South Vietnam the south, with Thailand at Tbilisi and the Trail through Laos to Kutaisi.

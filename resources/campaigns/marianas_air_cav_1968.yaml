@@ -1,0 +1,195 @@
+---
+name: Marianas - Air Cav 1968
+era: vietnam
+theater: MarianasWWII
+authors: RetLab
+recommended_player_faction: USA 1970 Vietnam War
+recommended_enemy_faction: NVA 1970
+description: >-
+  <p><strong>Note -</strong> A fictional Vietnam War campaign played on the Marianas WWII
+  map, whose jungle and empty roads stand in for I Corps. Built for the A-4E, OV-10A and
+  OH-6 mods, Vietnam War Vessels and CurrentHill's Russia Asset Pack; New Game ticks them
+  all. The enemy flies nothing.</p>
+  <p>November 1968. The NVA hold Guam end to end: the airfields at Agana and Orote, the
+  coast villages and the base areas in the southern hills. The 1st Cavalry Division has
+  moved its Hueys to Rota, 45 miles away. The fast movers fly from the old bomber fields
+  on Saipan and Tinian, and a carrier stands off Guam's west coast.</p>
+  <p>Take Guam back by air assault. Land on an airfield or a village, hold it, and let
+  the fighter-bombers keep the hills off the landing zone.</p>
+miz: marianas_air_cav_1968.miz
+performance: 1
+recommended_start_date: 1968-11-01
+recommended_player_money: 2000
+recommended_enemy_money: 1200
+recommended_player_income_multiplier: 1.4
+recommended_enemy_income_multiplier: 1.2
+version: "10.9"
+
+victory:
+  description: >-
+    Guam is retaken when both airfields and Base Area Lamlam are yours.
+  win_when:
+    - label: "Guam is retaken"
+      capture_cps: [Agana, Orote, Base Area Lamlam]
+
+settings:
+  # Vietnam Ops. No B-52 stand on this map, so no Arc Light; no gun line ship.
+  vietnam_arc_light: false
+  vietnam_flak_gauntlet: true
+  vietnam_naval_gunfire: false
+  vietnam_convoy_interdiction: true
+  vietnam_super_gaggle: true
+  vietnam_fac_marking: true
+  vietnam_snake_and_nape: true
+  restrict_weapons_by_date: true
+  # A small island war: keep support orbits close in, not out over open ocean.
+  aewc_threat_buffer_min_distance: 25
+  tanker_threat_buffer_min_distance: 20
+  automate_runway_repair: true
+  automate_front_line_reinforcements: true
+  automate_aircraft_reinforcements: false
+  squadron_start_full: true
+  desired_player_mission_duration: 60
+  external_views_allowed: true
+
+  # Mods to be used
+  a4_skyhawk: true
+  ov10a_bronco: true
+  oh_6: true
+  oh_6_vietnamassetpack: true
+  vietnamwarvessels: true
+  russianmilitaryassetspack: true
+
+  player_skill: "Excellent"
+  enemy_skill: "Average"
+  enemy_vehicle_skill: "Average"
+  invulnerable_player_pilots: true
+  manpads: false
+  night_day_missions: NightMissions.OnlyDay
+  labels: "Dot Only"
+
+# Blue only: red has no aircraft (the DM's call, 2026-12-11). Every base fits its
+# parking; the lock in tests/retlab/test_marianas_air_cav.py checks it.
+squadrons:
+  # Rota: the 1st Cav's staging field, 45 NM from Guam.
+  Rota:
+    - primary: Air Assault
+      secondary: any
+      aircraft:
+        - UH-1H Iroquois
+      size: 8
+    - primary: CAS
+      secondary: air-to-ground
+      aircraft:
+        - UH-1H Iroquois
+      size: 4
+    - primary: CAS
+      secondary: air-to-ground
+      aircraft:
+        - AH-1W SuperCobra
+      size: 4
+    - primary: Air Assault
+      secondary: any
+      aircraft:
+        - OH-6A Cayuse
+      size: 4
+    - primary: Transport
+      secondary: any
+      aircraft:
+        - CH-47D
+      size: 2
+
+  # Isley (Saipan) plays Bien Hoa: the Super Sabres.
+  Isley:
+    - primary: CAS
+      secondary: air-to-ground
+      aircraft:
+        - F-100D Super Sabre
+      size: 6
+    - primary: BAI
+      secondary: air-to-ground
+      aircraft:
+        - F-100D Super Sabre
+      size: 4
+
+  # Kagman (Saipan): the forward air controllers.
+  Kagman:
+    - primary: CAS
+      secondary: air-to-ground
+      aircraft:
+        - OV-10A Bronco
+      size: 4
+
+  # Marpi (Saipan): Marine Skyhawks.
+  Marpi:
+    - primary: CAS
+      secondary: air-to-ground
+      aircraft:
+        - A-4E Skyhawk
+      size: 4
+    - primary: BAI
+      secondary: air-to-ground
+      aircraft:
+        - A-4E Skyhawk
+      size: 4
+
+  # Ushi (Tinian) plays Cam Ranh: Phantoms and the tanker.
+  Ushi:
+    - primary: Strike
+      secondary: air-to-ground
+      aircraft:
+        - F-4E-45MC Phantom II
+      size: 4
+    - primary: CAS
+      secondary: air-to-ground
+      aircraft:
+        - F-4E-45MC Phantom II
+      size: 4
+    - primary: Refueling
+      aircraft:
+        - KC-135 Stratotanker
+      size: 1
+
+  # Gurguan Point (Tinian) plays Udorn. The stock F-104G stands in for the USAF's
+  # F-104C, which flew from Udorn into 1967.
+  Gurguan Point:
+    - primary: CAS
+      secondary: air-to-ground
+      aircraft:
+        - F-104G Starfighter
+      size: 4
+    - primary: BAI
+      secondary: air-to-ground
+      aircraft:
+        - F-104G Starfighter
+      size: 4
+
+  # Airfield 3 (Tinian): lift.
+  Airfield 3:
+    - primary: Transport
+      secondary: any
+      aircraft:
+        - C-130J-30
+      size: 1
+
+  # The carrier off Guam's west coast.
+  Naval-1:
+    - primary: Strike
+      secondary: air-to-ground
+      aircraft:
+        - A-4E Skyhawk
+      size: 4
+    - primary: CAS
+      secondary: air-to-ground
+      aircraft:
+        - A-1H Skyraider
+      size: 2
+    - primary: Refueling
+      aircraft:
+        - A-6E Tanker
+      size: 1
+
+carriers:
+  Naval-1:
+    preferred_name: CVA-31 USS Bon Homme Richard
+    preferred_type: "[VWV] CVA-31 Bon Homme Richard"
