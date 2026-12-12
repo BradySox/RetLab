@@ -48,7 +48,7 @@ if TYPE_CHECKING:
 
 
 #: An ARM with an authored reach this short is Shrike-class (see
-#: Flight.short_arm_reach). Every longer ARM keeps the HARM standoff.
+#: Flight.short_arm_reach).
 SHORT_ARM_REACH = nautical_miles(15)
 
 F18_TGP_PYLON: int = 4
@@ -527,8 +527,8 @@ class Flight(
         """The reach of a flight whose every ARM is short-ranged (the Shrike).
 
         None when the flight carries no ARM, or any ARM with a longer or unknown
-        reach. Such a flight must close inside its reach and wait for the radar to
-        light; DCS AI never fired a Shrike from a HARM-sized standoff (2026-12-12).
+        reach. Such a flight waits at its SEAD Search point for the radar to light
+        (ShrikeSeadSearchBuilder); AI fires a Shrike only at a radar that is on.
         """
         from game.data.weapons import WeaponType
 

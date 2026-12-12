@@ -13,8 +13,8 @@ SHRIKE_WAIT_AFTER_TOT = timedelta(minutes=5)
 class ShrikeSeadSearchBuilder(PydcsWaypointBuilder):
     """The SEAD Search point of a Shrike flight: orbit until the radar lights.
 
-    A Shrike can only be fired at a radar that is on. A flight that passes the
-    point while the site is dark goes home with every missile (2026-12-12), so it
+    A Shrike can only be fired at a radar that is on. A flight that passed the
+    point while the site was dark went home with every missile (2026-12-12), so it
     waits here until a few minutes after the package TOT. The RTB-on-winchester
     option still sends it home once the Shrikes are gone.
     """
