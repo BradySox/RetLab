@@ -52,6 +52,7 @@
     "HQ-2"
   ],
   "air_defense_units": [
+    "[VWV] DShK HMG",
     "EWR P-37 Bar Lock",
     "AAA KS-19 100mm",
     "S-60 57mm",
@@ -69,7 +70,7 @@
     "Boat Schnellboot type S130"
   ],
   "requirements": {
-    "Vietnam War Vessels (v3.2.0)": "https://forum.dcs.world/topic/338387-tetets-vietnam-war-vessels/"
+    "Vietnam War Vessels (v3.4.2)": "https://forum.dcs.world/topic/338387-tetets-vietnam-war-vessels/"
   },
   "doctrine": "vietnam_air_defense",
   "liveries_overrides": {
