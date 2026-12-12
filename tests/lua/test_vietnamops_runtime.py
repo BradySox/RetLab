@@ -301,7 +301,7 @@ class TestSuperGaggle:
         capture_spawns(harness)
         harness.set_retribution_config(vietnam_ops=GAGGLE)
         harness.load_plugin_script(PLUGIN)
-        harness.advance_to(620)  # past the 600 s launch delay
+        harness.advance_to(700)  # past the launch delay and the Sandys' later start
 
         data = harness.lua.globals().DcsHarness.spawnData
         sandy = data["SuperGaggleSandy"]
@@ -312,6 +312,35 @@ class TestSuperGaggle:
         assert payload.pylons[9].CLSID == "{MK-82-SNAKEYE}"
         assert payload.fuel == 5510.5
         assert data["SuperGaggleHelos"].units[1].payload is None
+        harness.assert_no_lua_errors()
+
+    def test_sandys_launch_to_meet_the_helos_and_circle_the_outpost(
+        self, harness: DcsPluginHarness
+    ) -> None:
+        """Test 72: at full speed the Sandys were home before the helos arrived."""
+        capture_spawns(harness)
+        harness.set_retribution_config(vietnam_ops=GAGGLE)
+        harness.load_plugin_script(PLUGIN)
+        harness.advance_to(605)
+        data = harness.lua.globals().DcsHarness.spawnData
+        assert data["SuperGaggleHelos"] is not None
+        assert data["SuperGaggleSandy"] is None, "the Sandys wait for the helos"
+
+        # 20 km: helos 353 s at 110 kt, Sandys 177 s at 220 kt, 120 s lead: 56 s later.
+        harness.advance_to(650)
+        assert data["SuperGaggleSandy"] is None
+        harness.advance_to(670)
+        sandy = data["SuperGaggleSandy"]
+        assert sandy is not None
+        points = sandy.route.points
+        assert abs(points[1].speed - 220 * 0.514444) < 0.01
+        tasks = points[2].task.params.tasks
+        assert tasks[1].id == "EngageTargetsInZone"
+        assert tasks[1].params.x == 20000
+        orbit = tasks[2]
+        assert orbit.params.task.id == "Orbit"
+        assert orbit.params.task.params.pattern == "Circle"
+        assert orbit.params.stopCondition.userFlag == "SuperGaggleDone"
         harness.assert_no_lua_errors()
 
 

@@ -625,6 +625,14 @@ if suite.superGaggle and suite.superGaggle.outpost and suite.superGaggle.launch
 
         local DELIVER_RADIUS = 1500  -- m: within this of the outpost counts as delivered
         local POLL = 10
+        -- The Sandys fly their own speed (a jet cannot hold Huey pace), launch so they reach
+        -- the outpost LEAD s before the helos, and circle it until the run ends. Test 72: at
+        -- full speed they arrived 18 min early and were home before the helos got there.
+        local SANDY_SPEED = 220 * KTS_TO_MS
+        local SANDY_LEAD = 120         -- s ahead of the helos over the outpost
+        local SANDY_ORBIT_MAX = 2700   -- s: the orbit ends even if no run-over call comes
+        local SANDY_ZONE = 3 * NM_TO_M  -- m: guns the Sandys work around the outpost
+        local DONE_FLAG = "SuperGaggleDone"
 
         local SIDE = (suite.superGaggle.coalition == "RED") and coalition.side.RED
             or coalition.side.BLUE
@@ -700,6 +708,40 @@ if suite.superGaggle and suite.superGaggle.outpost and suite.superGaggle.launch
                     gun = 100,
                 }
             end
+            local overOutpost = wp(outpost.x, outpost.y, SUPPRESS_ALT, "BARO", SANDY_SPEED)
+            overOutpost.task = {
+                id = "ComboTask",
+                params = {
+                    tasks = {
+                        {
+                            id = "EngageTargetsInZone", enabled = true, auto = false, number = 1,
+                            params = {
+                                x = outpost.x, y = outpost.y, zoneRadius = SANDY_ZONE,
+                                targetTypes = { "Air Defence" }, priority = 0,
+                            },
+                        },
+                        {
+                            id = "ControlledTask", enabled = true, auto = false, number = 2,
+                            params = {
+                                task = {
+                                    id = "Orbit",
+                                    params = {
+                                        pattern = "Circle",
+                                        point = { x = outpost.x, y = outpost.y },
+                                        altitude = SUPPRESS_ALT,
+                                        speed = SANDY_SPEED,
+                                    },
+                                },
+                                stopCondition = {
+                                    userFlag = DONE_FLAG,
+                                    userFlagValue = true,
+                                    duration = SANDY_ORBIT_MAX,
+                                },
+                            },
+                        },
+                    },
+                },
+            }
             local units = {}
             for i, nm in ipairs(supp.names) do
                 units[i] = {
@@ -722,9 +764,9 @@ if suite.superGaggle and suite.superGaggle.outpost and suite.superGaggle.launch
                 task = "CAS",
                 route = {
                     points = {
-                        wp(launch.x, launch.y, SUPPRESS_ALT, "BARO", 250),
-                        wp(outpost.x, outpost.y, SUPPRESS_ALT, "BARO", 250),
-                        wp(launch.x, launch.y, SUPPRESS_ALT, "BARO", 250),
+                        wp(launch.x, launch.y, SUPPRESS_ALT, "BARO", SANDY_SPEED),
+                        overOutpost,
+                        wp(launch.x, launch.y, SUPPRESS_ALT, "BARO", SANDY_SPEED),
                     },
                 },
                 units = units,
@@ -768,11 +810,24 @@ if suite.superGaggle and suite.superGaggle.outpost and suite.superGaggle.launch
             if not pcall(coalition.addGroup, COUNTRY, Group.Category.HELICOPTER, groupData) then
                 return
             end
-            local suppressing = spawnSuppressors()
+            local supp = suite.superGaggle.suppressor
+            local suppressing = supp and supp.names and #supp.names > 0
+            if suppressing then
+                local dx, dy = outpost.x - launch.x, outpost.y - launch.y
+                local leg = math.sqrt(dx * dx + dy * dy)
+                local wait = math.max(0, leg / SPEED - leg / SANDY_SPEED - SANDY_LEAD)
+                timer.scheduleFunction(function()
+                    local ok, err = pcall(spawnSuppressors)
+                    if not ok then
+                        env.warning("vietnamops: super gaggle Sandy spawn error: " .. tostring(err))
+                    end
+                    return nil
+                end, {}, timer.getTime() + wait)
+            end
             trigger.action.outTextForCoalition(
                 SIDE,
                 "SUPER GAGGLE -- resupply helos inbound to " .. outpostName .. "."
-                    .. (suppressing and " Fast movers suppressing the guns." or "")
+                    .. (suppressing and " Sandys will cover the outpost." or "")
                     .. " Marked on the F10 map -- escort welcome.",
                 20
             )
@@ -811,6 +866,7 @@ if suite.superGaggle and suite.superGaggle.outpost and suite.superGaggle.launch
                         end
                     end
                     if pos == nil then
+                        trigger.action.setUserFlag(DONE_FLAG, true)
                         clearGaggleMark()
                         trigger.action.outTextForCoalition(
                             SIDE,
@@ -822,6 +878,7 @@ if suite.superGaggle and suite.superGaggle.outpost and suite.superGaggle.launch
                     refreshGaggleMark(pos)
                     local dx, dz = pos.x - outpost.x, pos.z - outpost.y
                     if (dx * dx + dz * dz) <= (DELIVER_RADIUS * DELIVER_RADIUS) then
+                        trigger.action.setUserFlag(DONE_FLAG, true)
                         clearGaggleMark()
                         trigger.action.outTextForCoalition(
                             SIDE,
