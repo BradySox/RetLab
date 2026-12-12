@@ -215,6 +215,50 @@ def _populate_naval_gunfire(vietnam: "LuaItem", game: "Game") -> None:
         record.add_key_value("group", group_name)
         record.add_key_value("coalition", coalition)  # "BLUE" / "RED"
 
+    skips = _bombardment_skips(game)
+    if skips:
+        skip_item = ngfs.add_item("skip")
+        for group_name, shooter in skips:
+            record = skip_item.add_item()
+            record.add_key_value("group", group_name)
+            record.add_key_value("coalition", shooter)
+
+
+def _bombardment_skips(game: "Game") -> list[tuple[str, str]]:
+    """(group, shooter side) pairs the automatic bombardment must leave alone.
+
+    Test 72: the battleship shelled the SA-2 a DEAD package was fragged on 17 min
+    before the package got there. A side's own package targets are skipped, and blue
+    fires only at sites on its map (the fog gate every automatic blue pick takes).
+    """
+    from game.theater.fogofwar import hidden_from
+    from game.theater.player import Player
+
+    def packaged(side: str) -> set[int]:
+        ato = getattr(getattr(game, side, None), "ato", None)
+        if ato is None:
+            return set()
+        return {id(p.target) for p in ato.packages if getattr(p, "target", None)}
+
+    blue_targets = packaged("blue")
+    red_targets = packaged("red")
+    skips: list[tuple[str, str]] = []
+    for ground_object in game.theater.ground_objects:
+        color = ground_object.faction_color
+        if color == "RED":
+            shooter = "BLUE"
+            skip = id(ground_object) in blue_targets or hidden_from(
+                Player.BLUE, ground_object
+            )
+        elif color == "BLUE":
+            shooter = "RED"
+            skip = id(ground_object) in red_targets
+        else:
+            continue
+        if skip:
+            skips.extend((g.group_name, shooter) for g in ground_object.groups)
+    return skips
+
 
 def _populate_super_gaggle(vietnam: "LuaItem", game: "Game") -> None:
     """Emit the turn's planned Super Gaggle run (real squadron airframes + names).
