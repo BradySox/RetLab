@@ -4390,11 +4390,16 @@ hardcoded USA fallback (kept only for pre-fix saves) spawned the gaggle NEUTRAL 
 **The `vietnamops` plugin spawns exactly the committed airframes, once, after a delay** (vanilla DCS
 `coalition.addGroup`, `pcall`-guarded): a helo group named with the committed helo unit names (launch →
 outpost → back), and the suppressor attack flight with the committed suppressor names (launch → over the
-outpost on a CAS task → back). The suppressors carry their squadron's CAS fit, emitted by
+outpost → back). **The Sandys meet the helos (2026-12-12, test 72):** they had flown the route at
+250 m/s, reached the outpost 18 min ahead of the Hueys and were home before them. They now fly 220 kt,
+launch so they reach the outpost 120 s before the helos, and circle it (`Orbit`, `ControlledTask`
+stopped by user flag `SuperGaggleDone`, which the tick sets on delivery or loss; 45 min cap) while
+`EngageTargetsInZone` works air defences within 3 NM. A jet cannot hold Huey pace, so they do not
+fly in formation with the helos. Row B372. The suppressors carry their squadron's CAS fit, emitted by
 `vietnamopsluadata.py` as `suppressor.payload` (pylons, fuel, flares, chaff); before 2026-09-29 they
 spawned with empty pylons, because `coalition.addGroup` mounts nothing a unit does not list. **No respawn loop** — the run flies once (airframes are bounded to the
-commitment), and a single tick fires the "delivered" / "down" cue then stops. The "inbound" cue notes the
-suppressors when they spawned. **Launch is delayed, not immediate (2026-07-03 rework):** the whole spawn
+commitment), and a single tick fires the "delivered" / "down" cue then stops. The "inbound" cue names the Sandys
+when a suppressor flight is committed. **Launch is delayed, not immediate (2026-07-03 rework):** the whole spawn
 was firing at t=0 (mission-config load), and a flown session's helos delivered by t≈306 s — the run was
 over before a cold-starting player could plausibly be airborne to escort it. The plugin now defers the
 entire spawn (helos, suppressors, cue, F10-mark-refresh tick loop — everything, wrapped in a local
