@@ -337,7 +337,8 @@ class WeaponGroup:
     #: than the doctrine ingress distance. Authored ONLY for air-to-ground
     #: stand-off weapons -- an air-to-air range here would drag an attack
     #: package's ingress out for a missile that has nothing to do with the
-    #: target. Consumed by `PackageWaypoints.create`.
+    #: target. Consumed by `PackageWaypoints.create`. The Shrike's short reach is
+    #: authored too; `Flight.short_arm_reach` reads it.
     standoff_range: Optional[Distance] = field(compare=False, default=None)
 
     #: The specific weapons that belong to this weapon group.

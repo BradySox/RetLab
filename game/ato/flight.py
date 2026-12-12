@@ -11,7 +11,7 @@ from dcs.planes import C_101CC, C_101EB, Su_33, FA_18C_hornet, C_130J_30
 
 from game.dcs.aircrafttype import AircraftType
 from game.theater import ControlPoint, MissionTarget
-from game.utils import Distance
+from game.utils import Distance, nautical_miles
 from .flightmembers import FlightMembers
 from .flightroster import FlightRoster
 from .savedpoints import SavedDrawing, SavedPoint, drawings_of, points_of
@@ -45,6 +45,11 @@ if TYPE_CHECKING:
     from .flightwaypoint import FlightWaypoint
     from .package import Package
     from .starttype import StartType
+
+
+#: An ARM with an authored reach this short is Shrike-class (see
+#: Flight.short_arm_reach).
+SHORT_ARM_REACH = nautical_miles(15)
 
 F18_TGP_PYLON: int = 4
 
@@ -516,6 +521,27 @@ class Flight(
         return any(
             m.loadout.has_weapon_of_type(weapon_type) for m in self.iter_members()
         )
+
+    @property
+    def short_arm_reach(self) -> Optional[Distance]:
+        """The reach of a flight whose every ARM is short-ranged (the Shrike).
+
+        None when the flight carries no ARM, or any ARM with a longer or unknown
+        reach. Such a flight waits at its SEAD Search point for the radar to light
+        (ShrikeSeadSearchBuilder); AI fires a Shrike only at a radar that is on.
+        """
+        from game.data.weapons import WeaponType
+
+        reaches: list[Distance] = []
+        for member in self.iter_members():
+            for weapon in member.loadout.pylons.values():
+                if weapon is None or weapon.weapon_group.type is not WeaponType.ARM:
+                    continue
+                reach = weapon.standoff_range
+                if reach is None or reach > SHORT_ARM_REACH:
+                    return None
+                reaches.append(reach)
+        return max(reaches) if reaches else None
 
     @property
     def max_standoff_range(self) -> Optional[Distance]:
