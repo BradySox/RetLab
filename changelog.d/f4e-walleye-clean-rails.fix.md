@@ -1,0 +1,1 @@
+* **[Mission Generation]** An F-4E with a Walleye, HOBOS, Bullpup, laser bomb or LAU-88 Maverick on an inboard pylon gets `<CLEAN>` on that wing's Sidewinder rails, so DCS keeps the store. Before, DCS dropped it at spawn.

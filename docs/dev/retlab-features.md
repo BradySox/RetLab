@@ -2241,7 +2241,10 @@ that code.
   §71 AGM-78/-88 fits) are not listed and keep the rails. The editor clears what a
   pick blocks, last pick wins as in the DCS ME (`QPylonEditor.on_pylon_change`,
   `stations_cleared`); `setup_payload` empties clashing rails and logs it, so an old
-  save keeps its bombs. Other airframes have no rules yet; add one to
+  save keeps its bombs. 25 of those stores (Walleye, HOBOS, Bullpup, GBU-10/12/24, the
+  LAU-88 Mavericks) also need `<CLEAN>` on both rails (`required = InnerClean`): an empty
+  rail keeps its launcher adapter and DCS dropped the Walleye (Rolling Thunder, 2026-12-12).
+  `setup_payload` writes `<CLEAN>` there (`clean_rails_for_store`). Other airframes have no rules yet; add one to
   `SHARED_PYLONS` from the module's Lua. Tests:
   `tests/data/test_station_conflicts.py` (every RetLab F-4E preset passes). Row B311.
 

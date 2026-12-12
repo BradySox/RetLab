@@ -18,7 +18,12 @@ from game.data.gunammunition import (
     GAU8_AMMUNITION,
     GAU8_DEFAULT_AMMUNITION,
 )
-from game.data.stationconflicts import conflicting_rails, drop_conflicting_rails
+from game.data.stationconflicts import (
+    clean_rails_for_store,
+    conflicting_rails,
+    drop_conflicting_rails,
+    rails_needing_clean,
+)
 from game.data.weapons import Pylon, Weapon
 from game.dcs.aircraftproperties import PropertyDateGate, night_vision_overrides
 from game.lasercodes.lasercode import LaserCode
@@ -532,6 +537,10 @@ class FlightGroupConfigurator:
         if conflicting_rails(aircraft_id, loadout.pylons):
             loadout = loadout.clone()
             drop_conflicting_rails(aircraft_id, loadout.pylons, unit.name)
+        clean = Weapon.with_clsid("<CLEAN>")
+        if clean is not None and rails_needing_clean(aircraft_id, loadout.pylons):
+            loadout = loadout.clone()
+            clean_rails_for_store(aircraft_id, loadout.pylons, clean)
 
         if unit.type in GAU8_AIRCRAFT:
             ammo_type = (
