@@ -442,7 +442,8 @@ end
 --   * PLAYER call-for-fire: an F10 "Naval Fire Mission" menu fires the nearest in-range
 --     friendly gun ship on the coalition's last F10 map marker.
 --   * AUTOMATIC coastal bombardment: every cadence each gun ship shells the nearest
---     opposing ground target within gun range (so it only ever reaches the coast).
+--     opposing ground target within gun range (so it only ever reaches the coast), minus
+--     the emitted skip list: its side's package targets and, for blue, unseen sites.
 --
 -- The generator emits each gun ship + coalition (dcsRetribution.VietnamOps.navalGunfire);
 -- targets + ranging are resolved live. Coastal only by construction -- with no enemy ground
@@ -473,6 +474,15 @@ if suite.navalGunfire and suite.navalGunfire.ships then
         end
     end
 
+    -- Groups each side's automatic bombardment leaves alone: its own package targets, and
+    -- for blue the sites not on its map (test 72: the battleship killed a DEAD target first).
+    local skipBySide = { [coalition.side.RED] = {}, [coalition.side.BLUE] = {} }
+    for _, s in pairs(suite.navalGunfire.skip or {}) do
+        if s.group then
+            local side = (s.coalition == "RED") and coalition.side.RED or coalition.side.BLUE
+            skipBySide[side][s.group] = true
+        end
+    end
     local function ngfsOpposite(side)
         if side == coalition.side.RED then
             return coalition.side.BLUE
@@ -547,7 +557,7 @@ if suite.navalGunfire and suite.navalGunfire.ships then
                         local sv = grp:GetCoordinate():GetVec2()
                         local best, bestD
                         for _, eg in pairs(coalition.getGroups(enemy, Group.Category.GROUND) or {}) do
-                            local u = eg:getUnit(1)
+                            local u = (not skipBySide[side][eg:getName()]) and eg:getUnit(1)
                             if u and u:isExist() and u:getLife() > 0 then
                                 local p = u:getPoint()
                                 local d = math.sqrt((sv.x - p.x) ^ 2 + (sv.y - p.z) ^ 2)

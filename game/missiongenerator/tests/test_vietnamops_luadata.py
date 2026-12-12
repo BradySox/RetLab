@@ -323,3 +323,61 @@ def test_super_gaggle_payload_skipped_when_the_squadron_is_gone(
     lua = _emit([], super_gaggle=True, super_gaggle_commitment=commit)
     assert "SuperGaggle-T3-Sandy-1" in lua
     assert "payload" not in lua
+
+
+def _site_go(group_name: str, color: str, hidden: bool = False) -> Any:
+    """A duck-typed land site for the bombardment skip list."""
+    return SimpleNamespace(
+        groups=[SimpleNamespace(group_name=group_name, units=[])],
+        faction_color=color,
+        hidden_on_player_map=lambda viewer: hidden,
+    )
+
+
+def _emit_with_packages(gos: list[Any], blue: list[Any], red: list[Any]) -> str:
+    from game.missiongenerator.vietnamopsluadata import _populate_naval_gunfire
+
+    root = LuaData("dcsRetribution")
+    vietnam = root.add_item("VietnamOps")
+    game = SimpleNamespace(
+        theater=SimpleNamespace(ground_objects=gos),
+        blue=SimpleNamespace(
+            ato=SimpleNamespace(packages=[SimpleNamespace(target=t) for t in blue])
+        ),
+        red=SimpleNamespace(
+            ato=SimpleNamespace(packages=[SimpleNamespace(target=t) for t in red])
+        ),
+    )
+    _populate_naval_gunfire(vietnam, game)  # type: ignore[arg-type]
+    return root.create_operations_lua()
+
+
+def test_naval_gunfire_skips_package_targets_and_unseen_sites() -> None:
+    # Test 72: the battleship shelled the SA-2 a DEAD package was fragged on.
+    whale = _site_go("WHALE (SAM)", "RED")
+    hidden_cp = _site_go("HQ (Command Post)", "RED", hidden=True)
+    open_site = _site_go("CARP (Armor Group)", "RED")
+    blue_fob = _site_go("Con Thien (FOB)", "BLUE")
+    gos = [
+        _ship_go("New Jersey", UnitClass.DESTROYER, "BLUE"),
+        whale,
+        hidden_cp,
+        open_site,
+        blue_fob,
+    ]
+    lua = _emit_with_packages(gos, blue=[whale], red=[blue_fob])
+    assert "skip" in lua
+    assert "WHALE (SAM)" in lua
+    assert "HQ (Command Post)" in lua
+    assert "Con Thien (FOB)" in lua
+    assert "CARP (Armor Group)" not in lua
+
+
+def test_naval_gunfire_no_skip_node_when_nothing_to_skip() -> None:
+    gos = [
+        _ship_go("New Jersey", UnitClass.DESTROYER, "BLUE"),
+        _site_go("CARP (Armor Group)", "RED"),
+    ]
+    lua = _emit_with_packages(gos, blue=[], red=[])
+    assert "navalGunfire" in lua
+    assert "skip" not in lua

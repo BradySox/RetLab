@@ -47,6 +47,7 @@
     "Boat Armed Hi-speed"
   ],
   "air_defense_units": [
+    "[VWV] DShK HMG",
     "EWR 1L13",
     "EWR P-37 Bar Lock",
     "S-60 57mm",
@@ -56,7 +57,7 @@
     "ZSU-23-4 Shilka"
   ],
   "requirements": {
-    "Vietnam War Vessels (v3.2.0)": "https://forum.dcs.world/topic/338387-tetets-vietnam-war-vessels/"
+    "Vietnam War Vessels (v3.4.2)": "https://forum.dcs.world/topic/338387-tetets-vietnam-war-vessels/"
   },
   "doctrine": "vietnam_air_defense",
   "weapons_introduction_year_overrides": {

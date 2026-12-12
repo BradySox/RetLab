@@ -447,3 +447,48 @@ class TestNavalGunfire:
         assert len(tasks) == 1
         assert (tasks[0]["x"], tasks[0]["y"]) == (9000.0, 1500.0)
         harness.assert_no_lua_errors()
+
+    def red_site(self, harness: DcsPluginHarness, name: str, x: float) -> None:
+        harness.add_group(
+            {
+                "name": name,
+                "side": 1,
+                "category": 2,  # GROUND
+                "units": [{"name": f"{name}-1", "type": "SNR_75V", "x": x, "z": 0}],
+            }
+        )
+
+    def auto_fire_targets(
+        self, harness: DcsPluginHarness, skip: list[dict[str, str]]
+    ) -> list[tuple[Any, Any]]:
+        self.gun_ship(harness)
+        self.red_site(harness, "WHALE", 7000)
+        self.red_site(harness, "CARP", 9000)
+        harness.set_retribution_config(
+            vietnam_ops={
+                "navalGunfire": {
+                    "ships": [{"group": "BLUE-DD", "coalition": "BLUE"}],
+                    "skip": skip,
+                }
+            },
+        )
+        harness.load_plugin_script(PLUGIN)
+        harness.advance_to(100)
+        harness.assert_no_lua_errors()
+        return [(t["x"], t["y"]) for t in harness.records("firedTasks")]
+
+    def test_auto_fire_shells_the_nearest_site(self, harness: DcsPluginHarness) -> None:
+        assert self.auto_fire_targets(harness, []) == [(7000.0, 0.0)]
+
+    def test_auto_fire_skips_a_fragged_or_unseen_site(
+        self, harness: DcsPluginHarness
+    ) -> None:
+        """Test 72: the battleship killed the SA-2 a DEAD package was fragged on."""
+        skip = [{"group": "WHALE", "coalition": "BLUE"}]
+        assert self.auto_fire_targets(harness, skip) == [(9000.0, 0.0)]
+
+    def test_a_skip_for_the_other_side_does_not_hold_fire(
+        self, harness: DcsPluginHarness
+    ) -> None:
+        skip = [{"group": "WHALE", "coalition": "RED"}]
+        assert self.auto_fire_targets(harness, skip) == [(7000.0, 0.0)]

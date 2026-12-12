@@ -402,11 +402,17 @@ class GenericCarrierGroundObjectGenerator(ControlPointGroundObjectGenerator):
             preferred_name = ccfg.preferred_name
             preferred_type = ccfg.preferred_type
         carrier_unit = self.get_carrier_unit()
-        if preferred_type and preferred_type.dcs_unit_type in [
-            v
-            for k, v in country_dict[self.faction.country.id].Ship.__dict__.items()  # type: ignore
-            if "__" not in k
-        ]:
+        # A mod ship (the VWV carriers) is on no country's pydcs list, so the faction's
+        # own unit list counts too; without it the Forrestal sailed under the VWV name.
+        if preferred_type and (
+            preferred_type.dcs_unit_type
+            in [
+                v
+                for k, v in country_dict[self.faction.country.id].Ship.__dict__.items()  # type: ignore
+                if "__" not in k
+            ]
+            or self.faction.has_access_to_dcs_type(preferred_type.dcs_unit_type)
+        ):
             carrier_unit.type = preferred_type.dcs_unit_type
         if preferred_name:
             self.control_point.name = preferred_name

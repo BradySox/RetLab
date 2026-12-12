@@ -2120,6 +2120,14 @@ that code.
   The `ControlledTask` on the waypoint is still upstream's and is still a *window* rather
   than a low-fuel trigger — it starts when every unit is **above** 0.20 and stops above
   0.50, so a flight below 0.20 never refuels. Untouched; it is upstream's call to make.
+- **A tanker stop far off the way home (fixed 2026-12-12, test 72).** Moving the stop after
+  the strike onto the nearest tanker that can serve the jet had no distance limit. FLOUNDER's
+  split was near Vaziani; its stop went onto the KC-135 track 115 NM west, and #2 flew the
+  230 NM dogleg and crashed short of home. The stop is now dropped when going via the
+  tanker adds more than **40 NM** (`MAX_POST_REFUEL_DETOUR`) to the leg it sits on
+  (`too_far_off_route` in `refuelrendezvous.py`), at generation and in the fuel brief alike.
+  The stop before a push or station is exempt: it was asked for on the flight. Tests
+  `tests/missiongenerator/test_refuel_detour_cap.py`.
 - **Refuel waypoints on flights with no tanker to meet (fixed 2026-08-16).**
 - **The refuel waypoint was planned whether or not a tanker was flying, and the fuel readout believed it (fixed 2026-08-17).**
 - **The refuel waypoint pointed at a place no tanker was (fixed 2026-08-17).**
@@ -2241,7 +2249,10 @@ that code.
   §71 AGM-78/-88 fits) are not listed and keep the rails. The editor clears what a
   pick blocks, last pick wins as in the DCS ME (`QPylonEditor.on_pylon_change`,
   `stations_cleared`); `setup_payload` empties clashing rails and logs it, so an old
-  save keeps its bombs. Other airframes have no rules yet; add one to
+  save keeps its bombs. 25 of those stores (Walleye, HOBOS, Bullpup, GBU-10/12/24, the
+  LAU-88 Mavericks) also need `<CLEAN>` on both rails (`required = InnerClean`): an empty
+  rail keeps its launcher adapter and DCS dropped the Walleye (Rolling Thunder, 2026-12-12).
+  `setup_payload` writes `<CLEAN>` there (`clean_rails_for_store`). Other airframes have no rules yet; add one to
   `SHARED_PYLONS` from the module's Lua. Tests:
   `tests/data/test_station_conflicts.py` (every RetLab F-4E preset passes). Row B311.
 
@@ -4120,6 +4131,11 @@ TIC has no artillery path of its own — its `TaskFireAtPoint` is combatants' di
   **opposing** ground target within gun range. Because ships sit offshore and the range gate is ~10 NM, this
   only ever reaches **coastal** targets — the feature is coastal-by-construction and **no-ops inland** (Khe
   Sanh), exactly as intended. Toggleable (`ngfsAuto`).
+  It skips the groups in `navalGunfire.skip[] = { group, coalition }` (2026-12-12, test 72, where the
+  New Jersey destroyed the SA-2 a DEAD package was fragged on 17 min before it arrived):
+  `_bombardment_skips` lists a side's own package targets, and for blue every site
+  `fogofwar.hidden_from(Player.BLUE, tgo)` (the fog gate every automatic blue pick takes). The
+  player's call-for-fire is not filtered.
 
 Symmetric (either side's gun ships). `pcall`-guarded; inert without the `navalGunfire` node.
 
@@ -4130,7 +4146,7 @@ Symmetric (either side's gun ships). `pcall`-guarded; inert without the `navalGu
 | Emitter | `game/missiongenerator/vietnamopsluadata.py` (`_populate_naval_gunfire`, `NAVAL_GUN_SHIP_CLASSES`) |
 | Runtime | `resources/plugins/vietnamops/vietnamops-config.lua` (NGFS section) |
 | Setting / options | `game/settings/` (`vietnam_naval_gunfire`); plugin `specificOptions` (range/rounds/salvo/auto/cadence) |
-| Tests | `game/missiongenerator/tests/test_vietnamops_luadata.py` (gun-ship classification + coalition, carrier excluded, off / no-gun-ship = no node) |
+| Tests | `game/missiongenerator/tests/test_vietnamops_luadata.py` (gun-ship classification + coalition, carrier excluded, off / no-gun-ship = no node, the skip list); `tests/lua/test_vietnamops_runtime.py` (`TestNavalGunfire`: auto fire skips a listed group) |
 
 ### Gotchas / deferred — in-game pass done (checklist L3)
 
@@ -4831,7 +4847,8 @@ Arabian-Sea carrier cycle — and the stock planner never anticipated that stand
 ### The problem
 
 The auto-planner gates every squadron by a plane range check: `Squadron.capable_of` compares the
-distance-to-target against `max(aircraft.max_mission_range, settings.max_mission_range_planes)`. With the
+distance-to-target against `max(aircraft.max_mission_range, settings.max_mission_range_planes)` (BAI, CAS
+and Armed Recon use the setting alone since 2026-12-12, `Squadron.mission_range_limit`). With the
 carrier 400-500 NM from the Helmand targets and the default range ceiling, **every** carrier squadron is
 rejected, so the Hornets, the A-6 tankers, and the E-2 all sit on the deck while the land-based air fights
 the whole war. Simply raising the range ceiling gets the Hornets *assignable* to the commander's ATO, but the

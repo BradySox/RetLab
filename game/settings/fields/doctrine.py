@@ -582,8 +582,8 @@ class DoctrineSettings:
         max=1000,
         detail=(
             "The maximum mission distance that's used by the auto-planner for airplanes. "
-            "This setting won't take effect when a larger "
-            "range is defined in the airplane's yaml specification."
+            "BAI, CAS and Armed Recon never go farther. Other tasks may go farther "
+            "when the airplane's own data gives a longer range."
         ),
     )
     max_mission_range_helicopters: int = bounded_int_option(
@@ -595,7 +595,7 @@ class DoctrineSettings:
         max=1000,
         detail=(
             "The maximum mission distance that's used by the auto-planner for helicopters. "
-            "This setting won't take effect when a larger "
-            "range is defined in the helicopter's yaml specification."
+            "BAI, CAS and Armed Recon never go farther. Other tasks may go farther "
+            "when the helicopter's own data gives a longer range."
         ),
     )

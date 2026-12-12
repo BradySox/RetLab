@@ -15,8 +15,10 @@ from dcs import lua
 
 from game.data.stationconflicts import (
     blocked_by,
+    clean_rails_for_store,
     conflicting_rails,
     drop_conflicting_rails,
+    rails_needing_clean,
 )
 
 F4E = "F-4E-45MC"
@@ -106,3 +108,39 @@ def _f4e_presets() -> dict[str, dict[int, str]]:
 @pytest.mark.parametrize("name", sorted(_f4e_presets()))
 def test_no_retlab_f4e_preset_breaks_the_rule(name: str) -> None:
     assert conflicting_rails(F4E, _stores(_f4e_presets()[name])) == []
+
+
+# Rolling Thunder 1967 (2026-12-12): a Walleye inboard with the rails left empty.
+# Heatblur tags it `required = InnerClean(side)`: DCS wants <CLEAN> on both rails
+# and dropped the Walleye when an empty rail kept its launcher adapter.
+WALLEYE = "{AGM_62_I}"
+
+
+def test_a_walleye_inboard_needs_clean_rails() -> None:
+    fit = {1: "{F4_SARGENT_TANK_370_GAL}", 3: WALLEYE, 7: "x", 11: WALLEYE}
+    assert from_rails(fit) == [2, 4, 10, 12]
+
+
+def test_mission_build_puts_clean_on_the_walleye_rails() -> None:
+    pylons = _stores({3: WALLEYE, 2: AIM_9L, 4: AIM_9L, 11: MK83_TER})
+    drop_conflicting_rails(F4E, pylons, "WALLEYE")
+    clean = SimpleNamespace(clsid=CLEAN)
+    assert clean_rails_for_store(F4E, pylons, clean) == [2, 4]
+    assert pylons[2] is clean and pylons[4] is clean
+    assert 10 not in pylons and 12 not in pylons
+
+
+def test_rails_already_clean_need_nothing() -> None:
+    assert from_rails({3: WALLEYE, 2: CLEAN, 4: CLEAN}) == []
+
+
+def test_a_ter_does_not_force_clean_rails() -> None:
+    assert from_rails({3: MK83_TER}) == []
+
+
+def test_the_maverick_lau88s_need_clean_rails() -> None:
+    assert from_rails({3: "{HB_F4EAGM-65D_LAU88_3x_Left}"}) == [2, 4]
+
+
+def from_rails(fit: dict[int, str]) -> list[int]:
+    return rails_needing_clean(F4E, _stores(fit))

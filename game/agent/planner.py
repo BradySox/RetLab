@@ -23,7 +23,7 @@ from game.commander.missionproposals import EscortType, ProposedFlight, Proposed
 from game.commander.packagefulfiller import PackageFulfiller
 from game.profiling import MultiEventTracer
 from game.sim.missionstart import EARLY_START_CAP, launches_with_mission
-from game.utils import meters, nautical_miles
+from game.utils import meters
 
 if TYPE_CHECKING:
     from game import Game
@@ -303,10 +303,7 @@ def _why_not_assignable(
         for squadron in free:
             if squadron.can_auto_assign_mission(target, task, count, False, True, True):
                 away = meters(target.distance_to(squadron.location)).nautical_miles
-                limit = max(
-                    squadron.aircraft.max_mission_range,
-                    nautical_miles(game.settings.max_mission_range_planes),
-                ).nautical_miles
+                limit = squadron.mission_range_limit(task).nautical_miles
                 return (
                     f"out of the planner's range ({away:.0f} NM to the target, limit "
                     f"{limit:.0f} NM): set ignore_range to send it anyway"

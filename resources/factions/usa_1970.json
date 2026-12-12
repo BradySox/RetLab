@@ -7,6 +7,7 @@
     "en_US"
   ],
   "aircrafts": [
+    "B-57G Canberra",
     "SH-3W Sea King",
     "F-14A Tomcat (Block 135-GR Late)",
     "F-4E-45MC Phantom II",
@@ -60,6 +61,10 @@
     "Hawk"
   ],
   "naval_units": [
+    "[VWV] DE-1041 USS Bradley 1969",
+    "[VWV] DE-1048 USS Sample 1969",
+    "[VWV] DEG-1 USS Brooke 1969",
+    "[VWV] AOE-1 USS Sacramento",
     "FFG Oliver Hazard Perry",
     "[VWV] CVAN-65 USS Enterprise '66",
     "[VWV] CVA-31 Bon Homme Richard",
@@ -83,7 +88,7 @@
     "CV-62 Independence"
   ],
   "requirements": {
-    "Vietnam War Vessels (v3.2.0)": "https://forum.dcs.world/topic/338387-tetets-vietnam-war-vessels/"
+    "Vietnam War Vessels (v3.4.2)": "https://forum.dcs.world/topic/338387-tetets-vietnam-war-vessels/"
   },
   "doctrine": "vietnam"
 }

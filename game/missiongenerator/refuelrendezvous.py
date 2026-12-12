@@ -17,12 +17,15 @@ Rationale and the flown evidence live in
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Iterable, Optional, TYPE_CHECKING, TypeVar, Union
+from typing import Iterable, Optional, Sequence, TYPE_CHECKING, TypeVar, Union
+
+from game.utils import nautical_miles
 
 if TYPE_CHECKING:
     from dcs import Point
 
     from game.ato.flight import Flight
+    from game.ato.flightwaypoint import FlightWaypoint
     from game.dcs.aircrafttype import AircraftType
     from game.missiongenerator.missiondata import TankerInfo
     from game.theater.player import Player
@@ -137,6 +140,29 @@ def refuel_rendezvous(
             best = candidate
             best_distance = distance
     return best
+
+
+#: A stop after the strike that adds more than this to the way home is dropped.
+#: Test 72: the nearest KC-135 sent a Vaziani F-4E on a 230 NM dogleg; it never got home.
+MAX_POST_REFUEL_DETOUR = nautical_miles(40)
+
+
+def too_far_off_route(
+    points: Sequence["FlightWaypoint"], index: int, rendezvous: "Point"
+) -> bool:
+    """Whether going via ``rendezvous`` adds more than the cap to its leg."""
+    if index == 0 or index + 1 >= len(points):
+        return False
+    before = getattr(points[index - 1], "position", None)
+    after = getattr(points[index + 1], "position", None)
+    if before is None or after is None:
+        return False
+    detour = (
+        before.distance_to_point(rendezvous)
+        + rendezvous.distance_to_point(after)
+        - before.distance_to_point(after)
+    )
+    return detour > MAX_POST_REFUEL_DETOUR.meters
 
 
 _Tanker = TypeVar("_Tanker", bound=TankerLike)
