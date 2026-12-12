@@ -324,11 +324,11 @@ class TestSuperGaggle:
         harness.advance_to(605)
         data = harness.lua.globals().DcsHarness.spawnData
         assert data["SuperGaggleHelos"] is not None
-        assert data["SuperGaggleSandy"] is None, "the Sandys wait for the helos"
+        assert not data["SuperGaggleSandy"], "the Sandys wait for the helos"
 
         # 20 km: helos 353 s at 110 kt, Sandys 177 s at 220 kt, 120 s lead: 56 s later.
         harness.advance_to(650)
-        assert data["SuperGaggleSandy"] is None
+        assert not data["SuperGaggleSandy"]
         harness.advance_to(670)
         sandy = data["SuperGaggleSandy"]
         assert sandy is not None
