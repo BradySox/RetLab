@@ -163,6 +163,7 @@ def test_vietnam_differs_from_coldwar_only_in_the_intended_fields() -> None:
         always_escort_strikes=False,
         gci_ambush=False,
         strike_escort_reserve=0,
+        bai_avoids_sam_rings=False,
         escort_support_aircraft=True,
         low_level_attack_altitude=None,
         cap_engagement_range=COLDWAR_DOCTRINE.cap_engagement_range,

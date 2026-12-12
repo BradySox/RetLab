@@ -161,7 +161,7 @@ class GeneratorOptions(QtWidgets.QWizardPage):
                 "Spanish Naval Assets pack (desdemicabina 3.3.0)",
                 self.spanishnavypack,
             ),
-            ("Vietnam War Vessels (v3.2.0 by TeTeT)", self.vietnamwarvessels),
+            ("Vietnam War Vessels (v3.4.2 by TeTeT)", self.vietnamwarvessels),
         ]
 
         # --- Air defense ----------------------------------------------------------

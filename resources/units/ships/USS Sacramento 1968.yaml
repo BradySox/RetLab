@@ -1,0 +1,5 @@
+# A fleet replenishment ship; Frigate so it fills a carrier group escort slot.
+class: Frigate
+price: 40
+variants:
+  "[VWV] AOE-1 USS Sacramento": null

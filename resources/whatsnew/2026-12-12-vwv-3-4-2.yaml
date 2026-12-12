@@ -1,0 +1,10 @@
+date: 2026-12-12
+title: Vietnam War Vessels 3.4.2
+change: >-
+  RetLab supports Vietnam War Vessels 3.4.2. The US Vietnam factions get the
+  B-57G Canberra night bomber and four ships: USS Bradley, USS Sample, USS
+  Brooke and the supply ship USS Sacramento. Viet Cong and North Vietnamese
+  air defense can field the DShK machine gun. Update the mod first: delete
+  the old [VWV] folders, install 3.4.0, then the 3.4.1 and 3.4.2 patches.
+watch: >-
+  The B-57G is AI only. It carries laser-guided bombs and lases for itself.

@@ -9,7 +9,7 @@ price: 5    # reference: A-1 Skyraider = 5
 role: Carrier-based Attack Aircraft
 gunfighter: true
 carrier_capable: true
-max_range: 1000    # combat range [nmi]
+max_range: 260    # combat radius with 2,000 lb of bombs [nmi]; 1,000+ is ferry range
 variants:
   AD-4 Skyraider: {}
 tasks:    # defined in flighttype.py

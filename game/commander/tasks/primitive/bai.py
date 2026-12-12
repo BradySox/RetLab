@@ -6,6 +6,7 @@ from game.ato.flighttype import FlightType
 from game.commander.tasks.packageplanningtask import PackagePlanningTask
 from game.commander.theaterstate import TheaterState
 from game.theater.theatergroundobject import VehicleGroupGroundObject
+from game.threatzones import ThreatZones
 
 
 @dataclass
@@ -14,6 +15,12 @@ class PlanBai(PackagePlanningTask[VehicleGroupGroundObject]):
         if not state.has_battle_position(self.target):
             return False
         if not self.target_area_preconditions_met(state):
+            return False
+        if state.context.coalition.doctrine.bai_avoids_sam_rings and (
+            state.threat_zones.threatened_by_radar_sam(
+                ThreatZones.dcs_to_shapely_point(self.target.position)
+            )
+        ):
             return False
         return super().preconditions_met(state)
 
