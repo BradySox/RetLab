@@ -11343,6 +11343,9 @@ Every other group stays a one-unit marker (built 2026-10-24, Brady's calls; desi
 - The task comes from the preset group the drawn units match best (trucks left out). A site
   that matches no preset takes its units' class: SHORAD, AAA, then EWR (2026-11-06; factions
   field those from single units, and before this such a site was skipped).
+- A site with no launcher or tracking radar is not a SAM site: its units' class decides
+  first, so a lone P-19, Hawk SR or 19J6 is an EWR and a Shilka-only group is AAA
+  (2026-12-12; a tie with the SA-2 and SA-3 presets had made them LORAD or MERAD).
 - A drawn support unit the owner cannot field (a search radar, command post, power unit or
   point-defense gun) is left out; the rest stays as drawn (2026-11-06, DM call).
 - If the owner cannot field the drawn launchers or tracking radar, its own system for the

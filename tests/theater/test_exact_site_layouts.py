@@ -14,6 +14,7 @@ from typing import Any
 import dcs
 import pytest
 from dcs.mapping import Point
+from dcs.unittype import VehicleType
 from dcs.vehicles import AirDefence, Unarmed
 
 from game import persistency
@@ -272,6 +273,18 @@ def test_single_unit_systems_classify_by_unit_class() -> None:
     assert classify([AirDefence.x_1L13_EWR]) is GroupTask.EARLY_WARNING_RADAR
     assert classify([AirDefence.Osa_9A33_ln]) is GroupTask.SHORAD
     assert classify([Unarmed.Ural_375]) is None
+
+
+def test_a_site_with_no_launcher_or_tracking_radar_is_not_a_sam() -> None:
+    # A P-19 is in the SA-2 and SA-3 presets and a Shilka in SAM layouts; a tie
+    # used to make these SAM sites.
+    for radar in (AirDefence.p_19_s_125_sr, AirDefence.Hawk_sr, AirDefence.RLS_19J6):
+        assert classify([radar]) is GroupTask.EARLY_WARNING_RADAR
+    shilkas: list[type[VehicleType]] = [AirDefence.ZSU_23_4_Shilka] * 3
+    shilkas.append(Unarmed.Ural_4320T)
+    assert classify(shilkas) is GroupTask.AAA
+    sa2 = [AirDefence.p_19_s_125_sr, AirDefence.SNR_75V, AirDefence.S_75M_Volhov]
+    assert classify(sa2) in (GroupTask.LORAD, GroupTask.MERAD)
 
 
 def test_a_shared_search_radar_does_not_pick_the_fitted_system(game: Any) -> None:
