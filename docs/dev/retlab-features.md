@@ -4826,7 +4826,8 @@ Arabian-Sea carrier cycle — and the stock planner never anticipated that stand
 ### The problem
 
 The auto-planner gates every squadron by a plane range check: `Squadron.capable_of` compares the
-distance-to-target against `max(aircraft.max_mission_range, settings.max_mission_range_planes)`. With the
+distance-to-target against `max(aircraft.max_mission_range, settings.max_mission_range_planes)` (BAI, CAS
+and Armed Recon use the setting alone since 2026-12-12, `Squadron.mission_range_limit`). With the
 carrier 400-500 NM from the Helmand targets and the default range ceiling, **every** carrier squadron is
 rejected, so the Hornets, the A-6 tankers, and the E-2 all sit on the deck while the land-based air fights
 the whole war. Simply raising the range ceiling gets the Hornets *assignable* to the commander's ATO, but the

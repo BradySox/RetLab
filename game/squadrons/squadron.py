@@ -26,7 +26,7 @@ from .pilot import Pilot, PilotStatus
 from .pilotnames import faker_for_country
 from ..db.database import Database
 from ..radio.radios import RadioFrequency
-from ..utils import meters, nautical_miles
+from ..utils import Distance, meters, nautical_miles
 
 if TYPE_CHECKING:
     from game import Game
@@ -37,6 +37,11 @@ if TYPE_CHECKING:
     from .squadrondef import SquadronDef
 
 # The tasks whose fit is pointless without an anti-radiation missile.
+#: Tasks the host's range setting caps outright; every other task may use the
+#: airframe's own longer range.
+FRONT_LINE_RANGE_CAPPED_TASKS = frozenset(
+    {FlightType.BAI, FlightType.CAS, FlightType.ARMED_RECON}
+)
 _ARM_TASKS = frozenset({FlightType.SEAD, FlightType.SEAD_ESCORT, FlightType.SEAD_SWEEP})
 
 
@@ -586,19 +591,21 @@ class Squadron:
             return True
 
         distance_to_target = meters(location.distance_to(self.location))
-        max_plane_dist = nautical_miles(
-            self.coalition.game.settings.max_mission_range_planes
+        return distance_to_target <= self.mission_range_limit(task)
+
+    def mission_range_limit(self, task: FlightType) -> Distance:
+        """How far the auto-planner sends this squadron on a task."""
+        settings = self.coalition.game.settings
+        setting = nautical_miles(
+            settings.max_mission_range_helicopters
+            if self.aircraft.helicopter
+            else settings.max_mission_range_planes
         )
-        max_heli_dist = nautical_miles(
-            self.coalition.game.settings.max_mission_range_helicopters
-        )
-        if self.aircraft.helicopter:
-            return distance_to_target <= max(
-                self.aircraft.max_mission_range, max_heli_dist
-            )
-        return distance_to_target <= max(
-            self.aircraft.max_mission_range, max_plane_dist
-        )
+        # Front-line work stops at the host's limit: a long airframe range sent lone
+        # F-100D BAI 230 NM deep in Rolling Thunder. Deep tasks keep their reach.
+        if task in FRONT_LINE_RANGE_CAPPED_TASKS:
+            return setting
+        return max(self.aircraft.max_mission_range, setting)
 
     def _date_strips_every_arm(self, task: FlightType) -> bool:
         """This task's fit has anti-radiation missiles and the campaign date removes

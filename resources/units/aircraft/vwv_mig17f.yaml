@@ -22,7 +22,7 @@ manufacturer: Mikoyan-Gurevich
 origin: Soviet Union
 price: 9    # reference: MiG-15bis = 8, MiG-19P = 10
 role: Interceptor
-max_range: 500    # combat range without droptanks [nmi]
+max_range: 250    # combat radius with two 400 L tanks [nmi]; ferry range is about 1,090
 gunfighter: true
 variants:
   MiG-17F Fresco-C: {}

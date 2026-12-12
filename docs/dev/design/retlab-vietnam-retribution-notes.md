@@ -210,6 +210,9 @@ P2 (shell/preset) + P3 (behaviour taskings) outstanding.
   **unescorted** — but the starvation was never the fan's fault: support orbits + BARCAP consumed the
   fighter pool first. The fighter-economy levers (`escort_support_aircraft=False` +
   `strike_escort_reserve=4` + the `escort_reserve_withholds` fence) hold escorts for the bombers, so
+  BAI never gets one; since 2026-12-12 `bai_avoids_sam_rings` keeps that lone BAI out of radar SAM
+  rings (Rolling Thunder turn 1: six 2-ship BAIs inside SA-2 cover). The doctrine's `__setstate__` fills
+  a field an old save lacks from the named doctrine, so old Vietnam saves get it too. And
   the massed sections fly covered (`always_escort_strikes` forces the A2A escort "needed" in
   `PackageFulfiller.check_needed_escorts` even with no detected air threat; still pruned by
   `can_plan_escort` + flown unescorted under `plan_strikes_without_full_escort` only in a true famine).
