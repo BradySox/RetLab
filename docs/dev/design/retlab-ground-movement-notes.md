@@ -113,9 +113,18 @@ LGPL-3.0, ported by hand: his tree and ours split long ago.
   writes).
 - Row B345.
 
+## Movement land map (his #801, adopted 2026-12-13)
+
+- Juan flagged it to Brady on the PR. Our `offroad.py` and `routing.py` were still byte-for-byte
+  his pre-#801 copies, so it applied as written.
+- Each map gets `ground.wkb.xz`, a land outline from satellite land cover; only ground
+  movement reads it. Details and deltas: features doc §131, *The movement land map*.
+- Row B374.
+
 ## Not ported, still open
 
-- The map picker for a destination (his #576/#578); points are typed.
+- The map picker for a destination (his #576/#578, plus #801's water shading); points are
+  typed. Planned 2026-12-13 as a follow-up.
 - Truck purchases for SAM batteries without their own (#699).
 - His IADS state map and relocating map rings (#715-#721).
 - Unknown mobility for 83 unit types, mostly RetLab-only mod units.
