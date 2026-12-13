@@ -1,0 +1,1 @@
+* **[Mission Generation]** An AI SEAD flight armed only with Shrikes orbits at its SEAD Search point until 5 minutes after the package TOT, so a radar that comes on late still draws a shot. It used to pass the point once and go home.

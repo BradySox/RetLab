@@ -2021,6 +2021,18 @@ that code.
   case is byte-unchanged in behaviour. Covers the shot-down primary too, which had the same
   hole. Same test file.
 - **AI packages were timed to arrive after the mission ended (2026-08-24).**
+- **AI Shrike SEAD flights went home without firing (2026-12-12).** In a Rolling Thunder
+  1967 turn, an F-100D SEAD flight with two AGM-45As passed its SEAD Search point (18.6 NM
+  from an SA-2) and went home: the SA-2's radar never came on. Probes
+  (`shrike_sead_probe.miz`, three F-4E lanes) showed AI fires Shrikes from 6 to 12 NM
+  whenever the radar is on, today's setup included; all 12 missed by 2 to 3 miles. The fix is
+  a wait: a plain SEAD flight whose every ARM is short-ranged (`Flight.short_arm_reach`: the
+  AGM-45A and B carry `range: 10`; 15 NM or less, no HARM or unranged ARM) orbits at its
+  SEAD Search point until 5 minutes after the package TOT (`ShrikeSeadSearchBuilder`), so a
+  radar that comes on late still draws its shot. The search point and ROE are unchanged: an
+  8 NM point and Weapon Free were tried and dropped (the 8 NM lane lost a jet and fired no
+  sooner). The orbit is the one exception to U39's revert of upstream #772's SEAD orbit, on
+  the DM's call of 2026-12-12. Tests `tests/ato/test_short_arm_reach.py`. Row B371.
 
 ---
 
