@@ -1,0 +1,1 @@
+* **[Mission Planning]** A package can wait for SEAD, DEAD or Fighter Sweep flights of other packages: it circles at a WAIT point until they succeed and goes home if one fails. Pick them under **Waits for** in the package window. Replaces the Coordinated TOT mode; a new map package is ASAP again. From dcs-escalation #767-#777 and #802 by juanjux.

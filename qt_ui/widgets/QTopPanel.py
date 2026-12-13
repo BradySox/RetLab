@@ -410,6 +410,24 @@ class QTopPanel(QFrame):
         mbox.exec_()
         return True
 
+    def check_prerequisites(self) -> bool:
+        """§137: a broken or mistimed prerequisite link stops Take Off."""
+        from game.ato.prerequisites import validate
+
+        try:
+            validate(self.game.blue.ato.packages)
+        except ValueError as error:
+            mbox = QMessageBox(
+                QMessageBox.Icon.Critical,
+                "Prerequisite needs fixing",
+                f"{error}\n\nFix it in the package window, then Take Off again.",
+                parent=self,
+            )
+            mbox.setEscapeButton(mbox.addButton(QMessageBox.StandardButton.Close))
+            mbox.exec_()
+            return True
+        return False
+
     def launch_mission(self):
         """Finishes planning and waits for mission completion."""
         if not self.game.ato_has_clients() and not self.confirm_no_client_launch():
@@ -419,6 +437,9 @@ class QTopPanel(QFrame):
             return
 
         if self.check_player_only_flights():
+            return
+
+        if self.check_prerequisites():
             return
 
         from game.agent.service import run_fallback_if_needed

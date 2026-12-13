@@ -125,7 +125,7 @@ pass checklist `§N` is unregistered, or this table drifts.
 | §111 | Sector war | — | `front_line_battles_along_border`, `sector_war` |
 | §112 | HQ requests | — | `hq_requests` |
 | §113 | AI fills empty player flights | `aifill` | — |
-| §114 | Coordinated TOT | — | — |
+| §114 | Coordinated TOT _(retired)_ | — | — |
 | §115 | Phone map _(retired)_ | — | — |
 | §116 | Voice AWACS on SRS _(retired)_ | — | — |
 | §117 | Airborne package control _(retired)_ | — | — |
@@ -148,5 +148,6 @@ pass checklist `§N` is unregistered, or this table drifts.
 | §134 | Red flies air patrols only | — | `red_air_defensive_only` |
 | §135 | Recon and KICAS | — | — |
 | §136 | Campaign map labels | — | — |
+| §137 | Flight prerequisites | — | — |
 | — | Skynet IADS engine | `skynetiads` | — |
 | — | Splash Damage (RetLab tuned) | `splashdamage3` | — |

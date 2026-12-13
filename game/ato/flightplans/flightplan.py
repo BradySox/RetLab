@@ -11,7 +11,7 @@ from __future__ import annotations
 import math
 from abc import ABC, abstractmethod
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Any, Generic, TYPE_CHECKING, TypeGuard, TypeVar
 
@@ -76,6 +76,8 @@ def cascade_waypoint_times(
 class Layout(ABC):
     departure: FlightWaypoint
     custom_waypoints: list[FlightWaypoint]
+    # §137: made on first use, kept so an edited position survives a reload.
+    prerequisite_wait: FlightWaypoint | None = field(default=None, kw_only=True)
 
     @property
     def waypoints(self) -> list[FlightWaypoint]:
@@ -139,7 +141,43 @@ class FlightPlan(ABC, Generic[LayoutT]):
 
     def iter_waypoints(self) -> Iterator[FlightWaypoint]:
         """Iterates over all waypoints in the flight plan, in order."""
-        yield from self.layout.iter_waypoints()
+        from ..prerequisites import required_by
+
+        flight = getattr(self, "flight", None)
+        insert_wait = flight is not None and bool(required_by(flight))
+        for waypoint in self.layout.iter_waypoints():
+            if (
+                insert_wait
+                and waypoint is not self.layout.departure
+                and not waypoint.only_for_player
+            ):
+                yield self.prerequisite_wait(waypoint)
+                insert_wait = False
+            yield waypoint
+
+    def prerequisite_wait(self, first_leg: FlightWaypoint) -> FlightWaypoint:
+        """§137: halfway from the departure to the first leg (Juan's #767)."""
+        from ..flightwaypoint import FlightWaypoint
+        from ..prerequisites import WAIT_NAME, WAIT_PRETTY_NAME
+
+        wait = getattr(self.layout, "prerequisite_wait", None)
+        if wait is None:
+            departure = self.layout.departure
+            wait = FlightWaypoint(
+                name=WAIT_NAME,
+                pretty_name=WAIT_PRETTY_NAME,
+                waypoint_type=FlightWaypointType.PREREQUISITE_WAIT,
+                position=departure.position.lerp(first_leg.position, 0.5),
+                alt=(
+                    first_leg.alt
+                    if first_leg.alt.meters > 0
+                    else self.flight.unit_type.preferred_patrol_altitude
+                ),
+                alt_type=first_leg.alt_type,
+                description="Circle until the prerequisite flights succeed",
+            )
+            self.layout.prerequisite_wait = wait
+        return wait
 
     def edges(
         self, until: FlightWaypoint | None = None

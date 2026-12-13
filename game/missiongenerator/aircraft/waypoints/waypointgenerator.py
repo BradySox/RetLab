@@ -24,6 +24,7 @@ from game.missiongenerator.a10cdu import enable_route_vnav
 from game.retlab.range_fuel import flight_external_fuel_lbs
 from game.missiongenerator.aircraft.waypoints.cargostop import CargoStopBuilder
 from game.missiongenerator.missiondata import MissionData
+from game.missiongenerator.prerequisites import configure_wait, mark_return
 from game.missiongenerator.refuelrendezvous import (
     refuel_rendezvous,
     too_far_off_route,
@@ -197,8 +198,10 @@ class WaypointGenerator:
                     )
                 ]
 
-        for idx, point in enumerate(filtered_points):
-            self.builder_for_waypoint(point).build()
+        generated = [
+            (point, self.builder_for_waypoint(point).build())
+            for point in filtered_points
+        ]
 
         # AI helicopters get terrain re-anchoring waypoints on long low legs; a
         # human-crewed flight flies its own terrain clearance and does not want
@@ -208,6 +211,8 @@ class WaypointGenerator:
         if self.flight.is_helo and not self.flight.client_count:
             self._insert_helo_terrain_anchors()
 
+        configure_wait(self.flight, self.group, generated)
+        mark_return(self.flight, generated)
         self.ensure_in_flight_route_has_locked_time()
         self._resolve_locked_speed_time_conflicts()
         enable_route_vnav(self.flight, self.group)

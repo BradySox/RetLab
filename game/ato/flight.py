@@ -349,8 +349,13 @@ class Flight(
 
         self.manually_timed = False
         self.manual_takeoff_time = None
-        self._flight_plan_builder = CustomBuilder(self, self.flight_plan.waypoints[1:])
+        plan = self.flight_plan
+        wait = getattr(plan.layout, "prerequisite_wait", None)
+        # §137: the wait point is inserted, never a custom waypoint of its own.
+        points = [point for point in plan.waypoints[1:] if point is not wait]
+        self._flight_plan_builder = CustomBuilder(self, points)
         self.recreate_flight_plan()
+        self.flight_plan.layout.prerequisite_wait = wait
 
     def __getstate__(self) -> dict[str, Any]:
         state = self.__dict__.copy()

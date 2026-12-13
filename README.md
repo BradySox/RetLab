@@ -99,9 +99,9 @@ Most of this is opt-in. Full list with toggles, defaults and known limitations:
   cold alert.
 - **AI fills if no player.** If nobody takes a marked player flight's seats in the first 5
   minutes, an AI copy launches at the planned takeoff time and flies the same tasking.
-- A package you make from the map is **Coordinated** by default: its TOT lands 2 to 8 minutes
-  after the SEAD or DEAD package hitting the SAM that covers its target. With no such package
-  it flies ASAP and the package window names the uncovered SAM.
+- A package can **wait for** SEAD, DEAD or Fighter Sweep flights of other packages: it circles
+  at a WAIT point until they succeed, then pushes, and goes home if one fails. Pick them under
+  **Waits for** in the package window.
 - AI strike packages into a defended area are timed just behind the SEAD servicing that SAM.
   A TARCAP with SEAD or DEAD arrives with the suppression.
 - Front-line CAS gets a SEAD escort, and the Sidearm-armed Harrier flies it.
