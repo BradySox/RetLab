@@ -1,0 +1,1 @@
+* **[Mission Generation]** Flak sites (Shilka, Gepard and the other AAA) no longer join the red air-defense network. A Shilka next to an SA-2 held the SA-2's radar off all mission; with only flak nearby, a SAM now radiates from the start.

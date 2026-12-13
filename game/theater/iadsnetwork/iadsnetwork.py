@@ -99,18 +99,22 @@ class IadsNode:
 SkynetNode = IadsNode
 
 
-def is_gun_radar_group(group: IadsGroundGroup) -> bool:
-    """A flak group laid by its own gun radar (the KS-19's SON-9 Fire Can).
+FLAK_CLASSES = frozenset({UnitClass.AAA, UnitClass.AAA_RADAR})
 
-    It stays out of the network: a gun-laying radar tracks one target for its own
-    guns and fed no SAM regiment (DM call 2026-11-28; it had reported nothing to
-    Skynet until 2026-11-02 anyway).
+
+def is_gun_radar_group(group: IadsGroundGroup) -> bool:
+    """A flak group: the KS-19's SON-9 Fire Can, a Shilka, a Gepard, any gun site.
+
+    It stays out of the network: a gun radar tracks one target for its own guns and
+    fed no SAM regiment (DM call 2026-11-28). A Shilka 0.8 NM from an SA-2 became
+    its Skynet parent and held it dark all mission (2026-12-12, DM call: take them
+    out too). Radarless guns reported nothing anyway.
     """
     if group.iads_role is not IadsRole.EWR:
         return False
     for unit in group.units:
         unit_type = getattr(unit, "unit_type", None)
-        if unit_type is not None and unit_type.unit_class is UnitClass.AAA_RADAR:
+        if unit_type is not None and unit_type.unit_class in FLAK_CLASSES:
             return True
     return False
 

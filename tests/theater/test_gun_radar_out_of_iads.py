@@ -36,3 +36,12 @@ def test_a_sam_is_never_one() -> None:
 def test_a_unit_with_no_type_is_skipped() -> None:
     group: Any = SimpleNamespace(iads_role=IadsRole.EWR, units=[SimpleNamespace()])
     assert not is_gun_radar_group(group)
+
+
+def test_a_shilka_site_is_a_gun_radar_group() -> None:
+    # 2026-12-12: a Shilka parented an SA-2 in Skynet and held it dark all mission.
+    assert is_gun_radar_group(_group(IadsRole.EWR, UnitClass.AAA))
+
+
+def test_a_group_without_guns_is_not() -> None:
+    assert not is_gun_radar_group(_group(IadsRole.EWR, UnitClass.LOGISTICS))
