@@ -11553,6 +11553,8 @@ the wrong end.
   `ALIGN`. Airfields: 15 NM out on final (helicopters 2 NM). Height is a 3-degree slope,
   300 ft per NM, clamped to 1,500 to 6,000 ft above the field (`RADIO`).
 - **The runway** is `RunwayAssigner`'s into-wind pick, the end the kneeboard names first.
+  Below 2 kt of headwind on every end (calm, or a crosswind) it is the ILS end, else the first
+  listed; before, a calm wind's leftover direction picked an end at random (dcs-escalation #660, #762).
   In light wind it stays there although the AI may use the other end (DM call: no light-wind
   skip).
 - **The centerline** comes from a localizer beam at either end (`runway_centerline` in

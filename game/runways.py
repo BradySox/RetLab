@@ -116,6 +116,9 @@ class RunwayData:
 #: a tailwind. See docs/dev/retlab-features.md §119.
 LIGHT_WIND_MPS = 6.0
 
+#: Below this headwind (2 kt) no runway end is favored; the ILS end is used.
+MIN_RUNWAY_HEADWIND_MPS = 1.0
+
 _RUNWAY_END_RE = re.compile(r"^(0[1-9]|[12][0-9]|3[0-6])([LRC]?)$")
 
 
@@ -289,41 +292,33 @@ class RunwayAssigner:
     def __init__(self, conditions: Conditions):
         self.conditions = conditions
 
-    def angle_off_headwind(self, runway: RunwayData) -> Heading:
-        wind = Heading.from_degrees(self.conditions.weather.wind.at_0m.direction)
-        ideal_heading = wind.opposite
-        return runway.runway_heading.angle_between(ideal_heading)
-
     def get_preferred_runway(
         self, theater: ConflictTheater, airport: Airport
     ) -> RunwayData:
-        """Returns the preferred runway for the given airport.
+        """The end with the most headwind; in calm air the ILS end, else the first.
 
-        Right now we're only selecting runways based on whether or not
-        they have
-        ILS, but we could also choose based on wind conditions, or which
-        direction flight plans should follow.
+        A calm wind keeps a leftover direction, which used to pick the end at random
+        (dcs-escalation #660, #762).
         """
         runways = list(RunwayData.for_pydcs_airport(theater, airport))
-
-        # Find the runway with the best headwind first.
-        best_runways = [runways[0]]
-        best_angle_off_headwind = self.angle_off_headwind(best_runways[0])
-        for runway in runways[1:]:
-            angle_off_headwind = self.angle_off_headwind(runway)
-            if angle_off_headwind == best_angle_off_headwind:
-                best_runways.append(runway)
-            elif angle_off_headwind < best_angle_off_headwind:
-                best_runways = [runway]
-                best_angle_off_headwind = angle_off_headwind
-
-        for runway in best_runways:
-            # But if there are multiple runways with the same heading,
-            # prefer
-            # and ILS capable runway.
-            if runway.ils is not None:
-                return runway
-
-        # Otherwise the only difference between the two is the distance from
-        # parking, which we don't know, so just pick the first one.
-        return best_runways[0]
+        wind = self.conditions.weather.wind.at_0m
+        if wind.speed >= MIN_RUNWAY_HEADWIND_MPS:
+            # DCS stores the direction the wind blows toward.
+            headwinds = [
+                (
+                    runway,
+                    -wind.speed
+                    * math.cos(
+                        math.radians(runway.runway_heading.degrees - wind.direction)
+                    ),
+                )
+                for runway in runways
+            ]
+            best = max(headwind for _, headwind in headwinds)
+            if best >= MIN_RUNWAY_HEADWIND_MPS:
+                runways = [
+                    runway
+                    for runway, headwind in headwinds
+                    if math.isclose(headwind, best, abs_tol=1e-6)
+                ]
+        return next((r for r in runways if r.ils is not None), runways[0])
