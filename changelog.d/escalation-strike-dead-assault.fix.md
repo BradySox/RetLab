@@ -1,0 +1,3 @@
+* **[Mission Generation]** Heavy bombers size their carpet to the target (1,600 to 9,800 ft) instead of a zero-length carpet on a single target, and jets drop unguided bombs on each target. From dcs-escalation #759 by juanjux.
+* **[Mission Generation]** A DEAD flight carrying only GPS weapons (JDAM, JSOW, SLAM-ER) gets point attack tasks, which DCS AI releases on; group tasks with those stores never fired. From dcs-escalation #742 and #743 by juanjux.
+* **[Flight Planning]** Air Assault helicopters drop route detours that add distance and time inside threat rings. From dcs-escalation #646 by juanjux.
