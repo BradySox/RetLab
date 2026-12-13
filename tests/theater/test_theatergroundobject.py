@@ -356,3 +356,18 @@ def test_faction_color_follows_the_owning_player() -> None:
     blue = SimpleNamespace(control_point=SimpleNamespace(captured=Player.BLUE))
     assert fget(red) == "RED"
     assert fget(blue) == "BLUE"
+
+
+def test_a_missile_site_can_be_rebought_after_turn_zero() -> None:
+    """dcs-escalation #600/#624: disband and rebuy a battery mid-campaign."""
+    location = PresetLocation(
+        name="site", position=Point(0, 0, None), heading=Heading(0)  # type: ignore
+    )
+    cp = OffMapSpawn(
+        name="cp",
+        position=Point(0, 0, None),  # type: ignore
+        theater=None,  # type: ignore
+        starts_blue=Player.BLUE,
+    )
+    site = MissileSiteGroundObject(name="site", location=location, control_point=cp)
+    assert site.purchasable

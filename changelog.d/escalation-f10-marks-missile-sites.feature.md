@@ -1,0 +1,2 @@
+* **[Mission Generation]** F10 objective marks name the target type ("Kilo - AMMO DEPOT [ENEMY]") and add [DESTROYED] when the whole site is dead, keeping the mark on its old spot. From dcs-escalation #640 and #644 by juanjux.
+* **[Campaign]** A missile site can be disbanded and bought again on any turn, not only before the first; disbanding clears its target pick. From dcs-escalation #600 and #624 by juanjux.
