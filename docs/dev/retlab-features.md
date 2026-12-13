@@ -11902,6 +11902,33 @@ and the red-only tripwire test calls the new read route for every red group and 
 | Tests | `tests/groundmovement/test_red_movement_api.py`, `tests/agent/test_blue_plan_never_served.py` |
 | In-game pass | B345 |
 
+### The movement land map (Juan's #801, 2026-12-13)
+
+Ground movement reads its own land outline per map, `resources/theaters/<map>/ground.wkb.xz`,
+instead of the placement map (`landmap.p`). The placement map marks some real ground as water
+or exclusion, so valid moves were refused ("outside mapped land") and some bases had no access.
+
+- Used by routes, base access, reserve layout and the off-road search
+  (`game/groundmovement/terrain.py`, `movement_landmap`). Everything else keeps `landmap.p`.
+- A map without the file falls back to `landmap.p`. Old saves pick it up with no migration.
+- Off-road: two points on different islands are refused at once; a long move searches a
+  strip along the line first and widens only if it has to.
+- The outlines come from ESA WorldCover (Marianas: Copernicus DEM), credited in
+  `resources/ground-movement.md`. Rebuild: `python -m resources.tools.ground_masks <map>`
+  (needs `rasterio`; the game never runs it).
+- RetLab deltas: Falklands uses his `south atlantic` file, Marianas WWII a copy of Mariana
+  Islands (same grid). Kola's Honningsvag sits 80 ft off the outline in our pydcs, so the file
+  carries a 1,000 ft pad there; the rebuild tool now pads any field within 1,000 ft.
+- Not ported: his water shading in the destination map picker (we have no picker yet).
+
+| What | Where |
+|---|---|
+| Loader | `game/groundmovement/terrain.py` |
+| Data and credits | `resources/theaters/*/ground.wkb.xz`, `resources/ground-movement.md` |
+| Rebuild tool | `resources/tools/ground_masks.py` |
+| Tests | `tests/groundmovement/test_ground_movement_maps.py`, `test_kola_ground_movement.py` |
+| In-game pass | B374 |
+
 ## §132 — Silence AI ATC
 
 With the setting on, every airfield and FARP tower starts the mission in DCS's radio silent mode
