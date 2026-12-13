@@ -51,3 +51,33 @@ def test_nothing_selected_is_blocked_with_a_reason(app: Any, world: Any) -> None
     assert not dialog.dispatch_button.isEnabled()
     assert dialog.details.text().startswith("Can't move:")
     assert not world.game.ground_movements.transits
+
+
+def test_pick_on_map_fills_the_point_and_previews(app: Any, world: Any) -> None:
+    from dcs import Point
+    from PySide6.QtWidgets import QDialog
+
+    from game.groundmovement.journey import GroundPosition
+
+    class FakePicker:
+        def __init__(self, game: Any, origin: Any, name: str, preview: Any, _: Any):
+            at = Point(90, 10, game.theater.terrain)
+            self.route = preview(GroundPosition(at.x, at.y))
+            self.selected = at.latlng()
+
+        def exec(self) -> Any:
+            return QDialog.DialogCode.Accepted
+
+        def deleteLater(self) -> None:
+            pass
+
+    prepare(world)
+    dialog = _dialog(world)
+    assert dialog.kind.currentData() is DestinationKind.POSITION
+    dialog.units[1].setChecked(True)
+    with patch(
+        "qt_ui.widgets.map.grounddestination.GroundDestinationPicker", FakePicker
+    ):
+        dialog.pick_on_map()
+    assert dialog.coordinates.text()
+    assert dialog.dispatch_button.isEnabled(), dialog.details.text()

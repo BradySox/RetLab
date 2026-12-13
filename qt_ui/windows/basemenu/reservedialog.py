@@ -1,7 +1,7 @@
 """Send spare armor from a base's stock out as a reserve group (§131 stage 4).
 
 Adapted from the GPS destination in juanjux/dcs-escalation's transfer dialog
-(LGPL-3.0). The point is typed as coordinates; there is no map picker yet.
+(LGPL-3.0). The point is typed, pasted, or picked on the main map (his #578).
 """
 
 from __future__ import annotations
@@ -88,6 +88,10 @@ class ReserveDeployDialog(QDialog):
             lambda: self.coordinates.setText(QApplication.clipboard().text())
         )
         coordinates.addWidget(paste)
+        pick = QPushButton("Pick on map")
+        pick.setToolTip("Hover the main map to preview routes, click to choose")
+        pick.clicked.connect(self.pick_on_map)
+        coordinates.addWidget(pick)
         layout.addLayout(coordinates)
         self.details = QLabel("Pick units and a point, then preview the route.")
         self.details.setWordWrap(True)
@@ -124,6 +128,34 @@ class ReserveDeployDialog(QDialog):
             raise ValueError("enter coordinates, or paste them from the map")
         point = Point.from_latlng(latlng, self.game.theater.terrain)
         return GroundPosition(point.x, point.y)
+
+    def pick_on_map(self) -> None:
+        from qt_ui.widgets.map.grounddestination import GroundDestinationPicker
+
+        selected = self.selection()
+
+        def preview(position: GroundPosition) -> BaseMovementPreview:
+            return preview_base_movement(
+                self.game, self.base.id, self.base.captured, selected, position
+            )
+
+        try:
+            if self.game.turn != self.turn:
+                raise ValueError("the turn changed; close and reopen this window")
+            if not selected:
+                raise ValueError("pick units before choosing a destination")
+            picker = GroundDestinationPicker(
+                self.game, self.base.position, self.base.name, preview, self
+            )
+            try:
+                if picker.exec() == QDialog.DialogCode.Accepted and picker.selected:
+                    at = picker.selected
+                    self.coordinates.setText(f"{at.lat:.6f}, {at.lng:.6f}")
+                    self.calculate()
+            finally:
+                picker.deleteLater()
+        except (ValueError, PermissionError, RuntimeError) as exc:
+            self.set_details(str(exc), blocked=True)
 
     def calculate(self) -> None:
         self.invalidate()

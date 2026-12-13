@@ -1,7 +1,7 @@
 """Pick an armor detachment and a destination, preview the route, dispatch (§131).
 
 Adapted from juanjux/dcs-escalation qt_ui/windows/groundobject/movementdialog.py
-(LGPL-3.0). The map picker is not ported; a position is typed as coordinates.
+(LGPL-3.0). A position is typed, pasted, or picked on the main map (his #578).
 """
 
 from __future__ import annotations
@@ -134,6 +134,10 @@ class ArmorMovementDialog(QDialog):
             lambda: self.coordinates.setText(QApplication.clipboard().text())
         )
         coordinates.addWidget(self.paste)
+        self.pick = QPushButton("Pick on map")
+        self.pick.setToolTip("Hover the main map to preview routes, click to choose")
+        self.pick.clicked.connect(self.pick_on_map)
+        coordinates.addWidget(self.pick)
         layout.addLayout(coordinates)
 
         self.details = QLabel("Pick units and a destination, then preview the route.")
@@ -181,6 +185,7 @@ class ArmorMovementDialog(QDialog):
         self.target.setVisible(not position)
         self.coordinates.setVisible(position)
         self.paste.setVisible(position)
+        self.pick.setVisible(position)
         self.target.clear()
         if not position:
             for base in sorted(self.game.theater.controlpoints, key=lambda cp: cp.name):
@@ -227,6 +232,41 @@ class ArmorMovementDialog(QDialog):
         return movement_destination(
             self.game, self.owner, kind, position=GroundPosition(point.x, point.y)
         )
+
+    def pick_on_map(self) -> None:
+        from qt_ui.widgets.map.grounddestination import GroundDestinationPicker
+
+        selected = self.selected_ids()
+
+        def preview(position: GroundPosition) -> ArmorMovementPreview:
+            return preview_armor_movement(
+                self.game,
+                self.source_id,
+                self.owner,
+                selected,
+                movement_destination(
+                    self.game, self.owner, DestinationKind.POSITION, position=position
+                ),
+            )
+
+        try:
+            if self.game.turn != self.turn:
+                raise ValueError("the turn changed; close and reopen this window")
+            if not selected:
+                raise ValueError("pick units before choosing a destination")
+            source = self.game.db.tgos.get(self.source_id)
+            picker = GroundDestinationPicker(
+                self.game, source.position, source.name, preview, self
+            )
+            try:
+                if picker.exec() == QDialog.DialogCode.Accepted and picker.selected:
+                    at = picker.selected
+                    self.coordinates.setText(f"{at.lat:.6f}, {at.lng:.6f}")
+                    self.calculate()
+            finally:
+                picker.deleteLater()
+        except (ValueError, PermissionError, RuntimeError) as exc:
+            self.set_details(str(exc), blocked=True)
 
     def calculate(self) -> None:
         self.invalidate()
