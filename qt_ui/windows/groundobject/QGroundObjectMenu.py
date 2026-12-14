@@ -627,6 +627,9 @@ class QGroundObjectMenu(QDialog):
         coalition = self.ground_object.coalition
         coalition.budget += self.total_value
         self.ground_object.groups = []
+        if isinstance(self.ground_object, MissileSiteGroundObject):
+            # A rebuilt battery starts with no pick (dcs-escalation #600).
+            self.ground_object.missile_target = None
         self.update_game()
 
     def buy_group(self) -> None:

@@ -29,6 +29,7 @@ from dcs.unit import Skill
 
 from game.theater import Airfield, Player
 from game.theater.controlpoint import Fob, TRIGGER_RADIUS_CAPTURE
+from game.theater.theatergroundobject import NAME_BY_CATEGORY
 
 if TYPE_CHECKING:
     from game.game import Game
@@ -141,14 +142,30 @@ class TriggerGenerator:
                     # command post — it stays off the map until it's discovered.
                     if ground_object.hidden_on_player_map(Player.BLUE):
                         continue
-                    for location in ground_object.mark_locations:
+                    category = ground_object.category
+                    kind = (
+                        "Oil derrick"
+                        if category == "derrick"
+                        else NAME_BY_CATEGORY.get(category, category)
+                    )
+                    allegiance = "ALLY" if cp.captured.is_blue else "ENEMY"
+                    name = f"{ground_object.obj_name} - {kind.upper()} [{allegiance}]"
+                    units = list(ground_object.units)
+                    # A capture can empty an armor or SAM site's unit list; an
+                    # empty motorpool only has no stock (dcs-escalation #640, #644).
+                    destroyed = (bool(units) or category in {"armor", "aa"}) and all(
+                        not unit.alive for unit in units
+                    )
+                    locations = list(ground_object.mark_locations)
+                    if destroyed:
+                        name += " [DESTROYED]"
+                        # Building marks list only survivors; keep the spots.
+                        if not locations:
+                            locations = [unit.position for unit in units]
+                    for location in locations:
                         zone = self.mission.triggers.add_triggerzone(
                             location, radius=10, hidden=True, name="MARK"
                         )
-                        if cp.captured.is_blue:
-                            name = ground_object.obj_name + " [ALLY]"
-                        else:
-                            name = ground_object.obj_name + " [ENEMY]"
                         mark_trigger.add_action(MarkToAll(v, zone.id, String(name)))
                         v += 1
             self.mission.triggerrules.triggers.append(mark_trigger)

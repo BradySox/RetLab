@@ -767,7 +767,8 @@ class MissileSiteGroundObject(TheaterGroundObject):
 
     @property
     def purchasable(self) -> bool:
-        return self.control_point.coalition.game.turn == 0
+        # Disband and rebuy at any turn, not only before the first (escalation #624).
+        return True
 
     @property
     def should_head_to_conflict(self) -> bool:
