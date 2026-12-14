@@ -677,6 +677,26 @@ half damages buildings with scripted explosions and is not taken; neither are th
 workshops and mechanics. His in-mission check that DCS applied the health is replaced by
 a rule that a report never raises a ship's saved health. Row B296.
 
+## Sweep 2026-12-13 — PRs since 2026-10-06
+
+Started from his #801 (ground movement land masks). Every taken PR credits him.
+
+| His PR | Here | What |
+|---|---|---|
+| #801 | #1606, row B374 | Per-theater land masks for ground movement only |
+| #660, #762 | #1607 | Calm-wind runway pick |
+| #759, #742, #743, #646 | #1608 | Bomber carpet length; GPS DEAD point tasks; Air Assault detour pruning |
+| #523, #639 | #1609 | Stale flight rows; Create flight lists flyable tasks only |
+| #640, #644, #600, #624 | #1610 | F10 objective labels and [DESTROYED]; missile site disband and rebuy any turn |
+| #576, #578, #574 | #1611, row B375 | Pick ground destinations on the main map; convoy ETA_locked |
+| #767-#777, #802 | #1612, §137, row B376 | Flight prerequisites; replaced Coordinated TOT §114 (DM call) |
+
+Not taken: #509 (our Tomcat DTC and kneeboard use the BULLSEYE waypoint), #748 (no
+off-map bases), #800 (prerequisites for the outside AI, red only). His prerequisite
+outcome Lua leaned on his IMAC and Realistic CAS scripts; ours is a rewrite
+(`resources/plugins/base/prerequisite-outcomes.lua`). Already ours or from us: #787,
+#786, #529, #667, #736, #784, #785, #781, #755.
+
 ## Running the watch
 
 Cheap pass, a few minutes:
