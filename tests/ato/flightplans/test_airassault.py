@@ -71,7 +71,12 @@ class _FakeWaypointBuilder:
         return wp
 
     def nav_path(
-        self, a: Point, b: Point, altitude: Distance, altitude_is_agl: bool
+        self,
+        a: Point,
+        b: Point,
+        altitude: Distance,
+        altitude_is_agl: bool,
+        prune_threatened_detours: bool = False,
     ) -> list[SimpleNamespace]:
         return []
 
