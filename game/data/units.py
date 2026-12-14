@@ -70,6 +70,11 @@ ANTI_AIR_UNIT_CLASSES = [
     UnitClass.TRACK_RADAR,
 ]
 
+# §137: the units a SEAD or DEAD prerequisite must kill to succeed (Juan's #767).
+TRACKING_RADAR_CLASSES = frozenset(
+    {UnitClass.TRACK_RADAR, UnitClass.SEARCH_TRACK_RADAR, UnitClass.TELAR}
+)
+
 # Mobile, self-contained point air-defense unit classes: the unit-level
 # complement of forcegroup._MOBILE_TASKS = {SHORAD, AAA}. A generated DCS group
 # that contains any of these should be hidden on the MFD/datalink even when the

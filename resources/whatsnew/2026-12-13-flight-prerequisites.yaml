@@ -1,0 +1,12 @@
+date: 2026-12-13
+title: Packages can wait for their SEAD
+change: >-
+  The package window has Waits for. Add a SEAD, DEAD or Fighter Sweep flight
+  from another package and this package circles at a WAIT point after takeoff
+  until that flight succeeds: the SAM's tracking radars are dead, or the sweep
+  box is clear of enemy fighters. If it fails, the package is told to go home.
+  The Coordinated TOT tick is gone; new packages start ASAP. From Juan's
+  dcs-escalation fork.
+watch: >-
+  Your TOT has to be later than the flights you wait for. The window offers to
+  move it, and Fix TOT does it later.

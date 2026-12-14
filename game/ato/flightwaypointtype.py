@@ -68,3 +68,5 @@ class FlightWaypointType(IntEnum):
     # silently load a recon waypoint as a CSAR ingress.
     INGRESS_CSAR = 38  # Ingress to a CSAR pickup
     CSAR_PICKUP = 39  # Downed-pilot pickup point for CSAR
+    # §137, Juan's #767 numbers it 36, already taken here (see above).
+    PREREQUISITE_WAIT = 40  # Circle here until the prerequisite flights succeed

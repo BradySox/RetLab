@@ -930,11 +930,12 @@ FEATURES: tuple[Feature, ...] = (
         plugin_id="aifill",
     ),
     Feature(
-        # The package window's third TOT mode, no setting (game/commander/coordinatedtot.py);
-        # docs/dev/design/retlab-coordinated-tot-notes.md.
+        # Built 2026-10-16, REMOVED 2026-12-13, never flown: §137 prerequisites
+        # replaced it, as in Juan's #767.
         "coordinated_tot",
         "Coordinated TOT",
         114,
+        retired=True,
     ),
     Feature(
         # Built 2026-10-19, REMOVED 2026-10-21 on the DM's call, never flown.
@@ -1058,6 +1059,13 @@ FEATURES: tuple[Feature, ...] = (
     # Upstream #1004 (Geoff Franks), hand-planned only; its fog was left out.
     Feature("recon_kicas", "Recon and KICAS", 135),
     Feature("campaign_map_labels", "Campaign map labels", 136),
+    Feature(
+        # Hand-picked links in the package window, no setting (game/ato/prerequisites.py);
+        # docs/dev/design/retlab-flight-prerequisites-notes.md.
+        "flight_prerequisites",
+        "Flight prerequisites",
+        137,
+    ),
     # Always-on engine plugins — major RetLab machinery documented in design notes
     # rather than a numbered "Features at a Glance" entry.
     Feature("skynet_iads", "Skynet IADS engine", plugin_id="skynetiads"),

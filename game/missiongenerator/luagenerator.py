@@ -43,6 +43,7 @@ from .cruisemissileluadata import populate_cruise_missiles_lua
 from .idleplugins import MissionWork, idle_reason
 from .reconkicasmetadata import populate_recon_kicas_lua
 from .missiondata import MissionData
+from .prerequisites import inject as inject_prerequisite_outcomes
 from .gpsjammingluadata import populate_gps_jamming_lua
 from .navalmagazineluadata import populate_naval_magazines_lua
 from .neutralborderluadata import populate_neutral_border_lua
@@ -102,6 +103,7 @@ class LuaGenerator:
         self._inject_cap_refuel()
         self._inject_sam_transit_defense()
         self._inject_silent_atc()
+        inject_prerequisite_outcomes(self)
 
     def _inject_silent_atc(self) -> None:
         """§132: every land tower starts silent; carriers keep theirs."""

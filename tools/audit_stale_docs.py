@@ -594,6 +594,13 @@ REMOVED: tuple[Removed, ...] = (
         allow=("removed", "Removed", "no longer"),
     ),
     Removed(
+        # S114, replaced by S137 flight prerequisites (Juan's #767).
+        "Coordinated TOT (S114)",
+        "2026-12-13",
+        r"Coordinated TOT|\*\*Coordinated\*\*|auto_coordinated",
+        allow=("removed", "Removed", "no longer"),
+    ),
+    Removed(
         # S118, the silent orbit left after the voice bots went.
         "Vacuum ELINT (S118)",
         "2026-12-08",

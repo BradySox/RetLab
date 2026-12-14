@@ -112,9 +112,14 @@ class Migrator:
 
     def _update_package_attributes(self) -> None:
         for c in self.game.coalitions:
+            # §137: drop a link to a flight that is gone or in the same package.
+            flight_ids = {f.id for p in c.ato.packages for f in p.flights}
             for p in c.ato.packages:
                 try_set_attr(p, "custom_name")
                 try_set_attr(p, "frequency")
+                p.prerequisite_flights = [
+                    key for key in p.external_prerequisites() if key in flight_ids
+                ]
                 if isinstance(p.time_over_target, timedelta):  # type: ignore
                     p.time_over_target = (  # type: ignore
                         p.time_over_target + self.game.conditions.start_time

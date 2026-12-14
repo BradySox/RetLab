@@ -257,7 +257,9 @@ class QAutoCreateDialog(QDialog):
                     package.set_tot_asap(now)
                     # Keep the TOT mode ticked in the package window.
                     package.auto_asap = self.package.auto_asap
-                    package.auto_coordinated = self.package.auto_coordinated
+                    package.prerequisite_flights = list(
+                        self.package.prerequisite_flights
+                    )
                     self.package = package
                     self.package_model.package = package
                 else:

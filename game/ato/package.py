@@ -5,6 +5,7 @@ from collections import defaultdict
 from copy import deepcopy
 from datetime import datetime
 from typing import Any, Dict, Optional, TYPE_CHECKING
+from uuid import UUID
 
 from game.db import Database
 from game.utils import Speed
@@ -31,7 +32,6 @@ class Package(RadioFrequencyContainer):
         auto_asap: bool = False,
         custom_name: str | None = None,
         frequency: RadioFrequency | None = None,
-        auto_coordinated: bool = False,
     ) -> None:
         self.target = target
         self._db = db
@@ -42,9 +42,8 @@ class Package(RadioFrequencyContainer):
         # change. This is really a UI property rather than a game property, but we want
         # it to persist in the save.
         self.auto_asap = auto_asap
-        # §114: re-time behind the SEAD covering the target on every change and at
-        # Take Off. The player's own setting, like auto_asap; never both.
-        self.auto_coordinated = auto_coordinated
+        # §137: flights of OTHER packages this package waits for in the mission.
+        self.prerequisite_flights: list[UUID] = []
         self.flights: list[Flight] = []
 
         # Desired TOT as an offset from mission start. Obviously datetime.min is bogus,
@@ -55,8 +54,20 @@ class Package(RadioFrequencyContainer):
         self.waypoints: PackageWaypoints | None = None
 
     def __setstate__(self, state: dict[str, Any]) -> None:
-        state.setdefault("auto_coordinated", False)
+        # §114's Coordinated TOT tick went with prerequisites (2026-12-13).
+        state.pop("auto_coordinated", None)
+        state.setdefault("prerequisite_flights", [])
         self.__dict__.update(state)
+
+    def prerequisite_flight(self, key: UUID) -> Flight | None:
+        return self._db.objects.get(key)
+
+    def external_prerequisites(self) -> list[UUID]:
+        """The links to other packages' flights; never one of this package's own."""
+        if not self.prerequisite_flights:
+            return []
+        own = {flight.id for flight in self.flights}
+        return [key for key in self.prerequisite_flights if key not in own]
 
     @property
     def has_players(self) -> bool:
@@ -151,10 +162,17 @@ class Package(RadioFrequencyContainer):
         self.flights.append(flight)
         self._db.add(flight.id, flight)
 
-    def remove_flight(self, flight: Flight) -> None:
-        """Removes a flight from the package."""
+    def remove_flight(self, flight: Flight) -> set[Package]:
+        """Remove the flight; return the packages that lost it as a prerequisite."""
         self.flights.remove(flight)
         self._db.remove(flight.id)
+        affected: set[Package] = set()
+        coalition = getattr(flight, "coalition", None)
+        if coalition is not None:
+            for package in coalition.ato.packages:
+                if flight.id in package.prerequisite_flights:
+                    package.prerequisite_flights.remove(flight.id)
+                    affected.add(package)
         flight.return_pilots_and_aircraft()
         if flight.cargo is not None:
             # A flight replaced by another (its squadron changed) has already
@@ -164,6 +182,7 @@ class Package(RadioFrequencyContainer):
                 flight.cargo.transport = None
         if not self.flights:
             self.waypoints = None
+        return affected
 
     @property
     def primary_flight(self) -> Optional[Flight]:
@@ -297,7 +316,6 @@ class Package(RadioFrequencyContainer):
             package.target,
             package._db,
             package.auto_asap,
-            auto_coordinated=package.auto_coordinated,
         )
         clone.time_over_target = deepcopy(package.time_over_target)
         for f in package.flights:
@@ -305,6 +323,7 @@ class Package(RadioFrequencyContainer):
             cf.flight_plan.layout = deepcopy(f.flight_plan.layout)
             cf.package = clone
             clone.add_flight(cf)
+        clone.prerequisite_flights = package.external_prerequisites()
         return clone
 
     def all_flights_waiting_for_start(self) -> bool:

@@ -31,6 +31,7 @@ from PySide6.QtWidgets import (
 
 from game.ato.flight import Flight
 from game.ato.package import Package
+from game.ato.prerequisites import depends_on_text
 from game.server import EventStream
 from game.sim import GameUpdateEvents
 from .QLabeledWidget import QLabeledWidget
@@ -64,6 +65,8 @@ class FlightDelegate(TwoColumnRowDelegate):
             return f"Missing pilots: {flight.missing_pilots}" if missing_pilots else ""
         elif (row, column) == (2, 0):
             return flight.state.description.title()
+        elif (row, column) == (2, 1):
+            return depends_on_text(flight)
         return ""
 
     def num_clients(self, index: QModelIndex) -> int:
@@ -313,7 +316,9 @@ class PackageDelegate(TwoColumnRowDelegate):
             clients = self.num_clients(index)
             return f"Player Slots: {clients}" if clients else ""
         elif (row, column) == (1, 0):
-            return f"TOT at {package.time_over_target:%H:%M:%S}"
+            tot = f"TOT at {package.time_over_target:%H:%M:%S}"
+            waits = len(package.prerequisite_flights)
+            return f"{tot}, waits for {waits} flight(s)" if waits else tot
         elif (row, column) == (1, 1):
             unassigned_pilots = self.missing_pilots(index)
             return f"Missing pilots: {unassigned_pilots}" if unassigned_pilots else ""

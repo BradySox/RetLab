@@ -56,9 +56,10 @@ def _ato(packages: list[_Package]) -> AirTaskingOrder:
     ato.packages = cast(list[Package], list(packages))
     removed: list[Package] = []
 
-    def remove_package(package: Package) -> None:
+    def remove_package(package: Package) -> set[Package]:
         removed.append(package)
         ato.packages.remove(package)
+        return set()
 
     ato.remove_package = remove_package  # type: ignore[method-assign]
     ato.removed = removed  # type: ignore[attr-defined]

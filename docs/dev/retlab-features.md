@@ -11300,31 +11300,15 @@ replaces a package's primary takes the package's AI escorts (2026-10-17, row B23
   the client flight's kneeboard reads them from the same waypoint objects.
 - The twin maps to the same pilots as the seats it replaces, so a loss lands on the roster.
 
-## §114 — Coordinated TOT
+## §114 — Coordinated TOT — REMOVED (2026-12-13)
 
-A package made from the map times itself behind the SEAD or DEAD package hitting the SAM that
-covers its target: 2 to 8 minutes after it, the §69 window. With no such package, or a window
-it cannot make inside the mission, it flies ASAP and the package window says why. A third TOT
-mode beside ASAP and a typed TOT, ticked by default on a new package, worked out again on every
-change and at Take Off (Brady's choices, 2026-10-16). No setting. Built 2026-10-16, not flown
-(row B236).
-
-**Design note:** [retlab-coordinated-tot-notes.md](design/retlab-coordinated-tot-notes.md).
-
-### Files
-
-- `game/commander/coordinatedtot.py`: the window, the warnings, the Take Off pass.
-- `game/ato/package.py`: `auto_coordinated`; an old save loads with it off.
-- `game/sim/missionsimulation.py`: the Take Off pass runs before `settle_mission_start`.
-- `qt_ui/models.py`, `qt_ui/windows/mission/QPackageDialog.py`,
-  `qt_ui/windows/mission/QAutoCreateDialog.py`: the tick, the TOT line, the warning line.
-- `tests/commander/test_coordinated_tot.py`.
-
-### Constraints
-
-- Never earlier than ASAP. Only strike-class packages wait (Strike, BAI, OCA, CAS).
-- A site counts only if blue knows it, overview ignored (`fog_intact`). Red reads ground truth.
-- The Take Off pass times suppression packages first, so a strike waits for its SEAD's final TOT.
+**Removed 2026-12-13 (DM call), never flown (row B236 retired).** A third TOT mode in the
+package window, the default for a package made from the map: the TOT moved to 2 to 8
+minutes behind the SEAD or DEAD package hitting the SAM that covered the target, worked out
+again on every change and at Take Off; with no such package it flew ASAP with a warning.
+Built 2026-10-16. Replaced by §137 flight prerequisites, as Juan's #767 did in his fork; a
+new map package is ASAP again, as upstream. `Package.__setstate__` drops the old
+`auto_coordinated` flag. The auto-planner's own SEAD window (§69) is untouched.
 
 ## §115 — Phone map — REMOVED (2026-10-21)
 
@@ -12160,3 +12144,41 @@ Text a campaign draws for players reaches every generated mission's F10 map (DM 
   region names; Rolling Thunder 1967 and Air Cav 1968 use it.
 - **Tests:** `tests/theater/test_map_labels.py`; the two campaign locks count their labels.
 - **Row:** B370.
+
+## §137 — Flight prerequisites
+
+A package can wait for SEAD, DEAD or Fighter Sweep flights of other packages: it circles at
+a **WAIT** point halfway from its base to its first leg until every one has succeeded, then
+pushes; if one fails, it is told to go home and its AI skips to landing. Picked by hand in
+the package window (**Waits for**: Add, Remove, Fix TOT); the auto-planner and red never
+link. Ported 2026-12-13 from juanjux/dcs-escalation #767-#777 and #802 (LGPL-3.0), replacing
+§114 as he did. Not flown (row B376).
+
+**Design note:** [retlab-flight-prerequisites-notes.md](design/retlab-flight-prerequisites-notes.md).
+
+- SEAD/DEAD success: every tracking radar at its target is dead, by anyone. Failure: the
+  flight has finished (landed, lost, aborted, past egress, or out of ground weapons) with
+  nothing still in the air and the radars alive.
+- Fighter Sweep success: it ends its sweep with a survivor and no live enemy fighter within
+  50 NM of the sweep leg.
+- A message to the coalition says "prerequisites complete, continue the mission" or names
+  the failed flight and says return to base.
+- Timing: the waiting package's TOT must be later than every prerequisite's. Adding a link
+  offers to move the TOTs; **Fix TOT** applies the same fix later; a typed TOT that breaks a
+  link asks to drop it. Take Off refuses a broken or mistimed link.
+- A deleted flight or package drops its links; an old save drops links to missing flights
+  or to the package's own flights (`game/migrator.py`).
+
+### Files
+
+- `game/ato/prerequisites.py`, `game/ato/package.py`, `game/ato/airtaaskingorder.py`.
+- `game/ato/flightplans/flightplan.py`: the WAIT point (`FlightWaypointType.PREREQUISITE_WAIT = 40`).
+- `game/missiongenerator/prerequisites.py`, `resources/plugins/base/prerequisite-outcomes.lua`.
+- `qt_ui/windows/mission/QPackageDialog.py`, `qt_ui/widgets/ato.py`, `qt_ui/widgets/QTopPanel.py`.
+- `tests/ato/test_flight_prerequisites.py`.
+
+### Constraints
+
+- Never auto-planned, never red.
+- Generation drops a coalition's links when they fail validation for anything but timing:
+  a WAIT with no release trigger would circle all mission.

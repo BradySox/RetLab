@@ -342,7 +342,6 @@ linked design note.
 111. **Sector war** — named sectors about 10 NM across; territory fill, a battle in every border sector, and (new games) sectors deciding the fight are built; the CAS card is agreed, not built.
 112. **HQ requests** — up to three targets a turn that the auto-planner left alone. No prize.
 113. **AI fills empty player flights** — an AI copy launches when nobody takes a flight's player seats.
-114. **Coordinated TOT** — a hand-planned package lands 2 to 8 min behind its SEAD; else ASAP with a warning.
 122. **Exact site layouts** — a campaign group named `FIXED ...` generates as drawn, every unit on its spot.
 123. **Trains** — a Train group drawn in the .miz is a rail line; supply between its bases goes by train. A dead train loses its whole cargo.
 124. **Carry-over ship damage** — a damaged ship starts the next mission damaged, through DCS's native set-life action; 34 points repaired a turn. Ships only.
@@ -357,6 +356,7 @@ linked design note.
 134. **Red flies air patrols only** — a doctrine switch: red's auto-planner flies its CAPs, support and front-line CAS, nothing offensive. On in Syrian Shield.
 135. **Recon and KICAS** — player-only search boxes (100 NM and 50 NM) placed by right-clicking the map; F10 reports reveal a site for good; KICAS wingmen attack on a SAFE call; a KICAS civilian kill costs a turn's income. From upstream #1004. Hand-planned only.
 136. **Campaign map labels** — text on a campaign .miz's Common layer shows on every mission's F10 map; Rolling Thunder and Air Cav name each field's real place.
+137. **Flight prerequisites** — a package circles at WAIT until other packages' SEAD, DEAD or Sweep flights succeed, else goes home. Hand-picked, blue only. From Juan's #767.
 
 ### Retired, removed or shelved — do not restore
 
@@ -409,6 +409,7 @@ Kept numbered so old notes and saves stay readable. Details and rationale in the
 | 68 | Adaptive procurement (price-weighted buys and AI SAM repair) | Removed 2026-12-08 — planner trim, procurement is upstream's |
 | 67 | Weather-aware auto-planning (storms held CAS and BAI) | Removed 2026-12-08 — planner trim, back to upstream's order |
 | 118 | Vacuum ELINT (the ELINT flight type) | Removed 2026-12-08 — a silent orbit with no use once its calls went |
+| 114 | Coordinated TOT (a map package timed behind its SEAD) | Removed 2026-12-13 — never flown; §137 prerequisites replaced it, as in Juan's #767 |
 
 Also removed: the blank-start campaign maker (2026-08-02), the SOF capture economy (2026-07-01),
 the MOOSE MANTIS IADS bridge with its MIST shim (removed 2026-09-12), and §50's convoy ambush

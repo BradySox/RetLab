@@ -50,14 +50,22 @@ The campaign settings include a **Never delay player flights** option for multip
 squadrons. This does not alter your mission time — it only lets you sit in the cockpit while
 you wait.
 
-Next to the TOT field are two ticks. With neither ticked, the TOT is the time you type.
+Next to the TOT field is **ASAP**. Ticked, the TOT is the earliest time all flights can
+arrive; unticked, it is the time you type.
 
-- **ASAP** sets the TOT to the earliest time all flights can arrive.
-- **Coordinated** (the default for a package made from the map) starts from that earliest
-  time, then moves the TOT to 2 to 8 minutes after the SEAD or DEAD package hitting a SAM
-  whose ring covers the target. It is worked out again whenever you change the package and
-  when you press Take Off. With no such package it flies ASAP, and a red line in the window
-  names the SAM nobody is suppressing.
+**Waits for** lists the flights of other packages this package waits for. **Add...** picks a
+SEAD, DEAD or Fighter Sweep flight. In the mission the package circles at its **WAIT** point,
+halfway from its base to its first leg, until every one has succeeded:
+
+- A SEAD or DEAD flight succeeds when every tracking radar at its target is dead, whoever
+  kills it.
+- A Fighter Sweep succeeds when it ends its sweep with no enemy fighters left within 50 NM of
+  its leg.
+- If one fails (lands, is lost, or runs out of bombs with the radar still up), a message
+  tells the package to go home, and AI flights do.
+
+The package's TOT must be later than every flight it waits for. Adding one offers to move the
+TOTs; **Fix TOT** does it later. Take Off refuses a link that is broken or mistimed.
 
 ### Time-over-target by task
 
