@@ -23,6 +23,7 @@ from game.ato.flightmember import apply_default_player_laser_code
 from game.ato.loadouts import Loadout
 from game.ato.package import Package
 from game.ato.starttype import StartType
+from game.dcs.aircrafttype import AircraftType
 from game.squadrons.squadron import Squadron
 from game.theater import ControlPoint, OffMapSpawn
 from qt_ui.uiconstants import EVENT_ICONS
@@ -63,6 +64,7 @@ class QFlightCreator(QDialog):
 
         layout = QVBoxLayout()
 
+        self.air_wing = self.game.blue.air_wing if is_ownfor else self.game.red.air_wing
         self.task_selector = QFlightTypeComboBox(
             self.game.theater,
             package.target,
@@ -70,6 +72,11 @@ class QFlightCreator(QDialog):
             is_ownfor,
             self._doctrine,
         )
+        # Offer only tasks some squadron can fly now (dcs-escalation #639).
+        for index in reversed(range(self.task_selector.count())):
+            if not self.available_aircraft_for(self.task_selector.itemData(index)):
+                self.task_selector.removeItem(index)
+        self.task_selector.setEnabled(self.task_selector.count() > 0)
         # Pre-select the requested task (e.g. Armed Recon for an interdiction frag) if
         # it is offered for this target; otherwise fall back to the first task.
         default_index = 0
@@ -82,9 +89,8 @@ class QFlightCreator(QDialog):
         self.task_selector.currentIndexChanged.connect(self.on_task_changed)
         layout.addLayout(QLabeledWidget("Task:", self.task_selector))
 
-        self.air_wing = self.game.blue.air_wing if is_ownfor else self.game.red.air_wing
         self.aircraft_selector = QAircraftTypeSelector(
-            self.air_wing.best_available_aircrafts_for(self.task_selector.currentData())
+            self.available_aircraft_for(self.task_selector.currentData())
         )
         self.aircraft_selector.setCurrentIndex(0)
         self.aircraft_selector.currentIndexChanged.connect(self.on_aircraft_changed)
@@ -291,11 +297,24 @@ class QFlightCreator(QDialog):
                 self.start_type.setCurrentText(self.restore_start_type.value)
                 self.restore_start_type = None
 
+    def available_aircraft_for(self, task: Optional[FlightType]) -> list[AircraftType]:
+        """The squadron selector's rules: capable, spare aircraft, runway open."""
+        if task is None:
+            return []
+        return [
+            aircraft
+            for aircraft in self.air_wing.best_available_aircrafts_for(task)
+            if any(
+                squadron.capable_of(task)
+                and squadron.untasked_aircraft > 0
+                and squadron.location.runway_is_operational()
+                for squadron in self.air_wing.squadrons_for(aircraft)
+            )
+        ]
+
     def on_task_changed(self, index: int) -> None:
         task = self.task_selector.itemData(index)
-        self.aircraft_selector.update_items(
-            self.air_wing.best_available_aircrafts_for(task)
-        )
+        self.aircraft_selector.update_items(self.available_aircraft_for(task))
         self.squadron_selector.update_items(task, self.aircraft_selector.currentData())
         self.update_selection_summary()
 
@@ -388,7 +407,8 @@ class QFlightCreator(QDialog):
 
         if task is None:
             self.selection_summary.setText(
-                "Select a mission task to see compatible aircraft and squadrons."
+                "No mission is available for this target with the current air wing. "
+                "A capable squadron needs spare aircraft and an open runway."
             )
             return
         if aircraft is None:
