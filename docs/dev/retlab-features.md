@@ -11791,8 +11791,8 @@ base only when the route is used up; a short route still completes in one turn.
 ### Stage 3: move an armor group
 
 A friendly armor group's window has a **Ground movement** box with **Move...**. Pick the
-units to send (trucks to tow the guns are added), then a destination: a point (typed
-coordinates; it stays there as its own group), a friendly base (joins its reserve), or a
+units to send (trucks to tow the guns are added), then a destination: a point (typed,
+pasted or picked on the map; it stays there as its own group), a friendly base (joins its reserve), or a
 front line (reinforces the base behind it). **Preview route** shows road and off-road miles
 and turns; **Send** splits the units into a new moving group.
 
@@ -11805,7 +11805,7 @@ and turns; **Send** splits the units into a new moving group.
 - Nothing on the road is bought, repaired or counted as a threat while packed.
 - A base it set out from that is captured hands the column to the nearest friendly base.
 - Ground groups stay on DCS AUTO (no alarm option), as every other RetLab ground group.
-- Not ported: his map picker (a point is typed) and his REST API.
+- Not ported: his REST API.
 
 | What | Where |
 |---|---|
@@ -11816,11 +11816,38 @@ and turns; **Send** splits the units into a new moving group.
 | Tests | `tests/groundmovement/test_armor_movement_*.py`, `test_movement_dialog.py` |
 | In-game pass | B341 |
 
+### Picking the point on the map (Juan's #578, 2026-12-13)
+
+**Pick on map**, beside **Paste** in the Move and Deploy reserve windows, lends the main map
+to the window. Hovering shows the route the column would take (solid on roads, dashed
+off-road) with road and off-road miles and turns; water and ground the column cannot drive
+are shaded from the land map below. A click fills the coordinates and previews; Escape
+cancels. Picking sends nothing: **Send** still does.
+
+- The window and any open base or site menu hide while picking; the rest of the main
+  window is disabled, so the campaign cannot change under the preview. A turn change
+  closes the pick.
+- The map talks to the campaign through a Qt WebChannel opened for the one pick
+  (`QLiberationMap.begin_ground_selection`), with a fresh session id, so a late answer from
+  an old pick is ignored. Every hover is the window's own preview call; a click is
+  checked again before it counts.
+- The pick needs units chosen first (the route depends on them).
+- Not ported: his missile-site target picking on the same map (ours is §125's list).
+- Same change: a convoy's first waypoint is ETA-locked at 0 (his #574); DCS needs a time
+  anchor there, the later points stay speed-driven.
+
+| What | Where |
+|---|---|
+| Campaign side | `qt_ui/widgets/map/grounddestination.py`, `QLiberationMap.py` |
+| Map side | `client/src/components/grounddestination/`, `liberationmap/LiberationMap.tsx` |
+| Tests | `tests/qt_ui/test_ground_destination_bridge.py`, the two dialog tests, `GroundDestinationMap.test.tsx`, `bridge.test.ts` |
+| In-game pass | B375 |
+
 ### Stage 4: reserves from base stock, and joining the front
 
 A friendly base with spare armor and Ground movement on shows **Deploy reserve...**. Pick how
-many of each spare type to send (trucks to tow the guns are added), type the point, preview,
-send. The units leave the base's stock and drive out as a new group (`reserve_from_base`),
+many of each spare type to send (trucks to tow the guns are added), type or pick the point,
+preview, send. The units leave the base's stock and drive out as a new group (`reserve_from_base`),
 laid out on clear ground at the point when they arrive.
 
 - After each turn's front movement, a group ground movement made (a reserve, or a moved
@@ -11831,7 +11858,7 @@ laid out on clear ground at the point when they arrive.
 - A campaign's own armor groups never join a front; they stay where the campaign drew them.
 - A reserve keeps the exact unit variant it was bought as (`TheaterUnit.ground_unit_variant`).
 - Reserves stay on DCS AUTO alarm state; his forced RED and Weapon Free are left out.
-- Not ported: his map picker and REST API for reserves.
+- Not ported: his REST API for reserves.
 
 | What | Where |
 |---|---|
@@ -11845,7 +11872,7 @@ laid out on clear ground at the point when they arrive.
 ### Stage 5: move a SAM battery
 
 A friendly SAM or early-warning site's window shows **Move...** too. The whole surviving
-site moves together, to a typed point; it needs its own trucks for any towed launcher or
+site moves together, to a typed or picked point; it needs its own trucks for any towed launcher or
 radar. Self-propelled batteries (SA-6, SA-8, SA-11, SA-15, Tor, Buk-M3 and the like) move as
 they are.
 

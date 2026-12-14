@@ -74,7 +74,7 @@ LGPL-3.0, ported by hand: his tree and ours split long ago.
 - Model: `TheaterGroundObject.in_transit`, `reserve_from_base`; `TheaterUnit.transported_by_id`;
   `Game.ground_movements`; `UnitMap.ground_transport_cargo`. Hooks: `Game.finish_turn`
   (advance), `ControlPoint.capture` (rehome), the TGO generator, the debrief.
-- Differences: our own smaller Move window, no map picker, no REST API, no repair check
+- Differences: our own smaller Move window (the map picker came later), no REST API, no repair check
   (we have no pending repairs), ground groups keep DCS AUTO alarm state.
 - Row B341.
 
@@ -121,10 +121,19 @@ LGPL-3.0, ported by hand: his tree and ours split long ago.
   movement reads it. Details and deltas: features doc §131, *The movement land map*.
 - Row B374.
 
+## Map picker (his #576/#578, 2026-12-13)
+
+- **Pick on map** in the Move and Deploy reserve windows; hover preview, water shaded from
+  `ground.wkb.xz`, click fills the coordinates. Brady asked for it 2026-12-13 after the Nov
+  port had dropped it without a call. Details: features doc §131, *Picking the point*.
+- Kept from his: the bridge, the pick session, the preview controller (one request at a time,
+  a stale answer never enables a click), the shaded mask.
+- Left out: his missile-site targeting mode, his `require_planning` gate (we have no
+  planning lock), his MapLayersControl changes (the mask is drawn by the pick layer itself).
+- Row B375.
+
 ## Not ported, still open
 
-- The map picker for a destination (his #576/#578, plus #801's water shading); points are
-  typed. Planned 2026-12-13 as a follow-up.
 - Truck purchases for SAM batteries without their own (#699).
 - His IADS state map and relocating map rings (#715-#721).
 - Unknown mobility for 83 unit types, mostly RetLab-only mod units.

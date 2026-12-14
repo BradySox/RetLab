@@ -1,0 +1,10 @@
+date: 2026-12-13
+title: Pick a ground-movement point on the map
+change: >-
+  The Move and Deploy reserve windows have Pick on map. Hover the main map to
+  see the route the column would drive, with road and off-road miles and
+  turns; water and undrivable ground are shaded. Click to fill the point.
+  Escape cancels. From Juan's dcs-escalation fork.
+watch: >-
+  Pick units first: the route depends on them. Picking sends nothing; Send
+  still does.

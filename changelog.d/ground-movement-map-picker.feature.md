@@ -1,0 +1,1 @@
+* **[UI]** The Move and Deploy reserve windows have **Pick on map**: hover the main map to see the column's route with water shaded, click to fill the point. Convoys get the first-waypoint time anchor DCS expects. From dcs-escalation #576, #578 and #574 by juanjux.

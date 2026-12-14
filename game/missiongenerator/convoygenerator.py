@@ -238,7 +238,9 @@ class ConvoyGenerator:
             # §131: leave the spawn point moving, lead facing the first leg.
             departure = group.points[0]
             departure.speed = kph(40).meters_per_second
-            departure.ETA_locked = False
+            # DCS needs a time anchor on the first point (juanjux #574); the
+            # later waypoints stay speed-driven.
+            departure.ETA_locked = True
             group.units[0].heading = departure.position.heading_between_point(wpts[0])
 
         self.make_drivable(group)
