@@ -37,3 +37,30 @@ callback. The fork's port computes AGL inline (`getPoint().y - land.getHeight`) 
 aircraft. Do NOT "resync" this block from upstream until they fix it.
 
 ---
+
+---
+
+## 2026-12-16 audit against the author's 3.4.7
+
+The author (stevey666, github `stephenpostlethwaite/DCSSplashDamageScript`, file
+`Splash_Damage_main.lua`) is at 3.4.7 (2026-07-29); upstream Retribution still ships 3.4.2.
+No separate performance fork exists. Three changes were taken; the locked values were not touched.
+
+- **Altitude gate** (author's 3.4.5): `track_pre_explosion_agl_gate` /
+  `track_pre_explosion_agl_limit = 1000`. Before it, every tracked store ran two sphere
+  searches every 0.1 s from release, about 700 for a bomb from 20,000 ft. Ours gates only the
+  pre-explosion block; the author's `return`s from the whole loop body.
+- **`isNapalm` was a global in `onWpnEvent`** (ours, upstream's and 3.4.7 alike). After the
+  first Mk-77 it stayed true, so every later S_EVENT_SHOT went into `tracked_weapons` through
+  the napalm branch: SAMs and air-to-air missiles past the missile filter, artillery past the
+  100-shell cap. Now `local` per shot.
+- **36 weapons** missing from our table were added from 3.4.7. Where our table already has
+  the same warhead (Mk_84AIR, GBU_24E, KAB_500L/LG/S) the value is ours, not the author's.
+  3.4.7 also changed existing values (Mk_84 400 with `Skip_larger_explosions`, FAB_500 274);
+  those were left alone.
+
+Not changed, on record: `ordnance_protection_radius = 800` (author default 20) is the
+squadron's tuning. A store that lands while another tracked store is within 800 m skips its
+splash, so in a ripple or an Arc Light carpet most bombs add none.
+
+Tests: `tests/lua/test_splashdamage_runtime.py`. In-game row: B377.
