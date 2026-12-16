@@ -12182,3 +12182,41 @@ link. Ported 2026-12-13 from juanjux/dcs-escalation #767-#777 and #802 (LGPL-3.0
 - Never auto-planned, never red.
 - Generation drops a coalition's links when they fail validation for anything but timing:
   a WAIT with no release trigger would circle all mission.
+
+## §138 — Squadron standards
+
+**File > Squadron standards** holds a squadron's comm-card values in RetLab's own file
+(`Saved Games\DCS\Retribution\squadron_standards.json`) and applies them to every campaign
+generated afterwards. Blue only. A blank box keeps the random pick. A campaign's own value
+wins where it sets one, and a value set by hand on a flight wins over both. Built 2026-12-16;
+not flown (row B378).
+
+**Design note:** [retlab-squadron-standards-notes.md](design/retlab-squadron-standards-notes.md).
+
+- Support callsigns: AWACS, boom tanker, basket tanker (by `tanker_refuel_types`), JTAC
+  (DCS's own JTAC names only).
+- Support frequencies typed into boxes: AWACS 2, tankers 4, JTAC 2, Strike 8. Stations take
+  them in box order; one past the last box gets a random number. Tanker TACANs: 4 boxes.
+- Preferred supercarrier hull, applied at New Game; the name picks the hull and the §65 comms.
+- First player laser code (with *Allocate own*): seats count up from it.
+- First modex block (§62), and a box to give every blue squadron a block.
+- Export and Import of the file.
+- The kneeboard's JTAC callsign now reads the FAC task's name (Axeman), not the drone's
+  aircraft callsign (Enfield), with or without standards.
+
+### Files
+
+- `game/retlab/squadron_standards.py`, `qt_ui/windows/SquadronStandardsDialog.py`.
+- `game/missiongenerator/aircraft/flightgroupconfigurator.py` (`standards_plan`,
+  `package_role`), `game/missiongenerator/flotgenerator.py` (JTAC),
+  `game/theater/start_generator.py` (`apply_preferred_hull`),
+  `game/missiongenerator/aircraft/modex.py`, `game/lasercodes/lasercoderegistry.py`
+  (`alloc_laser_code_from`), `game/ato/flight.py`, `game/ato/flightmember.py`.
+- `tests/retlab/test_squadron_standards.py`.
+
+### Constraints
+
+- Never the settings `Default.zip`: upstream reads it too.
+- Never red.
+- A custom AWACS or tanker name shows on the kneeboard but the AI cannot say it, as with
+  Toxic and Sandy.

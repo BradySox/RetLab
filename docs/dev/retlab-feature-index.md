@@ -149,5 +149,6 @@ pass checklist `§N` is unregistered, or this table drifts.
 | §135 | Recon and KICAS | — | — |
 | §136 | Campaign map labels | — | — |
 | §137 | Flight prerequisites | — | — |
+| §138 | Squadron standards | — | — |
 | — | Skynet IADS engine | `skynetiads` | — |
 | — | Splash Damage (RetLab tuned) | `splashdamage3` | — |

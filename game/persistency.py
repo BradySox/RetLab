@@ -607,6 +607,17 @@ def saved_loadouts_path() -> Path:
     return _create_dir_if_needed(base_path() / "Retribution") / "saved_loadouts.json"
 
 
+def squadron_standards_path() -> Path:
+    """The player's squadron standards, for every campaign (§138).
+
+    RetLab's own file, never the settings ``Default.zip``: upstream reads that
+    one too. See ``game/retlab/squadron_standards.py``.
+    """
+    return (
+        _create_dir_if_needed(base_path() / "Retribution") / "squadron_standards.json"
+    )
+
+
 def dtc_defaults_path() -> Path:
     """JSON store for the per-airframe, per-task DTC tab defaults (§74).
 

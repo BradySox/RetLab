@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, Any, Optional
 from game.ato.loadouts import Loadout
 from game.lasercodes import LaserCode
 from game.lasercodes.lasercoderegistry import LaserCodeRegistry
+from game.retlab.squadron_standards import load as load_squadron_standards
 from game.settings.settings import DefaultPlayerLaserCode, Settings
 
 if TYPE_CHECKING:
@@ -67,6 +68,11 @@ def apply_default_player_laser_code(
     if not member.is_player:
         return
     if settings.default_player_laser_code is DefaultPlayerLaserCode.ALLOCATE_OWN:
-        code = registry.alloc_laser_code()
+        # The player's squadron-standard block (§138), else the stock order.
+        first = load_squadron_standards().first_laser_code
+        if first is not None and hasattr(registry, "alloc_laser_code_from"):
+            code = registry.alloc_laser_code_from(first)
+        else:
+            code = registry.alloc_laser_code()
         member.assign_tgp_laser_code(code)
         member.weapon_laser_code = code

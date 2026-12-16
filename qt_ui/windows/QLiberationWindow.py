@@ -58,6 +58,7 @@ from qt_ui.windows.preferences.QLiberationPreferencesWindow import (
 from qt_ui.windows.settings.QSettingsWindow import QSettingsWindow
 from qt_ui.windows.stats.QStatsWindow import QStatsWindow
 from qt_ui.windows.PilotProfilesDialog import PilotProfilesDialog
+from qt_ui.windows.SquadronStandardsDialog import SquadronStandardsDialog
 from qt_ui.windows.whatsnew.QWhatsNewWindow import QWhatsNewWindow
 from qt_ui.windows.targetpriorities.QTargetPrioritiesWindow import (
     QTargetPrioritiesWindow,
@@ -201,6 +202,9 @@ class QLiberationWindow(QMainWindow):
         self.showLiberationPrefDialogAction.setIcon(QIcon.fromTheme("help-about"))
         self.showLiberationPrefDialogAction.triggered.connect(self.showLiberationDialog)
 
+        self.squadronStandardsAction = QAction("Squadron &standards...", self)
+        self.squadronStandardsAction.triggered.connect(self.showSquadronStandardsDialog)
+
         self.openDiscordAction = QAction("&Discord Server", self)
         self.openDiscordAction.setIcon(CONST.ICONS["Discord"])
         self.openDiscordAction.triggered.connect(
@@ -330,6 +334,7 @@ class QLiberationWindow(QMainWindow):
         file_menu.addAction(self.updateFootholdAction)
         file_menu.addSeparator()
         file_menu.addAction(self.showLiberationPrefDialogAction)
+        file_menu.addAction(self.squadronStandardsAction)
         file_menu.addSeparator()
         file_menu.addAction("E&xit", self.close)
 
@@ -774,6 +779,10 @@ class QLiberationWindow(QMainWindow):
     def showLiberationDialog(self):
         self.subwindow = QLiberationPreferencesWindow()
         self.subwindow.show()
+
+    def showSquadronStandardsDialog(self) -> None:
+        self.squadron_standards_dialog = SquadronStandardsDialog(self)
+        self.squadron_standards_dialog.show()
 
     def showSettingsDialog(self) -> None:
         # Each auxiliary window keeps its own reference: sharing one `self.dialog`

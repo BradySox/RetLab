@@ -25,6 +25,7 @@ from ..radio.RadioFrequencyContainer import RadioFrequencyContainer
 from ..radio.TacanContainer import TacanContainer
 from ..radio.radios import RadioFrequency
 from ..radio.tacan import TacanChannel
+from ..retlab.squadron_standards import standard_callsign_for
 from ..sidc import (
     Entity,
     SidcDescribable,
@@ -139,7 +140,11 @@ class Flight(
                 # RetLab: else fall back to the squadron's custom event callsign
                 # (e.g. "Voodoo") when it declares one. Role callsigns win because
                 # they are mission-specific (a rescue C-130 is "King" regardless).
-                squadron_callsign = getattr(squadron, "callsign", None)
+                # The player's squadron standard (§138) comes last: a campaign's
+                # own callsign wins (user call, 2026-12-16).
+                squadron_callsign = getattr(
+                    squadron, "callsign", None
+                ) or standard_callsign_for(self)
                 if squadron_callsign:
                     self.callsign = Callsign(
                         squadron_callsign,
@@ -275,6 +280,8 @@ class Flight(
         squadron_callsign = getattr(self.squadron, "callsign", None)
         if squadron_callsign:
             callsigns.add(squadron_callsign)
+        if standard := standard_callsign_for(self):
+            callsigns.add(standard)
         return sorted(callsigns)
 
     def _turn_role_callsign(

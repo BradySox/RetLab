@@ -99,7 +99,8 @@ One line each; the status is the note's own. Read the note, not this line, befor
 - **Cockpit / data** — `retlab-dtc-cartridge-notes.md`, `retlab-weapon-dates-proposal.md`,
   `retlab-datalink-era-notes.md` (`DatalinkPolicy`, built 2026-08-16),
   `retlab-dynamic-spawn-templates-notes.md` (§101, row B125), `retlab-my-aircraft-notes.md`
-  (§102, rows B135/B136), `retlab-startup-times-notes.md` (read before adding a
+  (§102, rows B135/B136), `retlab-squadron-standards-notes.md` (§138: one set of support
+  callsigns, frequencies, carrier hull, laser codes and modex for every campaign), `retlab-startup-times-notes.md` (read before adding a
   `startup_minutes:` value), `retlab-loadout-integrity-audit-notes.md`
 - **Terrain / maps / weather** — `retlab-marianas-wwii-terrain-notes.md` (built 2026-08-22;
   read its traps before exporting another terrain), `retlab-atmosx-live-weather-notes.md`

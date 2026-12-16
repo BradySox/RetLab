@@ -29,6 +29,7 @@ from game.naming import namegen
 from game.spatialindex import LiveUnitIndex
 from game.radio.radios import RadioFrequency, RadioRegistry, MHz
 from game.radio.tacan import TacanRegistry
+from game.retlab.squadron_standards import build_radio_plan
 from game.theater import Airfield, NavalControlPoint
 from game.theater.bullseye import Bullseye
 from game.theater.fogofwar import fog_intact
@@ -297,6 +298,9 @@ class MissionGenerator:
         for frequency in unique_map_frequencies:
             self.radio_registry.reserve(frequency)
         reserve_ato_frequencies(self.game, self.radio_registry)
+        self.mission_data.standards_plan = build_radio_plan(
+            self.game, self.radio_registry, self.tacan_registry
+        )
 
     def initialize_tacan_registry(
         self, unique_map_frequencies: set[RadioFrequency]

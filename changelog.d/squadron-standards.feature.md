@@ -1,0 +1,1 @@
+* **[Campaign]** Squadron standards (File > Squadron standards): set support callsigns, AWACS, tanker, JTAC and Strike frequencies, tanker TACANs, a preferred supercarrier, the first player laser code and the modex block once, and every campaign you generate uses them. Blue only; export and import the file to share it.
