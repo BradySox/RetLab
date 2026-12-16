@@ -331,7 +331,10 @@ class FlotGenerator:
                 position[1],
             )
 
-        freq = self.radio_registry.alloc_uhf()
+        plan = getattr(self.mission_data, "standards_plan", None)
+        freq = plan.next_frequency("jtac") if plan is not None else None
+        if freq is None:
+            freq = self.radio_registry.alloc_uhf()
         # fc3LaserCode forces every JTAC to 1113 so Su-25/A-10A can lase; otherwise
         # the front line carries its own allocated code.
         if self.game.settings.plugins.get("ctld.fc3LaserCode"):
@@ -357,9 +360,20 @@ class FlotGenerator:
         cs = jtac.units[0].callsign_dict
         assert type(cs[1]) == int
         assert type(cs[2]) == int
+        # The FAC task's callsign is an index into DCS's JTAC names, not the
+        # drone's own (aircraft) callsign, so the kneeboard reads the name from it.
+        jtac_names = list(country.callsign.get("GroundUnits", []))
+        jtac_index = cs[1]
+        wanted = plan.standards.jtac_callsign if plan is not None else None
+        if wanted is not None and wanted in jtac_names:
+            jtac_index = jtac_names.index(wanted) + 1
+        if 1 <= jtac_index <= len(jtac_names):
+            jtac_callsign = str(jtac_names[jtac_index - 1])
+        else:
+            jtac_callsign = callsign_for_support_unit(jtac)
         jtac.points[0].tasks.append(
             FAC(
-                callsign=cs[1],
+                callsign=jtac_index,
                 number=cs[2],
                 frequency=int(freq.mhz),
                 modulation=freq.modulation,
@@ -377,7 +391,7 @@ class FlotGenerator:
             JtacInfo(
                 group_name=jtac.name,
                 unit_name=jtac.units[0].name,
-                callsign=callsign_for_support_unit(jtac),
+                callsign=jtac_callsign,
                 region=frontline,
                 code=str(code),
                 blue=Player.BLUE,

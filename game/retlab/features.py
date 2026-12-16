@@ -1066,6 +1066,9 @@ FEATURES: tuple[Feature, ...] = (
         "Flight prerequisites",
         137,
     ),
+    # File > Squadron standards; RetLab's own file, not a setting
+    # (game/retlab/squadron_standards.py). Blue only.
+    Feature("squadron_standards", "Squadron standards", 138),
     # Always-on engine plugins — major RetLab machinery documented in design notes
     # rather than a numbered "Features at a Glance" entry.
     Feature("skynet_iads", "Skynet IADS engine", plugin_id="skynetiads"),

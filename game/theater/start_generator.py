@@ -8,13 +8,14 @@ from typing import List, Optional, Sequence, Type
 
 import dcs.statics
 from dcs.countries import country_dict
-from dcs.ships import Stennis
+from dcs.ships import CVN_71, CVN_72, CVN_73, CVN_75, Stennis
 from dcs.unittype import ShipType
 
 from game import Game
 from game.factions.faction import Faction
 from game.missiongenerator.motorpoolpopulator import MotorpoolPopulator
 from game.naming import namegen
+from game.retlab.squadron_standards import load as load_squadron_standards
 from game.scenery_group import SceneryGroup
 from game.theater.airfieldclearance import log_airfield_clearance_conflicts
 from game.theater.exactsite import generate_exact_site
@@ -354,6 +355,20 @@ class NoOpGroundObjectGenerator(ControlPointGroundObjectGenerator):
         return True
 
 
+#: The Nimitz-class hulls a preferred hull may replace, and the hull each
+#: squadron-standards boat name sails as (§138).
+NIMITZ_HULL_TYPES: frozenset[Type[ShipType]] = frozenset(
+    {Stennis, CVN_71, CVN_72, CVN_73, CVN_75}
+)
+PREFERRED_HULL_TYPES: dict[str, Type[ShipType]] = {
+    "CVN-71 Theodore Roosevelt": CVN_71,
+    "CVN-72 Abraham Lincoln": CVN_72,
+    "CVN-73 George Washington": CVN_73,
+    "CVN-74 John C. Stennis": Stennis,
+    "CVN-75 Harry S. Truman": CVN_75,
+}
+
+
 def hull_consistent_carrier_name(
     names: Sequence[str], dcs_type: Type[ShipType], supercarrier: bool
 ) -> str:
@@ -432,6 +447,8 @@ class GenericCarrierGroundObjectGenerator(ControlPointGroundObjectGenerator):
                 )
             else:
                 self.control_point.name = carrier_type.display_name
+            if preferred_type is None:
+                self.apply_preferred_hull(carrier_unit)
         carrier_unit.name = self.control_point.name
         # Prevents duplicate carrier or LHA names in campaigns with more that one of either.
         for carrier_type_key in self.faction.carriers:
@@ -440,6 +457,41 @@ class GenericCarrierGroundObjectGenerator(ControlPointGroundObjectGenerator):
                     self.faction.carriers[carrier_type_key].remove(
                         self.control_point.name
                     )
+
+    def apply_preferred_hull(self, carrier_unit: TheaterUnit) -> None:
+        """Sail a blue Nimitz-class boat as the player's preferred hull (§138).
+
+        Only when the campaign names no boat of its own. The name picks the hull:
+        a supercarrier game sails a Stennis named for a Super Carrier hull as that
+        hull (STENNIS_SUPERCARRIER_UPGRADES), and the §65 comms follow the name.
+        """
+        hull = load_squadron_standards().carrier_hull
+        if hull is None or not self.control_point.captured.is_blue:
+            return
+        unit_type = carrier_unit.type
+        if unit_type not in NIMITZ_HULL_TYPES or hull == self.control_point.name:
+            return
+        if any(cp.name == hull for cp in self.game.theater.controlpoints):
+            # One boat per name: a second blue carrier keeps its own.
+            return
+        target = PREFERRED_HULL_TYPES[hull]
+        supercarrier = self.game.settings.supercarrier
+        # A supercarrier game always upgrades a Stennis, so it cannot sail the
+        # free CVN-74; a game without the setting cannot upgrade a Stennis.
+        if (supercarrier and target is Stennis) or (
+            not supercarrier and unit_type is Stennis
+        ):
+            logging.info(
+                "Squadron standards: %s cannot sail as %s with the supercarrier "
+                "setting %s",
+                self.control_point.name,
+                hull,
+                "on" if supercarrier else "off",
+            )
+            return
+        if unit_type is not Stennis:
+            carrier_unit.type = target
+        self.control_point.name = hull
 
     def get_carrier_unit(self) -> TheaterUnit:
         carrier_go = [

@@ -19,6 +19,21 @@ class LaserCodeRegistry(ILaserCodeRegistry):
         except IndexError:
             raise RuntimeError("All laser codes have been allocated")
 
+    def alloc_laser_code_from(self, first: int) -> LaserCode:
+        """The first free code at or after ``first``, counting up, wrapping.
+
+        For the squadron-standard laser block (§138): Colt 1 1511, then 1512.
+        """
+        ordered = sorted(LaserCodeRegistry._all_valid_laser_codes())
+        start = next((i for i, c in enumerate(ordered) if c >= first), 0)
+        available = set(self.available_codes)
+        for code in ordered[start:] + ordered[:start]:
+            if code in available:
+                self.available_codes.remove(code)
+                self.allocated_codes.add(code)
+                return LaserCode(code, self)
+        raise RuntimeError("All laser codes have been allocated")
+
     def release_code(self, code: LaserCode) -> None:
         if code.code in self.allocated_codes:
             self.allocated_codes.remove(code.code)

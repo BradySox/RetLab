@@ -24,6 +24,7 @@ if TYPE_CHECKING:
     from game.radio.radios import RadioFrequency
     from game.radio.tacan import TacanChannel
     from game.retlab.ai_fill import AiFillPair
+    from game.retlab.squadron_standards import StandardsRadioPlan
     from game.theater.player import Player
     from game.utils import Distance
     from uuid import UUID
@@ -195,6 +196,8 @@ class MissionData:
     ai_fill_pairs: list[AiFillPair] = field(default_factory=list)
     #: The civil traffic schedule for the civtraffic plugin; None when off.
     civil_traffic: Optional[CivilTrafficLua] = None
+    #: Blue's squadron-standard frequencies and TACANs; None when none are saved.
+    standards_plan: Optional[StandardsRadioPlan] = None
 
     def package_frequency(self, package: Package) -> Optional[RadioFrequency]:
         """The package frequency, which players know as Strike."""

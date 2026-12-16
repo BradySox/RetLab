@@ -70,6 +70,11 @@ from ...theater import Fob
 
 if TYPE_CHECKING:
     from game import Game
+    from game.retlab.squadron_standards import StandardsRadioPlan
+
+_SUPPORT_FLIGHT_TYPES = frozenset(
+    {FlightType.AEWC, FlightType.REFUELING, FlightType.RECOVERY}
+)
 
 
 class FlightGroupConfigurator:
@@ -293,7 +298,10 @@ class FlightGroupConfigurator:
     def setup_radios(self) -> RadioFrequency:
         freq = self.flight.frequency
         if freq is None and (freq := self.flight.package.frequency) is None:
-            freq = self.radio_registry.alloc_uhf()
+            plan = self.standards_plan()
+            freq = plan.next_frequency(self.package_role()) if plan else None
+            if freq is None:
+                freq = self.radio_registry.alloc_uhf()
             self.flight.package.frequency = freq
         if freq not in self.radio_registry.allocated_channels:
             self.radio_registry.reserve(freq)
@@ -328,9 +336,47 @@ class FlightGroupConfigurator:
         """
         if self.flight.frequency is not None:
             return channel
+        plan = self.standards_plan()
+        role = self.support_role() if plan is not None else None
+        if plan is not None and role is not None and not self.support_only_package():
+            # A buddy tanker or E-2 inside a strike package: its own standard net.
+            if (standard := plan.next_frequency(role)) is not None:
+                return standard
         if channel not in self.support_frequencies():
             return channel
+        if plan is not None and role is not None:
+            if (standard := plan.next_frequency(role)) is not None:
+                return standard
         return self.radio_registry.alloc_uhf()
+
+    def standards_plan(self) -> Optional[StandardsRadioPlan]:
+        """Blue's squadron standards for this mission (§138); red keeps random."""
+        try:
+            if not self.flight.coalition.player.is_blue:
+                return None
+        except AttributeError:
+            return None
+        return getattr(self.mission_data, "standards_plan", None)
+
+    def support_role(self) -> Optional[str]:
+        flight_type = self.flight.flight_type
+        if flight_type is FlightType.AEWC:
+            return "awacs"
+        if flight_type in {FlightType.REFUELING, FlightType.RECOVERY}:
+            return "tanker"
+        return None
+
+    def support_only_package(self) -> bool:
+        return all(
+            f.flight_type in _SUPPORT_FLIGHT_TYPES for f in self.flight.package.flights
+        )
+
+    def package_role(self) -> str:
+        """Which standard net a package takes: its support role, else Strike."""
+        role = self.support_role()
+        if role is not None and self.support_only_package():
+            return role
+        return "strike"
 
     def support_frequencies(self) -> set[RadioFrequency]:
         """The channels already claimed by tanker/AEW&C flights this mission."""
@@ -359,6 +405,13 @@ class FlightGroupConfigurator:
             or isinstance(self.flight.flight_plan, RecoveryTankerFlightPlan)
         ):
             tacan = self.flight.tacan
+            plan = self.standards_plan()
+            if (
+                tacan is None
+                and plan is not None
+                and self.flight.squadron.aircraft.dcs_unit_type.tacan
+            ):
+                tacan = plan.next_tanker_tacan()
             if tacan is None and self.flight.squadron.aircraft.dcs_unit_type.tacan:
                 try:
                     tacan = self.tacan_registry.alloc_for_band(
