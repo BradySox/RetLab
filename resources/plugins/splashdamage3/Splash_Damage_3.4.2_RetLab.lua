@@ -133,6 +133,8 @@ splash_damage_options = {
     --track_pre_explosion/enable_cargo_effects should both be the same value--
     
     ["track_pre_explosion"] = true, --Toggle to enable/disable pre-explosion tracking
+    ["track_pre_explosion_agl_gate"] = true, --Only run pre-explosion scans once weapon is below the limit below (author's 3.4.5)
+    ["track_pre_explosion_agl_limit"] = 1000, --Meters above ground before pre-explosion scans start
     ["enable_cargo_effects"] = true, --Toggle for enabling/disabling cargo explosions and cook-offs  
     ["cargo_effects_chance"] = 1, -- Chance of cargo effects occurring. 0.1 = 10%, 1 = 100%
     ["cargo_damage_threshold"] = 25, --Health % below which cargo explodes (0 = destroyed only)
@@ -957,6 +959,43 @@ explTable = {
 	["weapons.shells.380mm_HE"] = { explosive = 70, groundordnance = true }, --380mm HE shell, 38 cm SK C/34 (~60-75 kg TNT equiv)
 	["weapons.shells.SK_C_33_105_HE"] = { explosive = 15, groundordnance = true }, --105mm HE shell, SK C/33 (~12-16 kg TNT equiv)
 
+    --Added from the author's 3.4.7 table (2026-12). Where our table already has the same warhead, the value matches ours.
+    ["AGM_62_I"] = { explosive = 274 }, --1000lb warhead. AGM-62 Walleye I. F-4E
+    ["AGM_62_II"] = { explosive = 400 }, --2000lb warhead. AGM-62 Walleye II ER. F-4E
+    ["AGM_65A"] = { explosive = 38, shaped_charge = true },
+    ["AGM_65B"] = { explosive = 38, shaped_charge = true },
+    ["AGM_86D"] = { explosive = 305 }, --B-52H Cruise Missile
+    ["AM39"] = { explosive = 200 }, --Exocet (Mirage)
+    ["AO_25SL"] = { explosive = 12 }, --LA7 Bomb
+    ["ASM_N_2"] = { explosive = 240 }, --WW2, US, radar-guided 850 kg ASW-glide-bomb, build around a 1000-lb-gp-bomb-warhead,
+    ["BIN_200"] = { explosive = 0 }, --C-101 napalm; fire needs the napalm override, which is off
+    ["BOLT-117"] = { explosive = 201 },
+    ["CH_Kh101"] = { explosive = 305 }, --Tu-95 Cruise Missile
+    ["CH_Kh555"] = { explosive = 274 }, --Tu-95 Cruise Missile
+    ["FAB_1500L"] = { explosive = 675 },
+    ["GBU_24E"] = { explosive = 450 }, --same as our GBU_24 (F-14B(U))
+    ["KAB_1500LG"] = { explosive = 675 },
+    ["KAB_1500LG_Pr"] = { explosive = 675, shaped_charge = true },
+    ["KAB_500L"] = { explosive = 213 }, --same as our KAB_500
+    ["KAB_500LG"] = { explosive = 213 }, --same as our KAB_500
+    ["KAB_500S"] = { explosive = 213 }, --same as our KAB_500
+    ["KD_20"] = { explosive = 274 }, --H-6J Cruise Missile
+    ["M71BOMB"] = { explosive = 60 }, -- Lo-drag
+    ["M71BOMBD"] = { explosive = 60 }, -- Hi-drag
+    ["M8rocket"] = { explosive = 2 }, --US, 18 kg 4.5-inch-rocket, ca. 13 kg warhead, 2 kg explosives, fragmentation
+    ["Mk_83AIR"] = { explosive = 274 },
+    ["Mk_84AIR"] = { explosive = 450 }, --same as our Mk_84
+    ["OFAB_100"] = { explosive = 45 },
+    ["R4M"] = { explosive = 0.5 }, --Germany, R4M Rakete 4kg Minenkopf, 4 kg rocket, ca. 1kg thin-walled warhead, 0.5 kg explosives, blast
+    ["SC_250_T3_J"] = { explosive = 127 }, --SC Minenbombe, thin-walled, blast damage, general purpose
+    ["SC_500_J"] = { explosive = 255 }, --SC Minenbombe, thin-walled, blast damage, general purpose,
+    ["SD-10A"] = { explosive = 5 }, --WW2 German cluster bomblet 0.9 kg explosives; AB_500_1_SD_10A=37 bomblets, AB_250_1_SD_10A=17 bomblets; fragmentation, original explosive 1 kg
+    ["SD-2"] = { explosive = 1 }, --WW2 German cluster bomblet 0.225 kg explosives; AB_250_2_SD_2=144 bomblets; fragmentation, original explosive 0.2 kg
+    ["S_24B"] = { explosive = 24 },
+    ["UB-16-57UMP"] = { explosive = 6 },
+    ["UB-16_S5M"] = { explosive = 6 },
+    ["Tiny Tim"] = { explosive = 68 }, --US, 36 inch 569 kg rocket, 227 kg warhead, 68 kg explosives, penetration, fragmentation over blast
+    ["HVAR USN Mk28 Mod4"] = { explosive = 3.5 }, --US, 5 inch 61 kg high velocity aircraft rocket, 21 kg warhead, 3.5 kg explosives, penetration, fragmentation
 }
 
 napalm_unitcat_tabl = {
@@ -3402,8 +3441,15 @@ function track_wpns()
                 wpnData.pos = wpnData.wpn:getPosition().p
                 wpnData.dir = wpnData.wpn:getPosition().x
                 wpnData.speed = wpnData.wpn:getVelocity()
+                --Altitude gate from the author's 3.4.5: no pre-impact scans until the weapon is low,
+                --so a bomb from altitude no longer runs two sphere searches every tick all the way down.
+                local preScanLow = true
+                if splash_damage_options.track_pre_explosion_agl_gate then
+                    local weaponAGL = wpnData.pos.y - land.getHeight({x = wpnData.pos.x, y = wpnData.pos.z})
+                    preScanLow = weaponAGL <= splash_damage_options.track_pre_explosion_agl_limit
+                end
                 --Scan potential blast zone in the last frame before impact
-                if splash_damage_options.track_pre_explosion then
+                if splash_damage_options.track_pre_explosion and preScanLow then
                     local ip = land.getIP(wpnData.pos, wpnData.dir, lookahead(wpnData.speed))
                     local predictedImpact = ip or wpnData.pos
 
@@ -4176,6 +4222,8 @@ function onWpnEvent(event)
                 end
                 return
             end
+		--Local per shot: upstream's global flag stuck true after the first Mk-77, so every later shot was tracked.
+		local isNapalm = false
 		if splash_damage_options.napalmoverride_enabled then
 			local napalmWeapons = {}
 			for weapon in splash_damage_options.napalm_override_weapons:gmatch("[^,]+") do
