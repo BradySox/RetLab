@@ -3213,6 +3213,10 @@ the baseline "no modern cueing" option (`Not installed` / `Visor Only`, id `0`).
   **default**, because an unset helmet device still defaults to JHMCS in the `.miz` — so only
   inspecting `member.properties` would miss the (common) defaulted case. Force-sets the fallback
   when the effective value is too modern.
+- **The rearm list (DCS 2.9.34).** A clamped helmet can come back from the ground crew. The
+  same pass unticks DCS's `AllowJHMCS` checkbox (F-16C, F/A-18C) whenever JHMCS postdates the
+  campaign, which drops JHMCS from the rearm list. `REFIT_LOCKS` maps a gated label to its
+  checkbox; an airframe without the checkbox (A-10C II, MiG-29) is skipped. Checklist **B379**.
 
 ### Files & tests
 
