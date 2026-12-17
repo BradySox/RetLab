@@ -17,7 +17,7 @@ Pick the mode first. Ask the human if the request doesn't say which one.
 |---|---|
 | DCS install | `E:\DCS World` (not OpenBeta) |
 | Saved Games | `C:\Users\brady\Saved Games\DCS` |
-| Launch for an export | `E:\DCS World\bin-mt\DCS.exe`. `bin\DCS.exe` is the launcher stub: it waits for a click and never loads `me_mission.lua` |
+| Launch for an export | `E:\DCS World\bin-mt\DCS.exe`. Since 2.9.34 it also stops at the DCS Launcher: someone has to click Play. `bin\DCS.exe` alone never loads `me_mission.lua` |
 | Python | `C:\Users\brady\Desktop\414th-Joint-Fighter-Group\414Ret\.venv\Scripts\python.exe`. The upstream text says `venv/` |
 | Mod-tolerant exporter | `C:\Users\brady\dcs-export\pydcs_export.lua`, writes to `C:\Users\brady\dcs-export\` |
 | Past exports | `C:\Users\brady\dcs-export\dcs-<date>\`; `-stock` = run with every Saved Games mod moved aside |

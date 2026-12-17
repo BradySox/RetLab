@@ -1,0 +1,1 @@
+* **[Data]** pydcs updated for DCS 2.9.34.31370: A-10C II probe refueling adapter and pilot gender, the Allow JHMCS option on the F-16C and F/A-18C, the BL755 on the F-104G, and the new AM39 Exocet and RB-15F.
