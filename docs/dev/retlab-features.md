@@ -12221,7 +12221,7 @@ not flown (row B378).
   them in box order; one past the last box gets a random number. Tanker TACANs: 4 boxes.
 - Preferred supercarrier hull, applied at New Game; the name picks the hull and the §65 comms.
 - First player laser code (with *Allocate own*): seats count up from it.
-- First modex block (§62), and a box to give every blue squadron a block.
+- The two modex options (first block, every squadron) were removed 2026-12-17.
 - Export and Import of the file.
 - The kneeboard's JTAC callsign now reads the FAC task's name (Axeman), not the drone's
   aircraft callsign (Enfield), with or without standards.
@@ -12232,7 +12232,7 @@ not flown (row B378).
 - `game/missiongenerator/aircraft/flightgroupconfigurator.py` (`standards_plan`,
   `package_role`), `game/missiongenerator/flotgenerator.py` (JTAC),
   `game/theater/start_generator.py` (`apply_preferred_hull`),
-  `game/missiongenerator/aircraft/modex.py`, `game/lasercodes/lasercoderegistry.py`
+  `game/lasercodes/lasercoderegistry.py`
   (`alloc_laser_code_from`), `game/ato/flight.py`, `game/ato/flightmember.py`.
 - `tests/retlab/test_squadron_standards.py`.
 

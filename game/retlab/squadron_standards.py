@@ -1,7 +1,7 @@
 """Squadron standards: one set of comm-card values for every campaign (§138).
 
 The player fills in support callsigns, support frequencies, tanker TACANs, a
-preferred supercarrier hull, a first laser code and a modex pattern once, and every
+preferred supercarrier hull and a first laser code once, and every
 campaign generated afterwards uses them. Blue only; red keeps the random picks.
 
 * Stored in RetLab's own file under Saved Games (``squadron_standards_path``),
@@ -162,10 +162,6 @@ class SquadronStandards:
     tanker_tacans: list[TacanChannel] = field(default_factory=list)
     carrier_hull: Optional[str] = None
     first_laser_code: Optional[int] = None
-    #: 1-9: the first Hornet/Tomcat squadron's modex block is this x 100.
-    first_modex_block: Optional[int] = None
-    #: Give every blue squadron a modex block, not only Hornets and Tomcats.
-    modex_every_squadron: bool = False
 
     @property
     def is_empty(self) -> bool:
@@ -178,7 +174,6 @@ class SquadronStandards:
         jtac = _clean_name(data.get("jtac_callsign"))
         hull = data.get("carrier_hull")
         laser = data.get("first_laser_code")
-        block = data.get("first_modex_block")
         tacans: list[TacanChannel] = []
         for value in list(data.get("tanker_tacans") or [])[:TANKER_TACAN_SLOTS]:
             if (channel := parse_tacan(value)) is not None and channel not in tacans:
@@ -201,10 +196,6 @@ class SquadronStandards:
             first_laser_code=(
                 laser if isinstance(laser, int) and is_valid_laser_code(laser) else None
             ),
-            first_modex_block=(
-                block if isinstance(block, int) and 1 <= block <= 9 else None
-            ),
-            modex_every_squadron=bool(data.get("modex_every_squadron", False)),
         )
 
     def to_dict(self) -> dict[str, Any]:
@@ -220,8 +211,6 @@ class SquadronStandards:
             "tanker_tacans": [str(c) for c in self.tanker_tacans],
             "carrier_hull": self.carrier_hull,
             "first_laser_code": self.first_laser_code,
-            "first_modex_block": self.first_modex_block,
-            "modex_every_squadron": self.modex_every_squadron,
         }
 
 

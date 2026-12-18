@@ -1,1 +1,1 @@
-* **[UI]** Squadron standards: every frequency and TACAN box is labelled with the station it sets (AWACS 1, Tanker 2, Package 3) and explains itself when hovered.
+* **[UI]** Squadron standards: every frequency and TACAN box is labelled with the station it sets (AWACS 1, Tanker 2 TCN, Package 3) and explains itself when hovered; the tanker TACANs sit under the tanker frequencies. The two modex options are gone.

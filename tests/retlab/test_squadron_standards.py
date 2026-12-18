@@ -13,11 +13,9 @@ from dcs.ships import CVN_71, CVN_73, Stennis
 from game.ato.flighttype import FlightType
 from game.dcs.aircrafttype import AirRefuelType
 from game.lasercodes.lasercoderegistry import LaserCodeRegistry
-from game.missiongenerator.aircraft import modex
 from game.missiongenerator.aircraft.flightgroupconfigurator import (
     FlightGroupConfigurator,
 )
-from game.missiongenerator.aircraft.modex import ModexAllocator
 from game.radio.radios import MHz, RadioRegistry
 from game.radio.tacan import TacanChannel, TacanRegistry
 from game.retlab import squadron_standards as ss
@@ -72,8 +70,6 @@ def test_round_trip(saved: Any) -> None:
         tanker_tacans=["51y"],
         carrier_hull="CVN-73 George Washington",
         first_laser_code=1511,
-        first_modex_block=3,
-        modex_every_squadron=True,
     )
     assert ss.load() == standards
     assert standards.to_dict()["tanker_frequencies"] == ["277.000", "278.500"]
@@ -89,7 +85,6 @@ def test_bad_values_are_dropped_not_fatal() -> None:
         tanker_tacans=["999X", "Q"],
         carrier_hull="CVN-99",
         first_laser_code=1599,
-        first_modex_block=12,
     )
     assert standards.awacs_callsign is None
     assert standards.jtac_callsign is None
@@ -98,7 +93,6 @@ def test_bad_values_are_dropped_not_fatal() -> None:
     assert standards.tanker_tacans == []
     assert standards.carrier_hull is None
     assert standards.first_laser_code is None
-    assert standards.first_modex_block is None
 
 
 def test_a_corrupt_file_loads_as_blank(saved: Any) -> None:
@@ -294,49 +288,6 @@ def test_a_taken_code_is_skipped() -> None:
     assert registry.alloc_laser_code_from(1511).code == 1512
     first.release()
     assert registry.alloc_laser_code_from(1511).code == 1511
-
-
-# --- Modex -----------------------------------------------------------------------
-
-
-def _squadron(dcs_id: str) -> Any:
-    return SimpleNamespace(
-        id=uuid4(), aircraft=SimpleNamespace(dcs_unit_type=SimpleNamespace(id=dcs_id))
-    )
-
-
-def _game(squadrons: list[Any], blue: bool) -> Any:
-    coalition = SimpleNamespace(
-        player=SimpleNamespace(is_blue=blue),
-        air_wing=SimpleNamespace(iter_squadrons=lambda: iter(squadrons)),
-        ato=SimpleNamespace(packages=[]),
-    )
-    return SimpleNamespace(coalitions=iter([coalition]))
-
-
-def test_the_first_modex_block_moves(
-    monkeypatch: pytest.MonkeyPatch, saved: Any
-) -> None:
-    saved(first_modex_block=3)
-    hornet, viper = _squadron("FA-18C_hornet"), _squadron("F-16C_50")
-    allocator = ModexAllocator(_game([hornet, viper], blue=True))
-    assert allocator._blocks == {hornet.id: 300}
-
-
-def test_every_squadron_can_take_a_block(saved: Any) -> None:
-    saved(first_modex_block=8, modex_every_squadron=True)
-    hornet, viper = _squadron("FA-18C_hornet"), _squadron("F-16C_50")
-    allocator = ModexAllocator(_game([hornet, viper], blue=True))
-    # Blocks wrap after 900, as they do from 100.
-    assert allocator._blocks == {hornet.id: 800, viper.id: 900}
-
-
-def test_red_modex_is_unchanged(saved: Any) -> None:
-    saved(first_modex_block=3, modex_every_squadron=True)
-    hornet, viper = _squadron("FA-18C_hornet"), _squadron("F-16C_50")
-    allocator = ModexAllocator(_game([hornet, viper], blue=False))
-    assert allocator._blocks == {hornet.id: 100}
-    assert modex.MODEX_AIRCRAFT_IDS  # the Navy set itself is untouched
 
 
 # --- Carrier ---------------------------------------------------------------------

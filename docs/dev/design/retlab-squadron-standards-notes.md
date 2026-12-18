@@ -13,7 +13,6 @@ them to every campaign generated afterwards:
 - Tanker TACANs (4).
 - A preferred supercarrier hull.
 - The first player laser code.
-- The first modex block, and whether every squadron gets a block.
 - Export and Import, so a squadron shares one file.
 
 ## Brady's calls (2026-12-16)
@@ -25,6 +24,8 @@ them to every campaign generated afterwards:
 - A campaign's own value wins where it sets one: a squadron's `callsign:` and a campaign
   carrier's preferred name or type. A value set by hand on a flight wins over both.
 - All three extras in the first build: laser codes, modex pattern, export/import.
+- 2026-12-17: the two modex options were removed (Brady: not needed). Navy jets keep §62's
+  100, 200, 300 blocks.
 - Blue only. Red keeps the random picks.
 
 ## How each part works
@@ -53,8 +54,6 @@ them to every campaign generated afterwards:
   game always upgrades a Stennis). A second blue carrier keeps its own name.
 - **Laser codes.** With *Allocate own* on, player seats take codes counting up from the first
   code (1511, 1512, ...), skipping taken ones and wrapping.
-- **Modex.** The first block moves the §62 sequence (blocks wrap after 900). The checkbox gives
-  every blue squadron a block; board-number pins stay Hornet and Tomcat only.
 
 ## Files
 
@@ -64,7 +63,7 @@ them to every campaign generated afterwards:
 - Consumers: `game/ato/flight.py`, `game/ato/flightmember.py`,
   `game/lasercodes/lasercoderegistry.py`, `game/missiongenerator/missiongenerator.py`,
   `game/missiongenerator/aircraft/flightgroupconfigurator.py`,
-  `game/missiongenerator/flotgenerator.py`, `game/missiongenerator/aircraft/modex.py`,
+  `game/missiongenerator/flotgenerator.py`,
   `game/theater/start_generator.py`.
 - `tests/retlab/test_squadron_standards.py`.
 

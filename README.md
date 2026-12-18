@@ -165,7 +165,7 @@ Most of this is opt-in. Full list with toggles, defaults and known limitations:
   kneeboard. Only the AI flights in your package are on it.
 - **Squadron standards** (File > Squadron standards). Type your squadron's AWACS, tanker and
   JTAC callsigns, their frequencies, Strike frequencies, tanker TACANs, preferred supercarrier,
-  first laser code and modex block once. Every campaign you generate uses them; a blank box
+  and first laser code once. Every campaign you generate uses them; a blank box
   stays random. Export the file to share it.
 - **JAMMING** turns the player C-130J into an EC-130H/RC-130H-style EW and ISR platform.
 - Fixed-wing transports fly Air Assault as a paradrop, players with the CTLD *Drop Troops*
