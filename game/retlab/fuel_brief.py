@@ -190,6 +190,7 @@ def _as_generated(
                 waypoint.position,
                 tankers,
                 theater_only=is_pre_push,
+                probe_adapter=getattr(flight, "probe_adapter", False) is True,
             )
             if rendezvous is None:
                 continue

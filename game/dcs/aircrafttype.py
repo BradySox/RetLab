@@ -80,6 +80,15 @@ CRUISE_ALTITUDE_BAND_KFT = (20, 20)
 COMBAT_ALTITUDE_BAND_KFT = (20, 20)
 
 
+def flight_can_refuel_from(
+    receiver: AircraftType, flight: object, tanker: AircraftType
+) -> bool:
+    """``receiver.can_refuel_from`` with the flight's probe adapter, if it has one."""
+    if getattr(flight, "probe_adapter", False) is True:
+        return receiver.can_refuel_from(tanker, True)
+    return receiver.can_refuel_from(tanker)
+
+
 class AirRefuelType(Enum):
     """Air-to-air refueling method an aircraft uses (as a receiver) or provides (as a
     tanker).
@@ -317,6 +326,9 @@ class AircraftType(UnitType[Type[FlyingType]]):
     laser_code_configs: list[LaserCodeConfig]
 
     use_f15e_waypoint_names: bool
+
+    #: Add Heatblur Jester's IP/TGT/HB/ALT tags to waypoint names (the F-4E).
+    jester_waypoint_tags: bool = False
 
     #: Tasks the aircraft is capable of but that are not auto-assignable by default
     #: (the squadron's mission-type checkbox starts unchecked). Still selectable
@@ -688,7 +700,9 @@ class AircraftType(UnitType[Type[FlyingType]]):
     def capable_of(self, task: FlightType) -> bool:
         return task in self.task_priorities
 
-    def can_refuel_from(self, tanker: AircraftType) -> bool:
+    def can_refuel_from(
+        self, tanker: AircraftType, probe_adapter: bool = False
+    ) -> bool:
         """Whether this aircraft (as a receiver) can take fuel from ``tanker``.
 
         Never for a receiver authored ``air_refuel_type: none``. Otherwise
@@ -700,6 +714,12 @@ class AircraftType(UnitType[Type[FlyingType]]):
         """
         if self.cannot_air_refuel:
             return False
+        if (
+            probe_adapter
+            and not self.helicopter
+            and AirRefuelType.PROBE in tanker.tanker_refuel_types
+        ):
+            return True
         if self.air_refuel_type is None:
             return True
         if not tanker.tanker_refuel_types:
@@ -893,6 +913,7 @@ class AircraftType(UnitType[Type[FlyingType]]):
                 LaserCodeConfig.from_yaml(d) for d in data.get("laser_codes", [])
             ],
             use_f15e_waypoint_names=data.get("use_f15e_waypoint_names", False),
+            jester_waypoint_tags=data.get("jester_waypoint_tags", False),
             air_refuel_type=AirRefuelType.from_data(data.get("air_refuel_type")),
             cannot_air_refuel=data.get("air_refuel_type") == NO_AIR_REFUEL,
             tanker_refuel_types=frozenset(

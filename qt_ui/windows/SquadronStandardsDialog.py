@@ -1,8 +1,7 @@
 """The Squadron standards window (§138).
 
 One set of comm-card values for every campaign: support callsigns, support
-frequencies, tanker TACANs, the preferred supercarrier, the first laser code and
-the modex pattern. Opens with no campaign loaded; the values live in
+frequencies, tanker TACANs and the preferred supercarrier. Opens with no campaign loaded; the values live in
 ``squadron_standards.json`` (``game/retlab/squadron_standards.py``). A blank box
 keeps the random pick.
 """
@@ -12,8 +11,8 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Optional
 
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
-    QCheckBox,
     QComboBox,
     QDialog,
     QFileDialog,
@@ -26,6 +25,7 @@ from PySide6.QtWidgets import (
     QMessageBox,
     QPushButton,
     QVBoxLayout,
+    QWidget,
 )
 
 from game.retlab import squadron_standards as standards_store
@@ -40,7 +40,6 @@ from game.retlab.squadron_standards import (
     TANKER_SLOTS,
     TANKER_TACAN_SLOTS,
     SquadronStandards,
-    is_valid_laser_code,
     parse_frequency,
     parse_tacan,
 )
@@ -56,15 +55,34 @@ def _callsign_box(stock: tuple[str, ...], editable: bool) -> QComboBox:
     return box
 
 
-def _boxes(count: int, placeholder: str) -> list[QLineEdit]:
+def _boxes(count: int, placeholder: str, caption: str, tip: str) -> list[QLineEdit]:
+    """``caption`` and ``tip`` take the box's number: "Tanker {n}"."""
     boxes = []
     for index in range(count):
         box = QLineEdit()
         if index == 0:
-            box.setPlaceholderText(f"e.g. {placeholder}")
-        box.setMaximumWidth(90)
+            box.setPlaceholderText(placeholder)
+        box.setMinimumWidth(100)
+        box.setAccessibleName(caption.format(n=index + 1))
+        box.setToolTip(tip.format(n=index + 1))
         boxes.append(box)
     return boxes
+
+
+def _captioned(box: QLineEdit) -> QWidget:
+    """The box with its station name above it."""
+    cell = QWidget()
+    column = QVBoxLayout(cell)
+    column.setContentsMargins(0, 0, 0, 0)
+    column.setSpacing(2)
+    label = QLabel(box.accessibleName())
+    label.setProperty("style", "small")
+    font = label.font()
+    font.setPointSizeF(font.pointSizeF() * 0.85)
+    label.setFont(font)
+    column.addWidget(label)
+    column.addWidget(box)
+    return cell
 
 
 class SquadronStandardsDialog(QDialog):
@@ -102,34 +120,67 @@ class SquadronStandardsDialog(QDialog):
         form.addRow(note)
         layout.addWidget(callsigns)
 
-        frequencies = QGroupBox("Support frequencies (MHz)")
+        frequencies = QGroupBox("Support frequencies (MHz) and tanker TACANs")
         grid = QGridLayout()
         frequencies.setLayout(grid)
-        self.awacs_freqs = _boxes(AWACS_SLOTS, "251.000")
-        self.tanker_freqs = _boxes(TANKER_SLOTS, "277.000")
-        self.jtac_freqs = _boxes(JTAC_SLOTS, "133.000")
-        self.strike_freqs = _boxes(STRIKE_SLOTS, "264.000")
-        self.tanker_tacans = _boxes(TANKER_TACAN_SLOTS, "51Y")
+        mhz = "Type a frequency in MHz, like 251.000. Blank keeps the random pick."
+        self.awacs_freqs = _boxes(
+            AWACS_SLOTS,
+            "251.000",
+            "AWACS {n}",
+            "The frequency of AWACS number {n} in the mission. " + mhz,
+        )
+        self.tanker_freqs = _boxes(
+            TANKER_SLOTS,
+            "277.000",
+            "Tanker {n}",
+            "The frequency of tanker number {n} in the mission, boom or basket. " + mhz,
+        )
+        self.jtac_freqs = _boxes(
+            JTAC_SLOTS,
+            "133.000",
+            "JTAC {n}",
+            "The frequency of JTAC number {n} (one JTAC per front line). " + mhz,
+        )
+        self.strike_freqs = _boxes(
+            STRIKE_SLOTS,
+            "264.000",
+            "Package {n}",
+            "The Strike frequency of package number {n}: the package's own net, "
+            "named Strike on the comm card. " + mhz,
+        )
+        self.tanker_tacans = _boxes(
+            TANKER_TACAN_SLOTS,
+            "51Y",
+            "Tanker {n} TCN",
+            "The TACAN of tanker number {n}, a channel and band like 51Y. Blank "
+            "keeps the random pick.",
+        )
         rows: list[tuple[str, list[QLineEdit]]] = [
             ("AWACS", self.awacs_freqs),
             ("Tankers", self.tanker_freqs),
+            ("Tanker TACANs", self.tanker_tacans),
             ("JTAC", self.jtac_freqs),
             ("Strike (one per package)", self.strike_freqs),
-            ("Tanker TACANs", self.tanker_tacans),
         ]
         for row, (label, boxes) in enumerate(rows):
-            grid.addWidget(QLabel(label), row * 2, 0)
+            row_label = QLabel(label)
+            row_label.setContentsMargins(0, 0, 0, 4)
+            # Level with the first box, below its caption.
+            grid.addWidget(row_label, row * 2, 0, Qt.AlignmentFlag.AlignBottom)
             for index, box in enumerate(boxes):
-                grid.addWidget(box, row * 2 + index // 4, 1 + index % 4)
+                grid.addWidget(_captioned(box), row * 2 + index // 4, 1 + index % 4)
         more = QLabel(
-            "Stations take the numbers in order: the first tanker gets the first "
-            "box. A station past the last filled box gets a random number."
+            "Type each number in MHz, like 251.000 (TACANs like 51Y). Stations "
+            "take the boxes in order: the first tanker in the mission gets Tanker "
+            "1, the second Tanker 2. A blank box, or a station past the last "
+            "filled box, gets a random number."
         )
         more.setWordWrap(True)
         grid.addWidget(more, len(rows) * 2, 0, 1, 5)
         layout.addWidget(frequencies)
 
-        other = QGroupBox("Carrier, laser codes and modex")
+        other = QGroupBox("Carrier")
         other_form = QFormLayout()
         other.setLayout(other_form)
         self.carrier_hull = QComboBox()
@@ -142,18 +193,6 @@ class SquadronStandardsDialog(QDialog):
         )
         carrier_note.setWordWrap(True)
         other_form.addRow(carrier_note)
-        self.first_laser_code = QLineEdit()
-        self.first_laser_code.setPlaceholderText("e.g. 1511")
-        self.first_laser_code.setMaximumWidth(90)
-        other_form.addRow("First player laser code", self.first_laser_code)
-        self.first_modex_block = QComboBox()
-        self.first_modex_block.addItem("(100)")
-        self.first_modex_block.addItems([str(n * 100) for n in range(1, 10)])
-        other_form.addRow("First modex block", self.first_modex_block)
-        self.modex_every_squadron = QCheckBox(
-            "Give every squadron a modex block, not only Hornets and Tomcats"
-        )
-        other_form.addRow(self.modex_every_squadron)
         layout.addWidget(other)
 
         buttons = QHBoxLayout()
@@ -203,12 +242,6 @@ class SquadronStandardsDialog(QDialog):
         fill(self.strike_freqs, data["strike_frequencies"])
         fill(self.tanker_tacans, data["tanker_tacans"])
         set_callsign(self.carrier_hull, standards.carrier_hull)
-        self.first_laser_code.setText(
-            str(standards.first_laser_code) if standards.first_laser_code else ""
-        )
-        block = standards.first_modex_block
-        self.first_modex_block.setCurrentIndex(block if block else 0)
-        self.modex_every_squadron.setChecked(standards.modex_every_squadron)
 
     def read_standards(self) -> tuple[SquadronStandards, list[str]]:
         """The values on screen, and a line for each box that could not be read."""
@@ -240,17 +273,6 @@ class SquadronStandardsDialog(QDialog):
                 continue
             tacans.append(text)
 
-        laser: Optional[int] = None
-        laser_text = self.first_laser_code.text().strip()
-        if laser_text:
-            if laser_text.isdigit() and is_valid_laser_code(int(laser_text)):
-                laser = int(laser_text)
-            else:
-                problems.append(
-                    f"Laser code: {laser_text} is not a code like 1511 (1, then "
-                    "5 to 7, then two digits 1 to 8)"
-                )
-
         hull = self.carrier_hull.currentText()
         data = {
             "awacs_callsign": callsign(self.awacs_callsign),
@@ -263,9 +285,6 @@ class SquadronStandardsDialog(QDialog):
             "strike_frequencies": frequencies("Strike", self.strike_freqs),
             "tanker_tacans": tacans,
             "carrier_hull": hull if hull in CARRIER_HULLS else None,
-            "first_laser_code": laser,
-            "first_modex_block": self.first_modex_block.currentIndex() or None,
-            "modex_every_squadron": self.modex_every_squadron.isChecked(),
         }
         return SquadronStandards.from_dict(data), problems
 

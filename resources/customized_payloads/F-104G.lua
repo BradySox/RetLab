@@ -197,6 +197,10 @@ local unitPayloads = {
 					["CLSID"] = "{AIM-9J}",
 					["num"] = 3,
 				},
+				[7] = {
+					["CLSID"] = "{08164777-5E9C-4B08-B48E-5AA7AFB246E2}",
+					["num"] = 4,
+				},
 			},
 			["tasks"] = {
 				[1] = 11,
@@ -309,11 +313,11 @@ local unitPayloads = {
 					["num"] = 1,
 				},
 				[3] = {
-					["CLSID"] = "{LAU3_FFAR_MK1HE}",
+					["CLSID"] = "{08164777-5E9C-4B08-B48E-5AA7AFB246E2}",
 					["num"] = 6,
 				},
 				[4] = {
-					["CLSID"] = "{LAU3_FFAR_MK1HE}",
+					["CLSID"] = "{08164777-5E9C-4B08-B48E-5AA7AFB246E2}",
 					["num"] = 2,
 				},
 				[5] = {
@@ -323,6 +327,10 @@ local unitPayloads = {
 				[6] = {
 					["CLSID"] = "{AIM-9J}",
 					["num"] = 3,
+				},
+				[7] = {
+					["CLSID"] = "{08164777-5E9C-4B08-B48E-5AA7AFB246E2}",
+					["num"] = 4,
 				},
 			},
 			["tasks"] = {

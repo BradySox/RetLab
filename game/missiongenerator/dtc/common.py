@@ -20,6 +20,7 @@ from dcs import Point
 
 from game.ato.flighttype import FlightType
 from game.ato.flightwaypointtype import FlightWaypointType
+from game.dcs.aircrafttype import flight_can_refuel_from
 
 if TYPE_CHECKING:
     from game import Game
@@ -452,9 +453,8 @@ def usable_tanker_tracks(
     for track in support_tracks(mission_data):
         if track.kind != "TKR":
             continue
-        if (
-            track.aircraft_type is not None
-            and not flight.aircraft_type.can_refuel_from(track.aircraft_type)
+        if track.aircraft_type is not None and not flight_can_refuel_from(
+            flight.aircraft_type, flight, track.aircraft_type
         ):
             continue
         tankers.append(track)

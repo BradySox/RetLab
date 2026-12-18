@@ -95,11 +95,15 @@ class Pilot:
     #: rather than being rescued. Retaking that base frees them. None means their
     #: fate is not tied to any base, and they stay missing.
     held_at: Optional[UUID] = field(default=None)
+    #: Named from the female name list. Sets the cockpit's pilot model where DCS
+    #: has one (the A-10C II's Pilot Gender).
+    female: bool = field(default=False)
 
     def __setstate__(self, state: dict[str, Any]) -> None:
         # Older saves predate CSAR and won't have these fields.
         state.setdefault("turns_until_available", 0)
         state.setdefault("held_at", None)
+        state.setdefault("female", False)
         self.__dict__.update(state)
 
     @property

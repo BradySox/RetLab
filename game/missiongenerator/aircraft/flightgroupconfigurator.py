@@ -28,6 +28,7 @@ from game.data.weapons import Pylon, Weapon
 from game.dcs.aircraftproperties import (
     PropertyDateGate,
     combat_tree_override,
+    female_pilot_model,
     night_vision_overrides,
 )
 from game.lasercodes.lasercode import LaserCode
@@ -203,6 +204,7 @@ class FlightGroupConfigurator:
             package=self.flight.package,
             aircraft_type=self.flight.unit_type,
             squadron=self.flight.squadron,
+            probe_adapter=self.flight.probe_adapter,
             flight_type=self.flight.flight_type,
             group_name=self.group.name,
             units=self.group.units,
@@ -483,6 +485,12 @@ class FlightGroupConfigurator:
         )
         for unit, member in zip(self.group.units, self.flight.iter_members()):
             props = dict(member.properties)
+            if getattr(getattr(member, "pilot", None), "female", False) is True:
+                props.update(
+                    female_pilot_model(
+                        self.flight.unit_type.dcs_unit_type.properties, props
+                    )
+                )
             if member.is_player:
                 for prop_id, spawn_value in spawn_defaults.items():
                     props.setdefault(prop_id, spawn_value)

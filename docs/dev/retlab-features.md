@@ -2156,6 +2156,15 @@ that code.
   tanking timeout: it flies the home route. Damaged, Winchester or player-flown: hands back to
   DCS. TARCAP is untouched. The station end never moves. Tests
   `tests/missiongenerator/test_cap_refuel.py`. Row B338.
+- **A-10C II probe adapter (2026-12-17, DCS 2.9.34; row B381).** DCS's "Probe Refueling
+  Adapter (PRA)" option (`AirRefuelingProbeAdapter`) shows on the A-10C II's options and is
+  off unless the player ticks it. A flight with any jet ticked (`Flight.probe_adapter`,
+  `FlightData.probe_adapter`) takes fuel from drogue tankers as well as boom:
+  `flight_can_refuel_from` (`game/dcs/aircrafttype.py`) is used for the refuel stop, the
+  package tanker's time on station, the kneeboard tanker list, the DTC and the radio presets.
+  The side's standing tankers are still picked per airframe, so the A-10 counts as boom
+  there and no drogue tanker is launched for it (Brady's call). Tests
+  `tests/dcs/test_probe_adapter.py`.
 
 ### Support orbits and radios
 
@@ -2230,6 +2239,12 @@ that code.
   Cockpit & nav aids, *F-4E Combat-Tree spoofable*: All (default, DCS's own default) /
   Historical / None. `combat_tree_override` (`aircraftproperties.py`) writes the F-4E's
   `CombatTreeSpoofable` option unless the flight's payload tab already set it.
+- **F-4E waypoints carry Jester's tags (2026-12-17; row B382).** Jester loads mission
+  waypoints into its flight plan and types them by a capitalized tag in the name (Heatblur
+  manual, Mission Editor > Flight Plan Preparation). `jester_waypoint_tags: true` in
+  `F-4E-45MC.yaml` turns on `with_jester_tag` (`pydcswaypointbuilder.py`): every INGRESS
+  gets IP, the target TGT, landing HB, divert ALT. HOLD already matched. JOIN, SPLIT and the
+  racetrack points keep their names. F-IN/F-OUT and CAP are not tagged (Brady's call).
 - Malformed mod payload Lua (CJS Super Hornet v2.4 uses local-var table indices that the
   pydcs Lua parser rejects with `ValueError`): patched loader in `qt_ui/main.py`
   (`_patch_pydcs_payload_loader()`), plus the offending files are skipped with a warning.
@@ -3162,6 +3177,15 @@ Design notes:
 | Tests | `tests/squadrons/test_pilotnames.py` (mapped→own locale, unmapped/None→fallback, locale-cache, every mapped locale is gender-aware, squadron recruits named pilots) |
 
 In-game pass row I5 (UI/roster eyeball only — the logic is fully unit-tested).
+
+**Female pilot model (DCS 2.9.34).** A pilot recruited from the female name list is saved with
+`Pilot.female` (old saves load as male; names from a squadron yaml's `pilots:` list are male).
+`setup_props` sets the cockpit's Pilot Gender to Female for that seat
+(`female_pilot_model`, `game/dcs/aircraftproperties.py`), unless the jet's options already set it.
+Only the A-10C II has the option; an airframe that gains `PilotGender` later gets it with no
+change here. The F-4E and F-14 have no per-seat option: the F-4E's crew body (6 types) is
+an in-cockpit menu (Heatblur manual, Character chapter), which a mission cannot set. Tests:
+`tests/dcs/test_female_pilot_model.py`. Checklist **B380**.
 
 ## §24 — Date-gated aircraft properties (helmet-mounted cueing)
 
@@ -12206,8 +12230,7 @@ not flown (row B378).
 - Support frequencies typed into boxes: AWACS 2, tankers 4, JTAC 2, Strike 8. Stations take
   them in box order; one past the last box gets a random number. Tanker TACANs: 4 boxes.
 - Preferred supercarrier hull, applied at New Game; the name picks the hull and the §65 comms.
-- First player laser code (with *Allocate own*): seats count up from it.
-- First modex block (§62), and a box to give every blue squadron a block.
+- The two modex options and the first laser code were removed 2026-12-17.
 - Export and Import of the file.
 - The kneeboard's JTAC callsign now reads the FAC task's name (Axeman), not the drone's
   aircraft callsign (Enfield), with or without standards.
@@ -12217,9 +12240,7 @@ not flown (row B378).
 - `game/retlab/squadron_standards.py`, `qt_ui/windows/SquadronStandardsDialog.py`.
 - `game/missiongenerator/aircraft/flightgroupconfigurator.py` (`standards_plan`,
   `package_role`), `game/missiongenerator/flotgenerator.py` (JTAC),
-  `game/theater/start_generator.py` (`apply_preferred_hull`),
-  `game/missiongenerator/aircraft/modex.py`, `game/lasercodes/lasercoderegistry.py`
-  (`alloc_laser_code_from`), `game/ato/flight.py`, `game/ato/flightmember.py`.
+  `game/theater/start_generator.py` (`apply_preferred_hull`), `game/ato/flight.py`.
 - `tests/retlab/test_squadron_standards.py`.
 
 ### Constraints
