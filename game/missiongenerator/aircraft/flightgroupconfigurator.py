@@ -483,7 +483,7 @@ class FlightGroupConfigurator:
         )
         for unit, member in zip(self.group.units, self.flight.iter_members()):
             props = dict(member.properties)
-            if member.pilot is not None and member.pilot.female:
+            if getattr(getattr(member, "pilot", None), "female", False) is True:
                 props.update(
                     female_pilot_model(
                         self.flight.unit_type.dcs_unit_type.properties, props
