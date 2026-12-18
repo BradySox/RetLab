@@ -214,3 +214,25 @@ def night_vision_overrides(
             if gate.value_available_on(prop, value_id, date):
                 yield identifier, value_id
                 break
+
+
+#: DCS's per-seat pilot model options (the A-10C II's since 2.9.34).
+PILOT_GENDER_PROPS = ("PilotGender",)
+
+
+def female_pilot_model(
+    properties: Mapping[str, UnitPropertyDescription],
+    overrides: Mapping[str, Union[bool, float, int, str]],
+) -> Iterator[tuple[str, Union[bool, float, int, str]]]:
+    """The property changes that seat a female pilot model, where DCS has one.
+
+    A value already chosen for the jet (saved defaults or the payload tab) is kept.
+    """
+    for identifier in PILOT_GENDER_PROPS:
+        prop = properties.get(identifier)
+        if prop is None or not prop.values or identifier in overrides:
+            continue
+        for value_id, label in prop.values.items():
+            if label == "Female" and value_id is not None:
+                yield identifier, value_id
+                break

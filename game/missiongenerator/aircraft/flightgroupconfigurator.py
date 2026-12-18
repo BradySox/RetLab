@@ -25,7 +25,11 @@ from game.data.stationconflicts import (
     rails_needing_clean,
 )
 from game.data.weapons import Pylon, Weapon
-from game.dcs.aircraftproperties import PropertyDateGate, night_vision_overrides
+from game.dcs.aircraftproperties import (
+    PropertyDateGate,
+    female_pilot_model,
+    night_vision_overrides,
+)
 from game.lasercodes.lasercode import LaserCode
 from game.missiongenerator.aircraft.formation import (
     is_airborne_start,
@@ -479,6 +483,12 @@ class FlightGroupConfigurator:
         )
         for unit, member in zip(self.group.units, self.flight.iter_members()):
             props = dict(member.properties)
+            if getattr(getattr(member, "pilot", None), "female", False) is True:
+                props.update(
+                    female_pilot_model(
+                        self.flight.unit_type.dcs_unit_type.properties, props
+                    )
+                )
             if member.is_player:
                 for prop_id, spawn_value in spawn_defaults.items():
                     props.setdefault(prop_id, spawn_value)
