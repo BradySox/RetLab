@@ -12,7 +12,6 @@ from dcs.ships import CVN_71, CVN_73, Stennis
 
 from game.ato.flighttype import FlightType
 from game.dcs.aircrafttype import AirRefuelType
-from game.lasercodes.lasercoderegistry import LaserCodeRegistry
 from game.missiongenerator.aircraft.flightgroupconfigurator import (
     FlightGroupConfigurator,
 )
@@ -22,7 +21,6 @@ from game.retlab import squadron_standards as ss
 from game.retlab.squadron_standards import (
     SquadronStandards,
     StandardsRadioPlan,
-    is_valid_laser_code,
     parse_frequency,
 )
 from game.theater import start_generator
@@ -69,7 +67,6 @@ def test_round_trip(saved: Any) -> None:
         strike_frequencies=["264"],
         tanker_tacans=["51y"],
         carrier_hull="CVN-73 George Washington",
-        first_laser_code=1511,
     )
     assert ss.load() == standards
     assert standards.to_dict()["tanker_frequencies"] == ["277.000", "278.500"]
@@ -84,7 +81,6 @@ def test_bad_values_are_dropped_not_fatal() -> None:
         tanker_frequencies=["abc", "277", "277"],
         tanker_tacans=["999X", "Q"],
         carrier_hull="CVN-99",
-        first_laser_code=1599,
     )
     assert standards.awacs_callsign is None
     assert standards.jtac_callsign is None
@@ -92,7 +88,6 @@ def test_bad_values_are_dropped_not_fatal() -> None:
     assert standards.tanker_frequencies == [MHz(277)]
     assert standards.tanker_tacans == []
     assert standards.carrier_hull is None
-    assert standards.first_laser_code is None
 
 
 def test_a_corrupt_file_loads_as_blank(saved: Any) -> None:
@@ -106,16 +101,6 @@ def test_frequency_parsing() -> None:
     assert parse_frequency("29.9") is None
     assert parse_frequency("400") is None
     assert parse_frequency(None) is None
-
-
-@pytest.mark.parametrize("code", [1511, 1688, 1788, 1611])
-def test_valid_laser_codes(code: int) -> None:
-    assert is_valid_laser_code(code)
-
-
-@pytest.mark.parametrize("code", [1499, 1599, 1810, 2511, 151])
-def test_invalid_laser_codes(code: int) -> None:
-    assert not is_valid_laser_code(code)
 
 
 # --- Callsigns -----------------------------------------------------------------
@@ -265,29 +250,6 @@ def test_red_ignores_the_standards() -> None:
         FlightType.AEWC, _Package(FlightType.AEWC), _plan(), blue=False
     )
     assert configurator.standards_plan() is None
-
-
-# --- Laser codes -----------------------------------------------------------------
-
-
-def test_laser_codes_count_up_from_the_first_code() -> None:
-    registry = LaserCodeRegistry()
-    codes = [registry.alloc_laser_code_from(1511).code for _ in range(3)]
-    assert codes == [1511, 1512, 1513]
-    # 1518 is the last code of the 151x run; the next valid one is 1521.
-    registry = LaserCodeRegistry()
-    assert [registry.alloc_laser_code_from(1518).code for _ in range(2)] == [
-        1518,
-        1521,
-    ]
-
-
-def test_a_taken_code_is_skipped() -> None:
-    registry = LaserCodeRegistry()
-    first = registry.alloc_laser_code_from(1511)
-    assert registry.alloc_laser_code_from(1511).code == 1512
-    first.release()
-    assert registry.alloc_laser_code_from(1511).code == 1511
 
 
 # --- Carrier ---------------------------------------------------------------------

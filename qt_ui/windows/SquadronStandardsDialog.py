@@ -1,8 +1,7 @@
 """The Squadron standards window (§138).
 
 One set of comm-card values for every campaign: support callsigns, support
-frequencies, tanker TACANs, the preferred supercarrier and the first laser
-code. Opens with no campaign loaded; the values live in
+frequencies, tanker TACANs and the preferred supercarrier. Opens with no campaign loaded; the values live in
 ``squadron_standards.json`` (``game/retlab/squadron_standards.py``). A blank box
 keeps the random pick.
 """
@@ -41,7 +40,6 @@ from game.retlab.squadron_standards import (
     TANKER_SLOTS,
     TANKER_TACAN_SLOTS,
     SquadronStandards,
-    is_valid_laser_code,
     parse_frequency,
     parse_tacan,
 )
@@ -182,7 +180,7 @@ class SquadronStandardsDialog(QDialog):
         grid.addWidget(more, len(rows) * 2, 0, 1, 5)
         layout.addWidget(frequencies)
 
-        other = QGroupBox("Carrier and laser codes")
+        other = QGroupBox("Carrier")
         other_form = QFormLayout()
         other.setLayout(other_form)
         self.carrier_hull = QComboBox()
@@ -195,10 +193,6 @@ class SquadronStandardsDialog(QDialog):
         )
         carrier_note.setWordWrap(True)
         other_form.addRow(carrier_note)
-        self.first_laser_code = QLineEdit()
-        self.first_laser_code.setPlaceholderText("e.g. 1511")
-        self.first_laser_code.setMaximumWidth(90)
-        other_form.addRow("First player laser code", self.first_laser_code)
         layout.addWidget(other)
 
         buttons = QHBoxLayout()
@@ -248,9 +242,6 @@ class SquadronStandardsDialog(QDialog):
         fill(self.strike_freqs, data["strike_frequencies"])
         fill(self.tanker_tacans, data["tanker_tacans"])
         set_callsign(self.carrier_hull, standards.carrier_hull)
-        self.first_laser_code.setText(
-            str(standards.first_laser_code) if standards.first_laser_code else ""
-        )
 
     def read_standards(self) -> tuple[SquadronStandards, list[str]]:
         """The values on screen, and a line for each box that could not be read."""
@@ -282,17 +273,6 @@ class SquadronStandardsDialog(QDialog):
                 continue
             tacans.append(text)
 
-        laser: Optional[int] = None
-        laser_text = self.first_laser_code.text().strip()
-        if laser_text:
-            if laser_text.isdigit() and is_valid_laser_code(int(laser_text)):
-                laser = int(laser_text)
-            else:
-                problems.append(
-                    f"Laser code: {laser_text} is not a code like 1511 (1, then "
-                    "5 to 7, then two digits 1 to 8)"
-                )
-
         hull = self.carrier_hull.currentText()
         data = {
             "awacs_callsign": callsign(self.awacs_callsign),
@@ -305,7 +285,6 @@ class SquadronStandardsDialog(QDialog):
             "strike_frequencies": frequencies("Strike", self.strike_freqs),
             "tanker_tacans": tacans,
             "carrier_hull": hull if hull in CARRIER_HULLS else None,
-            "first_laser_code": laser,
         }
         return SquadronStandards.from_dict(data), problems
 

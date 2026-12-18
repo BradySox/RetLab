@@ -357,7 +357,7 @@ linked design note.
 135. **Recon and KICAS** — player-only search boxes (100 NM and 50 NM) placed by right-clicking the map; F10 reports reveal a site for good; KICAS wingmen attack on a SAFE call; a KICAS civilian kill costs a turn's income. From upstream #1004. Hand-planned only.
 136. **Campaign map labels** — text on a campaign .miz's Common layer shows on every mission's F10 map; Rolling Thunder and Air Cav name each field's real place.
 137. **Flight prerequisites** — a package circles at WAIT until other packages' SEAD, DEAD or Sweep flights succeed, else goes home. Hand-picked, blue only. From Juan's #767.
-138. **Squadron standards** — File > Squadron standards: support callsigns and frequencies, tanker TACANs, carrier hull and laser codes for every campaign. Blue only; a campaign's own value wins.
+138. **Squadron standards** — File > Squadron standards: support callsigns and frequencies, tanker TACANs and carrier hull for every campaign. Blue only; a campaign's own value wins.
 
 ### Retired, removed or shelved — do not restore
 

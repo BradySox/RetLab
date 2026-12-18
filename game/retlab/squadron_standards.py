@@ -1,7 +1,7 @@
 """Squadron standards: one set of comm-card values for every campaign (§138).
 
 The player fills in support callsigns, support frequencies, tanker TACANs, a
-preferred supercarrier hull and a first laser code once, and every
+and a preferred supercarrier hull once, and every
 campaign generated afterwards uses them. Blue only; red keeps the random picks.
 
 * Stored in RetLab's own file under Saved Games (``squadron_standards_path``),
@@ -125,18 +125,6 @@ def parse_tacan(value: Any) -> Optional[TacanChannel]:
         return None
 
 
-def is_valid_laser_code(code: int) -> bool:
-    """1st digit 1, 2nd 5-7, 3rd and 4th 1-8: the codes DCS weapons accept."""
-    digits = str(code)
-    return (
-        len(digits) == 4
-        and digits[0] == "1"
-        and digits[1] in "567"
-        and digits[2] in "12345678"
-        and digits[3] in "12345678"
-    )
-
-
 def _frequencies(values: Any, slots: int) -> list[RadioFrequency]:
     result: list[RadioFrequency] = []
     for value in list(values or [])[:slots]:
@@ -161,7 +149,6 @@ class SquadronStandards:
     strike_frequencies: list[RadioFrequency] = field(default_factory=list)
     tanker_tacans: list[TacanChannel] = field(default_factory=list)
     carrier_hull: Optional[str] = None
-    first_laser_code: Optional[int] = None
 
     @property
     def is_empty(self) -> bool:
@@ -173,7 +160,6 @@ class SquadronStandards:
             return cls()
         jtac = _clean_name(data.get("jtac_callsign"))
         hull = data.get("carrier_hull")
-        laser = data.get("first_laser_code")
         tacans: list[TacanChannel] = []
         for value in list(data.get("tanker_tacans") or [])[:TANKER_TACAN_SLOTS]:
             if (channel := parse_tacan(value)) is not None and channel not in tacans:
@@ -193,9 +179,6 @@ class SquadronStandards:
             ),
             tanker_tacans=tacans,
             carrier_hull=hull if hull in CARRIER_HULLS else None,
-            first_laser_code=(
-                laser if isinstance(laser, int) and is_valid_laser_code(laser) else None
-            ),
         )
 
     def to_dict(self) -> dict[str, Any]:
@@ -210,7 +193,6 @@ class SquadronStandards:
             "strike_frequencies": [_format_mhz(f) for f in self.strike_frequencies],
             "tanker_tacans": [str(c) for c in self.tanker_tacans],
             "carrier_hull": self.carrier_hull,
-            "first_laser_code": self.first_laser_code,
         }
 
 
