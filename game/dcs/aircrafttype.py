@@ -327,6 +327,9 @@ class AircraftType(UnitType[Type[FlyingType]]):
 
     use_f15e_waypoint_names: bool
 
+    #: Add Heatblur Jester's IP/TGT/HB/ALT tags to waypoint names (the F-4E).
+    jester_waypoint_tags: bool = False
+
     #: Tasks the aircraft is capable of but that are not auto-assignable by default
     #: (the squadron's mission-type checkbox starts unchecked). Still selectable
     #: manually. Each must also appear in ``tasks`` to supply its priority.
@@ -918,6 +921,7 @@ class AircraftType(UnitType[Type[FlyingType]]):
                 LaserCodeConfig.from_yaml(d) for d in data.get("laser_codes", [])
             ],
             use_f15e_waypoint_names=data.get("use_f15e_waypoint_names", False),
+            jester_waypoint_tags=data.get("jester_waypoint_tags", False),
             air_refuel_type=AirRefuelType.from_data(data.get("air_refuel_type")),
             probe_liveries=frozenset(
                 livery.lower() for livery in data.get("probe_liveries", [])
