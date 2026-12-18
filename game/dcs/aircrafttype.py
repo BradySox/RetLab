@@ -327,6 +327,9 @@ class AircraftType(UnitType[Type[FlyingType]]):
 
     use_f15e_waypoint_names: bool
 
+    #: Add Heatblur Jester's IP/TGT/HB/ALT tags to waypoint names (the F-4E).
+    jester_waypoint_tags: bool = False
+
     #: Preset a player jet's TACAN to its home field or ship at spawn (the F-4E).
     preset_home_tacan: bool = False
 
@@ -913,6 +916,7 @@ class AircraftType(UnitType[Type[FlyingType]]):
                 LaserCodeConfig.from_yaml(d) for d in data.get("laser_codes", [])
             ],
             use_f15e_waypoint_names=data.get("use_f15e_waypoint_names", False),
+            jester_waypoint_tags=data.get("jester_waypoint_tags", False),
             preset_home_tacan=data.get("preset_home_tacan", False),
             air_refuel_type=AirRefuelType.from_data(data.get("air_refuel_type")),
             cannot_air_refuel=data.get("air_refuel_type") == NO_AIR_REFUEL,
