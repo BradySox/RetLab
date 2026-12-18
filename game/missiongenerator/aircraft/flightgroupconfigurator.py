@@ -533,6 +533,7 @@ class FlightGroupConfigurator:
             clamped = gate.period_correct_value(prop, current, date)
             if clamped is not None and clamped != current:
                 props[prop.identifier] = clamped
+        props.update(gate.refit_locks(unit_type.dcs_unit_type.properties, date))
 
     def set_datalink(
         self, props: dict[str, bool | float | int | str], callsign: str

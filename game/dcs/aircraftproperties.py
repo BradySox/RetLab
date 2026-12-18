@@ -34,6 +34,10 @@ from dcs.unitpropertydescription import UnitPropertyDescription
 #: The id type pydcs uses for ``UnitPropertyDescription.values`` keys.
 PropertyValueId = Union[str, int, float, None]
 
+#: A gated value label -> the DCS checkbox that, unticked, drops that value from the
+#: rearm list. Without it the ground crew refits a JHMCS the date gate took off.
+REFIT_LOCKS = {"JHMCS": "AllowJHMCS"}
+
 
 @dataclass(frozen=True)
 class PropertyDateGate:
@@ -139,6 +143,22 @@ class PropertyDateGate:
             prop = properties.get(identifier)
             if prop is not None:
                 yield prop
+
+    def refit_locks(
+        self,
+        properties: Mapping[str, UnitPropertyDescription],
+        date: datetime.date,
+    ) -> Iterator[tuple[str, bool]]:
+        """The lock checkboxes to untick at ``date`` (see :data:`REFIT_LOCKS`)."""
+        for prop in self.gated_props(properties):
+            if prop.values is None:
+                continue
+            for value_id, label in prop.values.items():
+                lock = REFIT_LOCKS.get(str(label))
+                if lock is None or lock not in properties:
+                    continue
+                if not self.value_available_on(prop, value_id, date):
+                    yield lock, False
 
 
 #: Checkbox options that mount goggles in the cockpit (A-6E, F-4E, Harrier, Strike

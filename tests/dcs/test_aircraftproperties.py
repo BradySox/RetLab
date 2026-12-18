@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from datetime import date
 from pathlib import Path
+from typing import Any
 
 import pytest
 from dcs.planes import FA_18C_hornet, F_16C_50
@@ -171,3 +172,22 @@ def test_from_data_tolerates_absence() -> None:
     gate = PropertyDateGate.from_data({"HelmetMountedDevice": {"JHMCS": 2003}})
     assert gate
     assert gate.introduction_years == {"HelmetMountedDevice": {"JHMCS": 2003}}
+
+
+@pytest.mark.parametrize("unit_type", [F_16C_50, FA_18C_hornet])
+def test_pre_jhmcs_date_unticks_allow_jhmcs(unit_type: Any) -> None:
+    # Unticked, DCS drops JHMCS from the rearm list, so the ground crew can't refit
+    # the helmet the gate took off.
+    aircraft = next(a for a in AircraftType.iter_all() if a.dcs_unit_type is unit_type)
+    gate = aircraft.property_date_gate
+    props = unit_type.properties
+    assert "AllowJHMCS" in props
+    assert list(gate.refit_locks(props, date(2000, 1, 1))) == [("AllowJHMCS", False)]
+    assert list(gate.refit_locks(props, date(JHMCS_YEAR, 1, 1))) == []
+
+
+def test_refit_locks_skip_airframes_without_the_checkbox() -> None:
+    # The A-10C II gates its HMCS but DCS gives it no Allow checkbox.
+    aircraft = next(a for a in AircraftType.iter_all() if a.dcs_id == "A-10C_2")
+    props = aircraft.dcs_unit_type.properties
+    assert list(aircraft.property_date_gate.refit_locks(props, date(1990, 1, 1))) == []
