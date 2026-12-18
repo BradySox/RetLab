@@ -2235,6 +2235,11 @@ that code.
 
 ### Loadouts and module data
 
+- **F-4E starts on its home TACAN (2026-12-17; row B384).** `preset_home_tacan: true` in
+  `F-4E-45MC.yaml`: a player jet's `TacanChannel`/`TacanBand` are set to the departure
+  field's or ship's TACAN (`home_tacan_preset`, `FlightGroupConfigurator.home_base_tacan`).
+  A field with no TACAN leaves DCS's Auto. A value set on the flight wins. Brady's call: home
+  base, never the tanker.
 - Malformed mod payload Lua (CJS Super Hornet v2.4 uses local-var table indices that the
   pydcs Lua parser rejects with `ValueError`): patched loader in `qt_ui/main.py`
   (`_patch_pydcs_payload_loader()`), plus the offending files are skipped with a warning.

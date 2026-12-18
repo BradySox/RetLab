@@ -327,6 +327,9 @@ class AircraftType(UnitType[Type[FlyingType]]):
 
     use_f15e_waypoint_names: bool
 
+    #: Preset a player jet's TACAN to its home field or ship at spawn (the F-4E).
+    preset_home_tacan: bool = False
+
     #: Tasks the aircraft is capable of but that are not auto-assignable by default
     #: (the squadron's mission-type checkbox starts unchecked). Still selectable
     #: manually. Each must also appear in ``tasks`` to supply its priority.
@@ -910,6 +913,7 @@ class AircraftType(UnitType[Type[FlyingType]]):
                 LaserCodeConfig.from_yaml(d) for d in data.get("laser_codes", [])
             ],
             use_f15e_waypoint_names=data.get("use_f15e_waypoint_names", False),
+            preset_home_tacan=data.get("preset_home_tacan", False),
             air_refuel_type=AirRefuelType.from_data(data.get("air_refuel_type")),
             cannot_air_refuel=data.get("air_refuel_type") == NO_AIR_REFUEL,
             tanker_refuel_types=frozenset(

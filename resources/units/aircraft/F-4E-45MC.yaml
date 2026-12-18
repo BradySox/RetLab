@@ -15,6 +15,8 @@ price: 10
 role: Fighter-Bomber
 startup_minutes: 9
 max_range: 200
+# Player jets start with the TACAN on their home field or ship.
+preset_home_tacan: true
 variants:
   F-4E-45MC Phantom II: {}
   Phantom FGR.2: {}
@@ -46,8 +48,6 @@ default_overrides:
   #Wear: 0
   #UseReferenceAircraft: false
   #IsNvgAllowed: true
-  #TacanChannel: 0
-  #TacanBand: 0
   #VORILSFrequencyMHZ: 108
   #VORILSFrequencyDecimalMHZ: 0
   #KY28Key: 1

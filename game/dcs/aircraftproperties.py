@@ -236,3 +236,23 @@ def female_pilot_model(
             if label == "Female" and value_id is not None:
                 yield identifier, value_id
                 break
+
+
+def home_tacan_preset(
+    properties: Mapping[str, UnitPropertyDescription],
+    overrides: Mapping[str, Union[bool, float, int, str]],
+    number: int,
+    band: str,
+) -> Iterator[tuple[str, Union[bool, float, int, str]]]:
+    """Preset the TACAN to ``number``/``band``, unless the flight already set one."""
+    channel = properties.get("TacanChannel")
+    band_prop = properties.get("TacanBand")
+    if channel is None or band_prop is None or not band_prop.values:
+        return
+    if "TacanChannel" in overrides or "TacanBand" in overrides:
+        return
+    band_id = next((k for k, v in band_prop.values.items() if v == band), None)
+    if band_id is None:
+        return
+    yield "TacanChannel", number
+    yield "TacanBand", band_id
