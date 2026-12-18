@@ -2243,6 +2243,11 @@ that code.
   livery; `can_refuel_from` then serves drogue tankers only. A livery-set draw happens at
   generation, after tankers are planned, so the two probe liveries left the IAF 69 and
   119 FS sets (a test keeps them out of every shipped set). Custom liveries are not read.
+- **F-4E starts on its home TACAN (2026-12-17; row B384).** `preset_home_tacan: true` in
+  `F-4E-45MC.yaml`: a player jet's `TacanChannel`/`TacanBand` are set to the departure
+  field's or ship's TACAN (`home_tacan_preset`, `FlightGroupConfigurator.home_base_tacan`).
+  A field with no TACAN leaves DCS's Auto. A value set on the flight wins. Brady's call: home
+  base, never the tanker.
 - **F-4E Combat-Tree setting (2026-12-17; row B383).** Settings > Mission Generator >
   Cockpit & nav aids, *F-4E Combat-Tree spoofable*: All (default, DCS's own default) /
   Historical / None. `combat_tree_override` (`aircraftproperties.py`) writes the F-4E's
