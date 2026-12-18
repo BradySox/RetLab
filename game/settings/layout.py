@@ -348,6 +348,7 @@ _LAYOUT_SPEC: list[tuple[str, list[tuple[str, list[str]]]]] = [
                     "generate_marks",
                     "datalink_policy",
                     "default_player_laser_code",
+                    "f4e_combat_tree",
                     "switch_baro_fix",
                     "ai_radio_behavior",
                     "silence_ai_atc",

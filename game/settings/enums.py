@@ -151,6 +151,15 @@ class CarrierDeckPolicy(Enum):
 
 
 @unique
+class CombatTreeSpoofable(Enum):
+    """The F-4E's Combat-Tree Spoofable option; values are DCS's own labels."""
+
+    ALL = "All"
+    HISTORICAL = "Historical"
+    NONE = "None"
+
+
+@unique
 class DefaultPlayerLaserCode(Enum):
     DEFAULT_1688 = "Default (1688)"
     ALLOCATE_OWN = "Allocate own (unique per flight)"
@@ -173,6 +182,7 @@ SERIALIZABLE_ENUM_TYPES = (
     NightMissions,
     FastForwardStopCondition,
     CombatResolutionMethod,
+    CombatTreeSpoofable,
     TargetIntelPrecision,
     AiRadioBehavior,
     CarrierDeckPolicy,

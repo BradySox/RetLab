@@ -16,6 +16,7 @@ if TYPE_CHECKING:
 from ..enums import (
     AiRadioBehavior,
     CombatResolutionMethod,
+    CombatTreeSpoofable,
     DatalinkPolicy,
     DefaultPlayerLaserCode,
     FastForwardStopCondition,
@@ -386,6 +387,18 @@ class MissionGeneratorSettings:
             "weapon laser code. Default (1688) leaves the code unset so bombs "
             "and the cockpit TGP fall back to 1688. Affects newly-created "
             "flights only; existing flights are unchanged."
+        ),
+    )
+    f4e_combat_tree: CombatTreeSpoofable = choices_option(
+        "F-4E Combat-Tree spoofable",
+        page=MISSION_GENERATOR_PAGE,
+        section=GAMEPLAY_SECTION,
+        choices={v.value: v for v in CombatTreeSpoofable},
+        default=CombatTreeSpoofable.ALL,
+        detail=(
+            "Which enemy aircraft the F-4E's Combat-Tree can interrogate. Historical "
+            "is the MiG-15, MiG-19, MiG-21, MiG-23, Su-17, Tu-142, Yak-40 and Ka-27. "
+            "A value set on a flight's payload tab wins."
         ),
     )
     switch_baro_fix: bool = boolean_option(

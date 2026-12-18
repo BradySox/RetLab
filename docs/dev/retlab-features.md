@@ -2226,6 +2226,10 @@ that code.
 
 ### Loadouts and module data
 
+- **F-4E Combat-Tree setting (2026-12-17; row B383).** Settings > Mission Generator >
+  Cockpit & nav aids, *F-4E Combat-Tree spoofable*: All (default, DCS's own default) /
+  Historical / None. `combat_tree_override` (`aircraftproperties.py`) writes the F-4E's
+  `CombatTreeSpoofable` option unless the flight's payload tab already set it.
 - Malformed mod payload Lua (CJS Super Hornet v2.4 uses local-var table indices that the
   pydcs Lua parser rejects with `ValueError`): patched loader in `qt_ui/main.py`
   (`_patch_pydcs_payload_loader()`), plus the offending files are skipped with a warning.
