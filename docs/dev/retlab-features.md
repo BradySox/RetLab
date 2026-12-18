@@ -2235,6 +2235,12 @@ that code.
 
 ### Loadouts and module data
 
+- **F-4E waypoints carry Jester's tags (2026-12-17; row B382).** Jester loads mission
+  waypoints into its flight plan and types them by a capitalized tag in the name (Heatblur
+  manual, Mission Editor > Flight Plan Preparation). `jester_waypoint_tags: true` in
+  `F-4E-45MC.yaml` turns on `with_jester_tag` (`pydcswaypointbuilder.py`): every INGRESS
+  gets IP, the target TGT, landing HB, divert ALT. HOLD already matched. JOIN, SPLIT and the
+  racetrack points keep their names. F-IN/F-OUT and CAP are not tagged (Brady's call).
 - Malformed mod payload Lua (CJS Super Hornet v2.4 uses local-var table indices that the
   pydcs Lua parser rejects with `ValueError`): patched loader in `qt_ui/main.py`
   (`_patch_pydcs_payload_loader()`), plus the offending files are skipped with a warning.

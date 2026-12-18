@@ -45,6 +45,28 @@ STRUCTURAL_WAYPOINT_NAMES = frozenset(
     {"JOIN", "SPLIT", "RACETRACK START", "RACETRACK END", "DROPOFFZONE"}
 )
 
+#: Heatblur's Jester reads a waypoint's type from a capitalized tag in its name (F-4E
+#: manual, Mission Editor > Flight Plan Preparation). Brady's pick: these four only.
+JESTER_TAGS = {
+    FlightWaypointType.TARGET_POINT: "TGT",
+    FlightWaypointType.TARGET_GROUP_LOC: "TGT",
+    FlightWaypointType.LANDING_POINT: "HB",
+    FlightWaypointType.DIVERT: "ALT",
+}
+
+
+def jester_tag(waypoint_type: FlightWaypointType) -> str | None:
+    if waypoint_type.name.startswith("INGRESS_"):
+        return "IP"
+    return JESTER_TAGS.get(waypoint_type)
+
+
+def with_jester_tag(name: str, waypoint_type: FlightWaypointType) -> str:
+    tag = jester_tag(waypoint_type)
+    if tag is None or tag in name.split():
+        return name
+    return f"{name} {tag}"
+
 
 class PydcsWaypointBuilder:
     def __init__(
@@ -81,6 +103,12 @@ class PydcsWaypointBuilder:
         # See test_divert_and_bullseye_waypoints_are_player_only.
         return self.waypoint.custom_name or self.waypoint.name
 
+    def miz_waypoint_name(self) -> str:
+        name = self.dcs_name_for_waypoint()
+        if self.flight.unit_type.jester_waypoint_tags:
+            return with_jester_tag(name, self.waypoint.waypoint_type)
+        return name
+
     def build(self) -> MovingPoint:
         waypoint = self.group.add_waypoint(
             self.waypoint.position,
@@ -99,7 +127,7 @@ class PydcsWaypointBuilder:
             #
             # https://github.com/dcs-liberation/dcs_liberation/issues/3113
             speed=GroundSpeed.for_flight(self.flight, self.waypoint.alt).kph,
-            name=self.dcs_name_for_waypoint(),
+            name=self.miz_waypoint_name(),
         )
 
         waypoint.alt_type = self.waypoint.alt_type
