@@ -26,6 +26,7 @@ from datetime import timedelta
 from typing import Any, Optional, TYPE_CHECKING
 
 from game.ato.flighttype import FlightType
+from game.dcs.aircrafttype import flight_can_refuel_from
 
 if TYPE_CHECKING:
     from dcs import Point
@@ -49,7 +50,7 @@ def serviceable_tanker_planned(flight: "Flight") -> bool:
         for tanker in package.flights:
             if tanker.flight_type is not FlightType.REFUELING:
                 continue
-            if flight.unit_type.can_refuel_from(tanker.unit_type):
+            if flight_can_refuel_from(flight.unit_type, flight, tanker.unit_type):
                 return True
     return False
 
@@ -70,7 +71,12 @@ def early_refuel_point(flight: "Flight", planned: "Point") -> Optional["Point"]:
     if tankers is None:
         return planned
     return refuel_rendezvous(
-        flight.unit_type, flight.blue.is_blue, planned, tankers, theater_only=True
+        flight.unit_type,
+        flight.blue.is_blue,
+        planned,
+        tankers,
+        theater_only=True,
+        probe_adapter=getattr(flight, "probe_adapter", False) is True,
     )
 
 

@@ -56,11 +56,13 @@ def friendly_tankers(
     """Own-side tankers this flight can take fuel from (boom vs probe). A red KC-135
     was COM1 Ch 5 in a blue F-16 (2026-10-21). can_refuel_from is permissive for
     untagged airframes, so one with no refueling method still gets every tanker."""
+    from game.dcs.aircrafttype import flight_can_refuel_from
+
     return [
         tanker.freq
         for tanker in mission_data.tankers
         if tanker.blue == flight.friendly
-        and flight.aircraft_type.can_refuel_from(tanker.aircraft_type)
+        and flight_can_refuel_from(flight.aircraft_type, flight, tanker.aircraft_type)
     ]
 
 

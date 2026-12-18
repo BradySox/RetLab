@@ -446,6 +446,7 @@ class WaypointGenerator:
             planned,
             tankers,
             theater_only=pre_push,
+            probe_adapter=getattr(self.flight, "probe_adapter", False) is True,
         )
 
     #: Landing reserves the dry margin must clear before a refuel waypoint is

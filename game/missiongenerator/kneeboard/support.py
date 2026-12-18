@@ -6,7 +6,7 @@ from typing import List, Optional, Tuple
 
 from PIL import ImageFont
 
-from game.dcs.aircrafttype import AirRefuelType
+from game.dcs.aircrafttype import AirRefuelType, flight_can_refuel_from
 from game.radio.radios import RadioFrequency
 from ..aircraft.flightdata import FlightData
 from ..briefinggenerator import CommInfo, JtacInfo
@@ -174,7 +174,9 @@ class SupportPage(KneeboardPage):
             tot_t = format_kneeboard_time(tanker.start_time, self.zulu_tz)
             tos_t = self._format_duration(tanker.end_time - tanker.start_time)
             callsign = tanker.callsign
-            if not self.flight.aircraft_type.can_refuel_from(tanker.aircraft_type):
+            if not flight_can_refuel_from(
+                self.flight.aircraft_type, self.flight, tanker.aircraft_type
+            ):
                 # No preset: this jet cannot take its fuel.
                 takes_probe = (
                     self.flight.aircraft_type.air_refuel_type is AirRefuelType.PROBE

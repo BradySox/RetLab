@@ -17,9 +17,11 @@ Rationale and the flown evidence live in
 from __future__ import annotations
 
 from dataclasses import dataclass
+from types import SimpleNamespace
 from typing import Iterable, Optional, Sequence, TYPE_CHECKING, TypeVar, Union
 
 from game.utils import nautical_miles
+from game.dcs.aircrafttype import flight_can_refuel_from
 
 if TYPE_CHECKING:
     from dcs import Point
@@ -110,6 +112,7 @@ def refuel_rendezvous(
     planned: "Point",
     tankers: Iterable[TankerLike],
     theater_only: bool = False,
+    probe_adapter: bool = False,
 ) -> Optional["Point"]:
     """The orbit point to send ``receiver`` to, or None if no tanker can serve it.
 
@@ -123,7 +126,7 @@ def refuel_rendezvous(
     best: Optional["Point"] = None
     best_distance = 0.0
     for tanker in tankers:
-        if not _serves(tanker, receiver, receiver_is_blue):
+        if not _serves(tanker, receiver, receiver_is_blue, probe_adapter):
             continue
         if theater_only and not getattr(tanker, "theater", False):
             continue
@@ -173,9 +176,12 @@ def serving_tanker(
     receiver_is_blue: bool,
     near: Optional["Point"],
     tankers: Iterable[_Tanker],
+    probe_adapter: bool = False,
 ) -> Optional[_Tanker]:
     """The tanker that can refuel ``receiver``: nearest ``near``, else the first."""
-    serving = [t for t in tankers if _serves(t, receiver, receiver_is_blue)]
+    serving = [
+        t for t in tankers if _serves(t, receiver, receiver_is_blue, probe_adapter)
+    ]
     if not serving or near is None:
         return serving[0] if serving else None
 
@@ -190,7 +196,10 @@ def serving_tanker(
 
 
 def _serves(
-    tanker: TankerLike, receiver: "AircraftType", receiver_is_blue: bool
+    tanker: TankerLike,
+    receiver: "AircraftType",
+    receiver_is_blue: bool,
+    probe_adapter: bool = False,
 ) -> bool:
     side = getattr(tanker, "blue", None)
     if side is not None and bool(getattr(side, "is_blue", side)) != receiver_is_blue:
@@ -201,6 +210,8 @@ def _serves(
         # detour to the carrier.
         return False
     tanker_type = getattr(tanker, "aircraft_type", None)
-    if tanker_type is not None and not receiver.can_refuel_from(tanker_type):
+    if tanker_type is not None and not flight_can_refuel_from(
+        receiver, SimpleNamespace(probe_adapter=probe_adapter), tanker_type
+    ):
         return False
     return True
