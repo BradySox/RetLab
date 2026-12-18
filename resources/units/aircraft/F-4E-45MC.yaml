@@ -62,6 +62,12 @@ default_overrides:
   #LaserCodeDigit4: 8
   IsEfbAllowed: true
   #CombatTreeSpoofable: 1 # 0 = all, 1 = historical, 2 = none
+air_refuel_type: boom
+# DCS fits the probe by livery (draw arg 4010); these two stock liveries make the
+# jet probe-only. They stay out of squadron livery sets: pick one per flight.
+probe_liveries:
+  - IAF-Kurnass-114-119SQN_mod
+  - IAF-Kurnass-175-69SQN_mod
 fuel:
   # Measured in DCS: about 50 flown F-4E sorties, Tacview fuel weight per minute
   # (tools/tacview_fuel_rates.py, 2026-11-16). The real jet's Dash-1 figures

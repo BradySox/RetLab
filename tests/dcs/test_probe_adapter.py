@@ -20,7 +20,10 @@ DROGUE = SimpleNamespace(
 
 def _a10() -> SimpleNamespace:
     return SimpleNamespace(
-        air_refuel_type=AirRefuelType.BOOM, helicopter=False, cannot_air_refuel=False
+        air_refuel_type=AirRefuelType.BOOM,
+        helicopter=False,
+        cannot_air_refuel=False,
+        probe_liveries=frozenset(),
     )
 
 
@@ -53,7 +56,10 @@ def _flight(*ticks: bool) -> SimpleNamespace:
         SimpleNamespace(properties={PROBE_ADAPTER_PROPERTY: t} if t else {})
         for t in ticks
     ]
-    return SimpleNamespace(iter_members=lambda: iter(members))
+    return SimpleNamespace(
+        iter_members=lambda: iter(members),
+        unit_type=SimpleNamespace(probe_liveries=frozenset()),
+    )
 
 
 def test_a_flight_has_the_adapter_when_any_jet_is_ticked() -> None:
