@@ -2235,6 +2235,14 @@ that code.
 
 ### Loadouts and module data
 
+- **Blue aircraft carry IFF codes the F-4E reads (2026-12-17; row B385).** Heatblur's F-4E
+  reads Modes 1/2/3 from a tag in a unit's name. `iffcodes.py` gives every blue unit one
+  LotATC-style tag, `#IFF:(m1)[m2]m3FR`, in `FlightGroupConfigurator.tag_iff_codes` at the
+  end of `configure()`, before `unit_map.add_aircraft`, so every consumer sees the tagged
+  name. Mode 1 by task (fighter 10, strike 20, attack 21, SEAD 22, support 30, recon 31),
+  Mode 3 one octal code per flight from 4001, Mode 2 the board number (8 and 9 read as 7).
+  A player F-4E's own Mode 2 option gets the same code. Red is never tagged. The tag shows on
+  F10 labels and in Tacview.
 - Malformed mod payload Lua (CJS Super Hornet v2.4 uses local-var table indices that the
   pydcs Lua parser rejects with `ValueError`): patched loader in `qt_ui/main.py`
   (`_patch_pydcs_payload_loader()`), plus the offending files are skipped with a warning.

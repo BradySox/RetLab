@@ -31,6 +31,13 @@ from game.dcs.aircraftproperties import (
     night_vision_overrides,
 )
 from game.lasercodes.lasercode import LaserCode
+from game.missiongenerator.aircraft.iffcodes import (
+    iff_tag,
+    mode1_for,
+    mode2_for,
+    mode2_properties,
+    mode3_for,
+)
 from game.missiongenerator.aircraft.formation import (
     is_airborne_start,
     space_airborne_group,
@@ -244,8 +251,26 @@ class FlightGroupConfigurator:
         )
 
         self.register_escort_leash()
+        self.tag_iff_codes()
 
         return flight_data
+
+    def tag_iff_codes(self) -> None:
+        """Blue aircraft carry F-4E-readable IFF codes in their unit names."""
+        if not self.flight.blue.is_blue:
+            return
+        mode1 = mode1_for(self.flight.flight_type)
+        mode3 = mode3_for(self.mission_data.iff_mode3_issued)
+        self.mission_data.iff_mode3_issued += 1
+        properties = self.flight.unit_type.dcs_unit_type.properties
+        for unit, member in zip(self.group.units, self.flight.iter_members()):
+            mode2 = mode2_for(str(unit.onboard_num))
+            unit.name = f"{unit.name} {iff_tag(mode1, mode2, mode3)}"
+            if member.is_player:
+                for prop_id, value in mode2_properties(
+                    properties, member.properties, mode2
+                ):
+                    unit.set_property(prop_id, value)
 
     def register_escort_leash(self) -> None:
         if self.flight.flight_type not in [
