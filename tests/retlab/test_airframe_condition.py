@@ -20,6 +20,7 @@ from game.retlab.airframe_condition import (
     condition_defaults,
     next_wear,
 )
+from game.settings.enums import CombatTreeSpoofable
 
 
 def test_heatblur_jets_get_the_period_condition() -> None:
@@ -65,7 +66,11 @@ def _set_up(
             iter_members=lambda: iter(roster),
         ),
         game=SimpleNamespace(
-            date=when, settings=SimpleNamespace(restrict_props_by_date=False)
+            date=when,
+            settings=SimpleNamespace(
+                restrict_props_by_date=False,
+                f4e_combat_tree=CombatTreeSpoofable.ALL,
+            ),
         ),
         flies_in_darkness=lambda: False,
     )

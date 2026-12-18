@@ -27,6 +27,7 @@ from game.data.stationconflicts import (
 from game.data.weapons import Pylon, Weapon
 from game.dcs.aircraftproperties import (
     PropertyDateGate,
+    combat_tree_override,
     female_pilot_model,
     night_vision_overrides,
 )
@@ -523,6 +524,13 @@ class FlightGroupConfigurator:
                     props.update(laser_code_config.property_dict_for_code(code.code))
             if unit.unit_type.datalink_networkable():
                 self.set_datalink(props, unit.callsign_as_str())
+            props.update(
+                combat_tree_override(
+                    self.flight.unit_type.dcs_unit_type.properties,
+                    props,
+                    self.game.settings.f4e_combat_tree.value,
+                )
+            )
             if night:
                 props.update(
                     night_vision_overrides(
