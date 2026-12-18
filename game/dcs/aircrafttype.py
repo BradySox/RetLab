@@ -347,6 +347,11 @@ class AircraftType(UnitType[Type[FlyingType]]):
     #: was read as "takes any tanker", which sent a Su-25 to an IL-78 track.
     cannot_air_refuel: bool = False
 
+    #: Liveries that fit a refueling probe in place of the boom receptacle (the F-4E's
+    #: stock Kurnass "(Refuel Probe)" liveries; DCS swaps the jet's refuel type by
+    #: livery). A flight wearing one is probe-only.
+    probe_liveries: frozenset[str] = frozenset()
+
     #: Refueling methods this aircraft provides as a *tanker*. Empty leaves it
     #: unspecified/permissive (can service any receiver), preserving legacy behavior.
     tanker_refuel_types: frozenset[AirRefuelType] = frozenset()
@@ -723,6 +728,9 @@ class AircraftType(UnitType[Type[FlyingType]]):
             and AirRefuelType.PROBE in tanker.tanker_refuel_types
         ):
             return True
+        if probe_adapter and self.probe_liveries:
+            # A probe livery replaces the boom receptacle: drogue tankers only.
+            return False
         if self.air_refuel_type is None:
             return True
         if not tanker.tanker_refuel_types:
@@ -919,6 +927,9 @@ class AircraftType(UnitType[Type[FlyingType]]):
             jester_waypoint_tags=data.get("jester_waypoint_tags", False),
             preset_home_tacan=data.get("preset_home_tacan", False),
             air_refuel_type=AirRefuelType.from_data(data.get("air_refuel_type")),
+            probe_liveries=frozenset(
+                livery.lower() for livery in data.get("probe_liveries", [])
+            ),
             cannot_air_refuel=data.get("air_refuel_type") == NO_AIR_REFUEL,
             tanker_refuel_types=frozenset(
                 AirRefuelType(v) for v in data.get("tanker_refuel_types", [])

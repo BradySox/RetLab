@@ -2235,6 +2235,14 @@ that code.
 
 ### Loadouts and module data
 
+- **F-4E is boom; a probe livery makes it probe-only (2026-12-17; row B386).** DCS fits
+  the F-4E's refuel probe by livery (draw arg 4010, `REFUEL_PROBE_ISRAEL_HIDE_SHOW`); of 75
+  stock liveries only the two Kurnass `_mod` ones set it. `F-4E-45MC.yaml` is now
+  `air_refuel_type: boom` with `probe_liveries`. `Flight.probe_adapter` is true when a
+  member's own livery pick, or the squadron's livery when no set is drawn, is a probe
+  livery; `can_refuel_from` then serves drogue tankers only. A livery-set draw happens at
+  generation, after tankers are planned, so the two probe liveries left the IAF 69 and
+  119 FS sets (a test keeps them out of every shipped set). Custom liveries are not read.
 - **Blue aircraft carry IFF codes the F-4E reads (2026-12-17; row B385).** Heatblur's F-4E
   reads Modes 1/2/3 from a tag in a unit's name. `iffcodes.py` gives every blue unit one
   LotATC-style tag, `#IFF:(m1)[m2]m3FR`, in `FlightGroupConfigurator.tag_iff_codes` at the

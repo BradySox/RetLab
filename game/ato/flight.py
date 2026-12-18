@@ -507,15 +507,28 @@ class Flight(
 
     @property
     def probe_adapter(self) -> bool:
-        """Any jet ticked for a probe adapter (the A-10C II's PRA) on its options.
+        """Any jet ticked for a probe adapter (the A-10C II's PRA) on its options, or
+        wearing a probe livery (the F-4E Kurnass, probe-only).
 
-        It then takes fuel from drogue tankers as well. The side's tankers are still
+        It then takes fuel from drogue tankers too (only them, for a probe livery). The side's tankers are still
         picked by airframe, so no drogue tanker is launched for it.
         """
+        probe_liveries = self.unit_type.probe_liveries
         return any(
             m.properties.get(PROBE_ADAPTER_PROPERTY) is True
+            or (probe_liveries and self._planned_livery(m) in probe_liveries)
             for m in self.iter_members()
         )
+
+    def _planned_livery(self, member: FlightMember) -> Optional[str]:
+        """The livery known before generation: the member's pick, else the squadron's
+        own livery when no livery set is drawn from (a draw happens at generation)."""
+        if member.livery:
+            return member.livery.lower()
+        squadron = self.squadron
+        if squadron.livery_set and (squadron.use_livery_set or member.use_livery_set):
+            return None
+        return squadron.livery.lower() if squadron.livery else None
 
     def set_flight_type(self, var: FlightType) -> None:
         self.flight_type = var

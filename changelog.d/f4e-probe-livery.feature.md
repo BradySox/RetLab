@@ -1,0 +1,1 @@
+* **[Mission Generation]** The F-4E is a boom receiver. An F-4E flown in one of the two stock Kurnass "(Refuel Probe)" liveries is routed to drogue tankers instead. Those two liveries are no longer drawn at random for the Israeli F-4E squadrons; pick one on the flight.
