@@ -13,6 +13,7 @@ from .waypointbuilder import WaypointBuilder
 from ..flighttype import FlightType
 from ..flightwaypoint import FlightWaypoint
 from ..flightwaypointtype import FlightWaypointType
+from game.dcs.aircrafttype import flight_can_refuel_from
 
 
 class PackageRefuelingFlightPlan(RefuelingFlightPlan):
@@ -28,7 +29,7 @@ class PackageRefuelingFlightPlan(RefuelingFlightPlan):
             if flight.flight_type is FlightType.REFUELING:
                 # Don't count tankers (including this one) as receivers.
                 continue
-            if not flight.unit_type.can_refuel_from(tanker):
+            if not flight_can_refuel_from(flight.unit_type, flight, tanker):
                 # Skip aircraft whose refueling method this tanker can't service
                 # (e.g. a boom tanker and a probe-only receiver).
                 continue

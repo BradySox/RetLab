@@ -203,6 +203,7 @@ class FlightGroupConfigurator:
             package=self.flight.package,
             aircraft_type=self.flight.unit_type,
             squadron=self.flight.squadron,
+            probe_adapter=self.flight.probe_adapter,
             flight_type=self.flight.flight_type,
             group_name=self.group.name,
             units=self.group.units,

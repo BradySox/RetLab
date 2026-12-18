@@ -80,6 +80,15 @@ CRUISE_ALTITUDE_BAND_KFT = (20, 20)
 COMBAT_ALTITUDE_BAND_KFT = (20, 20)
 
 
+def flight_can_refuel_from(
+    receiver: AircraftType, flight: object, tanker: AircraftType
+) -> bool:
+    """``receiver.can_refuel_from`` with the flight's probe adapter, if it has one."""
+    if getattr(flight, "probe_adapter", False) is True:
+        return receiver.can_refuel_from(tanker, True)
+    return receiver.can_refuel_from(tanker)
+
+
 class AirRefuelType(Enum):
     """Air-to-air refueling method an aircraft uses (as a receiver) or provides (as a
     tanker).
@@ -688,7 +697,9 @@ class AircraftType(UnitType[Type[FlyingType]]):
     def capable_of(self, task: FlightType) -> bool:
         return task in self.task_priorities
 
-    def can_refuel_from(self, tanker: AircraftType) -> bool:
+    def can_refuel_from(
+        self, tanker: AircraftType, probe_adapter: bool = False
+    ) -> bool:
         """Whether this aircraft (as a receiver) can take fuel from ``tanker``.
 
         Never for a receiver authored ``air_refuel_type: none``. Otherwise
@@ -700,6 +711,12 @@ class AircraftType(UnitType[Type[FlyingType]]):
         """
         if self.cannot_air_refuel:
             return False
+        if (
+            probe_adapter
+            and not self.helicopter
+            and AirRefuelType.PROBE in tanker.tanker_refuel_types
+        ):
+            return True
         if self.air_refuel_type is None:
             return True
         if not tanker.tanker_refuel_types:

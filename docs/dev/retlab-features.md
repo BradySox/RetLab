@@ -2156,6 +2156,15 @@ that code.
   tanking timeout: it flies the home route. Damaged, Winchester or player-flown: hands back to
   DCS. TARCAP is untouched. The station end never moves. Tests
   `tests/missiongenerator/test_cap_refuel.py`. Row B338.
+- **A-10C II probe adapter (2026-12-17, DCS 2.9.34; row B381).** DCS's "Probe Refueling
+  Adapter (PRA)" option (`AirRefuelingProbeAdapter`) shows on the A-10C II's options and is
+  off unless the player ticks it. A flight with any jet ticked (`Flight.probe_adapter`,
+  `FlightData.probe_adapter`) takes fuel from drogue tankers as well as boom:
+  `flight_can_refuel_from` (`game/dcs/aircrafttype.py`) is used for the refuel stop, the
+  package tanker's time on station, the kneeboard tanker list, the DTC and the radio presets.
+  The side's standing tankers are still picked per airframe, so the A-10 counts as boom
+  there and no drogue tanker is launched for it (Brady's call). Tests
+  `tests/dcs/test_probe_adapter.py`.
 
 ### Support orbits and radios
 

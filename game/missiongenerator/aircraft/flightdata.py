@@ -120,6 +120,9 @@ class FlightData:
     #: When a late-activated group appears; None spawns at mission start.
     activation_delay: Optional[timedelta] = None
 
+    #: Fitted with a probe adapter (the A-10C II's PRA): drogue tankers serve it too.
+    probe_adapter: bool = False
+
     #: When the flight leaves its HOLD point; None without one (§117 push call).
     push_time: Optional[datetime] = None
 

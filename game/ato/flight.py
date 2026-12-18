@@ -26,6 +26,9 @@ from ..radio.TacanContainer import TacanContainer
 from ..radio.radios import RadioFrequency
 from ..radio.tacan import TacanChannel
 from ..retlab.squadron_standards import standard_callsign_for
+
+#: The DCS option that fits a probe adapter to a boom receiver (A-10C II, DCS 2.9.34).
+PROBE_ADAPTER_PROPERTY = "AirRefuelingProbeAdapter"
 from ..sidc import (
     Entity,
     SidcDescribable,
@@ -501,6 +504,18 @@ class Flight(
 
     def iter_members(self) -> Iterator[FlightMember]:
         yield from self.roster.members
+
+    @property
+    def probe_adapter(self) -> bool:
+        """Any jet ticked for a probe adapter (the A-10C II's PRA) on its options.
+
+        It then takes fuel from drogue tankers as well. The side's tankers are still
+        picked by airframe, so no drogue tanker is launched for it.
+        """
+        return any(
+            m.properties.get(PROBE_ADAPTER_PROPERTY) is True
+            for m in self.iter_members()
+        )
 
     def set_flight_type(self, var: FlightType) -> None:
         self.flight_type = var

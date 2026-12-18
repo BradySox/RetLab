@@ -14,6 +14,7 @@ from dcs.task import OptRTBOnBingoFuel, RunScript
 
 from game.ato.flighttype import FlightType
 from game.utils import escape_string_for_lua
+from game.dcs.aircrafttype import flight_can_refuel_from
 
 if TYPE_CHECKING:
     from dcs import Mission
@@ -82,7 +83,7 @@ def configure(
             if (
                 info is None
                 or other.friendly != flight.friendly
-                or not aircraft.can_refuel_from(other.aircraft_type)
+                or not flight_can_refuel_from(aircraft, flight, other.aircraft_type)
             ):
                 continue
             available.append(
