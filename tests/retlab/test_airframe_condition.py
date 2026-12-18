@@ -73,6 +73,7 @@ def _set_up(
             ),
         ),
         flies_in_darkness=lambda: False,
+        home_base_tacan=lambda: None,
     )
     FlightGroupConfigurator.setup_props(configurator)
     return written

@@ -29,6 +29,7 @@ from game.dcs.aircraftproperties import (
     PropertyDateGate,
     combat_tree_override,
     female_pilot_model,
+    home_tacan_preset,
     night_vision_overrides,
 )
 from game.lasercodes.lasercode import LaserCode
@@ -48,6 +49,7 @@ from game.missiongenerator.missiondata import MissionData, AwacsInfo, TankerInfo
 from game.radio.radios import RadioFrequency, RadioRegistry
 from game.radio.tacan import (
     TacanBand,
+    TacanChannel,
     TacanRegistry,
     TacanUsage,
     OutOfTacanChannelsError,
@@ -503,6 +505,7 @@ class FlightGroupConfigurator:
             self.flight.squadron.airframe_wear,
         )
         night = self.flies_in_darkness()
+        home_tacan = self.home_base_tacan()
         gate = (
             self.flight.unit_type.property_date_gate
             if self.game.settings.restrict_props_by_date
@@ -519,6 +522,15 @@ class FlightGroupConfigurator:
             if member.is_player:
                 for prop_id, spawn_value in spawn_defaults.items():
                     props.setdefault(prop_id, spawn_value)
+                if home_tacan is not None:
+                    props.update(
+                        home_tacan_preset(
+                            self.flight.unit_type.dcs_unit_type.properties,
+                            props,
+                            home_tacan.number,
+                            home_tacan.band.value,
+                        )
+                    )
             if (code := member.weapon_laser_code) is not None:
                 for laser_code_config in self.flight.unit_type.laser_code_configs:
                     props.update(laser_code_config.property_dict_for_code(code.code))
@@ -544,6 +556,14 @@ class FlightGroupConfigurator:
                 self.degrade_props_for_date(props)
             for prop_id, value in props.items():
                 unit.set_property(prop_id, value)
+
+    def home_base_tacan(self) -> Optional[TacanChannel]:
+        """The departure field's or ship's TACAN, for jets that preset it at spawn."""
+        if not self.flight.unit_type.preset_home_tacan:
+            return None
+        return self.flight.departure.active_runway(
+            self.game.theater, self.game.conditions, self.dynamic_runways
+        ).tacan
 
     def flies_in_darkness(self) -> bool:
         """Whether any of this flight, start-up to landing, is before sunrise or
