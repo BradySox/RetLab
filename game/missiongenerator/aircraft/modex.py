@@ -33,8 +33,6 @@ from uuid import UUID
 from dcs.country import Country
 from dcs.unitgroup import FlyingGroup
 
-from game.retlab.squadron_standards import load as load_squadron_standards
-
 if TYPE_CHECKING:
     from game import Game
     from game.ato import Flight
@@ -150,29 +148,20 @@ class ModexAllocator:
         self._pinned: dict[int, list[Optional[int]]] = {}
         self._squadron_coalition: dict[UUID, int] = {}
         self._claims_reserved: set[int] = set()
-        standards = load_squadron_standards()
         for coalition in game.coalitions:
             self._claim_pinned_numbers(coalition)
-            # Blue's squadron standards (§138): the first block, and optionally a
-            # block for every squadron, not only Hornets and Tomcats.
-            blue = _is_blue(coalition)
-            first = _FIRST_BLOCK // _BLOCK_SIZE
-            every = False
-            if blue and standards.first_modex_block is not None:
-                first = standards.first_modex_block
-            if blue:
-                every = standards.modex_every_squadron
             squadrons = []
             for squadron in coalition.air_wing.iter_squadrons():
                 self._squadron_coalition[squadron.id] = id(coalition)
-                if every or squadron.aircraft.dcs_unit_type.id in MODEX_AIRCRAFT_IDS:
+                if squadron.aircraft.dcs_unit_type.id in MODEX_AIRCRAFT_IDS:
                     squadrons.append(squadron)
             # Stable sort: Tomcats first, air-wing order preserved within a
             # type -- so a squadron keeps the same block mission after mission.
             squadrons.sort(key=_tomcats_first)
             for index, squadron in enumerate(squadrons):
-                block = (first - 1 + index) % _MAX_BLOCKS + 1
-                self._blocks[squadron.id] = block * _BLOCK_SIZE
+                self._blocks[squadron.id] = (
+                    _FIRST_BLOCK + (index % _MAX_BLOCKS) * _BLOCK_SIZE
+                )
 
     def _claim_pinned_numbers(self, coalition: Any) -> None:
         claims = self._claims.setdefault(id(coalition), set())
@@ -238,13 +227,6 @@ class ModexAllocator:
             if number not in claims:
                 return f"{number:03}"
         return f"{block:03}"
-
-
-def _is_blue(coalition: Any) -> bool:
-    try:
-        return bool(coalition.player.is_blue)
-    except AttributeError:
-        return False
 
 
 def _as_number(onboard_num: str) -> Optional[int]:
