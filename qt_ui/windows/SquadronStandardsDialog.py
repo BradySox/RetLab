@@ -12,6 +12,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Optional
 
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -26,6 +27,7 @@ from PySide6.QtWidgets import (
     QMessageBox,
     QPushButton,
     QVBoxLayout,
+    QWidget,
 )
 
 from game.retlab import squadron_standards as standards_store
@@ -56,15 +58,34 @@ def _callsign_box(stock: tuple[str, ...], editable: bool) -> QComboBox:
     return box
 
 
-def _boxes(count: int, placeholder: str) -> list[QLineEdit]:
+def _boxes(count: int, placeholder: str, caption: str, tip: str) -> list[QLineEdit]:
+    """``caption`` and ``tip`` take the box's number: "Tanker {n}"."""
     boxes = []
     for index in range(count):
         box = QLineEdit()
         if index == 0:
-            box.setPlaceholderText(f"e.g. {placeholder}")
-        box.setMaximumWidth(90)
+            box.setPlaceholderText(placeholder)
+        box.setMinimumWidth(100)
+        box.setAccessibleName(caption.format(n=index + 1))
+        box.setToolTip(tip.format(n=index + 1))
         boxes.append(box)
     return boxes
+
+
+def _captioned(box: QLineEdit) -> QWidget:
+    """The box with its station name above it."""
+    cell = QWidget()
+    column = QVBoxLayout(cell)
+    column.setContentsMargins(0, 0, 0, 0)
+    column.setSpacing(2)
+    label = QLabel(box.accessibleName())
+    label.setProperty("style", "small")
+    font = label.font()
+    font.setPointSizeF(font.pointSizeF() * 0.85)
+    label.setFont(font)
+    column.addWidget(label)
+    column.addWidget(box)
+    return cell
 
 
 class SquadronStandardsDialog(QDialog):
@@ -105,11 +126,39 @@ class SquadronStandardsDialog(QDialog):
         frequencies = QGroupBox("Support frequencies (MHz)")
         grid = QGridLayout()
         frequencies.setLayout(grid)
-        self.awacs_freqs = _boxes(AWACS_SLOTS, "251.000")
-        self.tanker_freqs = _boxes(TANKER_SLOTS, "277.000")
-        self.jtac_freqs = _boxes(JTAC_SLOTS, "133.000")
-        self.strike_freqs = _boxes(STRIKE_SLOTS, "264.000")
-        self.tanker_tacans = _boxes(TANKER_TACAN_SLOTS, "51Y")
+        mhz = "Type a frequency in MHz, like 251.000. Blank keeps the random pick."
+        self.awacs_freqs = _boxes(
+            AWACS_SLOTS,
+            "251.000",
+            "AWACS {n}",
+            "The frequency of AWACS number {n} in the mission. " + mhz,
+        )
+        self.tanker_freqs = _boxes(
+            TANKER_SLOTS,
+            "277.000",
+            "Tanker {n}",
+            "The frequency of tanker number {n} in the mission, boom or basket. " + mhz,
+        )
+        self.jtac_freqs = _boxes(
+            JTAC_SLOTS,
+            "133.000",
+            "JTAC {n}",
+            "The frequency of JTAC number {n} (one JTAC per front line). " + mhz,
+        )
+        self.strike_freqs = _boxes(
+            STRIKE_SLOTS,
+            "264.000",
+            "Package {n}",
+            "The Strike frequency of package number {n}: the package's own net, "
+            "named Strike on the comm card. " + mhz,
+        )
+        self.tanker_tacans = _boxes(
+            TANKER_TACAN_SLOTS,
+            "51Y",
+            "Tanker {n}",
+            "The TACAN of tanker number {n}, a channel and band like 51Y. Blank "
+            "keeps the random pick.",
+        )
         rows: list[tuple[str, list[QLineEdit]]] = [
             ("AWACS", self.awacs_freqs),
             ("Tankers", self.tanker_freqs),
@@ -118,12 +167,17 @@ class SquadronStandardsDialog(QDialog):
             ("Tanker TACANs", self.tanker_tacans),
         ]
         for row, (label, boxes) in enumerate(rows):
-            grid.addWidget(QLabel(label), row * 2, 0)
+            row_label = QLabel(label)
+            row_label.setContentsMargins(0, 0, 0, 4)
+            # Level with the first box, below its caption.
+            grid.addWidget(row_label, row * 2, 0, Qt.AlignmentFlag.AlignBottom)
             for index, box in enumerate(boxes):
-                grid.addWidget(box, row * 2 + index // 4, 1 + index % 4)
+                grid.addWidget(_captioned(box), row * 2 + index // 4, 1 + index % 4)
         more = QLabel(
-            "Stations take the numbers in order: the first tanker gets the first "
-            "box. A station past the last filled box gets a random number."
+            "Type each number in MHz, like 251.000 (TACANs like 51Y). Stations "
+            "take the boxes in order: the first tanker in the mission gets Tanker "
+            "1, the second Tanker 2. A blank box, or a station past the last "
+            "filled box, gets a random number."
         )
         more.setWordWrap(True)
         grid.addWidget(more, len(rows) * 2, 0, 1, 5)
