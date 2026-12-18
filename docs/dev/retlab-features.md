@@ -2240,6 +2240,10 @@ that code.
   field's or ship's TACAN (`home_tacan_preset`, `FlightGroupConfigurator.home_base_tacan`).
   A field with no TACAN leaves DCS's Auto. A value set on the flight wins. Brady's call: home
   base, never the tanker.
+- **F-4E Combat-Tree setting (2026-12-17; row B383).** Settings > Mission Generator >
+  Cockpit & nav aids, *F-4E Combat-Tree spoofable*: All (default, DCS's own default) /
+  Historical / None. `combat_tree_override` (`aircraftproperties.py`) writes the F-4E's
+  `CombatTreeSpoofable` option unless the flight's payload tab already set it.
 - **F-4E waypoints carry Jester's tags (2026-12-17; row B382).** Jester loads mission
   waypoints into its flight plan and types them by a capitalized tag in the name (Heatblur
   manual, Mission Editor > Flight Plan Preparation). `jester_waypoint_tags: true` in

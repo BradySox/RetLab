@@ -216,6 +216,26 @@ def night_vision_overrides(
                 break
 
 
+#: The F-4E's Combat-Tree option, set from the campaign's F-4E Combat-Tree setting.
+COMBAT_TREE_PROPERTY = "CombatTreeSpoofable"
+
+
+def combat_tree_override(
+    properties: Mapping[str, UnitPropertyDescription],
+    overrides: Mapping[str, Union[bool, float, int, str]],
+    label: str,
+) -> Iterator[tuple[str, Union[bool, float, int, str]]]:
+    """Set Combat-Tree to the option labelled ``label``, unless the flight set it."""
+    prop = properties.get(COMBAT_TREE_PROPERTY)
+    if prop is None or not prop.values or COMBAT_TREE_PROPERTY in overrides:
+        return
+    for value_id, value_label in prop.values.items():
+        if value_label == label and value_id is not None:
+            if value_id != prop.default:
+                yield COMBAT_TREE_PROPERTY, value_id
+            return
+
+
 #: DCS's per-seat pilot model options (the A-10C II's since 2.9.34).
 PILOT_GENDER_PROPS = ("PilotGender",)
 
