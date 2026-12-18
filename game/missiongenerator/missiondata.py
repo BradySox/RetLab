@@ -183,6 +183,8 @@ class MissionData:
     #: Late-activated infantry template group names Ops.CSAR is constructed with,
     #: keyed by coalition ("blue"/"red"). Empty when CSAR is disabled.
     csar_pilot_templates: dict[str, str] = field(default_factory=dict)
+    #: Blue flights given an IFF Mode 3 code so far (iffcodes.py).
+    iff_mode3_issued: int = 0
     #: Hidden troop and crate templates MOOSE's CTLD clones; None until generated.
     ctld_templates: Optional[CtldTemplates] = None
     #: The actual downed-pilot groups placed in the mission, keyed by the
