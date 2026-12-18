@@ -3164,7 +3164,8 @@ In-game pass row I5 (UI/roster eyeball only — the logic is fully unit-tested).
 `setup_props` sets the cockpit's Pilot Gender to Female for that seat
 (`female_pilot_model`, `game/dcs/aircraftproperties.py`), unless the jet's options already set it.
 Only the A-10C II has the option; an airframe that gains `PilotGender` later gets it with no
-change here. The F-4E and F-14 have no per-seat option yet. Tests:
+change here. The F-4E and F-14 have no per-seat option: the F-4E's crew body (6 types) is
+an in-cockpit menu (Heatblur manual, Character chapter), which a mission cannot set. Tests:
 `tests/dcs/test_female_pilot_model.py`. Checklist **B380**.
 
 ## §24 — Date-gated aircraft properties (helmet-mounted cueing)
