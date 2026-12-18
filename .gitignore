@@ -54,3 +54,6 @@ resources/scripts/MissionScripting.original.lua
 # mypy
 .mypy_cache/
 CLAUDE.local.md
+
+# Written to the working folder by a pydcs test run.
+/test.miz
