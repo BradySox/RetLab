@@ -236,14 +236,20 @@ def _spoken_callsign(callsign: Any) -> Optional[str]:
 def _match_speeds_to_times(points: dict[int, dict[str, Any]]) -> None:
     """Set each leg's speed to the one its two times ask for.
 
-    The first leg keeps its speed: it starts at engine start, not at takeoff.
+    The first leg keeps its speed: it starts at engine start, not at takeoff. An
+    escort's SPLIT can be timed after its landing; the later points then move back,
+    at their own speed, so the route never runs backward.
     """
     route = [points[index] for index in sorted(points)]
     for start, end in zip(route[1:], route[2:]):
         seconds = end["ETA"] - start["ETA"]
         meters = math.hypot(end["x"] - start["x"], end["y"] - start["y"])
-        if seconds > 0 and meters > 0:
+        if meters <= 0:
+            continue
+        if seconds > 0:
             end["speed"] = meters / seconds
+        elif end["speed"] > 0:
+            end["ETA"] = start["ETA"] + meters / end["speed"]
 
 
 def _drop_triggers(mission: dict[str, Any]) -> None:

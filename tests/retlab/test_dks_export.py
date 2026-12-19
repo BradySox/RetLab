@@ -127,7 +127,9 @@ def test_leg_speeds_agree_with_leg_times() -> None:
     points = flight["route"]["points"]
     assert points[2]["speed"] == 250.0  # starts at engine start; left alone
     assert points[3]["speed"] == pytest.approx(300.0)
-    assert points[4]["speed"] == 250.0  # time runs backward; no speed fits
+    # Timed before the point it follows: the time moves, the speed stays.
+    assert points[4]["speed"] == 250.0
+    assert points[4]["ETA"] == pytest.approx(1_160.0)
 
 
 def test_player_jets_are_named_by_callsign() -> None:

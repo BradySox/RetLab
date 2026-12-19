@@ -12282,7 +12282,8 @@ is never changed. Built 2026-12-19 after one hand import of an unmodified missio
 - Left out: every enemy site blue has not found, of any kind, the §98 border templates, and red
   aircraft. Red front-line units, convoys and blue's AI flights stay (DM call).
 - Player flights: each leg's speed is rewritten to fit its two times, and player units are named
-  by callsign ("Uzi 8-1"). The first leg keeps its speed, since it starts at engine start.
+  by callsign ("Uzi 8-1"). The first leg keeps its speed, since it starts at engine start. An
+  escort's SPLIT can be timed after its landing; the points after it move back to follow it.
 - Scripts, triggers, trigger zones, kneeboard pages and cartridges are left out: RetLab's script
   data lists every enemy site.
 
