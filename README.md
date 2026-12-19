@@ -229,6 +229,8 @@ Most of this is opt-in. Full list with toggles, defaults and known limitations:
 
 - **Export to Foothold.** A toolbar button writes the campaign's bases, owners and sites into
   Leka's Foothold mission for the same map, run by his own scripts.
+- **Export for DKS.** File > Export for DKS saves a copy of the turn's mission to import into
+  Digital Kneeboard Simulator, without the enemy sites your side has not found.
 - **Command-post strikes matter.** Destroying enemy command posts thins its offensive tempo.
 - **Victory conditions.** Campaigns can author them: hold bases, kill named targets or every
   command post, grind enemy air down, deny its airfields. The map ribbon shows a live checklist.

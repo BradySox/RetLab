@@ -120,6 +120,10 @@ class MissionStatusPanel(QWidget):
         self.cancel = QPushButton("Abort mission")
         self.cancel.clicked.connect(self.reset_game_state)
         self.actions_layout.addWidget(self.cancel)
+        # The menus are locked while this panel is up, and the mission is new here.
+        self.export_dks = QPushButton("Export for DKS")
+        self.export_dks.clicked.connect(self.export_for_dks)
+        self.actions_layout.addWidget(self.export_dks)
         self.gridLayout.addWidget(self.actions, 2, 0)
 
         self.actions2 = QGroupBox("Actions :")
@@ -144,6 +148,11 @@ class MissionStatusPanel(QWidget):
         self.layout.setColumnMinimumWidth(1, 655)
         self.layout.setRowStretch(2, 1)
         self.setLayout(self.layout)
+
+    def export_for_dks(self) -> None:
+        from qt_ui.windows.dksexport import run_dks_export
+
+        run_dks_export(self, self.game)
 
     @staticmethod
     def add_update_row(

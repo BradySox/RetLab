@@ -150,5 +150,6 @@ pass checklist `§N` is unregistered, or this table drifts.
 | §136 | Campaign map labels | — | — |
 | §137 | Flight prerequisites | — | — |
 | §138 | Squadron standards | — | — |
+| §139 | Export for DKS | — | — |
 | — | Skynet IADS engine | `skynetiads` | — |
 | — | Splash Damage (RetLab tuned) | `splashdamage3` | — |
