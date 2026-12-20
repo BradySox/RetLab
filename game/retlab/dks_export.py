@@ -73,13 +73,10 @@ def export_for_dks(game: Game, source: Path, target: Path) -> DksExportReport:
     """Write the cleaned copy of ``source`` to ``target``."""
     if source.resolve() == target.resolve():
         raise ValueError("The DKS copy cannot replace the mission itself")
-    all_names, known_names = _site_names(game)
     with zipfile.ZipFile(source) as miz:
-        mission = dcs.lua.loads(miz.read("mission").decode("utf-8"))["mission"]
         present = set(miz.namelist())
         kept = {name: miz.read(name) for name in _KEPT_FILES if name in present}
-
-    report = clean_mission(mission, all_names, known_names)
+    mission, report = cleaned_mission(game, source)
 
     with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_DEFLATED) as out:
         for name, content in kept.items():
@@ -89,6 +86,17 @@ def export_for_dks(game: Game, source: Path, target: Path) -> DksExportReport:
         )
         out.writestr("mission", dcs.lua.dumps(mission, "mission", 1).encode("utf-8"))
     return report
+
+
+def cleaned_mission(
+    game: Game, source: Path, rewrite_flights: bool = True
+) -> tuple[dict[str, Any], DksExportReport]:
+    """The mission table with everything blue should not see taken out."""
+    all_names, known_names = _site_names(game)
+    with zipfile.ZipFile(source) as miz:
+        mission = dcs.lua.loads(miz.read("mission").decode("utf-8"))["mission"]
+    report = clean_mission(mission, all_names, known_names, rewrite_flights)
+    return mission, report
 
 
 def _site_names(game: Game) -> tuple[set[str], set[str]]:
@@ -107,7 +115,10 @@ def _site_names(game: Game) -> tuple[set[str], set[str]]:
 
 
 def clean_mission(
-    mission: dict[str, Any], all_names: set[str], known_names: set[str]
+    mission: dict[str, Any],
+    all_names: set[str],
+    known_names: set[str],
+    rewrite_flights: bool = True,
 ) -> DksExportReport:
     """Clean the parsed mission table in place."""
     _check_campaign(mission, all_names)
@@ -126,7 +137,8 @@ def clean_mission(
                     category,
                     lambda group: _keep_air_group(group, side, report),
                 )
-    _clean_player_flights(mission, report)
+    if rewrite_flights:
+        _clean_player_flights(mission, report)
     _drop_triggers(mission)
     return report
 
@@ -212,13 +224,13 @@ def _clean_player_flights(mission: dict[str, Any], report: DksExportReport) -> N
                 report.player_flights += 1
                 _match_speeds_to_times(group["route"]["points"])
                 for unit in players:
-                    name = _spoken_callsign(unit.get("callsign"))
+                    name = spoken_callsign(unit.get("callsign"))
                     if name is not None and name not in used:
                         used.add(name)
                         unit["name"] = name
 
 
-def _spoken_callsign(callsign: Any) -> Optional[str]:
+def spoken_callsign(callsign: Any) -> Optional[str]:
     """Turn DCS's {1: 3, 2: 8, 3: 1, "name": "Uzi81"} into "Uzi 8-1".
 
     None for the plain numbers eastern jets use.

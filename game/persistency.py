@@ -618,6 +618,19 @@ def squadron_standards_path() -> Path:
     )
 
 
+def dks_sign_in_path() -> Path:
+    """The Digital Kneeboard Simulator sign-in, encrypted for this Windows user (§139).
+
+    Never part of a save or a settings file, which players share.
+    """
+    return _create_dir_if_needed(base_path() / "Retribution") / "dks_sign_in.bin"
+
+
+def dks_wing_path() -> Path:
+    """The squadron the last Upload to DKS went to (§139)."""
+    return _create_dir_if_needed(base_path() / "Retribution") / "dks_wing.txt"
+
+
 def dtc_defaults_path() -> Path:
     """JSON store for the per-airframe, per-task DTC tab defaults (§74).
 

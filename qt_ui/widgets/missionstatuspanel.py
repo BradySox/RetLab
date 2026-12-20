@@ -121,6 +121,9 @@ class MissionStatusPanel(QWidget):
         self.cancel.clicked.connect(self.reset_game_state)
         self.actions_layout.addWidget(self.cancel)
         # The menus are locked while this panel is up, and the mission is new here.
+        self.upload_dks = QPushButton("Upload to DKS")
+        self.upload_dks.clicked.connect(self.upload_to_dks)
+        self.actions_layout.addWidget(self.upload_dks)
         self.export_dks = QPushButton("Export for DKS")
         self.export_dks.clicked.connect(self.export_for_dks)
         self.actions_layout.addWidget(self.export_dks)
@@ -153,6 +156,11 @@ class MissionStatusPanel(QWidget):
         from qt_ui.windows.dksexport import run_dks_export
 
         run_dks_export(self, self.game)
+
+    def upload_to_dks(self) -> None:
+        from qt_ui.windows.dksupload import run_dks_upload
+
+        run_dks_upload(self, self.game)
 
     @staticmethod
     def add_update_row(

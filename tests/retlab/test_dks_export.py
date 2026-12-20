@@ -143,7 +143,7 @@ def test_player_jets_are_named_by_callsign() -> None:
 
 
 def test_number_callsigns_keep_the_unit_name() -> None:
-    assert dks_export._spoken_callsign(101) is None
+    assert dks_export.spoken_callsign(101) is None
 
 
 def test_another_playthrough_is_refused() -> None:

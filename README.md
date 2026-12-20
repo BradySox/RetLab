@@ -231,6 +231,8 @@ Most of this is opt-in. Full list with toggles, defaults and known limitations:
   Leka's Foothold mission for the same map, run by his own scripts.
 - **Export for DKS.** File > Export for DKS saves a copy of the turn's mission to import into
   Digital Kneeboard Simulator, without the enemy sites your side has not found.
+- **Upload to DKS.** File > Upload to DKS makes the turn's player flights as a package on the
+  Digital Kneeboard Simulator site, in the squadron you pick.
 - **Command-post strikes matter.** Destroying enemy command posts thins its offensive tempo.
 - **Victory conditions.** Campaigns can author them: hold bases, kill named targets or every
   command post, grind enemy air down, deny its airfields. The map ribbon shows a live checklist.
