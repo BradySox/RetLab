@@ -411,6 +411,9 @@ class PackageUpload:
         self.report.url = str(package.get("openUrl") or f"{_BOARD}{master}")
         try:
             self._fill_package(master, package)
+            if len(flights) == 1:
+                # The package's own map does not draw its flights' routes.
+                self.report.url = f"{_BOARD}{flights[0].design_id}"
             for flight in flights:
                 self._check_cancelled()
                 self.progress(f"Filling in {flight.callsign}")
@@ -712,8 +715,8 @@ class PackageUpload:
             }
             kind: Optional[str] = None
             if index > landing:
+                # No BE type on the bullseye: the edit tool refuses the whole route.
                 waypoint["role"] = "none"
-                kind = "BE" if name.startswith("BULLSEYE") else None
             else:
                 feet = round(point["alt"] * _FEET)
                 fixed = index in pushes
@@ -745,7 +748,7 @@ class PackageUpload:
                     waypoint["tot"] = {"clock": self._clock(times[index])}
                 if index in pushes:
                     waypoint["push"] = self._clock(pushes[index])
-            if kind in allowed:
+            if timed and kind in allowed:
                 waypoint["type"] = kind
             result.append(waypoint)
         return result

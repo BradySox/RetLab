@@ -157,6 +157,9 @@ class Dks:
 
     def edit_design(self, asked: dict[str, Any]) -> dict[str, Any]:
         self.tried += asked["ops"]
+        for op in asked["ops"]:
+            if any(point.get("type") == "BE" for point in op.get("waypoints", [])):
+                raise DksError("type BE pins the point to the bullseye")
         if self.refuse in [op["op"] for op in asked["ops"]]:
             raise DksError("no")
         return self._bump(asked["designId"], asked["expectedVersion"])
@@ -239,6 +242,7 @@ def test_the_route_says_when_to_push_and_hit() -> None:
     assert target["altitudeFt"] == hold["altitudeFt"]
     assert "altitudeFt" not in landing and "tot" not in landing
     assert bullseye["role"] == "none"
+    assert "type" not in bullseye
     assert not any("speedKt" in waypoint for waypoint in route["waypoints"])
 
 
@@ -248,6 +252,7 @@ def test_refused_times_cost_the_times_and_not_the_route() -> None:
     first, second = site.ops("set_waypoints")
     assert any("tot" in waypoint for waypoint in first["waypoints"])
     assert not any("tot" in waypoint for waypoint in second["waypoints"])
+    assert not any("type" in waypoint for waypoint in second["waypoints"])
     assert "DKS did not take Devil 2's timing" in report.skipped
     assert report.flights == 1
 
@@ -303,7 +308,7 @@ def test_a_stop_partway_still_hands_over_the_package() -> None:
     site = Dks()
     upload = _upload(site, _flight("Client"))
     report = upload.run(WING, cancelled=lambda: bool(site.package))
-    assert report.url.endswith("?board=M")
+    assert report.url.endswith("?board=F0")
     assert report.flights == 0
     assert "stopped early" in report.skipped[-1]
 
