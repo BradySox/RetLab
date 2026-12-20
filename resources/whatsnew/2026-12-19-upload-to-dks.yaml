@@ -1,0 +1,12 @@
+date: 2026-12-19
+title: Upload a turn to Digital Kneeboard Simulator
+change: >-
+  File > Upload to DKS makes this turn's player flights as one package on the
+  Digital Kneeboard Simulator site, in the squadron you pick. It carries the
+  route with hold and push times, wingmen, loadouts, radio presets, laser codes,
+  home plate, tankers, AWACS, carriers and the enemy sites your side has found.
+  The same button is on the panel shown while a mission runs.
+watch: >-
+  The first time, your browser opens so you can sign in to DKS and approve
+  RetLab. You need the editor role in the squadron. Press Take Off first. Each
+  press makes a new package.

@@ -277,6 +277,12 @@ class QLiberationWindow(QMainWindow):
             "Simulator"
         )
         self.exportDksAction.triggered.connect(self.exportForDks)
+        self.uploadDksAction = QAction("Upload to DKS", self)
+        self.uploadDksAction.setToolTip(
+            "Make this turn's player flights as a package on the Digital Kneeboard "
+            "Simulator site"
+        )
+        self.uploadDksAction.triggered.connect(self.uploadToDks)
         self.updateFootholdAction = QAction("Update Foothold Missions", self)
         self.updateFootholdAction.triggered.connect(self.updateFootholdMissions)
 
@@ -300,6 +306,8 @@ class QLiberationWindow(QMainWindow):
         self.exportFootholdAction.setVisible(enabled)
         self.exportDksAction.setEnabled(enabled)
         self.exportDksAction.setVisible(enabled)
+        self.uploadDksAction.setEnabled(enabled)
+        self.uploadDksAction.setVisible(enabled)
 
     def initToolbar(self):
         # One toolbar, grouped by verb — campaign file, then the windows you
@@ -338,6 +346,7 @@ class QLiberationWindow(QMainWindow):
         file_menu.addSeparator()
         file_menu.addAction(self.saveGameAction)
         file_menu.addAction(self.saveAsAction)
+        file_menu.addAction(self.uploadDksAction)
         file_menu.addAction(self.exportDksAction)
         file_menu.addAction(self.exportFootholdAction)
         file_menu.addAction(self.updateFootholdAction)
@@ -482,6 +491,12 @@ class QLiberationWindow(QMainWindow):
 
         if self.game is not None:
             run_dks_export(self, self.game)
+
+    def uploadToDks(self) -> None:
+        from qt_ui.windows.dksupload import run_dks_upload
+
+        if self.game is not None:
+            run_dks_upload(self, self.game)
 
     def exportFootholdMission(self) -> None:
         """§133: the campaign as a mission for Leka's Foothold, from his mission."""

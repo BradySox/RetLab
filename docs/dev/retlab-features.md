@@ -12305,3 +12305,36 @@ is never changed. Built 2026-12-19 after one hand import of an unmodified missio
 ### Not carried over by DKS
 
 AI wingmen, laser code, datalink number, home plate and radio preset names (2026-12-19 import).
+Upload to DKS carries all of them.
+
+### Upload to DKS
+
+**File > Upload to DKS**, and a button beside Export for DKS on the mission panel, build the turn
+as one package on the DKS site, in a squadron the player picks each time. Built 2026-12-19. DKS
+publishes its planning tools over MCP; RetLab calls the same tools.
+
+- One flight for each blue flight with a player seat, AI wingmen included, 16 at most. Tankers,
+  AWACS, carriers, weather and known enemy sites go on the package (DM call).
+- The mission is cleaned by the same rules as the export, so nothing blue has not found is sent.
+- A flight that waits gets a push time at the point it waits at. Times are fixed there, at the
+  ingress, the first target and the start of a patrol. DKS works out the rest.
+- Not sent: clouds and DKS campaign turns, which the tools do not offer. The exported file is
+  still the way into a DKS campaign.
+- Needs the editor role in the DKS squadron. Nothing is announced.
+
+Files: `game/retlab/dks_client.py` (sign-in and calls), `game/retlab/dks_upload.py` (mission to
+package), `qt_ui/windows/dksupload.py`, `tests/retlab/test_dks_client.py`,
+`tests/retlab/test_dks_upload.py`, `tests/qt_ui/test_dks_upload_window.py`.
+
+Constraints:
+
+- The player signs in on the DKS site. RetLab asks only for `designs:read designs:write`, and
+  keeps the token encrypted for the Windows user in `Retribution/dks_sign_in.bin`, never in a
+  save or settings file.
+- Read a flight's version again before each change. `set_inheritance` answers with the version
+  from before its own change, and an edit to the package moves every flight's version.
+- Never repeat a write after an error other than "slow down" or a version conflict: it may have
+  been saved.
+- Never send a speed. Two fixed times and a speed between them is refused.
+- DKS names pylons its own way. `_STATIONS` holds the F-4E, F-14, F-15E, F-16C and UH-1H maps; a
+  store DKS lacks is left off and listed at the end.
