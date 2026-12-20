@@ -312,7 +312,8 @@ local function install_overrides(gci, leash_nm)
         squadron:SetGrouping(1)
         squadron:AddMissionCapability({ AUFTRAG.Type.INTERCEPT })
         squadron:SetTakeoffAir()
-        squadron:SetFuelLowThreshold(0.3)
+        -- Percent, not a fraction: 0.3 meant 0.3% and the ambush 35% never reached a squadron.
+        squadron:SetFuelLowThreshold(self.FuelLowThreshold or 25)
         squadron:SetTurnoverTime(self.maintenancetime, self.repairtime)
         squadron:SetMissionRange(self.missionrange)
         if skill then squadron:SetSkill(skill) end
