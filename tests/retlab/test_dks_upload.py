@@ -2,13 +2,15 @@
 
 from __future__ import annotations
 
+import threading
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
 import pytest
 from dcs.terrain.caucasus import Caucasus
 
-from game.retlab.dks_client import DksError
+from game.retlab.dks_client import DksError, NoAnswer
 from game.retlab.dks_upload import (
     PackageUpload,
     Wing,
@@ -122,11 +124,13 @@ class Dks:
         self.refuse = refuse
         self.tried: list[dict[str, Any]] = []
         self.versions: dict[str, int] = {}
-        self.inherits = ["flightPlan", "homePlate", "tanker"]
+        self.inherits: dict[str, list[str]] = {}
+        self.calls: Counter[str] = Counter()
         self.package: dict[str, Any] = {}
         self.overlays: list[dict[str, Any]] = []
 
     def call(self, tool: str, **asked: Any) -> dict[str, Any]:
+        self.calls[tool] += 1
         return getattr(self, tool)(asked)
 
     def list_designs(self, asked: dict[str, Any]) -> dict[str, Any]:
@@ -141,22 +145,29 @@ class Dks:
         self.package = asked
         flights = [f"F{i}" for i in range(len(asked["flights"]))]
         self.versions = {design: 1 for design in ("M", *flights)}
-        made = [{"designId": design, "version": 1} for design in flights]
+        self.inherits = {d: ["flightPlan", "homePlate", "tanker"] for d in flights}
+        made = [
+            {"designId": design, "version": 1, "inherits": list(self.inherits[design])}
+            for design in flights
+        ]
         return {"masterDesignId": "M", "masterVersion": 1, "flights": made}
 
     def _bump(self, design: str, expected: int) -> dict[str, Any]:
         if expected != self.versions[design]:
             raise DksError("The design changed since you read it (version 1 → 2).")
         self.versions[design] += 1
+        if design == "M":
+            for flight in self.inherits:
+                self.versions[flight] += 1
         return {"version": self.versions[design]}
 
     def get_design(self, asked: dict[str, Any]) -> dict[str, Any]:
-        package = {"inherits": list(self.inherits)}
+        package = {"inherits": list(self.inherits.get(asked["designId"], []))}
         return {"version": self.versions[asked["designId"]], "package": package}
 
     def set_inheritance(self, asked: dict[str, Any]) -> dict[str, Any]:
-        self.inherits.remove(asked["section"])
         self._bump(asked["flightId"], asked["expectedVersion"])
+        self.inherits[asked["flightId"]].remove(asked["section"])
         # The real site answers with the version from before the change.
         return {"version": asked["expectedVersion"]}
 
@@ -208,7 +219,7 @@ class Dks:
 
 
 def _upload(site: Dks, *flights: dict[str, Any]) -> PackageUpload:
-    return PackageUpload(
+    upload = PackageUpload(
         client=site,  # type: ignore[arg-type]
         mission=_mission(*flights),
         terrain=Caucasus(),
@@ -217,6 +228,9 @@ def _upload(site: Dks, *flights: dict[str, Any]) -> PackageUpload:
         strike={260.0},
         utc_offset=4.0,
     )
+    # One at a time, so the tests can read the edits in order.
+    upload.workers = 1
+    return upload
 
 
 WING = Wing("a", "Practice Squadron")
@@ -487,6 +501,74 @@ def test_an_edit_on_an_old_version_is_made_again() -> None:
     report = upload.run(WING)
     assert report.threats == 1
     assert not any("mission time" in text for text in report.skipped)
+
+
+def test_each_flight_takes_few_calls() -> None:
+    site = Dks()
+    others = [_ai("WOLF BAI", 1000 * n) for n in range(15)]
+    _upload(site, _flight("Client"), *others).run(WING)
+    assert site.calls["get_design"] == 0
+    # One for the package, three for the player, one for each AI flight.
+    assert site.calls["edit_design"] == 1 + 3 + 15
+
+
+def test_a_flight_whose_version_moved_on_is_read_again() -> None:
+    site = Dks()
+    upload = _upload(site, _flight("Client"))
+    make = site.create_package
+
+    def moved_on(asked: dict[str, Any]) -> dict[str, Any]:
+        answer = make(asked)
+        site.versions["F0"] = 7
+        return answer
+
+    site.create_package = moved_on  # type: ignore[method-assign]
+    report = upload.run(WING)
+    assert site.calls["get_design"] == 1
+    assert "flightPlan" not in site.inherits["F0"]
+    assert report.skipped == ["Devil 2: DKS does not have {BAD} on station 5R"]
+
+
+def test_one_refused_part_does_not_cost_the_others() -> None:
+    site = Dks(refuse="set_weather")
+    report = _upload(site, _flight("Client")).run(WING)
+    assert "DKS did not take the weather" in report.skipped
+    assert not any("mission time" in text for text in report.skipped)
+    assert report.threats == 1
+
+
+def test_an_edit_without_a_clear_answer_is_not_made_twice() -> None:
+    site = Dks()
+    edit = site.edit_design
+
+    def lost(asked: dict[str, Any]) -> dict[str, Any]:
+        answer = edit(asked)
+        if asked["designId"] == "M":
+            raise NoAnswer("DKS answered with error 504.")
+        return answer
+
+    site.edit_design = lost  # type: ignore[method-assign]
+    report = _upload(site, _flight("Client")).run(WING)
+    assert len(site.ops("add_threat")) == 1
+    assert "DKS did not take the weather" in report.skipped
+    assert report.flights == 1
+
+
+def test_flights_are_sent_side_by_side() -> None:
+    site = Dks()
+    edit, together = site.edit_design, threading.Barrier(3, timeout=10)
+
+    def wait_for_the_others(asked: dict[str, Any]) -> dict[str, Any]:
+        if any(op["op"] == "set_waypoints" for op in asked["ops"]):
+            together.wait()
+        return edit(asked)
+
+    site.edit_design = wait_for_the_others  # type: ignore[method-assign]
+    others = [_ai("WOLF BAI", 1000 * n) for n in range(5)]
+    upload = _upload(site, _flight("Client"), *others)
+    upload.workers = 3
+    report = upload.run(WING)
+    assert (report.flights, report.ai_flights) == (1, 5)
 
 
 def test_a_stop_partway_still_hands_over_the_package() -> None:

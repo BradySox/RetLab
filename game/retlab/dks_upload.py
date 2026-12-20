@@ -13,6 +13,8 @@ Constraints (see the features doc §139):
   the edit. Times are fixed where something happens, slack becomes a push from the
   point where the flight waits, and speeds are left to DKS.
 * A refused edit costs that part of one flight, not the upload. It is reported.
+* DKS takes over a second to answer anything. Put edits together, and do not read a
+  design back to learn a version that can be counted.
 """
 
 from __future__ import annotations
@@ -20,6 +22,7 @@ from __future__ import annotations
 import logging
 import math
 import re
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Iterator, Optional, TYPE_CHECKING
@@ -34,7 +37,13 @@ from shapely.geometry import LineString, Point as ShapelyPoint
 
 from game.ato.flighttype import FlightType
 from game.persistency import mission_path_for
-from game.retlab.dks_client import DksClient, DksError, SignInCancelled, SignInRequired
+from game.retlab.dks_client import (
+    DksClient,
+    DksError,
+    NoAnswer,
+    SignInCancelled,
+    SignInRequired,
+)
 from game.retlab.dks_export import (
     cleaned_mission,
     export_for_dks,
@@ -50,6 +59,8 @@ MAX_FLIGHTS = 16
 MAX_SHIPS = 8
 #: DKS takes at most this many changes in one edit.
 _OPS_PER_EDIT = 100
+#: Flights sent side by side. They are separate designs, so they do not collide.
+_WORKERS = 4
 #: DKS's default kneeboard design, and the one for five to eight jets.
 TEMPLATE_PACK = "warhawks"
 TEMPLATE_PACK_8 = "warhawks-8"
@@ -330,6 +341,9 @@ class _Flight:
     ships: list[dict[str, Any]]
     design_id: str = ""
     ai: bool = False
+    version: int = 1
+    #: The sections it still takes from the package.
+    inherits: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -406,6 +420,7 @@ class PackageUpload:
         self.utc_offset = utc_offset
         self.overlay = overlay
         self.mission_file = mission_file
+        self.workers = _WORKERS
         self.progress: Callable[[str], None] = lambda text: None
         self.cancelled: Callable[[], bool] = lambda: False
         self.report = UploadReport(name, mission_file=mission_file)
@@ -458,31 +473,68 @@ class PackageUpload:
         made = package.get("flights", [])
         if not master or len(made) != len(flights) + len(fronts):
             raise DksError("DKS made the package but did not say where it is.")
-        for flight, answer in zip(flights, made):
+        lines = [_Flight(name, "C130J", "", {}, [], ai=True) for name, _ in fronts]
+        for flight, answer in zip(flights + lines, made):
             flight.design_id = answer["designId"]
+            flight.version = int(answer.get("version", 1))
+            flight.inherits = list(answer.get("inherits", []))
         self.report.url = str(package.get("openUrl") or f"{_BOARD}{master}")
         try:
-            self._fill_package(master, package, ai[room:])
+            saves = self._fill_package(master, package, ai[room:], wing)
             # Only a flight's own page draws the routes of the package's flights.
             self.report.url = f"{_BOARD}{flights[0].design_id}"
-            for flight in flights:
-                self._check_cancelled()
-                self.progress(f"Filling in {flight.callsign}")
-                if flight.ai:
-                    self._fill_ai_flight(flight)
-                else:
-                    self._fill_flight(flight)
-                    self.report.flights += 1
-            for (name, trace), answer in zip(fronts, made[len(flights) :]):
-                self._check_cancelled()
-                self._draw_front(name, trace, answer["designId"])
-            self._ready_overlay(master, wing)
+            for flight in flights + lines:
+                # Each change to the package moves its flights on by one.
+                flight.version += saves
+            traces = {line.callsign: trace for line, (_, trace) in zip(lines, fronts)}
+            self._send_flights(flights + lines, traces)
         except Exception as error:
             # The package exists by now: hand over what is there, and say so.
             logging.exception("The DKS upload stopped early")
             reason = str(error) if isinstance(error, DksError) else "an odd answer"
             self.report.skipped.append(f"The upload stopped early: {reason}")
         return self.report
+
+    def _send_flights(
+        self, flights: list[_Flight], traces: dict[str, list[dict[str, float]]]
+    ) -> None:
+        """Fill in the flights, some side by side: each is a design of its own."""
+
+        def fill(flight: _Flight) -> bool:
+            self._check_cancelled()
+            try:
+                if flight.callsign in traces:
+                    return self._draw_front(flight, traces[flight.callsign])
+                if flight.ai:
+                    return self._fill_ai_flight(flight)
+                self._fill_flight(flight)
+                return True
+            except (SignInRequired, SignInCancelled):
+                raise
+            except DksError as error:
+                logging.warning("DKS refused %s: %s", flight.callsign, error)
+                self._skip(f"DKS did not take all of {flight.callsign}")
+                return False
+
+        self.progress(f"Filling in {len(flights)} flights")
+        pool = ThreadPoolExecutor(self.workers, thread_name_prefix="dks")
+        try:
+            # First, or flights of one type would each ask for the same list.
+            list(pool.map(self._read_types, sorted({f.aircraft for f in flights})))
+            jobs = {pool.submit(fill, flight): flight for flight in flights}
+            for done, job in enumerate(as_completed(jobs), start=1):
+                flight = jobs[job]
+                if job.result():
+                    if flight.callsign in traces:
+                        self.report.fronts += 1
+                    elif flight.ai:
+                        self.report.ai_flights += 1
+                    else:
+                        self.report.flights += 1
+                self.progress(f"Filled in {done} of {len(flights)} flights")
+                self._check_cancelled()
+        finally:
+            pool.shutdown(cancel_futures=True)
 
     # Drawings ----------------------------------------------------------------
 
@@ -497,13 +549,9 @@ class PackageUpload:
             for number, trace in enumerate(found, start=1)
         ]
 
-    def _draw_front(
-        self, name: str, trace: list[dict[str, float]], design_id: str
-    ) -> None:
-        self.progress(f"Drawing {name}")
-        flight = _Flight(name, "C130J", "", {}, [], design_id, ai=True)
+    def _draw_front(self, flight: _Flight, trace: list[dict[str, float]]) -> bool:
+        name = flight.callsign
         self._own_sections(flight, ("flightPlan",))
-        edit = _Edits(self, design_id, self._state(design_id)[0])
         start, *rest = (self._latlng(point) for point in trace)
         # No times: it is a line on the map, and nobody flies it.
         waypoints: list[dict[str, Any]] = [
@@ -515,25 +563,23 @@ class PackageUpload:
             {"op": "set_start_point", "position": start},
             {"op": "set_waypoints", "waypoints": waypoints},
         ]
-        if edit.apply(f"the {name.lower()}", ops):
-            self.report.fronts += 1
+        edit = _Edits(self, flight.design_id, flight.version)
+        return edit.apply(f"the {name.lower()}", ops)
 
-    def _ready_overlay(self, master: str, wing: Wing) -> None:
-        """Switch on the campaign's overlay, for the player to import the mission into.
+    def _find_overlay(self, master: str, wing: Wing) -> bool:
+        """The campaign's overlay, for the player to import the mission into.
 
         One for the whole campaign: DKS updates it with each turn's mission.
         """
         if self.mission_file is None:
-            return
-        self.progress("Turning on the campaign's overlay")
-        name = self.overlay
+            return False
         try:
             overlays = self.client.call("list_overlays", designId=master)["overlays"]
-            if not any(overlay.get("name") == name for overlay in overlays):
+            if not any(overlay.get("name") == self.overlay for overlay in overlays):
                 self.client.call(
                     "create_overlay",
                     squadronId=wing.id,
-                    name=name,
+                    name=self.overlay,
                     theater=self.theater,
                     reason="Uploaded from RetLab",
                 )
@@ -542,11 +588,8 @@ class PackageUpload:
         except DksError as error:
             logging.warning("DKS refused the overlay: %s", error)
             self._skip("DKS did not make an overlay for the map picture")
-            return
-        edit = _Edits(self, master, self._state(master)[0])
-        on = {"op": "set_overlay", "overlay": name, "enabled": True}
-        if edit.apply("the campaign's overlay", [on]):
-            self.report.overlay = name
+            return False
+        return True
 
     def _check_cancelled(self) -> None:
         if self.cancelled():
@@ -555,32 +598,47 @@ class PackageUpload:
     # The package -------------------------------------------------------------
 
     def _fill_package(
-        self, master: str, package: dict[str, Any], listed: list[_Flight]
-    ) -> None:
-        edit = _Edits(self, master, int(package.get("masterVersion", 1)))
-        edit.apply(
-            "the mission time",
-            [
-                {
-                    "op": "set_mission_time",
-                    "timeZone": "local",
-                    "utcOffsetHours": self.utc_offset,
-                    "displayZone": "local",
-                }
-            ],
-        )
-        edit.apply("the weather", [self._weather()])
-        self.progress("Adding tankers, AWACS and carriers")
+        self, master: str, package: dict[str, Any], listed: list[_Flight], wing: Wing
+    ) -> int:
+        """Everything the flights share. Returns how many times it was saved."""
+        self.progress("Adding the weather, support and known enemy sites")
+        edits: list[_Edit] = [
+            (
+                "the mission time",
+                [
+                    {
+                        "op": "set_mission_time",
+                        "timeZone": "local",
+                        "utcOffsetHours": self.utc_offset,
+                        "displayZone": "local",
+                    }
+                ],
+            ),
+            ("the weather", [self._weather()]),
+        ]
         for asset in self._support():
-            edit.apply(f"the support asset {asset['callsign']}", [asset])
-        if listed and edit.apply("the list of other flights", [self._notes(listed)]):
-            self.report.listed = len(listed)
-        self.progress("Adding the known enemy sites")
+            edits.append((f"the support asset {asset['callsign']}", [asset]))
+        notes, overlay = "the list of other flights", "the campaign's overlay"
+        if listed:
+            edits.append((notes, [self._notes(listed)]))
+        if self._find_overlay(master, wing):
+            on = {"op": "set_overlay", "overlay": self.overlay, "enabled": True}
+            edits.append((overlay, [on]))
         threats = self._threat_ops()
-        for start in range(0, len(threats), _OPS_PER_EDIT):
-            chunk = threats[start : start + _OPS_PER_EDIT]
-            if edit.apply("some enemy sites", chunk):
-                self.report.threats += len(chunk)
+        sites = {}
+        for start in range(0, len(threats), _OPS_PER_EDIT // 2):
+            chunk = threats[start : start + _OPS_PER_EDIT // 2]
+            what = f"enemy sites {start + 1} to {start + len(chunk)}"
+            sites[what] = len(chunk)
+            edits.append((what, chunk))
+        edit = _Edits(self, master, int(package.get("masterVersion", 1)))
+        taken = edit.together(edits)
+        if notes in taken:
+            self.report.listed = len(listed)
+        if overlay in taken:
+            self.report.overlay = self.overlay
+        self.report.threats = sum(n for what, n in sites.items() if what in taken)
+        return edit.saves
 
     def _date(self) -> str:
         date = self.mission["date"]
@@ -838,21 +896,12 @@ class PackageUpload:
         found.sort(key=lambda item: item[:2])
         return [flight for _, _, flight in found]
 
-    def _fill_ai_flight(self, flight: _Flight) -> None:
+    def _fill_ai_flight(self, flight: _Flight) -> bool:
         """Its callsigns and route: it is there to be seen, not flown."""
-        try:
-            self._own_sections(flight, ("flightPlan",))
-            edit = _Edits(self, flight.design_id, self._state(flight.design_id)[0])
-            rows = [{"callsign": _ship_callsign(unit)} for unit in flight.ships]
-            name = flight.callsign
-            edit.apply(f"{name}'s pilots", [{"op": "set_crew", "rows": rows}])
-            if self._apply_route(edit, flight):
-                self.report.ai_flights += 1
-        except (SignInRequired, SignInCancelled):
-            raise
-        except DksError as error:
-            logging.warning("DKS refused %s: %s", flight.callsign, error)
-            self._skip(f"DKS did not take {flight.callsign}")
+        self._own_sections(flight, ("flightPlan",))
+        edit = _Edits(self, flight.design_id, flight.version)
+        rows = [{"callsign": _ship_callsign(unit)} for unit in flight.ships]
+        return self._apply_route(edit, flight, [{"op": "set_crew", "rows": rows}])
 
     def _player_flights(self) -> list[_Flight]:
         flights: list[_Flight] = []
@@ -885,28 +934,38 @@ class PackageUpload:
 
     def _fill_flight(self, flight: _Flight) -> None:
         self._own_sections(flight, ("flightPlan", "homePlate", "commPlan"))
-        edit = _Edits(self, flight.design_id, self._state(flight.design_id)[0])
-        name = flight.callsign
-        edit.apply(f"{name}'s pilots", [_crew_op(flight)])
+        edit = _Edits(self, flight.design_id, flight.version)
         # Before the route: DKS refuses times the fuel on board cannot fly.
-        self._apply_loadout(edit, flight)
+        pilots = (f"{flight.callsign}'s pilots", [_crew_op(flight)])
+        edit.together([pilots, *self._loadout(flight)])
         self._apply_route(edit, flight)
-        fields = self._apply_fields(edit, flight)
-        self._apply_radios(edit, flight, fields)
+        fields, edits = self._fields(flight)
+        edit.together(edits + self._radio_edits(flight, fields))
 
     def _own_sections(self, flight: _Flight, sections: tuple[str, ...]) -> None:
         for section in sections:
-            # Read every time: a change to the package, or this call itself, moves the
-            # flight's version without saying so.
-            version, inherited = self._state(flight.design_id)
-            if section in inherited:
-                self.client.call(
-                    "set_inheritance",
-                    flightId=flight.design_id,
-                    section=section,
-                    inherit=False,
-                    expectedVersion=version,
-                )
+            if section not in flight.inherits:
+                continue
+            try:
+                self._stop_inheriting(flight, section)
+            except DksError as error:
+                if _STALE not in str(error):
+                    raise
+                flight.version, flight.inherits = self._state(flight.design_id)
+                if section in flight.inherits:
+                    self._stop_inheriting(flight, section)
+
+    def _stop_inheriting(self, flight: _Flight, section: str) -> None:
+        self.client.call(
+            "set_inheritance",
+            flightId=flight.design_id,
+            section=section,
+            inherit=False,
+            expectedVersion=flight.version,
+        )
+        # The answer still gives the version from before the change.
+        flight.version += 1
+        flight.inherits.remove(section)
 
     def _state(self, design_id: str) -> tuple[int, list[str]]:
         """A design's version, and the sections it takes from the package."""
@@ -916,7 +975,13 @@ class PackageUpload:
         package = found.get("package") or {}
         return int(found["version"]), list(package.get("inherits", []))
 
-    def _apply_route(self, edit: _Edits, flight: _Flight) -> bool:
+    def _apply_route(
+        self,
+        edit: _Edits,
+        flight: _Flight,
+        first: Optional[list[dict[str, Any]]] = None,
+    ) -> bool:
+        """The route, with its times if DKS takes them. ``first`` goes in with it."""
         route = _route(flight.group)
         if flight.ai:
             route = route[: _landing(route) + 1]
@@ -932,6 +997,7 @@ class PackageUpload:
                 work = self._clock(target_time(route))
                 waypoints[work_index(route) - 1]["tot"] = {"clock": work}
             ops: list[dict[str, Any]] = [
+                *(first or []),
                 start,
                 {"op": "set_waypoints", "waypoints": waypoints},
             ]
@@ -998,31 +1064,30 @@ class PackageUpload:
             result.append(waypoint)
         return result
 
-    def _apply_fields(self, edit: _Edits, flight: _Flight) -> list[_Field]:
-        """The home plate and the divert. Returns them for their frequencies."""
+    def _fields(self, flight: _Flight) -> tuple[list[_Field], list[_Edit]]:
+        """The home plate and the divert, for their frequencies, and their edits."""
         route = _route(flight.group)
         landing = next((i for i, p in enumerate(route) if i and p["type"] == "Land"), 0)
         if not landing:
-            return []
+            return [], []
         fields = []
+        edits: list[_Edit] = []
         home = self._field_at(route[landing], route[landing - 1])
         if home is not None:
             fields.append(home)
             op = {"op": "set_airfield", "row": 1, "airfield": home.name, "bingo": True}
             if home.runway is not None:
                 op["runway"] = home.runway
-            edit.apply(f"{flight.callsign}'s home plate", [op])
+            edits.append((f"{flight.callsign}'s home plate", [op]))
         divert = next(
             (p for p in route if str(p.get("name")).startswith("DIVERT")), None
         )
         alternate = self._field_at(divert, None) if divert is not None else None
         if alternate is not None:
             fields.append(alternate)
-            edit.apply(
-                f"{flight.callsign}'s divert field",
-                [{"op": "set_airfield", "row": 2, "airfield": alternate.name}],
-            )
-        return fields
+            op = {"op": "set_airfield", "row": 2, "airfield": alternate.name}
+            edits.append((f"{flight.callsign}'s divert field", [op]))
+        return fields, edits
 
     def _field_at(
         self, point: dict[str, Any], before: Optional[dict[str, Any]]
@@ -1047,12 +1112,12 @@ class PackageUpload:
             [float(mhz) for mhz in found[0].get("atcFreqsMhz", [])],
         )
 
-    def _apply_loadout(self, edit: _Edits, flight: _Flight) -> None:
+    def _loadout(self, flight: _Flight) -> list[_Edit]:
         if not flight.ships[0].get("payload", {}).get("pylons"):
-            return
+            return []
         stores = self._stores(flight)
         if not stores:
-            return
+            return []
         checked = self.client.call(
             "check_loadout", aircraft=flight.aircraft, stores=stores
         )
@@ -1064,11 +1129,11 @@ class PackageUpload:
                     f"{flight.callsign}: DKS does not have {store['store']} on "
                     f"station {store['station']}"
                 )
-        if good:
-            edit.apply(
-                f"{flight.callsign}'s loadout",
-                [{"op": "set_loadout", "stations": good}],
-            )
+        if not good:
+            return []
+        return [
+            (f"{flight.callsign}'s loadout", [{"op": "set_loadout", "stations": good}])
+        ]
 
     def _stores(self, flight: _Flight) -> list[dict[str, str]]:
         order = self._station_order(flight.aircraft)
@@ -1135,9 +1200,7 @@ class PackageUpload:
         )
         return str(answer["stations"][0].get("name", ""))
 
-    def _apply_radios(
-        self, edit: _Edits, flight: _Flight, fields: list[_Field]
-    ) -> None:
+    def _radio_edits(self, flight: _Flight, fields: list[_Field]) -> list[_Edit]:
         radios = flight.ships[0].get("Radio") or {}
         own = round(float(flight.group["frequency"]), 3)
         names = {mhz: "Strike" for mhz in self.strike}
@@ -1146,20 +1209,14 @@ class PackageUpload:
         names |= self.support_names
         names[own] = flight.callsign
         rows = preset_rows(radios, self._columns(flight.aircraft), names)
+        edits: list[_Edit] = []
         if rows:
-            edit.apply(
-                f"{flight.callsign}'s radio presets",
-                [{"op": "set_comm_presets", "rows": rows}],
-            )
-        edit.apply(
-            f"{flight.callsign}'s flight frequency",
-            [
-                {
-                    "op": "set_interflight",
-                    "source": {"kind": "custom", "freqMhz": own},
-                }
-            ],
-        )
+            presets = {"op": "set_comm_presets", "rows": rows}
+            edits.append((f"{flight.callsign}'s radio presets", [presets]))
+        source = {"kind": "custom", "freqMhz": own}
+        interflight = {"op": "set_interflight", "source": source}
+        edits.append((f"{flight.callsign}'s flight frequency", [interflight]))
+        return edits
 
     # Catalogs, read once each ------------------------------------------------
 
@@ -1174,6 +1231,15 @@ class PackageUpload:
             answer = self.client.call("list_stores", aircraft=aircraft)
             self._pylons[aircraft] = answer.get("pylonOrder", [])
         return self._pylons[aircraft]
+
+    def _read_types(self, aircraft: str) -> None:
+        try:
+            self._waypoint_types(aircraft)
+        except (SignInRequired, SignInCancelled):
+            raise
+        except DksError:
+            # Its flights ask again, and one that cannot do without is reported.
+            logging.warning("DKS did not list the waypoint types of %s", aircraft)
 
     def _waypoint_types(self, aircraft: str) -> set[str]:
         if aircraft not in self._types:
@@ -1209,6 +1275,10 @@ _STALE = "changed since you read it"
 _BOARD = "https://www.digitalkneeboardsimulator.com/?board="
 
 
+#: What a change is called in the report, and its operations.
+_Edit = tuple[str, list[dict[str, Any]]]
+
+
 class _Edits:
     """A run of edits to one design, each on the version the last one made."""
 
@@ -1216,9 +1286,49 @@ class _Edits:
         self.upload = upload
         self.design_id = design_id
         self.version = version
+        self.saves = 0
+        #: The last edit got no clear answer, so it may have been saved.
+        self.unsure = False
 
     def apply(self, what: str, ops: list[dict[str, Any]]) -> bool:
         """Make the edit. A refusal is noted under ``what`` and is not fatal."""
+        refusal = self._try(ops)
+        if refusal is None:
+            return True
+        self._refused(what, refusal)
+        return False
+
+    def _refused(self, what: str, refusal: str) -> None:
+        logging.warning("DKS refused %s: %s", what, refusal)
+        self.upload._skip(f"DKS did not take {what}")
+
+    def together(self, edits: list[_Edit]) -> set[str]:
+        """Make the edits in as few calls as fit. Returns the names of those taken.
+
+        DKS takes all of a call or none, so a refused one is made again in its parts.
+        """
+        taken: set[str] = set()
+        batch: list[_Edit] = []
+        for edit in [*edits, None]:
+            size = sum(len(ops) for _, ops in batch)
+            if batch and (edit is None or size + len(edit[1]) > _OPS_PER_EDIT):
+                refusal = self._try([op for _, ops in batch for op in ops])
+                if refusal is None:
+                    taken |= {what for what, _ in batch}
+                elif len(batch) == 1 or self.unsure:
+                    # Made again, an edit that did go in would add everything twice.
+                    for what, _ in batch:
+                        self._refused(what, refusal)
+                else:
+                    taken |= {what for what, ops in batch if self.apply(what, ops)}
+                batch = []
+            if edit is not None:
+                batch.append(edit)
+        return taken
+
+    def _try(self, ops: list[dict[str, Any]]) -> Optional[str]:
+        """Make the edit. Returns why DKS refused it, or None."""
+        self.unsure = False
         try:
             try:
                 answer = self._send(ops)
@@ -1231,13 +1341,13 @@ class _Edits:
         except (SignInRequired, SignInCancelled):
             raise
         except DksError as error:
-            answer = {"ok": False, "error": str(error)}
+            self.unsure = isinstance(error, NoAnswer)
+            return str(error)
         if answer.get("ok") is False or answer.get("saved") is False:
-            logging.warning("DKS refused %s: %s", what, answer)
-            self.upload._skip(f"DKS did not take {what}")
-            return False
+            return str(answer)
         self.version = int(answer.get("version", self.version + 1))
-        return True
+        self.saves += 1
+        return None
 
     def _send(self, ops: list[dict[str, Any]]) -> dict[str, Any]:
         return self.upload.client.call(

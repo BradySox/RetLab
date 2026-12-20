@@ -12358,8 +12358,13 @@ Constraints:
 - The player signs in on the DKS site. RetLab asks only for `designs:read designs:write`, and
   keeps the token encrypted for the Windows user in `Retribution/dks_sign_in.bin`, never in a
   save or settings file.
-- Read a flight's version again before each change. `set_inheritance` answers with the version
-  from before its own change, and an edit to the package moves every flight's version.
+- Every call takes DKS over a second, whatever its size. Two Fulda Gap uploads of about 106 calls,
+  one at a time, took 2 minutes 20 seconds (2026-12-20). Small edits go in one call and are made
+  again one by one if DKS refuses them together. Four flights are sent side by side.
+- Count a design's version, do not read it back. `set_inheritance` adds one but answers with the
+  version from before, and each edit to the package adds one to every flight. A wrong count is
+  refused, and then the version is read.
+- The package must be finished before the flights start, or its edits move their versions.
 - Never repeat a write after an error other than "slow down" or a version conflict: it may have
   been saved.
 - A route must take at least 5 minutes. A short front line is refused without a hold in it.
