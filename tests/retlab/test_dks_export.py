@@ -113,6 +113,14 @@ def test_only_known_enemy_sites_survive() -> None:
     assert (report.sites_kept, report.sites_removed) == (1, 2)
 
 
+def test_the_depot_of_an_unknown_motor_pool_is_dropped() -> None:
+    mission = _mission()
+    red = mission["coalition"]["red"]["country"][1]
+    red["static"]["group"] = _table(*_named("BEAR Depot", "WOLF Depot", "Windsock"))
+    clean_mission(mission, ALL, {KNOWN, "BEAR Depot"})
+    assert _names(mission, "red", "static") == ["BEAR Depot", "Windsock"]
+
+
 def test_border_defenses_go_and_other_neutrals_stay() -> None:
     mission = _mission()
     clean_mission(mission, ALL, ALL)
@@ -154,6 +162,7 @@ def test_another_playthrough_is_refused() -> None:
 def _game(known: bool) -> Any:
     def tgo(name: str, is_known: bool) -> Any:
         return SimpleNamespace(
+            name=name,
             groups=[SimpleNamespace(group_name=name)],
             units=[],
             # The overview would make every site read as known.

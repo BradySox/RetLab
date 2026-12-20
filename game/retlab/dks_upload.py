@@ -3,7 +3,8 @@
 Reads the turn's archived mission, cleaned as Export for DKS cleans it, and writes it
 to DKS with the planning tools it publishes. One package: the mission, support and
 known enemy sites on the package itself, then one flight for each flight with a
-player seat.
+player seat, then the nearest AI flights for their routes. The AI flights that do not
+fit are a table on the Notes page.
 
 Constraints (see the features doc §139):
 
@@ -23,10 +24,13 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Iterator, Optional, TYPE_CHECKING
 
+from dcs.helicopters import helicopter_map
 from dcs.mapping import Point
+from dcs.planes import plane_map
 from dcs.ships import ship_map
 from dcs.terrain.terrain import Terrain
 from dcs.vehicles import vehicle_map
+from shapely.geometry import LineString, Point as ShapelyPoint
 
 from game.ato.flighttype import FlightType
 from game.retlab.dks_client import DksClient, DksError, SignInCancelled, SignInRequired
@@ -35,6 +39,7 @@ from game.retlab.dks_export import cleaned_mission, spoken_callsign
 if TYPE_CHECKING:
     from game import Game
 
+#: DKS refuses a 17th, and its map draws only the flights of one package.
 MAX_FLIGHTS = 16
 MAX_SHIPS = 8
 #: DKS takes at most this many changes in one edit.
@@ -46,6 +51,9 @@ TEMPLATE_PACK_8 = "warhawks-8"
 _FEET = 3.28084
 _KNOTS = 1.943844
 _NM = 1852.0
+
+#: Meters a second. No flight can be asked to cover ground faster.
+_TOP_SPEED = 340
 
 #: A leg this much slower than planned is a wait at the point before it.
 _WAIT_SECONDS = 90
@@ -125,6 +133,10 @@ _AIRFRAMES = {
     "UH-1H": "UH1H",
     "UH-60L": "UH60L",
 }
+
+#: An AI flight in a jet DKS does not have: the closest one it has, by model, then by
+#: what kind of aircraft it is. The flight's name says the real one.
+_STAND_INS = {"Mirage-F1BE": "F1EE", "Mirage-F1CE": "F1EE"}
 
 #: DCS pylon number to DKS station, where the names differ and the order does not help.
 _F14 = {
@@ -258,6 +270,9 @@ _THREATS: tuple[tuple[str, str], ...] = tuple(
     )
 )
 
+#: A word in a site's name, and its symbol on the DKS map.
+_GROUND_SYMBOLS = (("Armor", "ARM"), ("EWR", "EWR"), ("Missile", "SSM"))
+
 _MISSION_TYPES = {
     FlightType.STRIKE: "STRIKE",
     FlightType.ANTISHIP: "ASUW",
@@ -279,6 +294,9 @@ class UploadReport:
     name: str
     url: str = ""
     flights: int = 0
+    ai_flights: int = 0
+    #: AI flights in the Notes table, with no route on the map.
+    listed: int = 0
     threats: int = 0
     #: What DKS did not take, in words for the player.
     skipped: list[str] = field(default_factory=list)
@@ -298,6 +316,7 @@ class _Flight:
     group: dict[str, Any]
     ships: list[dict[str, Any]]
     design_id: str = ""
+    ai: bool = False
 
 
 @dataclass
@@ -381,9 +400,12 @@ class PackageUpload:
             raise DksError(
                 "This turn's mission has no flight with a player seat that DKS can plan."
             )
+        biggest = max(len(flight.ships) for flight in flights)
+        ai = self._ai_flights(flights)
+        room = MAX_FLIGHTS - len(flights)
+        flights += ai[:room]
         self._check_cancelled()
         self.progress("Making the package")
-        biggest = max(len(flight.ships) for flight in flights)
         package = self.client.call(
             "create_package",
             name=self.report.name,
@@ -410,15 +432,17 @@ class PackageUpload:
             flight.design_id = answer["designId"]
         self.report.url = str(package.get("openUrl") or f"{_BOARD}{master}")
         try:
-            self._fill_package(master, package)
-            if len(flights) == 1:
-                # The package's own map does not draw its flights' routes.
-                self.report.url = f"{_BOARD}{flights[0].design_id}"
+            self._fill_package(master, package, ai[room:])
+            # Only a flight's own page draws the routes of the package's flights.
+            self.report.url = f"{_BOARD}{flights[0].design_id}"
             for flight in flights:
                 self._check_cancelled()
                 self.progress(f"Filling in {flight.callsign}")
-                self._fill_flight(flight)
-                self.report.flights += 1
+                if flight.ai:
+                    self._fill_ai_flight(flight)
+                else:
+                    self._fill_flight(flight)
+                    self.report.flights += 1
         except Exception as error:
             # The package exists by now: hand over what is there, and say so.
             logging.exception("The DKS upload stopped early")
@@ -432,7 +456,9 @@ class PackageUpload:
 
     # The package -------------------------------------------------------------
 
-    def _fill_package(self, master: str, package: dict[str, Any]) -> None:
+    def _fill_package(
+        self, master: str, package: dict[str, Any], listed: list[_Flight]
+    ) -> None:
         edit = _Edits(self, master, int(package.get("masterVersion", 1)))
         edit.apply(
             "the mission time",
@@ -449,6 +475,8 @@ class PackageUpload:
         self.progress("Adding tankers, AWACS and carriers")
         for asset in self._support():
             edit.apply(f"the support asset {asset['callsign']}", [asset])
+        if listed and edit.apply("the list of other flights", [self._notes(listed)]):
+            self.report.listed = len(listed)
         self.progress("Adding the known enemy sites")
         threats = self._threat_ops()
         for start in range(0, len(threats), _OPS_PER_EDIT):
@@ -581,15 +609,71 @@ class PackageUpload:
                     asset["icls"] = _action(task)["params"]["channel"]
         return asset
 
+    def _notes(self, flights: list[_Flight]) -> dict[str, Any]:
+        rows = [
+            "## Other flights this turn",
+            "",
+            "| Flight | Task | Aircraft | Target | Time |",
+            "| --- | --- | --- | --- | --- |",
+        ]
+        for flight in sorted(flights, key=lambda f: target_time(_route(f.group))):
+            name = flight.callsign.split(" (")[0]
+            jets = f"{len(flight.ships)}x {flight.ships[0]['type']}"
+            time = self._clock(target_time(_route(flight.group)))
+            where = target_name(flight.group["name"])
+            rows.append(
+                f"| {name} | {flight.mission_type} | {jets} | {where} | {time} |"
+            )
+        return {"op": "set_notes", "markdown": "\n".join(rows)[:20000]}
+
     def _threat_ops(self) -> list[dict[str, Any]]:
         ops: list[dict[str, Any]] = []
+        ground: list[dict[str, Any]] = []
+        fronts: dict[str, list[dict[str, Any]]] = {}
         for category in ("vehicle", "ship"):
             for group in _groups(self.mission, "red", category):
-                # The front line and convoys move; only sites have a number.
+                # Convoys move and the player is not told of them; sites have a number.
+                if front := re.match(r"^unit\|(\d+)\|", group["name"]):
+                    fronts.setdefault(front[1], []).extend(_units(group))
                 if not re.match(r"^\d{4,} \| ", group["name"]):
                     continue
-                ops += self._site_threats(group)
-        return ops
+                found = list(self._site_threats(group))
+                # A tank's gun has a reach too, and armor is not a SAM site.
+                if found and not _ground_symbol(group["name"]):
+                    ops += found
+                else:
+                    ground.append(self._ground_site(group))
+        for units in fronts.values():
+            middle = {
+                axis: sum(unit[axis] for unit in units) / len(units) for axis in "xy"
+            }
+            ground.append(self._marker(middle, "FLT", "Enemy front line", "In contact"))
+        # Last: a jet's cartridge holds few threats, and the SAMs matter most.
+        return ops + ground
+
+    def _ground_site(self, group: dict[str, Any]) -> dict[str, Any]:
+        """A known site that cannot reach an aircraft: armor, a radar, missiles."""
+        name = re.sub(r"^\d+ \| ", "", group["name"])
+        units = _units(group)
+        kind = _ground_symbol(name) or "GND"
+        return self._marker(
+            units[0], kind, name, f"{len(units)}x, with {units[0]['type']}"
+        )
+
+    def _marker(
+        self, where: dict[str, Any], symbol: str, name: str, description: str
+    ) -> dict[str, Any]:
+        return {
+            "op": "add_threat",
+            "threatType": "Generic",
+            "symbol": symbol,
+            "position": self._latlng(where),
+            "ringNm": 0,
+            "name": name[:60],
+            "description": description[:200],
+            # On the map only: the kneeboard's list is for what can shoot.
+            "showInList": False,
+        }
 
     def _site_threats(self, group: dict[str, Any]) -> Iterator[dict[str, Any]]:
         by_type: dict[str, list[tuple[dict[str, Any], float]]] = {}
@@ -619,6 +703,59 @@ class PackageUpload:
 
     # One flight --------------------------------------------------------------
 
+    def _ai_flights(self, players: list[_Flight]) -> list[_Flight]:
+        """The AI flights that fly a route, nearest the players' first.
+
+        A flight to a player's own target is nearest of all. Tankers and AWACS are on
+        the package already, and a parked alert jet has no route.
+        """
+        used = {flight.callsign for flight in players}
+        targets = {target_name(flight.group["name"]) for flight in players}
+        tracks = [_track(flight.group) for flight in players]
+        found: list[tuple[bool, float, _Flight]] = []
+        for category in ("plane", "helicopter"):
+            for group in self._blue_groups(category):
+                track = _track(group)
+                if _has_player(group) or len(track) < 3:
+                    continue
+                if group.get("task") in ("Refueling", "AWACS"):
+                    continue
+                ships = _units(group)
+                dcs_type = ships[0]["type"]
+                callsign = _flight_callsign(ships[0])
+                aircraft = _AIRFRAMES.get(dcs_type)
+                if aircraft is None:
+                    aircraft = stand_in(dcs_type)
+                    callsign = f"{callsign} ({dcs_type})"[:45]
+                flight = _Flight(
+                    _unique(callsign, used),
+                    aircraft,
+                    mission_type(group["name"]),
+                    group,
+                    ships[:MAX_SHIPS],
+                    ai=True,
+                )
+                apart = min(_apart(track, other) for other in tracks)
+                found.append((target_name(group["name"]) not in targets, apart, flight))
+        found.sort(key=lambda item: item[:2])
+        return [flight for _, _, flight in found]
+
+    def _fill_ai_flight(self, flight: _Flight) -> None:
+        """Its callsigns and route: it is there to be seen, not flown."""
+        try:
+            self._own_sections(flight, ("flightPlan",))
+            edit = _Edits(self, flight.design_id, self._state(flight.design_id)[0])
+            rows = [{"callsign": _ship_callsign(unit)} for unit in flight.ships]
+            name = flight.callsign
+            edit.apply(f"{name}'s pilots", [{"op": "set_crew", "rows": rows}])
+            if self._apply_route(edit, flight):
+                self.report.ai_flights += 1
+        except (SignInRequired, SignInCancelled):
+            raise
+        except DksError as error:
+            logging.warning("DKS refused %s: %s", flight.callsign, error)
+            self._skip(f"DKS did not take {flight.callsign}")
+
     def _player_flights(self) -> list[_Flight]:
         flights: list[_Flight] = []
         used: set[str] = set()
@@ -637,13 +774,9 @@ class PackageUpload:
                 if len(flights) == MAX_FLIGHTS:
                     self._skip(f"{callsign}: a DKS package holds {MAX_FLIGHTS} flights")
                     continue
-                unique, number = callsign, 2
-                while unique in used:
-                    unique, number = f"{callsign} ({number})", number + 1
-                used.add(unique)
                 flights.append(
                     _Flight(
-                        unique,
+                        _unique(callsign, used),
                         aircraft,
                         mission_type(group["name"]),
                         group,
@@ -653,7 +786,18 @@ class PackageUpload:
         return flights
 
     def _fill_flight(self, flight: _Flight) -> None:
-        for section in ("flightPlan", "homePlate", "commPlan"):
+        self._own_sections(flight, ("flightPlan", "homePlate", "commPlan"))
+        edit = _Edits(self, flight.design_id, self._state(flight.design_id)[0])
+        name = flight.callsign
+        edit.apply(f"{name}'s pilots", [_crew_op(flight)])
+        # Before the route: DKS refuses times the fuel on board cannot fly.
+        self._apply_loadout(edit, flight)
+        self._apply_route(edit, flight)
+        fields = self._apply_fields(edit, flight)
+        self._apply_radios(edit, flight, fields)
+
+    def _own_sections(self, flight: _Flight, sections: tuple[str, ...]) -> None:
+        for section in sections:
             # Read every time: a change to the package, or this call itself, moves the
             # flight's version without saying so.
             version, inherited = self._state(flight.design_id)
@@ -665,13 +809,6 @@ class PackageUpload:
                     inherit=False,
                     expectedVersion=version,
                 )
-        edit = _Edits(self, flight.design_id, self._state(flight.design_id)[0])
-        name = flight.callsign
-        edit.apply(f"{name}'s pilots", [_crew_op(flight)])
-        self._apply_route(edit, flight)
-        fields = self._apply_fields(edit, flight)
-        self._apply_loadout(edit, flight)
-        self._apply_radios(edit, flight, fields)
 
     def _state(self, design_id: str) -> tuple[int, list[str]]:
         """A design's version, and the sections it takes from the package."""
@@ -681,34 +818,43 @@ class PackageUpload:
         package = found.get("package") or {}
         return int(found["version"]), list(package.get("inherits", []))
 
-    def _apply_route(self, edit: _Edits, flight: _Flight) -> None:
+    def _apply_route(self, edit: _Edits, flight: _Flight) -> bool:
         route = _route(flight.group)
+        if flight.ai:
+            route = route[: _landing(route) + 1]
         start = {"op": "set_start_point", "position": self._latlng(route[0])}
         allowed = self._waypoint_types(flight.aircraft)
         for what, timed in (("timing", True), ("route", False)):
             waypoints = self.waypoints(route, allowed, timed)
+            if flight.ai and timed:
+                # One time only: it carries no tanks here, so its holds would run it dry.
+                for waypoint in waypoints:
+                    waypoint.pop("tot", None)
+                    waypoint.pop("push", None)
+                work = self._clock(target_time(route))
+                waypoints[work_index(route) - 1]["tot"] = {"clock": work}
             ops: list[dict[str, Any]] = [
                 start,
                 {"op": "set_waypoints", "waypoints": waypoints},
             ]
             if edit.apply(f"{flight.callsign}'s {what}", ops):
-                return
+                return True
+        return False
 
     def waypoints(
         self, route: list[dict[str, Any]], allowed: set[str], timed: bool
     ) -> list[dict[str, Any]]:
         times = planned_times(route)
-        landing = next(
-            (i for i, p in enumerate(route) if i and p["type"] == "Land"),
-            len(route) - 1,
-        )
+        landing = _landing(route)
         pushes = planned_pushes(route, times, landing) if timed else {}
         result: list[dict[str, Any]] = []
         altitude = 0
+        flown = 0.0
         after_ingress = False
         target_timed = False
         for index, point in enumerate(route[1:], start=1):
             name = point.get("name") or f"WP {index}"
+            flown += _distance(route[index - 1], point)
             waypoint: dict[str, Any] = {
                 "position": self._latlng(point),
                 "name": name,
@@ -744,7 +890,8 @@ class PackageUpload:
                 elif after_ingress and feet <= 0:
                     kind = "TGT"
                     fixed, target_timed = fixed or not target_timed, True
-                if timed and fixed:
+                # A flight that starts in the air can be timed at its hold from the start.
+                if timed and fixed and times[index] - times[0] > flown / _TOP_SPEED:
                     waypoint["tot"] = {"clock": self._clock(times[index])}
                 if index in pushes:
                     waypoint["push"] = self._clock(pushes[index])
@@ -1024,6 +1171,26 @@ def _route(group: dict[str, Any]) -> list[dict[str, Any]]:
     return [points[index] for index in sorted(points)]
 
 
+def _landing(route: list[dict[str, Any]]) -> int:
+    """Where the flown route ends. The divert and the bullseye come after it."""
+    return next(
+        (i for i, p in enumerate(route) if i and p["type"] == "Land"), len(route) - 1
+    )
+
+
+def _track(group: dict[str, Any]) -> list[dict[str, Any]]:
+    route = _route(group)
+    return route[: _landing(route) + 1]
+
+
+def _unique(callsign: str, used: set[str]) -> str:
+    name, number = callsign, 2
+    while name in used:
+        name, number = f"{callsign} ({number})", number + 1
+    used.add(name)
+    return name
+
+
 def _has_player(group: dict[str, Any]) -> bool:
     return any(unit.get("skill") in _AI_SKILLS for unit in _units(group))
 
@@ -1058,6 +1225,60 @@ def _distance(start: dict[str, Any], end: dict[str, Any]) -> float:
 
 
 # Pure rules ------------------------------------------------------------------
+
+
+def _apart(track: list[dict[str, Any]], other: list[dict[str, Any]]) -> float:
+    """How far ``track`` runs from ``other`` on average, its two fields left out."""
+    line = LineString([(p["x"], p["y"]) for p in other])
+    inner = track[1:-1]
+    return sum(line.distance(ShapelyPoint(p["x"], p["y"])) for p in inner) / len(inner)
+
+
+def stand_in(dcs_type: str) -> str:
+    """The DKS aircraft nearest one it does not have."""
+    if dcs_type in _STAND_INS:
+        return _STAND_INS[dcs_type]
+    if dcs_type in helicopter_map:
+        return "UH60L"
+    plane = plane_map.get(dcs_type)
+    if plane is None:
+        return "F16C"
+    # pydcs: km/h and meters.
+    slow, big = plane.max_speed < 800, plane.width > 22
+    if slow:
+        return "C130J" if big else "A10C"
+    return "F15E" if big else "F16C"
+
+
+def _ground_symbol(name: str) -> Optional[str]:
+    return next((symbol for word, symbol in _GROUND_SYMBOLS if word in name), None)
+
+
+def target_time(route: list[dict[str, Any]]) -> float:
+    return planned_times(route)[work_index(route)]
+
+
+def work_index(route: list[dict[str, Any]]) -> int:
+    """Where the flight starts its work: its first target, its patrol or its escort."""
+    for index, point in enumerate(route):
+        name = str(point.get("name", ""))
+        if name.startswith(("RACETRACK START", "ESCORT HOLD")):
+            return index
+        if name.startswith("INGRESS"):
+            after = index + 1
+            # An AI flight can attack from the ingress, with no target point after it.
+            split = after == len(route) or str(route[after].get("name", "")).startswith(
+                "SPLIT"
+            )
+            return index if split else after
+    return max(_landing(route) // 2, 1)
+
+
+def target_name(group_name: str) -> str:
+    """ "BEAR" in "BEAR DEAD|22|F-16C_50|"."""
+    title = group_name.split("|")[0]
+    task = _task(group_name)
+    return title.removesuffix(task.value).strip() if task is not None else title
 
 
 def planned_times(route: list[dict[str, Any]]) -> list[float]:
@@ -1110,11 +1331,16 @@ def threat_type(dcs_type: str) -> str:
 
 def mission_type(group_name: str) -> str:
     """The task at the end of "HAGFISH SEAD Escort|10|FA-18C_hornet|"."""
+    task = _task(group_name)
+    return _MISSION_TYPES.get(task, task.value) if task is not None else ""
+
+
+def _task(group_name: str) -> Optional[FlightType]:
     title = group_name.split("|")[0]
     for task in sorted(FlightType, key=lambda t: len(t.value), reverse=True):
         if title.endswith(task.value):
-            return _MISSION_TYPES.get(task, task.value)
-    return ""
+            return task
+    return None
 
 
 def runway_end(runways: list[dict[str, Any]], heading: float) -> Optional[str]:

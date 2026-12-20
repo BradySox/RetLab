@@ -17,7 +17,10 @@ from game.retlab.dks_upload import (
     planned_times,
     preset_rows,
     runway_end,
+    stand_in,
     store_key,
+    target_name,
+    target_time,
     threat_type,
     wings,
 )
@@ -216,7 +219,7 @@ def test_only_squadrons_the_player_edits_are_offered() -> None:
 
 def test_a_player_flight_goes_up_with_its_wingmen() -> None:
     site = Dks()
-    report = _upload(site, _flight("Client", "High"), _flight("High")).run(WING)
+    report = _upload(site, _flight("Client", "High")).run(WING)
     assert site.package["squadronId"] == "a"
     assert site.package["flights"] == [
         {"callsign": "Devil 2", "aircraft": "F16C", "missionType": "DEAD"}
@@ -227,6 +230,92 @@ def test_a_player_flight_goes_up_with_its_wingmen() -> None:
     assert crew[1]["laserCode"] == "1688"
     assert report.flights == 1
     assert report.threats == 1
+
+
+def _ai(name: str, off_to_the_side: float, dcs_type: str = "F-16C_50") -> Any:
+    flight = _flight("High", "High", dcs_type=dcs_type)
+    flight["name"] = f"{name}|5|{dcs_type}|"
+    for point in flight["route"]["points"].values():
+        point["y"] += off_to_the_side
+    return flight
+
+
+def test_ai_flights_follow_for_their_routes_only() -> None:
+    site = Dks()
+    report = _upload(site, _ai("WOLF BAI", 9000), _flight("Client")).run(WING)
+    player, ai = site.package["flights"]
+    assert (player["missionType"], ai["missionType"]) == ("DEAD", "BAI")
+    assert len(site.ops("set_loadout")) == 1
+    assert len(site.ops("set_comm_presets")) == 1
+    assert site.ops("set_crew")[1]["rows"] == [
+        {"callsign": "Devil 2-1"},
+        {"callsign": "Devil 2-2"},
+    ]
+    points = site.ops("set_waypoints")[1]["waypoints"]
+    assert [p["name"] for p in points] == ["HOLD", "INGRESS", "BEAR", "LANDING"]
+    # One time, at the target. Holds would run a jet with no tanks out of fuel.
+    assert [p.get("tot") for p in points] == [None, None, {"clock": "12:25:00L"}, None]
+    assert not any("push" in point for point in points)
+    assert (report.flights, report.ai_flights, report.listed) == (1, 1, 0)
+    assert report.url.endswith("?board=F0")
+
+
+def test_the_nearest_ai_flights_fill_the_package_and_the_rest_are_listed() -> None:
+    site = Dks()
+    others = [_ai("WOLF BAI", 1000 * n) for n in range(20, 3, -1)]
+    own = _ai("BEAR Escort", 900_000)
+    report = _upload(site, *others, own, _flight("Client")).run(WING)
+    assert len(site.package["flights"]) == 16
+    assert site.package["flights"][1]["missionType"] == "ESCORT"
+    assert (report.ai_flights, report.listed) == (15, 3)
+    (notes,) = site.ops("set_notes")
+    assert notes["markdown"].count("| BAI | 2x F-16C_50 | WOLF | 12:25:00L |") == 3
+
+
+def test_tankers_and_parked_jets_are_not_ai_flights() -> None:
+    site = Dks()
+    tanker, parked = _ai("Incirlik Refueling", 0), _ai("Incirlik BARCAP", 0)
+    tanker["task"] = "Refueling"
+    parked["route"]["points"] = _table(_point("", 0, 0))
+    _upload(site, _flight("Client"), tanker, parked).run(WING)
+    assert len(site.package["flights"]) == 1
+
+
+def test_an_aircraft_dks_lacks_flies_as_a_stand_in() -> None:
+    site = Dks()
+    _upload(site, _flight("Client"), _ai("WOLF Strike", 0, "B-52H")).run(WING)
+    assert site.package["flights"][1] == {
+        "callsign": "Devil 2 (B-52H)",
+        "aircraft": "F15E",
+        "missionType": "STRIKE",
+    }
+    assert stand_in("Mirage-F1CE") == "F1EE"
+    assert stand_in("KC-135") == "F15E"
+    assert stand_in("C-130") == "C130J"
+    assert stand_in("CH-53E") == "UH60L"
+    assert stand_in("F-22A") == "F16C"
+
+
+def test_a_refused_ai_route_does_not_stop_the_upload() -> None:
+    site = Dks(refuse="set_waypoints")
+    report = _upload(site, _flight("Client"), _ai("WOLF BAI", 0)).run(WING)
+    assert report.ai_flights == 0
+    assert not any("stopped early" in text for text in report.skipped)
+
+
+def test_known_armor_and_the_front_go_on_the_map_after_the_sams() -> None:
+    site = Dks()
+    upload = _upload(site, _flight("Client"))
+    red = upload.mission["coalition"]["red"]["country"][1]["vehicle"]["group"]
+    red[3] = _sam("0002 | OTTER (Armor Group)", "T-72B", "T-72B")
+    red[4] = _sam("unit|0|1|T-72B|", "T-72B")
+    red[5] = _sam("Convoy 001", "BRDM-2")
+    upload.run(WING)
+    sam, armor, front = site.ops("add_threat")
+    assert sam["threatType"] == "SA-6"
+    assert (armor["symbol"], armor["ringNm"]) == ("ARM", 0)
+    assert armor["showInList"] is False
+    assert front["name"] == "Enemy front line"
 
 
 def test_the_route_says_when_to_push_and_hit() -> None:
@@ -244,6 +333,23 @@ def test_the_route_says_when_to_push_and_hit() -> None:
     assert bullseye["role"] == "none"
     assert "type" not in bullseye
     assert not any("speedKt" in waypoint for waypoint in route["waypoints"])
+
+
+def test_an_air_start_is_not_timed_at_a_hold_it_cannot_reach() -> None:
+    site = Dks()
+    flight = _flight("Client")
+    flight["route"]["points"][2]["ETA"] = 0
+    _upload(site, flight).run(WING)
+    hold = site.ops("set_waypoints")[0]["waypoints"][0]
+    assert "tot" not in hold
+    assert hold["push"] == "12:20:00L"
+
+
+def test_tanks_go_on_before_the_route_is_timed() -> None:
+    site = Dks()
+    _upload(site, _flight("Client")).run(WING)
+    order = [op["op"] for op in site.tried]
+    assert order.index("set_loadout") < order.index("set_waypoints")
 
 
 def test_refused_times_cost_the_times_and_not_the_route() -> None:
@@ -349,6 +455,11 @@ def test_small_rules() -> None:
     assert threat_type("Something new") == "Generic"
     assert mission_type("HAGFISH SEAD Escort|10|FA-18C_hornet|") == "SEAD Escort"
     assert mission_type("HAGFISH Escort|10|FA-18C_hornet|") == "ESCORT"
+    assert target_name("HAGFISH SEAD Escort|10|FA-18C_hornet|") == "HAGFISH"
+    patrol = [_point("", 0, 0), _point("RACETRACK START", 1000, 300)]
+    assert target_time(patrol) == 300
+    bombers = [_point("", 0, 0), _point("INGRESS", 1000, 400), _point("SPLIT", 0, 900)]
+    assert target_time(bombers) == 400
     runways = [{"name": "17-35", "headingTrueDeg": 173.5}]
     assert runway_end(runways, 350) == "35"
     assert runway_end(runways, 80) is None

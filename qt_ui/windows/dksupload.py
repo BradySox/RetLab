@@ -213,6 +213,8 @@ class DksUploadDialog(QDialog):
         box.setText(
             f'Made "{report.name}" in {wing.name}.\n\n'
             f"Flights filled in: {report.flights}. "
+            f"AI flights on the map: {report.ai_flights}. "
+            f"AI flights listed on the Notes page: {report.listed}. "
             f"Known enemy sites: {report.threats}."
         )
         if report.skipped:

@@ -1,0 +1,12 @@
+date: 2026-12-19
+title: Upload to DKS shows the AI flights around you
+change: >-
+  Upload to DKS now sends the blue AI flights nearest yours, with their
+  callsigns, routes and times. Flights going to your target come first. DKS
+  holds 16 flights in a package, so the other AI flights are listed on the
+  Notes page. Known enemy armor, radars, missile sites and the middle of each
+  enemy front line are marked on the map too.
+watch: >-
+  The browser opens on your first flight. Turn on the Package Flights layer to
+  see the other routes. An aircraft DKS does not have is drawn as a similar one,
+  with the real type in its name.
