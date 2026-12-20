@@ -490,7 +490,11 @@ class PackageUpload:
         edit = _Edits(self, design_id, self._state(design_id)[0])
         start, *rest = (self._latlng(point) for point in trace)
         # No times: it is a line on the map, and nobody flies it.
-        waypoints = [{"position": place, "name": name} for place in rest]
+        waypoints: list[dict[str, Any]] = [
+            {"position": place, "name": name} for place in rest
+        ]
+        # DKS refuses a route flown in under 5 minutes, which a short front is.
+        waypoints[0]["push"] = "+10"
         ops: list[dict[str, Any]] = [
             {"op": "set_start_point", "position": start},
             {"op": "set_waypoints", "waypoints": waypoints},

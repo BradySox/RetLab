@@ -12352,6 +12352,7 @@ Constraints:
   from before its own change, and an edit to the package moves every flight's version.
 - Never repeat a write after an error other than "slow down" or a version conflict: it may have
   been saved.
+- A route must take at least 5 minutes. A short front line is refused without a hold in it.
 - A package holds 16 flights. The site refuses the 17th, and draws only one package's flights.
 - Load the stores before the route. The site refuses times that the fuel on board cannot fly.
 - An AI flight gets one fixed time, at its target or patrol. It carries no tanks there, so its

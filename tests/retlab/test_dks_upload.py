@@ -286,6 +286,7 @@ def test_the_front_line_goes_up_as_a_route_and_takes_an_ai_flights_place() -> No
     assert (report.fronts, report.ai_flights, report.listed) == (1, 14, 6)
     line = site.ops("set_waypoints")[-1]["waypoints"]
     assert 2 <= len(line) <= 11
+    assert line[0].pop("push") == "+10"
     assert all(set(point) == {"position", "name"} for point in line)
 
 
