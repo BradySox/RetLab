@@ -8,6 +8,7 @@ import threading
 import urllib.error
 import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
@@ -70,6 +71,28 @@ def test_an_expired_sign_in_is_renewed_once(
     assert client.call("get_design") == {"version": 4}
     assert site.asked[2][2]["Authorization"] == "Bearer new"
     assert client.tokens["refresh_token"] == "r"
+
+
+def test_calls_that_expire_together_renew_the_sign_in_once(
+    client: DksClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    expired = threading.Barrier(3, timeout=10)
+    renewals: list[str] = []
+
+    def site(url: str, body: bytes, headers: dict[str, str]) -> Reply:
+        if url == dks_client.TOKEN:
+            renewals.append(url)
+            return _json({"access_token": "new", "refresh_token": "r2"})
+        if headers["Authorization"] == "Bearer old":
+            expired.wait()
+            return _json({}, 401)
+        return _result(json.loads(body)["id"], {"ok": True})
+
+    monkeypatch.setattr(dks_client, "_send", site)
+    with ThreadPoolExecutor(3) as pool:
+        answers = list(pool.map(lambda _: client.call("get_design"), range(3)))
+    assert answers == [{"ok": True}] * 3
+    assert len(renewals) == 1
 
 
 def test_a_cancelled_sign_in_is_forgotten(

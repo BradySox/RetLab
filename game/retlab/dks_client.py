@@ -16,6 +16,7 @@ from __future__ import annotations
 import base64
 import ctypes
 import hashlib
+import itertools
 import json
 import logging
 import secrets
@@ -52,6 +53,10 @@ class SignInRequired(DksError):
     """There is no working sign-in."""
 
 
+class NoAnswer(DksError):
+    """DKS gave no clear answer, so what was asked may have been done."""
+
+
 class SignInCancelled(DksError):
     """The player gave up on the sign-in."""
 
@@ -78,7 +83,7 @@ def _send(
         found = {k.lower(): v for k, v in error.headers.items()}
         return error.code, found, error.read()
     except OSError as error:
-        raise DksError(f"Could not reach DKS: {error}") from error
+        raise NoAnswer(f"Could not reach DKS: {error}") from error
 
 
 def _form(url: str, fields: dict[str, str]) -> tuple[int, dict[str, Any]]:
@@ -165,7 +170,8 @@ class DksClient:
         self.tokens = store.load()
         self.session: Optional[str] = None
         self._ready = False
-        self._next_id = 0
+        self._ids = itertools.count(1)
+        self._renewing = threading.Lock()
 
     @property
     def signed_in(self) -> bool:
@@ -322,8 +328,7 @@ class DksClient:
         self._ready = True
 
     def _rpc(self, method: str, params: dict[str, Any]) -> dict[str, Any]:
-        self._next_id += 1
-        number = self._next_id
+        number = next(self._ids)
         headers, body = self._post(
             {"jsonrpc": "2.0", "id": number, "method": method, "params": params}
         )
@@ -331,7 +336,7 @@ class DksClient:
             self.session = headers["mcp-session-id"]
         answer = _answer(headers.get("content-type", ""), body, number)
         if answer is None:
-            raise DksError("DKS sent an answer RetLab could not read.")
+            raise NoAnswer("DKS sent an answer RetLab could not read.")
         if "error" in answer:
             raise DksError(str(answer["error"].get("message", "DKS refused that")))
         result = answer.get("result")
@@ -340,12 +345,13 @@ class DksClient:
     def _post(self, message: dict[str, Any]) -> tuple[dict[str, str], bytes]:
         refreshed = False
         for attempt in range(_RETRIES):
-            if not self.signed_in:
+            token = self.tokens.get("access_token")
+            if not token:
                 raise SignInRequired("Sign in to DKS first.")
             headers = {
                 "Content-Type": "application/json",
                 "Accept": "application/json, text/event-stream",
-                "Authorization": f"Bearer {self.tokens['access_token']}",
+                "Authorization": f"Bearer {token}",
                 "MCP-Protocol-Version": _PROTOCOL,
             }
             if self.session is not None:
@@ -354,7 +360,10 @@ class DksClient:
             if status in (200, 202):
                 return found, body
             if status == 401 and not refreshed:
-                self._refresh()
+                # A refresh token works once, and several calls can expire together.
+                with self._renewing:
+                    if self.tokens.get("access_token") == token:
+                        self._refresh()
                 refreshed = True
                 continue
             # Only a "slow down" is safe to repeat: after any other failure a write
@@ -364,7 +373,7 @@ class DksClient:
                 continue
             if status in (401, 403):
                 raise SignInRequired("DKS did not accept the sign-in. Sign in again.")
-            raise DksError(f"DKS answered with error {status}.")
+            raise NoAnswer(f"DKS answered with error {status}.")
         raise DksError("DKS is busy. Try again in a few minutes.")
 
 
