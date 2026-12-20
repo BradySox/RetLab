@@ -455,7 +455,7 @@ def format_kneeboard_time_compact(
     * Stacking cost a second line on every waypoint row and pushed the Laser Code
       table off the bottom of the page (flown 2026-08-21).
     * Seconds do not fit -- a 15-character cell wraps the column, which brings the
-      second line straight back. They stay on the BLUF's TOT, which is prose.
+      second line straight back. They stay on the Mission Info TOT callout.
     * **Zulu leads** because it is the figure the DED shows, so it is the one being
       cross-checked in the cockpit. Local follows for the wingman who is not.
 

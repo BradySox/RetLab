@@ -49,7 +49,6 @@ from .writer import (
     _format_clock,
     _zulu_text,
     format_kneeboard_time,
-    format_kneeboard_time_inline,
 )
 
 
@@ -383,23 +382,20 @@ class KneeboardGenerator(MissionInfoGenerator):
     ) -> List[str]:
         """Compose the BLUF lines for the Mission Info page (priority on page one).
 
-        The task line is always present (task, plus target/TOT when applicable).
+        The task line is always present (task, plus target when applicable). The
+        TOT is not here: the page calls it out beside the title.
         Then a compact air + SAM threat picture, a one-line ordnance
         summary, and the SAR beacon + if-down drill.
         """
         lines: List[str] = []
 
-        # Task / target / TOT.
+        # Task / target.
         parts = [flight.task_display_name]
         target = getattr(flight.package, "target", None)
         target_name = getattr(target, "name", None)
         if target_name:
             parts.append(_abbreviated_target_name(target_name)[:40])
         task_line = "TASK  " + "  —  ".join(parts)
-        tot = getattr(flight.package, "time_over_target", None)
-        zulu_tz = self._zulu_tz(flight)
-        if tot is not None and tot != datetime.datetime.min:
-            task_line += f"   TOT {format_kneeboard_time_inline(tot, zulu_tz)}"
         lines.append(task_line)
 
         # §112: a package sent against an HQ request says so.

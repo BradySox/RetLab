@@ -67,6 +67,7 @@ from .liveryallocator import LiveryAllocator
 from .waypoints import WaypointGenerator
 from ...ato.flightmember import FlightMember
 from ...ato.flightplans.aewc import AewcFlightPlan
+from ...ato.flightplans.flightplan import FlightPlan
 from ...ato.flightplans.loiter import LoiterFlightPlan
 from ...ato.flightplans.packagerefueling import PackageRefuelingFlightPlan
 from ...ato.flightplans.uizonedisplay import UiZoneDisplay
@@ -89,6 +90,22 @@ if TYPE_CHECKING:
 _SUPPORT_FLIGHT_TYPES = frozenset(
     {FlightType.AEWC, FlightType.REFUELING, FlightType.RECOVERY}
 )
+
+
+def flight_time_on_target(flight_plan: FlightPlan[Any]) -> Optional[datetime]:
+    """The flight's own TOT: the time its table prints at the TOT waypoint.
+
+    Not the package's, which a SEAD or Sweep flight is offset from. Call it after
+    the waypoints are built, which is what times them. A recovery tanker anchors
+    on its departure, where the table's time is the takeoff, so that falls back
+    to the planned TOT.
+    """
+    if flight_plan.package.time_over_target == datetime.min:
+        return None
+    waypoint = flight_plan.tot_waypoint
+    if waypoint.tot is None or waypoint is flight_plan.waypoints[0]:
+        return flight_plan.tot
+    return waypoint.tot
 
 
 class FlightGroupConfigurator:
@@ -251,6 +268,7 @@ class FlightGroupConfigurator:
                 and getattr(flight_plan.layout, "hold", None) is not None
                 else None
             ),
+            tot=flight_time_on_target(flight_plan),
         )
 
         self.register_escort_leash()

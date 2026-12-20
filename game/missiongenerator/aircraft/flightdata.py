@@ -126,6 +126,9 @@ class FlightData:
     #: When the flight leaves its HOLD point; None without one (§117 push call).
     push_time: Optional[datetime] = None
 
+    #: This flight's own time on target, as its flight plan table prints it.
+    tot: Optional[datetime] = None
+
     def __post_init__(self) -> None:
         self.callsign = create_group_callsign_from_unit(self.units[0])
 

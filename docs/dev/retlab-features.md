@@ -1432,6 +1432,12 @@ extras. What the deck keeps, and where:
 - The **Threat Intel Brief** page (`generate_threat_intel_kneeboard`) stays default **ON**; the other
   optional pages (target recon imagery, friendly packages + map) are unchanged.
 
+**TOT callout (2026-12-19, DM request).** The TOT left the BLUF's TASK line, where DCS's bookmark
+tabs sit, for the top right of Mission Info at title size, with PUSH under it
+(`BriefingPage._draw_timing_callout`). It is the flight's own time, not the package's:
+`flight_time_on_target` reads the TOT waypoint's generated time, so it matches the flight plan
+table. Covered by `tests/missiongenerator/test_kneeboard_tot_callout.py`.
+
 BLUF composition is covered by `tests/missiongenerator/test_kneeboard_bluf.py`. The old H9 checklist
 row is superseded by these retirements; H12 tracks the reworked deck's in-game pass.
 
