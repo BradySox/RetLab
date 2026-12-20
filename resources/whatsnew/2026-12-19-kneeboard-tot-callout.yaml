@@ -1,7 +1,7 @@
 date: 2026-12-19
 title: TOT called out on the Mission Info kneeboard page
 change: >-
-  Your flight's TOT is at the top right of the Mission Info page in large text,
+  Your flight's TOT is at the top right of the Mission Info page in large text on yellow,
   with the push time under it. It used to sit at the end of the TASK line, where
   a bookmark tab could cover it.
 watch: >-

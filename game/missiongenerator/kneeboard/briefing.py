@@ -338,7 +338,7 @@ class BriefingPage(KneeboardPage):
     def _draw_timing_callout(
         self, writer: KneeboardPageWriter, title: str, title_top: int
     ) -> None:
-        """Draw the TOT at title size, right-aligned beside the title.
+        """Draw the TOT highlighted at title size, right-aligned beside the title.
 
         The left margin is where DCS puts its bookmark tabs, which hid the TOT there
         (flown 2026-12-19). Beside the title it costs no height; a custom name too
@@ -347,19 +347,27 @@ class BriefingPage(KneeboardPage):
         lines = self._timing_callout()
         if not lines:
             return
-        fonts = [writer.title_font] + [writer.content_font] * (len(lines) - 1)
-        widths = [font.getlength(line) for line, font in zip(lines, fonts)]
+        tot_width = writer.title_font.getlength(lines[0])
         right = writer.image_size[0] - writer.page_margin
         title_end = writer.x + writer.title_font.getlength(title)
-        beside = title_end + TIMING_CALLOUT_GAP <= right - widths[0]
-        y = title_top if beside else writer.y
-        for line, font, width in zip(lines, fonts, widths):
-            position = (int(right - width), y)
+        beside = title_end + TIMING_CALLOUT_GAP <= right - tot_width
+        position = (int(right - tot_width), title_top if beside else writer.y)
+        box = writer.draw.textbbox(position, lines[0], font=writer.title_font)
+        bottom = int(box[3]) + 5
+        writer.draw.rectangle(
+            (box[0] - 8, box[1] - 6, box[2] + 8, bottom), fill=writer.highlight_fill
+        )
+        writer.draw.text(
+            position, lines[0], font=writer.title_font, fill=writer.highlight_ink
+        )
+        for line in lines[1:]:
+            font = writer.content_font
+            position = (int(right - font.getlength(line)), bottom + 4)
             writer.draw.text(position, line, font=font, fill=writer.foreground_fill)
-            writer.text_buffer.append(line)
-            y = int(writer.draw.textbbox(position, line, font=font)[3]) + 6
+            bottom = int(writer.draw.textbbox(position, line, font=font)[3])
+        writer.text_buffer.extend(lines)
         if not beside:
-            writer.y = y + 6
+            writer.y = bottom + writer.line_spacing
 
     def _altimeter_lines(self) -> List[str]:
         """The QNH line, then the departure QFE line when the field elevation is known."""

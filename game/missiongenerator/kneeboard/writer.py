@@ -28,6 +28,8 @@ class KneeboardPageWriter:
             self.col_danger = (224, 138, 138)  # red: ABORT / emergency
             self.col_muted = (150, 134, 134)  # field labels
             self.col_emphasis = (240, 232, 232)  # header lines
+            self.highlight_fill = (150, 125, 20)  # highlighter behind the TOT
+            self.highlight_ink = (255, 255, 255)
         else:
             self.foreground_fill = (15, 15, 15)
             # Mid grey: 210 still glared in the cockpit (2026-10-25). The inks are
@@ -39,6 +41,8 @@ class KneeboardPageWriter:
             self.col_danger = (126, 28, 28)
             self.col_muted = (76, 70, 70)
             self.col_emphasis = (0, 0, 0)
+            self.highlight_fill = (240, 215, 70)
+            self.highlight_ink = (15, 15, 15)
         self.image_size = (960, 1080)
         self.image = Image.new("RGB", self.image_size, self.background_fill)
         # These font sizes create a relatively full page for current sorties. If

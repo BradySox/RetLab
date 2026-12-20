@@ -64,6 +64,15 @@ def test_beside_the_title_it_moves_nothing_below() -> None:
     assert "TOT 16:52:00Z" in writer.get_text_string()
 
 
+def test_the_tot_is_highlighted_on_day_and_night_pages() -> None:
+    for dark in (False, True):
+        writer = KneeboardPageWriter(dark_theme=dark)
+        _page()._draw_timing_callout(writer, "Uzi 4 Mission Info", writer.y)
+        colors = writer.image.getcolors(maxcolors=1 << 20)
+        assert colors is not None
+        assert writer.highlight_fill in {color for _, color in colors}
+
+
 def test_a_long_custom_name_sends_it_under_the_title() -> None:
     writer, after_title = _draw(_page(), 'Uzi 4 Mission Info ("Thunder over Eagle")')
     assert writer.y > after_title

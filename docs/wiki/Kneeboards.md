@@ -29,7 +29,7 @@ A **flight index** is prepended when 2+ client flights share the airframe — se
 
 ### Mission Info — the BLUF
 
-Your flight's **TOT** is called out at the top right, at title size, with the **PUSH** time (when
+Your flight's **TOT** is called out at the top right in large highlighted text, with the **PUSH** time (when
 you leave the hold) under it. A jet that flies on Zulu shows Zulu first and local below. Both match
 the flight plan table. A flight with no hold has no PUSH line.
 
