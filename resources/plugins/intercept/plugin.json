@@ -7,6 +7,10 @@
     "scriptsWorkOrders": [],
     "configurationWorkOrders": [
         {
+            "file": "intercept-redgci.lua",
+            "mnemonic": "intercept-redgci"
+        },
+        {
             "file": "intercept-config.lua",
             "mnemonic": "intercept-config"
         }

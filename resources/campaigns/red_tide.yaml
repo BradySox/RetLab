@@ -49,6 +49,8 @@ settings:
   # Standard default is 0; without this preseed a reset to standard would leave red both
   # quiet and passive.
   opfor_default_qra_reserve: 4
+  # Soviet alert jets fly silent Warsaw Pact GCI intercepts (§1).
+  opfor_qra_warsaw_pact_gci: true
   # 1988 era gate: hide post-era weapons from the payload editor / generator so the
   # period jets don't spawn with modern kit. Preseeded because Red Tide is date-specific
   # and no other campaign setting covers it (standard default is off).

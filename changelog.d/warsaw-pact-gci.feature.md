@@ -1,0 +1,1 @@
+* **[Mission Generation]** Red alert jets in Red Tide, Northern Shield 1988 and Northern Flank 1985 fly Soviet-style ground-controlled intercepts: radar off until about 16 NM, an approach from below, weapons held until a nose-on or tail shot, and pairs that split. The new setting *OPFOR QRA flies Warsaw Pact GCI intercepts* turns it on for any campaign. The controller is silent.

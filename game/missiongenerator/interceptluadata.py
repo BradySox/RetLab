@@ -252,6 +252,9 @@ class InterceptEntry:
     #: Set alongside a widened ``gci_max_radius_nm`` under forward defense, since a
     #: base at the far edge of its reach would otherwise abort mid-transit.
     disengage_radius_nm: int = 0
+    #: Hand each launched defender to MOOSE's silent REDGCI controller (§1, the
+    #: ``opfor_qra_warsaw_pact_gci`` setting). Only ever set on RED records.
+    warsaw_pact_gci: bool = False
 
 
 def populate_intercept_lua(
@@ -285,6 +288,9 @@ def populate_intercept_lua(
         record.add_key_value("gciMaxRadiusNm", str(entry.gci_max_radius_nm))
         record.add_key_value("ambushPosture", "true" if entry.ambush else "false")
         record.add_key_value("disengageRadiusNm", str(entry.disengage_radius_nm))
+        record.add_key_value(
+            "warsawPactGci", "true" if entry.warsaw_pact_gci else "false"
+        )
 
     alerts = intercept.get_or_create_item("PLAYER_ALERT")
     for alert in player_alert_entries:

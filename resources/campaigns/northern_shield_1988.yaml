@@ -39,6 +39,8 @@ settings:
   restrict_props_by_date: true
   # Red Tide's defensive Soviet posture: alert interceptors at every fighter base.
   opfor_default_qra_reserve: 4
+  # Soviet alert jets fly silent Warsaw Pact GCI intercepts (§1).
+  opfor_qra_warsaw_pact_gci: true
   # A Fulcrum on a 60-minute station runs dry (Red Tide M1).
   desired_barcap_mission_duration: 45
   c2_decapitation_effects: true

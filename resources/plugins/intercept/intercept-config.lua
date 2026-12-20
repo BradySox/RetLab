@@ -14,6 +14,7 @@
 --    at 1-2 km MSL, 0 kt, every jet on one point).
 --  * No alert-5, no standing CAP: Retribution's BARCAP is the patrol (DM call
 --    2026-11-14).
+--  * Red with warsawPactGci hands each launched jet to intercept-redgci.lua.
 
 env.info("DCSRetribution|Intercept: configuring QRA")
 
@@ -296,7 +297,7 @@ local function template_identity(template_name)
     return unit.skill, tonumber(unit.onboard_num)
 end
 
-local function install_overrides(gci, leash_nm)
+local function install_overrides(gci, leash_nm, warsaw_pact_gci)
     -- Single-jet assets, intercept only, air start. MOOSE's own _AddSquadron adds
     -- CAP capabilities and keeps the template's 2-ship grouping.
     -- Skill and modex come from the template, not EASYGCICAP's AVERAGE/402 defaults.
@@ -329,6 +330,9 @@ local function install_overrides(gci, leash_nm)
         local entry = self.wings[Airbasename]
         if entry and entry[1] then
             patch_air_spawn(entry[1], Airbasename)
+            if warsaw_pact_gci and intercept_redgci then
+                intercept_redgci.attach(entry[1], Airbasename)
+            end
         end
         return result
     end
@@ -384,6 +388,8 @@ local function build_gcicap(coalition_name, records)
     -- Home-base leash in NM (forward defense). 0 leaves the Ops mission range alone.
     local disengage_radius_nm = tonumber(records[1].disengageRadiusNm) or 0
     local ambush_posture = records[1].ambushPosture == "true"
+    -- Warsaw Pact GCI (intercept-redgci.lua): the generator sets it on RED only.
+    local warsaw_pact_gci = coalition_name == "RED" and records[1].warsawPactGci == "true"
 
     schedule_once(function()
         local detection = ewr_group_names(coalition_name)
@@ -442,7 +448,7 @@ local function build_gcicap(coalition_name, records)
                      .. scramble_radius_nm .. " NM")
         end
 
-        install_overrides(gci, leash_nm)
+        install_overrides(gci, leash_nm, warsaw_pact_gci)
 
         for _, rec in ipairs(records) do
             if anchored[rec.airbaseName] then

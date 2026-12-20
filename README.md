@@ -97,6 +97,10 @@ Most of this is opt-in. Full list with toggles, defaults and known limitations:
 
 - QRA intercept reserve holds fighters for base defense. Part of it can be player-manned as
   cold alert.
+- In Red Tide, Northern Shield 1988 and Northern Flank 1985, red's alert jets fly
+  Warsaw Pact GCI intercepts: radar off until about 16 NM, an approach from below, and
+  fire held until a nose-on or tail shot. Setting: *OPFOR QRA flies Warsaw Pact GCI
+  intercepts*.
 - **AI fills if no player.** If nobody takes a marked player flight's seats in the first 5
   minutes, an AI copy launches at the planned takeoff time and flies the same tasking.
 - A package can **wait for** SEAD, DEAD or Fighter Sweep flights of other packages: it circles
