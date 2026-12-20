@@ -1,0 +1,8 @@
+date: 2026-12-20
+title: A HARM hit takes out a ship's radar
+change: >-
+  An anti-radiation missile that hits a ship turns its radar off for the rest of
+  the mission, even if the ship survives. A message reports the radar destroyed.
+  This covers the HARM, Shrike, Kh-58, Kh-25MP, Kh-31P, LD-10 and Sidearm.
+watch: >-
+  Ground radars are not affected; a HARM still has to kill one.

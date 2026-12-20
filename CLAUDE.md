@@ -490,8 +490,8 @@ deleting it breaks `run_retribution.bat` with "No Python at ...". Never recursiv
 Splash Damage build. Do NOT overwrite it from upstream, and don't reintroduce the config layer:
 the values are locked by design (`overall_scaling=0.6`, `rocket_multiplier=0.8`,
 `static_damage_boost=1`, `game_messages=true`). The tuning is a preference, not owed upstream
-(#880 closed 2026-08-06, DM call). Upstream's `shipRadarDamageEnable` block is left out;
-restoring it is its own call. The `oca_aircraft_damage_boost` block is restored, but **ours
+(#880 closed 2026-08-06, DM call). Upstream's `shipRadarDamageEnable` block called undefined
+names; ours is a working rewrite, always on (2026-12-20, DM call). The `oca_aircraft_damage_boost` block is restored, but **ours
 computes AGL inline because upstream's copy calls `getAGL`, defined nowhere** — do not resync
 that block until upstream fixes it. History: `retlab-splash-damage-notes.md`.
 

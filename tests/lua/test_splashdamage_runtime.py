@@ -182,3 +182,41 @@ def test_weapons_added_from_the_authors_table() -> None:
     assert table["Mk_84AIR"].explosive == table["Mk_84"].explosive
     assert table["GBU_24E"].explosive == table["GBU_24"].explosive
     assert table["KAB_500L"].explosive == table["KAB_500"].explosive
+
+
+SHIP_HIT = """
+local ship = Unit.getByName("Frigate-1")
+ship.emissionLog = {}
+function ship:enableEmission(on) table.insert(self.emissionLog, on) end
+DcsHarness.fireEvent({
+    id = world.event.S_EVENT_HIT,
+    target = ship,
+    weapon = DcsHarness.makeWeapon({ typeName = WEAPON_TYPE, x = 0, z = 0, alt = 10 }),
+})
+return #ship.emissionLog, ship.emissionLog[1]
+"""
+
+
+def _ship_hit(weapon_type: str, category: int) -> tuple[int, Any]:
+    h = _harness()
+    h.add_group(
+        {
+            "name": "Frigate",
+            "side": 1,
+            "category": category,
+            "units": [{"name": "Frigate-1", "type": "PERRY", "x": 0.0, "z": 0.0}],
+        }
+    )
+    h.lua.globals().WEAPON_TYPE = weapon_type
+    count, first = h.lua.execute(SHIP_HIT)
+    h.assert_no_lua_errors()
+    return count, first
+
+
+def test_anti_radiation_hit_turns_a_ship_radar_off() -> None:
+    assert _ship_hit("AGM_88C", 3) == (1, False)  # Unit.Category.SHIP
+
+
+def test_other_hits_leave_the_radar_alone() -> None:
+    assert _ship_hit("AGM_84D", 3) == (0, None)  # anti-ship missile on a ship
+    assert _ship_hit("AGM_88C", 2) == (0, None)  # HARM on a ground radar

@@ -1841,6 +1841,32 @@ local function protectedCall(...)
     end
 end
 
+-- A hit by an anti-radiation missile turns a ship's radar off for the mission. DCS ships
+-- carry no sensor attributes, so the weapon type decides. Upstream's shipRadarDamageEnable
+-- block called undefined names and could never run; see retlab-splash-damage-notes.md.
+local shipRadarArms = {
+    ["AGM_88C"] = true, ["AGM_88"] = true, ["AGM_122"] = true, ["LD-10"] = true,
+    ["AGM_45A"] = true, ["AGM_45B"] = true, ["X_58"] = true, ["X_25MP"] = true, ["X_31P"] = true,
+}
+
+function onArmShipHit(event)
+    if event.id ~= world.event.S_EVENT_HIT or not event.weapon or not event.target then
+        return
+    end
+    local okType, weaponType = pcall(function() return trim(event.weapon:getTypeName()) end)
+    if not okType or not shipRadarArms[weaponType] then
+        return
+    end
+    local target = event.target
+    local okShip, isShip = pcall(function() return target:getDesc().category == Unit.Category.SHIP end)
+    if not okShip or not isShip then
+        return
+    end
+    target:enableEmission(false)
+    env.info("SplashDamage: " .. weaponType .. " hit " .. target:getName() .. ", ship radar off")
+    gameMsg("BDA: " .. target:getTypeName() .. " radar destroyed")
+end
+
 --[[
 -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=--=-=-=-=-=-=-
     ##### End of HELPER/UTILITY FUNCTIONS #####     ##### End of HELPER/UTILITY FUNCTIONS #####     ##### End of HELPER/UTILITY FUNCTIONS #####
@@ -6630,6 +6656,7 @@ function WpnHandler:onEvent(event)
 	protectedCall(onWpnEvent, event)
 		if event.id == world.event.S_EVENT_HIT then
 			logEvent("HIT", event)
+			protectedCall(onArmShipHit, event)
 		elseif event.id == world.event.S_EVENT_KILL then
 			logEvent("KILL", event)
 			protectedCall(onKillEvent, event)

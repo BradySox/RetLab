@@ -64,3 +64,18 @@ squadron's tuning. A store that lands while another tracked store is within 800 
 splash, so in a ripple or an Arc Light carpet most bombs add none.
 
 Tests: `tests/lua/test_splashdamage_runtime.py`. In-game row: B377.
+
+## 2026-12-20: ship radar off on an anti-radiation hit
+
+The DM asked for upstream's `shipRadarDamageEnable` behavior back, **always on** (no option,
+like the rest of the locked build). Upstream's block could never have run: it sat inside
+`blastWave`, where `weapon` is a type-name string, and called `weapon:getTypeName()`, an
+`antiRadiationMissile` table and `event.target`, none of them defined there. So ours is a
+rewrite, not a port: `onArmShipHit` runs on S_EVENT_HIT, and when the weapon is one of the
+ARM entries in our table and the target's category is SHIP, it calls
+`target:enableEmission(false)` and posts the BDA message. Ships carry no sensor attributes in
+DCS, so the weapon type decides. Ground radars are left to Skynet and to plain blast damage.
+
+Considered first, 2026-12-20: replacing Splash Damage with the DKS Blast server mod (v0.1.0,
+an unsigned closed-source DLL that silences damaged radars and stops damaged vehicles). Not
+taken: host-only install, two days old, and its default damage runs well above our tuning.
