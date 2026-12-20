@@ -3,8 +3,9 @@
 Read before bumping the bundle. Lifted 2026-10-12 from the framework-consolidation
 note, whose MIST-retirement plan was reversed 2026-09-12 (`retlab-skynet-return-notes.md`).
 
-The bundle is `resources/plugins/base/Moose.lua`, currently MOOSE develop commit `69bb1ad8`
-(2026-11-08; `Moose_Include_Static/Moose_.lua` from MOOSE_INCLUDE, DM pick: develop). It carries fork edits that a naive re-vendor drops silently. Each is
+The bundle is `resources/plugins/base/Moose.lua`, currently MOOSE **2.10.0** (develop commit
+`312be6b6`, 2026-12-20, the same Moose code as the `2.10.0` tag; `Moose_Include_Static/Moose_.lua`
+from MOOSE_INCLUDE develop, DM pick 2026-12-20). It carries no fork edits now. When it does, a naive re-vendor drops them silently. Each is
 marked in the file with a `-- RetLab patch (<subject>)` comment — grep for `RetLab patch`
 before and after any bump and re-apply what is missing.
 
@@ -16,7 +17,17 @@ only when the target is a `local` a plugin cannot reach.
 
 | Patch | Why it is in the bundle | Removal trigger |
 |---|---|---|
-| `task-complete row` | `EVENTS.UnitTaskComplete` has no `_EVENTMETA` row upstream, so each task completion logs "Could not get EVENTMETA data" | Upstream adds the row |
+| *(none since 2.10.0)* | | |
+
+**Bump of 2026-12-20** (`69bb1ad8` to 2.10.0, 397 commits): the `task-complete row` patch dropped
+out (upstream now has `_EVENTMETA` rows for `UnitTaskComplete` and `UnitTaskStage`). The AIRBOSS
+no-wire guard moved into `AIRBOSS:_IsVSTOLCarrier()`; `test_airboss_lha_landing.py` follows it.
+RESCUEHELO went 1.2.0 to 2.7.3 (a FLIGHTGROUP with a DCS Follow task, sea rescue of ejected crew,
+relief launch); the `airboss` plugin's calls kept their names. EASYGCICAP's own `_AddSquadron`
+now passes `FuelLowThreshold` (percent) to the squadron; ours had copied the old `0.3`, so QRA
+jets never went home on fuel and the ambush posture's `SetFuelLow(35)` never reached a squadron.
+CTLD 1.4.46, CSAR 1.2.40, AUTOLASE 0.1.33, AIRBOSS 1.5.16, EASYGCICAP 0.1.43. FSM_PROCESS and
+FSM_TASK are gone; no plugin uses them.
 
 **Bump of 2026-11-13** (`3a95e75c` to `69bb1ad8`): the `event 61 spam` and `LHA landing
 error` patches dropped out (upstream develop carries both fixes). The two

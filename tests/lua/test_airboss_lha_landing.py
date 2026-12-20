@@ -2,13 +2,13 @@
 
 Test 55 (2026-10-11): an AV-8B landed on LHA-1 Tarawa and `dcs.log` carried
 `Moose.lua:65562: attempt to compare number with nil` from `AIRBOSS:_GetWire`.
-`AIRBOSS:OnEventLand` guards its AI wire lookup with a chain of `~=` tests on the
-carrier type. The bundled build joined them with `or`, which is true for every
-ship, so the Tarawa (wire1..4 are nil) reached `_GetWire` and the error skipped
-`_RecoveredElement`. Upstream develop joins them with `and`.
+`AIRBOSS:OnEventLand` guarded its AI wire lookup with a chain of `~=` tests on the
+carrier type joined with `or`, which is true for every ship, so the Tarawa
+(wire1..4 are nil) reached `_GetWire` and the error skipped `_RecoveredElement`.
+Since MOOSE 2.10.0 the guard is `not self:_IsVSTOLCarrier()`.
 
-The guard is lifted out of the shipped Moose.lua and run on Lua 5.1, so a bundle
-bump that brings the `or` back fails here.
+The guard and `_IsVSTOLCarrier` are lifted out of the shipped Moose.lua and run on
+Lua 5.1, so a bundle bump that breaks the check fails here.
 """
 
 from __future__ import annotations
@@ -33,7 +33,7 @@ def _moose() -> str:
 def _ai_landing_guard() -> str:
     """The condition in front of the AI branch's `_GetWire(coord,0)` call."""
     match = re.search(
-        r"\nif (self\.carriertype~=AIRBOSS\.CarrierType\.[^\n]*?) then\r?\n"
+        r"\nif (not self:_IsVSTOLCarrier\(\))then\r?\n"
         r"local coord=EventData\.IniUnit:GetCoordinate\(\)\r?\n"
         r"local dist=coord:Get2DDistance\(self:GetCoordinate\(\)\)\r?\n"
         r"local wire=self:_GetWire\(coord,0\)",
@@ -43,6 +43,17 @@ def _ai_landing_guard() -> str:
         "could not find the AI wire lookup in AIRBOSS:OnEventLand. The bundle "
         "changed; re-point this test rather than deleting it."
     )
+    return match.group(1)
+
+
+def _vstol_check() -> str:
+    """The body of `AIRBOSS:_IsVSTOLCarrier`, which the guard calls."""
+    match = re.search(
+        r"\nfunction AIRBOSS:_IsVSTOLCarrier\(\)\r?\n(.*?)\r?\nend\r?\n",
+        _moose(),
+        re.DOTALL,
+    )
+    assert match, "could not find AIRBOSS:_IsVSTOLCarrier in Moose.lua"
     return match.group(1)
 
 
@@ -61,8 +72,9 @@ def _reads_a_wire(ship: str) -> bool:
         carrier_types[key] = value
     guard = lua.eval(
         "function(carriertype, types)\n"
-        "  local self = { carriertype = carriertype }\n"
         "  local AIRBOSS = { CarrierType = types }\n"
+        "  local self = { carriertype = carriertype }\n"
+        f"  function self:_IsVSTOLCarrier()\n{_vstol_check()}\nend\n"
         f"  return ({_ai_landing_guard()})\n"
         "end"
     )

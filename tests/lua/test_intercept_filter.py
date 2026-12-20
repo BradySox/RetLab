@@ -79,7 +79,7 @@ function SQUADRON:New(template, n, name)
     function sq:SetGrouping(g) self.grouping = g; return self end
     function sq:AddMissionCapability(c) self.caps = c; return self end
     function sq:SetTakeoffAir() self.takeoff = "air"; return self end
-    function sq:SetFuelLowThreshold(f) return self end
+    function sq:SetFuelLowThreshold(f) self.fuellow = f; return self end
     function sq:SetTurnoverTime(a, b) return self end
     function sq:SetMissionRange(r) self.range = r; return self end
     function sq:SetSkill(s) self.skill = s; return self end
@@ -115,7 +115,7 @@ function EASYGCICAP:New(alias, airbase, coalition, ewr)
     function gci:SetDefaultNumberAlert5Standby(n) self.alert5 = n end
     function gci:SetDefaultEngageRange(r) self.engagerange = r end
     function gci:SetDefaultMissionRange(r) self.missionrange = r end
-    function gci:SetFuelLow(p) self.fuellow = p end
+    function gci:SetFuelLow(p) self.fuellow = p; self.FuelLowThreshold = p end
     function gci:AddAcceptZone(z) table.insert(self.accept, z) end
     function gci:AddSquadron(template, name, base, n, skill, modex)
         table.insert(self.squads, { template, name, base, n, skill, modex })
@@ -370,6 +370,7 @@ def test_squadrons_are_single_jet_intercept_only_with_template_identity() -> Non
     assert squadron["skill"] == "Excellent"
     assert squadron["modex"] == 51
     assert squadron["range"] == 60
+    assert squadron["fuellow"] == 25  # percent; MOOSE's default
     assert wing.payload == "Intercept|Test AFB|sq-1"
 
 
@@ -479,6 +480,8 @@ def test_the_ambush_leash_cancels_a_straying_intercept() -> None:
     )
     gci = _built(harness)
     assert gci.fuellow == 35
+    squadron = list(harness.to_python(gci.wings["Test AFB"][1].squadrons).values())[0]
+    assert squadron["fuellow"] == 35
     test_globals = harness.lua.globals().InterceptTest
     near = test_globals.mission(40 * 1852)
     far = test_globals.mission(60 * 1852)

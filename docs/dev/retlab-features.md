@@ -255,7 +255,7 @@ era's GCI hit-and-run:
   `InterceptEntry` (`ambushPosture` in the Lua table).
 - **Lua** (`intercept-config.lua`): an ambush coalition's dispatcher gets the hit-and-run leash —
   `SetDisengageRadius(50 NM)` (Moose aborts the engagement when the defender is that far from home) and
-  `SetDefaultFuelThreshold(0.35)` (one slash, then RTB to re-arm) versus Moose's 162 NM / 0.15 defaults.
+  `SetFuelLow(35)` (one slash, then RTB to re-arm; percent, applied per squadron in the `_AddSquadron` override) versus Moose's 162 NM / 25% defaults.
 - **Sanctuary basing** rode the W4 restricted zones (an airfield inside an active zone couldn't be OCA'd), which were REMOVED 2026-07-21 with §40; the GCI-ambush posture itself (the late scramble + hit-and-run leash) is unaffected.
 - Symmetric by doctrine (a Vietnam-doctrine blue side gets the same posture); every other doctrine
   passes the QRA settings through untouched (test-locked in `tests/test_vietnam_doctrine.py` +
