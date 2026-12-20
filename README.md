@@ -232,7 +232,8 @@ Most of this is opt-in. Full list with toggles, defaults and known limitations:
 - **Export for DKS.** File > Export for DKS saves a copy of the turn's mission to import into
   Digital Kneeboard Simulator, without the enemy sites your side has not found.
 - **Upload to DKS.** File > Upload to DKS makes the turn's player flights as a package on the
-  Digital Kneeboard Simulator site, in the squadron you pick.
+  Digital Kneeboard Simulator site, in the squadron you pick. The nearest AI flights and the
+  front line are drawn with yours, and the other map drawings are saved as a file to import.
 - **Command-post strikes matter.** Destroying enemy command posts thins its offensive tempo.
 - **Victory conditions.** Campaigns can author them: hold bases, kill named targets or every
   command post, grind enemy air down, deny its airfields. The map ribbon shows a live checklist.

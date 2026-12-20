@@ -169,8 +169,9 @@ class DksUploadDialog(QDialog):
         last = self.wing.findData(_last_wing())
         self.wing.setCurrentIndex(max(last, 0))
         text = (
-            "Makes one new package with every flight that has a player seat. "
-            "Your squadron's editors see it. It is not announced."
+            "Makes one new package with every flight that has a player seat, the front "
+            "line and the nearest AI flights, and an overlay for the map drawings. "
+            "Your squadron's editors see them. Nothing is announced."
         )
         if others:
             text += f"\n\nYou cannot upload to {_listed(others)}: you are not an editor there."
@@ -213,6 +214,9 @@ class DksUploadDialog(QDialog):
         box.setText(
             f'Made "{report.name}" in {wing.name}.\n\n'
             f"Flights filled in: {report.flights}. "
+            f"Front lines drawn: {report.fronts}. "
+            f"AI flights on the map: {report.ai_flights}. "
+            f"AI flights listed on the Notes page: {report.listed}. "
             f"Known enemy sites: {report.threats}."
         )
         if report.skipped:
@@ -221,7 +225,17 @@ class DksUploadDialog(QDialog):
                 "Show Details lists them."
             )
             box.setDetailedText("\n".join(report.skipped))
+        show = None
+        drawings = report.drawings
+        if drawings is not None:
+            box.setText(f"{box.text()}\n\n{_drawings_steps(report)}")
+            show = box.addButton(
+                "Show drawings file", QMessageBox.ButtonRole.ActionRole
+            )
+            box.addButton(QMessageBox.StandardButton.Ok)
         box.exec()
+        if drawings is not None and box.clickedButton() is show:
+            QDesktopServices.openUrl(QUrl.fromLocalFile(str(drawings.parent)))
         self.accept()
 
     def start_sign_out(self) -> None:
@@ -287,6 +301,21 @@ class DksUploadDialog(QDialog):
 
 
 _LOGS = "The upload failed. Show logs (Help menu) has the details."
+
+
+def _drawings_steps(report: UploadReport) -> str:
+    """DKS takes drawings from an imported file only, so this part is by hand."""
+    assert report.drawings is not None
+    where = (
+        f'the overlay named "{report.overlay}", which is already on for this package'
+        if report.overlay
+        else "a new overlay, then turn it on for this package"
+    )
+    return (
+        "The rest of the map drawings need one step from you. In DKS, open Wing "
+        f"Settings, then Theater Overlays, and import this file into {where}:\n"
+        f"{report.drawings.name}"
+    )
 
 
 def _listed(names: list[str]) -> str:

@@ -12313,12 +12313,29 @@ Upload to DKS carries all of them.
 as one package on the DKS site, in a squadron the player picks each time. Built 2026-12-19. DKS
 publishes its planning tools over MCP; RetLab calls the same tools.
 
-- One flight for each blue flight with a player seat, AI wingmen included, 16 at most. Tankers,
-  AWACS, carriers, weather and known enemy sites go on the package (DM call).
+- One flight for each blue flight with a player seat, AI wingmen included. Tankers, AWACS,
+  carriers, weather and known enemy sites go on the package (DM call).
+- The places left in the package go to blue AI flights, callsigns and route only (DM call,
+  2026-12-19). Flights to a player's own target come first, then those whose route runs closest
+  to a player's. The rest are a table on the Notes page. Parked alert jets are left out.
+- An AI aircraft DKS does not have goes up as the closest one it does, with the real type in the
+  flight's name (`stand_in`).
+- Known armor, radars and missile sites go up as markers with no ring, and so does the middle of
+  each enemy front line. They follow the SAMs, and stay off the kneeboard's threat list.
+- The browser opens on the first player flight, with the Package Flights map layer showing the
+  others. The package's own page draws no flight's route.
 - The mission is cleaned by the same rules as the export, so nothing blue has not found is sent.
 - A flight that waits gets a push time at the point it waits at. Times are fixed there, at the
   ingress, the first target and the start of a patrol. DKS works out the rest.
-- Not sent: clouds and DKS campaign turns, which the tools do not offer. The exported file is
+- Each enemy front line goes up as a route named FRONT LINE in at most 12 points, with no times
+  (DM call, 2026-12-19). It takes one of the 16 places, after the players and before the AI
+  flights. The tools have no drawing call.
+- The other F10 drawings (`game/retlab/dks_drawings.py`) are saved as `DKS drawings - <mission>.kmz`
+  beside the missions. The upload makes an overlay named after the turn and switches it on; the
+  player imports the file into it by hand, the only way in. A second upload of the turn uses the
+  same overlay. Only layers blue sees are written, never Red or Author.
+- Not sent: clouds, DKS campaign turns, friendly SAM sites and enemy convoys. The tools offer
+  none of the first three. The exported file is
   still the way into a DKS campaign.
 - Needs the editor role in the DKS squadron. Nothing is announced.
 
@@ -12335,6 +12352,10 @@ Constraints:
   from before its own change, and an edit to the package moves every flight's version.
 - Never repeat a write after an error other than "slow down" or a version conflict: it may have
   been saved.
+- A package holds 16 flights. The site refuses the 17th, and draws only one package's flights.
+- Load the stores before the route. The site refuses times that the fuel on board cannot fly.
+- An AI flight gets one fixed time, at its target or patrol. It carries no tanks there, so its
+  holds fail the site's fuel check (tried 2026-12-19).
 - Never send a speed. Two fixed times and a speed between them is refused.
 - Never type a point `BE`. The tool refuses it and the whole route with it (first live upload,
   2026-12-19). The bullseye goes as a plain unflown point.

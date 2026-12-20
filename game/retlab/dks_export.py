@@ -44,6 +44,7 @@ _KEPT_FILES = ("theatre", "options", "warehouses", "l10n/DEFAULT/dictionary")
 
 _AIR = ("plane", "helicopter")
 _SURFACE = ("vehicle", "ship", "static")
+_DEPOT = " Depot"
 
 
 class NotThisCampaignError(ValueError):
@@ -108,6 +109,8 @@ def _site_names(game: Game) -> tuple[set[str], set[str]]:
         for tgo in game.theater.ground_objects:
             names = {group.group_name for group in tgo.groups}
             names |= {unit.unit_name for unit in tgo.units}
+            # A motor pool's garages, named by MotorpoolGenerator.
+            names.add(f"{tgo.name}{_DEPOT}")
             everything |= names
             if tgo.known_for(Player.BLUE):
                 known |= names
@@ -184,7 +187,7 @@ def _keep_surface_group(
     if name.startswith(_NEUTRAL_BORDER_PREFIX):
         report.border_groups_removed += 1
         return False
-    if not _SITE_NAME.match(name):
+    if not _SITE_NAME.match(name) and not name.endswith(_DEPOT):
         return True
     if name in known_names:
         report.sites_kept += 1
