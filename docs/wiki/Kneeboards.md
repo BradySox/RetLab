@@ -29,9 +29,14 @@ A **flight index** is prepended when 2+ client flights share the airframe — se
 
 ### Mission Info — the BLUF
 
+Your flight's **TOT** is called out at the top right in large highlighted text, with the **PUSH** time (when
+you leave the hold) under it. A jet that flies on Zulu shows Zulu first and local below. Both match
+the flight plan table. A flight with no hold has no PUSH line.
+
 The lead page opens with a **BLUF** block that answers "what am I doing and what will kill me"
 before the flight plan:
 
+- **TASK** — your task and target.
 - **THREATS AIR / SAM** — compact one-line summaries of what is up and what is emitting.
 - **LOADOUT** — a one-line summary of what you are actually carrying, counted by store:
   `8× AGM-114L`, `38× Hydra 70 M151 HE`, `2× fuel tank`. Pods and sensors collapse to

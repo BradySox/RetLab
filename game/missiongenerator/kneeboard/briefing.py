@@ -32,7 +32,12 @@ from ..kneeboard_recon.atis import (
 if TYPE_CHECKING:
     from game.theater.conflicttheater import ConflictTheater
 from .flightplan import FlightPlanBuilder
-from .writer import KneeboardPageWriter, LOCAL_CELL_TOKEN
+from .writer import (
+    KneeboardPageWriter,
+    LOCAL_CELL_TOKEN,
+    format_kneeboard_time,
+    format_kneeboard_time_inline,
+)
 
 FLIGHT_PLAN_HEADERS = [
     "#",
@@ -70,6 +75,10 @@ def _airfield_elevation_m(
     return None
 
 
+#: Clear space kept between the title and the TOT callout beside it, in pixels.
+TIMING_CALLOUT_GAP = 24
+
+
 class BriefingPage(KneeboardPage):
     """A kneeboard page containing briefing information."""
 
@@ -103,7 +112,7 @@ class BriefingPage(KneeboardPage):
         self.dark_kneeboard = dark_kneeboard
         self.theater = theater
         # BLUF (bottom line up front): the few items a pilot needs even if this is
-        # the only kneeboard page they read -- task/TOT, JAM BACKUP,
+        # the only kneeboard page they read -- task, JAM BACKUP,
         # the compact threat picture, loadout and SAR guidance. Composed by the
         # generator (``_bluf_lines``) and passed in so the page stays decoupled
         # from the threat model.
@@ -128,9 +137,12 @@ class BriefingPage(KneeboardPage):
             custom_name_title = ' ("{}")'.format(self.flight.custom_name)
         else:
             custom_name_title = ""
-        writer.title(f"{self.flight.callsign} Mission Info{custom_name_title}")
+        title = f"{self.flight.callsign} Mission Info{custom_name_title}"
+        title_top = writer.y
+        writer.title(title)
+        self._draw_timing_callout(writer, title, title_top)
 
-        # BLUF block: task/target/TOT, JAM BACKUP, the
+        # BLUF block: task/target, JAM BACKUP, the
         # compact threat picture, loadout and SAR guidance -- the priority items on
         # the page players open to first (design §4). Kept tight so the flight-plan
         # table still fits on this same page.
@@ -306,6 +318,56 @@ class BriefingPage(KneeboardPage):
             for idx, code in enumerate(self.flight.laser_codes, start=1):
                 codes.append([str(idx), "" if code is None else str(code)])
             writer.table(codes, ["#", "Laser Code"])
+
+    def _timing_callout(self) -> List[str]:
+        """The TOT, then one smaller line under it. Empty without a TOT.
+
+        Never two smaller lines: the second lands on the BLUF heading's rule.
+        """
+        tot = self.flight.tot
+        if tot is None:
+            return []
+        # Zulu leads for a jet that flies on it; local leads the small line.
+        lead, *local = format_kneeboard_time(tot, self.zulu_tz).splitlines()
+        small = list(local)
+        if self.flight.push_time is not None:
+            push = format_kneeboard_time_inline(self.flight.push_time, self.zulu_tz)
+            small.append(f"PUSH {push}")
+        return [f"TOT {lead}"] + (["   ".join(small)] if small else [])
+
+    def _draw_timing_callout(
+        self, writer: KneeboardPageWriter, title: str, title_top: int
+    ) -> None:
+        """Draw the TOT highlighted at title size, right-aligned beside the title.
+
+        The left margin is where DCS puts its bookmark tabs, which hid the TOT there
+        (flown 2026-12-19). Beside the title it costs no height; a custom name too
+        long to share the row sends it under the title instead.
+        """
+        lines = self._timing_callout()
+        if not lines:
+            return
+        tot_width = writer.title_font.getlength(lines[0])
+        right = writer.image_size[0] - writer.page_margin
+        title_end = writer.x + writer.title_font.getlength(title)
+        beside = title_end + TIMING_CALLOUT_GAP <= right - tot_width
+        position = (int(right - tot_width), title_top if beside else writer.y)
+        box = writer.draw.textbbox(position, lines[0], font=writer.title_font)
+        bottom = int(box[3]) + 5
+        writer.draw.rectangle(
+            (box[0] - 8, box[1] - 6, box[2] + 8, bottom), fill=writer.highlight_fill
+        )
+        writer.draw.text(
+            position, lines[0], font=writer.title_font, fill=writer.highlight_ink
+        )
+        for line in lines[1:]:
+            font = writer.content_font
+            position = (int(right - font.getlength(line)), bottom + 4)
+            writer.draw.text(position, line, font=font, fill=writer.foreground_fill)
+            bottom = int(writer.draw.textbbox(position, line, font=font)[3])
+        writer.text_buffer.extend(lines)
+        if not beside:
+            writer.y = bottom + writer.line_spacing
 
     def _altimeter_lines(self) -> List[str]:
         """The QNH line, then the departure QFE line when the field elevation is known."""

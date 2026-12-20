@@ -82,7 +82,8 @@ def test_bluf_lines_carry_task_threats_and_sar() -> None:
     task = lines[0]
     assert task.startswith("TASK")
     assert "Bunker complex" in task
-    assert "TOT" in task
+    # The TOT is called out beside the page title instead.
+    assert "TOT" not in task
 
     # The compact threat picture: an air-threat line (the fake coalition has no
     # opponent, so the loose fallback) + the condensed live SAM systems.
