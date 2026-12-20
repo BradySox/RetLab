@@ -33,7 +33,9 @@ from dcs.vehicles import vehicle_map
 from shapely.geometry import LineString, Point as ShapelyPoint
 
 from game.ato.flighttype import FlightType
+from game.persistency import mission_path_for
 from game.retlab.dks_client import DksClient, DksError, SignInCancelled, SignInRequired
+from game.retlab.dks_drawings import front_lines, outline, write_kmz
 from game.retlab.dks_export import cleaned_mission, spoken_callsign
 
 if TYPE_CHECKING:
@@ -51,6 +53,9 @@ TEMPLATE_PACK_8 = "warhawks-8"
 _FEET = 3.28084
 _KNOTS = 1.943844
 _NM = 1852.0
+
+#: A front line goes up as a route, which a kneeboard prints as a list of points.
+_FRONT_POINTS = 12
 
 #: Meters a second. No flight can be asked to cover ground faster.
 _TOP_SPEED = 340
@@ -298,6 +303,10 @@ class UploadReport:
     #: AI flights in the Notes table, with no route on the map.
     listed: int = 0
     threats: int = 0
+    fronts: int = 0
+    #: The F10 drawings, for the player to import into ``overlay`` on the site.
+    drawings: Optional[Path] = None
+    overlay: str = ""
     #: What DKS did not take, in words for the player.
     skipped: list[str] = field(default_factory=list)
 
@@ -358,6 +367,7 @@ def prepare_upload(game: Game, source: Path, client: DksClient) -> PackageUpload
         name=f"{game.campaign_name or 'RetLab'} - Turn {game.turn}"[:100],
         strike=strike,
         utc_offset=offset.total_seconds() / 3600 if offset is not None else 0.0,
+        drawings=mission_path_for(f"DKS drawings - {source.stem}.kmz"),
     )
 
 
@@ -371,6 +381,7 @@ class PackageUpload:
         name: str,
         strike: set[float],
         utc_offset: float,
+        drawings: Optional[Path] = None,
     ) -> None:
         self.client = client
         self.mission = mission
@@ -378,6 +389,7 @@ class PackageUpload:
         self.theater = theater
         self.strike = strike
         self.utc_offset = utc_offset
+        self.drawings = drawings
         self.progress: Callable[[str], None] = lambda text: None
         self.cancelled: Callable[[], bool] = lambda: False
         self.report = UploadReport(name)
@@ -402,7 +414,8 @@ class PackageUpload:
             )
         biggest = max(len(flight.ships) for flight in flights)
         ai = self._ai_flights(flights)
-        room = MAX_FLIGHTS - len(flights)
+        fronts = self._fronts()[: MAX_FLIGHTS - len(flights)]
+        room = MAX_FLIGHTS - len(flights) - len(fronts)
         flights += ai[:room]
         self._check_cancelled()
         self.progress("Making the package")
@@ -422,11 +435,12 @@ class PackageUpload:
                     "missionType": flight.mission_type,
                 }
                 for flight in flights
-            ],
+            ]
+            + [{"callsign": name, "aircraft": "C130J"} for name, _ in fronts],
         )
         master = str(package.get("masterDesignId", ""))
         made = package.get("flights", [])
-        if not master or len(made) != len(flights):
+        if not master or len(made) != len(flights) + len(fronts):
             raise DksError("DKS made the package but did not say where it is.")
         for flight, answer in zip(flights, made):
             flight.design_id = answer["designId"]
@@ -443,12 +457,87 @@ class PackageUpload:
                 else:
                     self._fill_flight(flight)
                     self.report.flights += 1
+            for (name, trace), answer in zip(fronts, made[len(flights) :]):
+                self._check_cancelled()
+                self._draw_front(name, trace, answer["designId"])
+            self._send_drawings(master, wing)
         except Exception as error:
             # The package exists by now: hand over what is there, and say so.
             logging.exception("The DKS upload stopped early")
             reason = str(error) if isinstance(error, DksError) else "an odd answer"
             self.report.skipped.append(f"The upload stopped early: {reason}")
         return self.report
+
+    # Drawings ----------------------------------------------------------------
+
+    def _fronts(self) -> list[tuple[str, list[dict[str, float]]]]:
+        """Each front line, simple enough to fly: DKS has no drawing tool to call."""
+        found = front_lines(self.mission)
+        return [
+            (
+                f"FRONT LINE {number}" if len(found) > 1 else "FRONT LINE",
+                [{"x": x, "y": y} for x, y in simple_line(outline(drawing))],
+            )
+            for number, drawing in enumerate(found, start=1)
+        ]
+
+    def _draw_front(
+        self, name: str, trace: list[dict[str, float]], design_id: str
+    ) -> None:
+        self.progress(f"Drawing {name}")
+        flight = _Flight(name, "C130J", "", {}, [], design_id, ai=True)
+        self._own_sections(flight, ("flightPlan",))
+        edit = _Edits(self, design_id, self._state(design_id)[0])
+        start, *rest = (self._latlng(point) for point in trace)
+        # No times: it is a line on the map, and nobody flies it.
+        waypoints = [{"position": place, "name": name} for place in rest]
+        ops: list[dict[str, Any]] = [
+            {"op": "set_start_point", "position": start},
+            {"op": "set_waypoints", "waypoints": waypoints},
+        ]
+        if edit.apply(f"the {name.lower()}", ops):
+            self.report.fronts += 1
+
+    def _send_drawings(self, master: str, wing: Wing) -> None:
+        """Save the drawings file, and have an overlay switched on and waiting for it."""
+        if self.drawings is None:
+            return
+        self.progress("Saving the map drawings")
+
+        def to_latlng(x: float, y: float) -> tuple[float, float]:
+            found = Point(x, y, self.terrain).latlng()
+            return found.lat, found.lng
+
+        try:
+            if not write_kmz(self.mission, to_latlng, self.drawings):
+                return
+        except OSError:
+            logging.exception("The DKS drawings file could not be saved")
+            self._skip("The map drawings file could not be saved")
+            return
+        self.report.drawings = self.drawings
+        name = self.report.name
+        try:
+            # The turn's overlay from an earlier upload is used again.
+            overlays = self.client.call("list_overlays", designId=master)["overlays"]
+            if not any(overlay.get("name") == name for overlay in overlays):
+                self.client.call(
+                    "create_overlay",
+                    squadronId=wing.id,
+                    name=name,
+                    theater=self.theater,
+                    reason="Uploaded from RetLab",
+                )
+        except (SignInRequired, SignInCancelled):
+            raise
+        except DksError as error:
+            logging.warning("DKS refused the drawings overlay: %s", error)
+            self._skip("DKS did not make an overlay for the map drawings")
+            return
+        edit = _Edits(self, master, self._state(master)[0])
+        on = {"op": "set_overlay", "overlay": name, "enabled": True}
+        if edit.apply("the drawings overlay", [on]):
+            self.report.overlay = name
 
     def _check_cancelled(self) -> None:
         if self.cancelled():
@@ -1232,6 +1321,16 @@ def _apart(track: list[dict[str, Any]], other: list[dict[str, Any]]) -> float:
     line = LineString([(p["x"], p["y"]) for p in other])
     inner = track[1:-1]
     return sum(line.distance(ShapelyPoint(p["x"], p["y"])) for p in inner) / len(inner)
+
+
+def simple_line(points: list[tuple[float, float]]) -> list[tuple[float, float]]:
+    """The same line in at most ``_FRONT_POINTS`` points."""
+    line = LineString(points)
+    meters = 500.0
+    while len(line.coords) > _FRONT_POINTS:
+        line = LineString(points).simplify(meters)
+        meters *= 1.5
+    return [(x, y) for x, y in line.coords]
 
 
 def stand_in(dcs_type: str) -> str:

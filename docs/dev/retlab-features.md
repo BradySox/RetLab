@@ -12327,8 +12327,15 @@ publishes its planning tools over MCP; RetLab calls the same tools.
 - The mission is cleaned by the same rules as the export, so nothing blue has not found is sent.
 - A flight that waits gets a push time at the point it waits at. Times are fixed there, at the
   ingress, the first target and the start of a patrol. DKS works out the rest.
-- Not sent: clouds, DKS campaign turns, the front line's shape, territory, friendly SAM sites
-  and enemy convoys. The tools offer none of the first five. The exported file is
+- Each enemy front line goes up as a route named FRONT LINE in at most 12 points, with no times
+  (DM call, 2026-12-19). It takes one of the 16 places, after the players and before the AI
+  flights. The tools have no drawing call.
+- The other F10 drawings (`game/retlab/dks_drawings.py`) are saved as `DKS drawings - <mission>.kmz`
+  beside the missions. The upload makes an overlay named after the turn and switches it on; the
+  player imports the file into it by hand, the only way in. A second upload of the turn uses the
+  same overlay. Only layers blue sees are written, never Red or Author.
+- Not sent: clouds, DKS campaign turns, friendly SAM sites and enemy convoys. The tools offer
+  none of the first three. The exported file is
   still the way into a DKS campaign.
 - Needs the editor role in the DKS squadron. Nothing is announced.
 
