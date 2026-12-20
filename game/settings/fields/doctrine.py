@@ -85,6 +85,20 @@ class DoctrineSettings:
             "where a base only ever defends itself."
         ),
     )
+    opfor_qra_warsaw_pact_gci: bool = boolean_option(
+        "OPFOR QRA flies Warsaw Pact GCI intercepts",
+        page=CAMPAIGN_DOCTRINE_PAGE,
+        section=GENERAL_SECTION,
+        default=False,
+        detail=(
+            "OPFOR alert fighters are flown by a silent Soviet-style ground"
+            " controller once airborne: radar off until about 16 NM, an approach"
+            " from below, weapons held until a nose-on or tail shot inside about"
+            " 13 NM, and pairs that split into pincer, high-low or trail. The same"
+            " bases, reserve jets and raid limits launch them; only the intercept"
+            " changes. No radio calls or on-screen text. AI only."
+        ),
+    )
     desired_awacs_mission_duration: timedelta = minutes_option(
         "Desired AWACS on-station time",
         page=CAMPAIGN_DOCTRINE_PAGE,

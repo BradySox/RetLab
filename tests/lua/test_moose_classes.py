@@ -108,3 +108,33 @@ def test_every_private_moose_override_still_has_a_target() -> None:
     ), f"overrides of MOOSE methods the bundle no longer has: {orphans}"
     qra = _code(PLUGINS / "intercept" / "intercept-config.lua")
     assert "_AssignIntercept" in _OVERRIDE.findall(qra), "the override scan is inert"
+
+
+def test_the_bundle_has_what_the_warsaw_pact_gci_drives() -> None:
+    """``intercept-redgci.lua`` drives REDGCI2v2 (the scans above skip its lower-case
+    name) and calls Ops methods on objects, not classes."""
+    moose = _code(MOOSE)
+    assert "REDGCI" in set(_ASSIGNED.findall(moose))
+    assert re.search(r"^\s*REDGCI2v2\s*=", moose, re.MULTILINE)
+    defined = _methods(moose)
+    for method in (
+        "New",
+        "SetAIMode",
+        "Start",
+        "Stop",
+        "Is",
+        "GetObjective",
+        "GetGroupStatus",
+        "IsReturning",
+        "IsAlive",
+        "_InitSRS",
+        "_Transmit",
+        "_TransmitPilot",
+        "_ReturnChannelCall",
+        "_SetupF10Menu",
+    ):
+        assert method in defined, f"Moose.lua no longer defines {method}"
+    assert "_gci1" in moose and "_gci2" in moose
+    raw = MOOSE.read_text(encoding="utf-8", errors="ignore")
+    for event in ("MissionCancel", "FlightOnMission"):
+        assert re.search(rf'AddTransition\(\s*"[^"]*"\s*,\s*"{event}"', raw), event

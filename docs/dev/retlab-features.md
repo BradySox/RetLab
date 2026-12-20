@@ -124,6 +124,38 @@ calls; the table above is what runs.
   `qt_ui/windows/basemenu/airfield/QAircraftRecruitmentMenu.py`,
   `qt_ui/windows/basemenu/QBaseMenu2.py`, and the debrief/settings windows.
 
+### Warsaw Pact GCI for red QRA (2026-12-20)
+
+DM picks 2026-12-20: controller only, keep the EASYGCICAP launcher; Red Tide, Northern
+Shield 1988 and Northern Flank 1985 first. Setting `opfor_qra_warsaw_pact_gci` (Air
+Doctrine, *Air defense & QRA*, default off), preseeded true in those three yamls.
+
+- **What it does.** `resources/plugins/intercept/intercept-redgci.lua` hooks each red
+  airwing's `OnAfterFlightOnMission`. The jets one INTERCEPT launches arrive within 2 s of
+  each other; after 10 s they are handed to MOOSE 2.10.0's `REDGCI2v2` in pairs, an odd jet
+  to a single `REDGCI`, in AI mode with its own base as home. REDGCI flies the doctrine:
+  radar off until 30 km (16 NM), aim point 700 m (2,300 ft) below the target, weapons hold
+  until a front-quarter (aspect under 60 degrees) or rear-quarter (over 120) shot inside
+  25 km (13.5 NM), abort at 25% fuel. Pairs pick PINCER, HIGH-LOW, STAGGER, TRAIL or
+  GIRAFFE at 60 km.
+- **Silent.** REDGCI speaks Russian through SRS on 251 and 125 to 129.5 MHz, with subtitles
+  and an on-screen fallback. The plugin replaces `REDGCI:_InitSRS`, `_Transmit`,
+  `_TransmitPilot`, `_ReturnChannelCall` and `_SetupF10Menu` with no-ops on the class.
+- **Who owns the jet.** Ops still owns it. A 10 s watch stops a jet's controller once Ops
+  lets go of it (mission over by leash or dead target, the flight's part done or cancelled,
+  or the flight `Returning` on low fuel). A controller that ends first (splash, escape,
+  bingo, abort) calls `MissionCancel` on that flight once, so Ops flies it home and the
+  asset goes back to the squadron. The AUFTRAG's own intercept task is overwritten by
+  REDGCI's routes, so the mission ends on the target's death or a cancel, never on a DCS
+  task-done.
+- **Not used:** `REDGCIDISPATCHER`. It takes one template and one home base, spawns 2 jets
+  per CAP zone at mission start and respawns 2 every 5 minutes without limit: a standing
+  CAP and phantom units, both against the rules above.
+- **Red only.** The generator sets `warsawPactGci` only on RED records; the Lua also checks
+  the coalition. A bundle without REDGCI logs an error and leaves plain Ops intercepts.
+- Tests: `tests/lua/test_intercept_redgci.py` (fake REDGCI), `tests/lua/test_moose_classes.py`
+  (the overridden methods and Ops calls are in the bundle). Row **B391**.
+
 ### Player-manned QRA (2026-06-29)
 
 A human pilot can man part of a squadron's QRA reserve instead of leaving it all to the AI

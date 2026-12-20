@@ -123,6 +123,16 @@ def test_ambush_posture_is_serialized() -> None:
     assert 'ambushPosture = "false"' in root_default.serialize()
 
 
+def test_warsaw_pact_gci_is_serialized() -> None:
+    root = LuaData("dcsRetribution")
+    populate_intercept_lua(root, [_entry(coalition="RED", warsaw_pact_gci=True)])
+    assert 'warsawPactGci = "true"' in root.serialize()
+
+    root_default = LuaData("dcsRetribution")
+    populate_intercept_lua(root_default, [_entry(coalition="RED")])
+    assert 'warsawPactGci = "false"' in root_default.serialize()
+
+
 # --- QRA forward defense (border zones + reach) ---------------------------------
 
 

@@ -264,7 +264,7 @@ linked design note.
 
 ### Live features
 
-1. **QRA intercept reserve** — alert jets, player-manned cold alert, forward-defense border zones.
+1. **QRA intercept reserve** — alert jets, player-manned cold alert, forward-defense border zones; red can fly silent Warsaw Pact GCI intercepts.
 2. **JAMMING flight type** — the C-130J as an EW + ISR platform (`c130j` plugin).
 3. **Recon intel fog** — a site is unknown until engaged, then known for good; recon finds command posts.
 4. **UI transparency** — target intel panel, mission-impact debrief, package context bar.

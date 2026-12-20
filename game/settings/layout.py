@@ -144,6 +144,7 @@ _LAYOUT_SPEC: list[tuple[str, list[tuple[str, list[str]]]]] = [
                     "ownfor_default_qra_reserve",
                     "opfor_default_qra_reserve",
                     "qra_forward_defense",
+                    "opfor_qra_warsaw_pact_gci",
                 ],
             ),
             (

@@ -271,6 +271,7 @@ class AircraftGenerator:
         setting_engagement_nm = QRA_ENGAGEMENT_RANGE_NM
         setting_gci_nm = QRA_GCI_MAX_RADIUS_NM
         forward_defense = self.game.settings.qra_forward_defense
+        warsaw_pact_gci = self.game.settings.opfor_qra_warsaw_pact_gci
         self._qra_anchored: set[str] = set()
 
         for control_point in self.game.theater.controlpoints:
@@ -396,6 +397,7 @@ class AircraftGenerator:
                             gci_max_radius_nm=tuning.scramble_nm,
                             ambush=tuning.ambush,
                             disengage_radius_nm=tuning.disengage_nm,
+                            warsaw_pact_gci=warsaw_pact_gci and not base_is_blue,
                         )
                     )
                     self._place_qra_anchor(control_point, country)
