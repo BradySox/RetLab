@@ -271,6 +271,12 @@ class QLiberationWindow(QMainWindow):
             "Write this campaign into Leka's Foothold mission for its map"
         )
         self.exportFootholdAction.triggered.connect(self.exportFootholdMission)
+        self.exportDksAction = QAction("Export for DKS", self)
+        self.exportDksAction.setToolTip(
+            "Save a copy of this turn's mission to import into Digital Kneeboard "
+            "Simulator"
+        )
+        self.exportDksAction.triggered.connect(self.exportForDks)
         self.updateFootholdAction = QAction("Update Foothold Missions", self)
         self.updateFootholdAction.triggered.connect(self.updateFootholdMissions)
 
@@ -292,6 +298,8 @@ class QLiberationWindow(QMainWindow):
         self.saveAsAction.setVisible(enabled)
         self.exportFootholdAction.setEnabled(enabled)
         self.exportFootholdAction.setVisible(enabled)
+        self.exportDksAction.setEnabled(enabled)
+        self.exportDksAction.setVisible(enabled)
 
     def initToolbar(self):
         # One toolbar, grouped by verb — campaign file, then the windows you
@@ -330,6 +338,7 @@ class QLiberationWindow(QMainWindow):
         file_menu.addSeparator()
         file_menu.addAction(self.saveGameAction)
         file_menu.addAction(self.saveAsAction)
+        file_menu.addAction(self.exportDksAction)
         file_menu.addAction(self.exportFootholdAction)
         file_menu.addAction(self.updateFootholdAction)
         file_menu.addSeparator()
@@ -467,6 +476,12 @@ class QLiberationWindow(QMainWindow):
             return
         lines = "\n".join(f"{i.theatre}: {i.file}" for i in imported)
         QMessageBox.information(self, title, f"Copied into {library_dir()}:\n\n{lines}")
+
+    def exportForDks(self) -> None:
+        from qt_ui.windows.dksexport import run_dks_export
+
+        if self.game is not None:
+            run_dks_export(self, self.game)
 
     def exportFootholdMission(self) -> None:
         """§133: the campaign as a mission for Leka's Foothold, from his mission."""

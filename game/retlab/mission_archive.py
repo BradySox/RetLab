@@ -98,6 +98,21 @@ def archive_mission(game: Game, miz: Path) -> Optional[Path]:
     return archived
 
 
+def archived_missions_for_turn(game: Game, directory: Path) -> list[Path]:
+    """The archived missions of ``game``'s current turn, oldest first.
+
+    The name's timestamp orders them. Another playthrough of the same campaign
+    shares the name, so the caller checks the content.
+    """
+    campaign = _slugify(game.campaign_name or "campaign")
+    prefix = f"{campaign}_turn{game.turn:02d}_"
+    return sorted(
+        path
+        for path in directory.glob(f"{prefix}*.miz")
+        if _ARCHIVED_MISSION.match(path.name)
+    )
+
+
 def _prune(directory: Path) -> None:
     """Delete archived missions beyond the newest :data:`KEEP_ARCHIVED_MISSIONS`."""
     try:

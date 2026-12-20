@@ -12270,3 +12270,38 @@ not flown (row B378).
 - Never red.
 - A custom AWACS or tanker name shows on the kneeboard but the AI cannot say it, as with
   Toxic and Sandy.
+
+## §139 — Export for DKS
+
+**File > Export for DKS**, and a button on the panel shown while a mission runs, save a second
+copy of the turn's mission to import into Digital Kneeboard Simulator (DKS). The mission you host
+is never changed. Built 2026-12-19 after one hand import of an unmodified mission (row B387).
+
+- Source: the newest archived mission (§66) of this campaign and turn. A mission whose sites are
+  mostly not this campaign's (another playthrough) is refused.
+- Left out: every enemy site blue has not found, of any kind, the §98 border templates, and red
+  aircraft. Red front-line units, convoys and blue's AI flights stay (DM call).
+- Player flights: each leg's speed is rewritten to fit its two times, and player units are named
+  by callsign ("Uzi 8-1"). The first leg keeps its speed, since it starts at engine start. An
+  escort's SPLIT can be timed after its landing; the points after it move back to follow it.
+- Scripts, triggers, trigger zones, kneeboard pages and cartridges are left out: RetLab's script
+  data lists every enemy site.
+
+### Files
+
+- `game/retlab/dks_export.py`, `game/retlab/mission_archive.py` (`archived_missions_for_turn`).
+- `qt_ui/windows/dksexport.py`, `qt_ui/windows/QLiberationWindow.py`,
+  `qt_ui/widgets/missionstatuspanel.py`.
+- `tests/retlab/test_dks_export.py`.
+
+### Constraints
+
+- A site the game cannot match by name is dropped, never kept. Visibility is read inside
+  `fog_intact()`, so the overview toggle cannot leak a site into the copy.
+- DKS fixed both the time and the speed of every waypoint although the file had
+  `speed_locked = false`. Unlocking does nothing; the numbers have to agree.
+- DKS's New Kneeboard import shows every threat in the file. Its campaign import hides them.
+
+### Not carried over by DKS
+
+AI wingmen, laser code, datalink number, home plate and radio preset names (2026-12-19 import).

@@ -1,0 +1,11 @@
+date: 2026-12-19
+title: Export a turn to Digital Kneeboard Simulator
+change: >-
+  File > Export for DKS saves a second copy of the turn's mission to import into
+  Digital Kneeboard Simulator. It leaves out enemy sites your side has not
+  found, the hidden border defenses and enemy aircraft, and names each player
+  jet by its callsign. The mission you host is not changed. The same button is
+  on the panel shown while a mission runs.
+watch: >-
+  The copy has no scripts, so import it and never host it. Press Take Off first;
+  a turn with no mission has nothing to export.
