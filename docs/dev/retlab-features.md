@@ -12336,5 +12336,7 @@ Constraints:
 - Never repeat a write after an error other than "slow down" or a version conflict: it may have
   been saved.
 - Never send a speed. Two fixed times and a speed between them is refused.
+- Never type a point `BE`. The tool refuses it and the whole route with it (first live upload,
+  2026-12-19). The bullseye goes as a plain unflown point.
 - DKS names pylons its own way. `_STATIONS` holds the F-4E, F-14, F-15E, F-16C and UH-1H maps; a
   store DKS lacks is left off and listed at the end.
