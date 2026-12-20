@@ -18,7 +18,7 @@ from PySide6.QtWidgets import QApplication
 from game import persistency
 from game.retlab.dks_client import SignInRequired
 from game.retlab.dks_upload import UploadReport
-from qt_ui.windows.dksupload import DksUploadDialog, _drawings_steps
+from qt_ui.windows.dksupload import DksUploadDialog, _import_steps
 
 
 class Client:
@@ -89,8 +89,8 @@ def test_no_editor_role_leaves_nothing_to_press(
 
 
 def test_the_last_step_names_the_file_and_the_overlay() -> None:
-    report = UploadReport("Turn 1", drawings=Path("turn1.kmz"), overlay="Turn 1")
-    assert "turn1.kmz" in _drawings_steps(report)
-    assert 'the overlay named "Turn 1"' in _drawings_steps(report)
+    report = UploadReport("Turn 1", mission_file=Path("turn1.miz"), overlay="Fulda")
+    assert "turn1.miz" in _import_steps(report)
+    assert 'the overlay named "Fulda"' in _import_steps(report)
     report.overlay = ""
-    assert "a new overlay" in _drawings_steps(report)
+    assert "overlay" not in _import_steps(report)

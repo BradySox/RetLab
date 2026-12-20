@@ -12330,10 +12330,14 @@ publishes its planning tools over MCP; RetLab calls the same tools.
 - Each enemy front line goes up as a route named FRONT LINE in at most 12 points, with no times
   (DM call, 2026-12-19). It takes one of the 16 places, after the players and before the AI
   flights. The tools have no drawing call.
-- The other F10 drawings (`game/retlab/dks_drawings.py`) are saved as `DKS drawings - <mission>.kmz`
-  beside the missions. The upload makes an overlay named after the turn and switches it on; the
-  player imports the file into it by hand, the only way in. A second upload of the turn uses the
-  same overlay. Only layers blue sees are written, never Red or Author.
+- The tools cannot draw, so the upload also saves the Export for DKS mission beside the missions
+  (DM call, 2026-12-19). Importing it into a DKS campaign by hand draws the F10 drawings,
+  friendly air defenses and known enemy sites. A KMZ of the drawings was built first and dropped:
+  it needed the same one import and carried no air defenses.
+- The upload makes one overlay per RetLab campaign, `<campaign> (RetLab)`, and switches it on for
+  each turn's package. The player picks it the first time DKS asks; each later import updates it.
+- Never tell a player to import the hosted mission. It shows every unfound site: 95 groups on
+  Fulda Gap turn 1.
 - Not sent: clouds, DKS campaign turns, friendly SAM sites and enemy convoys. The tools offer
   none of the first three. The exported file is
   still the way into a DKS campaign.
@@ -12352,6 +12356,7 @@ Constraints:
   from before its own change, and an edit to the package moves every flight's version.
 - Never repeat a write after an error other than "slow down" or a version conflict: it may have
   been saved.
+- A route must take at least 5 minutes. A short front line is refused without a hold in it.
 - A package holds 16 flights. The site refuses the 17th, and draws only one package's flights.
 - Load the stores before the route. The site refuses times that the fuel on board cannot fly.
 - An AI flight gets one fixed time, at its target or patrol. It carries no tanks there, so its

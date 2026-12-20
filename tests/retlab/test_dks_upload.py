@@ -2,16 +2,13 @@
 
 from __future__ import annotations
 
-import zipfile
 from pathlib import Path
 from typing import Any
-from xml.etree import ElementTree
 
 import pytest
 from dcs.terrain.caucasus import Caucasus
 
 from game.retlab.dks_client import DksError
-from game.retlab.dks_drawings import kml_color
 from game.retlab.dks_upload import (
     PackageUpload,
     Wing,
@@ -266,11 +263,6 @@ def _with_drawings(upload: PackageUpload, *drawings: dict[str, Any]) -> None:
             "visible": True,
             "objects": _table(_drawing("Front line secret", "Line", 5)),
         },
-        {
-            "name": "Author",
-            "visible": True,
-            "objects": _table(_drawing("Author note", "Line", 5)),
-        },
     ]
     upload.mission["drawings"] = {"layers": _table(*layers)}
 
@@ -286,6 +278,7 @@ def test_the_front_line_goes_up_as_a_route_and_takes_an_ai_flights_place() -> No
     assert (report.fronts, report.ai_flights, report.listed) == (1, 14, 6)
     line = site.ops("set_waypoints")[-1]["waypoints"]
     assert 2 <= len(line) <= 11
+    assert line[0].pop("push") == "+10"
     assert all(set(point) == {"position", "name"} for point in line)
 
 
@@ -299,59 +292,23 @@ def test_two_fronts_are_numbered() -> None:
     assert names == ["Devil 2", "FRONT LINE 1", "FRONT LINE 2"]
 
 
-def test_the_drawings_are_saved_for_an_overlay_that_is_already_on(
-    tmp_path: Path,
-) -> None:
+def test_one_overlay_serves_every_turn_of_the_campaign(tmp_path: Path) -> None:
     site = Dks()
-    for _ in range(2):
+    for turn in (1, 2):
         upload = _upload(site, _flight("Client"))
-        upload.drawings = tmp_path / "drawings.kmz"
-        _with_drawings(
-            upload,
-            _drawing("Front line Batumi/Kutaisi", "Line", 3),
-            _drawing(
-                "Batumi",
-                "Polygon",
-                polygonMode="circle",
-                radius=3000,
-                fillColorString="0x0000ff50",
-            ),
-            _drawing("label", "TextBox", text="CAP COLT\n251.0"),
-            _drawing("Hidden", "Line", 3, visible=False),
-        )
+        upload.overlay = "Test (RetLab)"
+        upload.mission_file = tmp_path / f"turn {turn}.miz"
         report = upload.run(WING)
-    assert report.overlay == "Test - Turn 1"
-    # The second upload of the turn uses the first one's overlay.
+        assert report.overlay == "Test (RetLab)"
     assert len(site.overlays) == 1
-    assert site.ops("set_overlay")[-1]["enabled"] is True
-
-    assert report.drawings is not None
-    with zipfile.ZipFile(report.drawings) as kmz:
-        document = ElementTree.fromstring(kmz.read("doc.kml"))[0]
-    spaced = {"k": "http://www.opengis.net/kml/2.2"}
-    marks = document.findall("k:Placemark", spaced)
-    names = [mark.findtext("k:name", namespaces=spaced) for mark in marks]
-    assert names == ["Front line Batumi/Kutaisi", "Batumi", "CAP COLT 251.0"]
-    ring = marks[1].findtext(".//k:coordinates", namespaces=spaced)
-    assert ring is not None
-    places = ring.split()
-    assert places[0] == places[-1]
-    # Longitude first.
-    assert 38 < float(places[0].split(",")[0]) < 43
+    assert [op["enabled"] for op in site.ops("set_overlay")] == [True, True]
 
 
-def test_a_refused_overlay_still_leaves_the_file(tmp_path: Path) -> None:
+def test_a_refused_overlay_is_not_named_to_the_player(tmp_path: Path) -> None:
     site = Dks(refuse="set_overlay")
     upload = _upload(site, _flight("Client"))
-    upload.drawings = tmp_path / "drawings.kmz"
-    _with_drawings(upload, _drawing("Front line Batumi/Kutaisi", "Line", 3))
-    report = upload.run(WING)
-    assert report.overlay == ""
-    assert upload.drawings.exists()
-
-
-def test_kml_colors_are_back_to_front() -> None:
-    assert kml_color("0x466eaac8") == "c8aa6e46"
+    upload.mission_file = tmp_path / "turn.miz"
+    assert upload.run(WING).overlay == ""
 
 
 def _ai(name: str, off_to_the_side: float, dcs_type: str = "F-16C_50") -> Any:

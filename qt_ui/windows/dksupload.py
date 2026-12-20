@@ -170,7 +170,7 @@ class DksUploadDialog(QDialog):
         self.wing.setCurrentIndex(max(last, 0))
         text = (
             "Makes one new package with every flight that has a player seat, the front "
-            "line and the nearest AI flights, and an overlay for the map drawings. "
+            "line and the nearest AI flights, and an overlay for the map picture. "
             "Your squadron's editors see them. Nothing is announced."
         )
         if others:
@@ -226,16 +226,14 @@ class DksUploadDialog(QDialog):
             )
             box.setDetailedText("\n".join(report.skipped))
         show = None
-        drawings = report.drawings
-        if drawings is not None:
-            box.setText(f"{box.text()}\n\n{_drawings_steps(report)}")
-            show = box.addButton(
-                "Show drawings file", QMessageBox.ButtonRole.ActionRole
-            )
+        mission = report.mission_file
+        if mission is not None:
+            box.setText(f"{box.text()}\n\n{_import_steps(report)}")
+            show = box.addButton("Show mission file", QMessageBox.ButtonRole.ActionRole)
             box.addButton(QMessageBox.StandardButton.Ok)
         box.exec()
-        if drawings is not None and box.clickedButton() is show:
-            QDesktopServices.openUrl(QUrl.fromLocalFile(str(drawings.parent)))
+        if mission is not None and box.clickedButton() is show:
+            QDesktopServices.openUrl(QUrl.fromLocalFile(str(mission.parent)))
         self.accept()
 
     def start_sign_out(self) -> None:
@@ -303,19 +301,20 @@ class DksUploadDialog(QDialog):
 _LOGS = "The upload failed. Show logs (Help menu) has the details."
 
 
-def _drawings_steps(report: UploadReport) -> str:
-    """DKS takes drawings from an imported file only, so this part is by hand."""
-    assert report.drawings is not None
-    where = (
-        f'the overlay named "{report.overlay}", which is already on for this package'
-        if report.overlay
-        else "a new overlay, then turn it on for this package"
+def _import_steps(report: UploadReport) -> str:
+    """DKS draws the whole map only from an imported mission, so this is by hand."""
+    assert report.mission_file is not None
+    text = (
+        "For the whole map (front lines, territory, supply lines, your side's air "
+        "defenses and the enemy sites you have found), import this mission into your "
+        f"DKS campaign:\n{report.mission_file.name}"
     )
-    return (
-        "The rest of the map drawings need one step from you. In DKS, open Wing "
-        f"Settings, then Theater Overlays, and import this file into {where}:\n"
-        f"{report.drawings.name}"
-    )
+    if report.overlay:
+        text += (
+            f'\n\nThe first time, choose the overlay named "{report.overlay}". It is '
+            "already on for this package."
+        )
+    return text
 
 
 def _listed(names: list[str]) -> str:
