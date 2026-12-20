@@ -358,7 +358,7 @@ linked design note.
 136. **Campaign map labels** — text on a campaign .miz's Common layer shows on every mission's F10 map; Rolling Thunder and Air Cav name each field's real place.
 137. **Flight prerequisites** — a package circles at WAIT until other packages' SEAD, DEAD or Sweep flights succeed, else goes home. Hand-picked, blue only. From Juan's #767.
 138. **Squadron standards** — File > Squadron standards: support callsigns and frequencies, tanker TACANs and carrier hull for every campaign. Blue only; a campaign's own value wins.
-139. **Export for DKS** — File > Export for DKS saves a cleaned copy of the turn's mission for Digital Kneeboard Simulator: no unfound enemy sites, border SAMs or enemy aircraft, leg speeds that fit the times. The hosted mission is untouched. File > Upload to DKS makes the player flights, the front line and the nearest AI flights, 16 in all, as a package on the DKS site, in a squadron you pick; the other F10 drawings are a file you import there.
+139. **Export for DKS** — File > Export for DKS saves a cleaned copy of the turn's mission for Digital Kneeboard Simulator: no unfound enemy sites, border SAMs or enemy aircraft, leg speeds that fit the times. The hosted mission is untouched. File > Upload to DKS makes the player flights, the front line and the nearest AI flights, 16 in all, as a package on the DKS site, in a squadron you pick; it also saves the cleaned mission, which you import there for the rest of the map.
 
 ### Retired, removed or shelved — do not restore
 

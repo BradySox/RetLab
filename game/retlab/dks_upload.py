@@ -35,8 +35,12 @@ from shapely.geometry import LineString, Point as ShapelyPoint
 from game.ato.flighttype import FlightType
 from game.persistency import mission_path_for
 from game.retlab.dks_client import DksClient, DksError, SignInCancelled, SignInRequired
-from game.retlab.dks_drawings import front_lines, outline, write_kmz
-from game.retlab.dks_export import cleaned_mission, spoken_callsign
+from game.retlab.dks_export import (
+    cleaned_mission,
+    export_for_dks,
+    spoken_callsign,
+    suggested_name,
+)
 
 if TYPE_CHECKING:
     from game import Game
@@ -304,8 +308,8 @@ class UploadReport:
     listed: int = 0
     threats: int = 0
     fronts: int = 0
-    #: The F10 drawings, for the player to import into ``overlay`` on the site.
-    drawings: Optional[Path] = None
+    #: The cleaned mission, for the player to import into ``overlay`` on the site.
+    mission_file: Optional[Path] = None
     overlay: str = ""
     #: What DKS did not take, in words for the player.
     skipped: list[str] = field(default_factory=list)
@@ -359,15 +363,25 @@ def prepare_upload(game: Game, source: Path, client: DksClient) -> PackageUpload
         if package.frequency is not None
     }
     offset = game.theater.timezone.utcoffset(None)
+    campaign = game.campaign_name or "RetLab"
+    # The site draws its whole map only from a mission its user imports by hand.
+    target = mission_path_for(suggested_name(source))
+    mission_file: Optional[Path] = None
+    try:
+        export_for_dks(game, source, target)
+        mission_file = target
+    except OSError:
+        logging.exception("The mission for DKS could not be saved")
     return PackageUpload(
         client=client,
         mission=mission,
         terrain=game.theater.terrain,
         theater=theater,
-        name=f"{game.campaign_name or 'RetLab'} - Turn {game.turn}"[:100],
+        name=f"{campaign} - Turn {game.turn}"[:100],
         strike=strike,
         utc_offset=offset.total_seconds() / 3600 if offset is not None else 0.0,
-        drawings=mission_path_for(f"DKS drawings - {source.stem}.kmz"),
+        overlay=f"{campaign} (RetLab)"[:100],
+        mission_file=mission_file,
     )
 
 
@@ -381,7 +395,8 @@ class PackageUpload:
         name: str,
         strike: set[float],
         utc_offset: float,
-        drawings: Optional[Path] = None,
+        overlay: str = "",
+        mission_file: Optional[Path] = None,
     ) -> None:
         self.client = client
         self.mission = mission
@@ -389,10 +404,11 @@ class PackageUpload:
         self.theater = theater
         self.strike = strike
         self.utc_offset = utc_offset
-        self.drawings = drawings
+        self.overlay = overlay
+        self.mission_file = mission_file
         self.progress: Callable[[str], None] = lambda text: None
         self.cancelled: Callable[[], bool] = lambda: False
-        self.report = UploadReport(name)
+        self.report = UploadReport(name, mission_file=mission_file)
         self.support_names: dict[float, str] = {}
         self._radios: dict[str, list[dict[str, Any]]] = {}
         self._pylons: dict[str, list[str]] = {}
@@ -460,7 +476,7 @@ class PackageUpload:
             for (name, trace), answer in zip(fronts, made[len(flights) :]):
                 self._check_cancelled()
                 self._draw_front(name, trace, answer["designId"])
-            self._send_drawings(master, wing)
+            self._ready_overlay(master, wing)
         except Exception as error:
             # The package exists by now: hand over what is there, and say so.
             logging.exception("The DKS upload stopped early")
@@ -476,9 +492,9 @@ class PackageUpload:
         return [
             (
                 f"FRONT LINE {number}" if len(found) > 1 else "FRONT LINE",
-                [{"x": x, "y": y} for x, y in simple_line(outline(drawing))],
+                [{"x": x, "y": y} for x, y in simple_line(trace)],
             )
-            for number, drawing in enumerate(found, start=1)
+            for number, trace in enumerate(found, start=1)
         ]
 
     def _draw_front(
@@ -502,27 +518,16 @@ class PackageUpload:
         if edit.apply(f"the {name.lower()}", ops):
             self.report.fronts += 1
 
-    def _send_drawings(self, master: str, wing: Wing) -> None:
-        """Save the drawings file, and have an overlay switched on and waiting for it."""
-        if self.drawings is None:
-            return
-        self.progress("Saving the map drawings")
+    def _ready_overlay(self, master: str, wing: Wing) -> None:
+        """Switch on the campaign's overlay, for the player to import the mission into.
 
-        def to_latlng(x: float, y: float) -> tuple[float, float]:
-            found = Point(x, y, self.terrain).latlng()
-            return found.lat, found.lng
-
-        try:
-            if not write_kmz(self.mission, to_latlng, self.drawings):
-                return
-        except OSError:
-            logging.exception("The DKS drawings file could not be saved")
-            self._skip("The map drawings file could not be saved")
+        One for the whole campaign: DKS updates it with each turn's mission.
+        """
+        if self.mission_file is None:
             return
-        self.report.drawings = self.drawings
-        name = self.report.name
+        self.progress("Turning on the campaign's overlay")
+        name = self.overlay
         try:
-            # The turn's overlay from an earlier upload is used again.
             overlays = self.client.call("list_overlays", designId=master)["overlays"]
             if not any(overlay.get("name") == name for overlay in overlays):
                 self.client.call(
@@ -535,12 +540,12 @@ class PackageUpload:
         except (SignInRequired, SignInCancelled):
             raise
         except DksError as error:
-            logging.warning("DKS refused the drawings overlay: %s", error)
-            self._skip("DKS did not make an overlay for the map drawings")
+            logging.warning("DKS refused the overlay: %s", error)
+            self._skip("DKS did not make an overlay for the map picture")
             return
         edit = _Edits(self, master, self._state(master)[0])
         on = {"op": "set_overlay", "overlay": name, "enabled": True}
-        if edit.apply("the drawings overlay", [on]):
+        if edit.apply("the campaign's overlay", [on]):
             self.report.overlay = name
 
     def _check_cancelled(self) -> None:
@@ -1325,6 +1330,22 @@ def _apart(track: list[dict[str, Any]], other: list[dict[str, Any]]) -> float:
     line = LineString([(p["x"], p["y"]) for p in other])
     inner = track[1:-1]
     return sum(line.distance(ShapelyPoint(p["x"], p["y"])) for p in inner) / len(inner)
+
+
+def front_lines(mission: dict[str, Any]) -> list[list[tuple[float, float]]]:
+    """The fronts DrawingsGenerator drew for blue, by the name FrontLine gives them."""
+    layers = (mission.get("drawings") or {}).get("layers") or {}
+    return [
+        [
+            (line["mapX"] + point["x"], line["mapY"] + point["y"])
+            for point in line["points"].values()
+        ]
+        for layer in layers.values()
+        if layer.get("name") == "Blue"
+        for line in (layer.get("objects") or {}).values()
+        if line.get("primitiveType") == "Line"
+        and str(line.get("name", "")).startswith("Front line ")
+    ]
 
 
 def simple_line(points: list[tuple[float, float]]) -> list[tuple[float, float]]:

@@ -6,11 +6,10 @@ change: >-
   holds 16 flights in a package, so the other AI flights are listed on the
   Notes page. Known enemy armor, radars, missile sites and the middle of each
   enemy front line are marked on the map too. The front line is drawn as a
-  route named FRONT LINE. The other map drawings (territory, supply lines, base
-  circles, CAP and tanker tracks) are saved as a file.
+  route named FRONT LINE. It also saves a cleaned copy of the mission.
 watch: >-
   The browser opens on your first flight. Turn on the Package Flights layer to
   see the other routes. An aircraft DKS does not have is drawn as a similar one,
-  with the real type in its name. To add the other map drawings, import the
-  saved file into the turn's overlay under Wing Settings, Theater Overlays. The
-  window shows you the file when the upload ends.
+  with the real type in its name. For the rest of the map, import the
+  saved mission into your DKS campaign and choose the overlay that ends in
+  (RetLab). Do not import the mission you host. It shows every hidden site.
