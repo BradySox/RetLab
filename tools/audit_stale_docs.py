@@ -601,6 +601,13 @@ REMOVED: tuple[Removed, ...] = (
         allow=("removed", "Removed", "no longer"),
     ),
     Removed(
+        # S137 links move planned times only; the feature itself stays.
+        "the in-air WAIT point (S137)",
+        "2026-12-20",
+        r"\*\*WAIT\*\*|WAIT point|prerequisites complete",
+        allow=("removed", "Removed", "no longer"),
+    ),
+    Removed(
         # S118, the silent orbit left after the voice bots went.
         "Vacuum ELINT (S118)",
         "2026-12-08",

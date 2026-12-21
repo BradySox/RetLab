@@ -103,9 +103,8 @@ Most of this is opt-in. Full list with toggles, defaults and known limitations:
   intercepts*.
 - **AI fills if no player.** If nobody takes a marked player flight's seats in the first 5
   minutes, an AI copy launches at the planned takeoff time and flies the same tasking.
-- A package can **wait for** SEAD, DEAD or Fighter Sweep flights of other packages: it circles
-  at a WAIT point until they succeed, then pushes, and goes home if one fails. Pick them under
-  **Waits for** in the package window.
+- A package can be timed behind SEAD, DEAD or Fighter Sweep flights of other packages: its TOT
+  stays at least 5 minutes after theirs. Pick them under **Waits for** in the package window.
 - AI strike packages into a defended area are timed just behind the SEAD servicing that SAM.
   A TARCAP with SEAD or DEAD arrives with the suppression.
 - Front-line CAS gets a SEAD escort, and the Sidearm-armed Harrier flies it.
