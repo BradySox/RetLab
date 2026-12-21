@@ -12238,41 +12238,37 @@ Text a campaign draws for players reaches every generated mission's F10 map (DM 
 
 ## §137 — Flight prerequisites
 
-A package can wait for SEAD, DEAD or Fighter Sweep flights of other packages: it circles at
-a **WAIT** point halfway from its base to its first leg until every one has succeeded, then
-pushes; if one fails, it is told to go home and its AI skips to landing. Picked by hand in
-the package window (**Waits for**: Add, Remove, Fix TOT); the auto-planner and red never
-link. Ported 2026-12-13 from juanjux/dcs-escalation #767-#777 and #802 (LGPL-3.0), replacing
-§114 as he did. Not flown (row B376).
+A package can be timed behind SEAD, DEAD or Fighter Sweep flights of other packages: its TOT
+must be at least 5 minutes after theirs. Picked by hand in the package window (**Waits for**:
+Add, Remove, Fix TOT); the auto-planner and red never link. Ported 2026-12-13 from
+juanjux/dcs-escalation #767-#777 and #802 (LGPL-3.0), replacing §114 as he did.
+
+**Planned times only since 2026-12-20 (DM call).** As ported, the package also circled at a
+WAIT point until the other flight succeeded and went home if it failed. Flown 2026-12-20
+(Fulda Gap): the strike's planned JOIN was 13 minutes before the DEAD's TOT, so its AI
+escorts were still circling when the players pushed. The WAIT point, triggers, messages and
+outcome script are gone.
 
 **Design note:** [retlab-flight-prerequisites-notes.md](design/retlab-flight-prerequisites-notes.md).
 
-- SEAD/DEAD success: every tracking radar at its target is dead, by anyone. Failure: the
-  flight has finished (landed, lost, aborted, past egress, or out of ground weapons) with
-  nothing still in the air and the radars alive.
-- Fighter Sweep success: it ends its sweep with a survivor and no live enemy fighter within
-  50 NM of the sweep leg.
-- A message to the coalition says "prerequisites complete, continue the mission" or names
-  the failed flight and says return to base.
-- Timing: the waiting package's TOT must be later than every prerequisite's. Adding a link
-  offers to move the TOTs; **Fix TOT** applies the same fix later; a typed TOT that breaks a
-  link asks to drop it. Take Off refuses a broken or mistimed link.
+- Adding a link offers to move the TOTs; **Fix TOT** applies the same fix later; a typed TOT
+  that breaks a link asks to drop it. Take Off refuses a broken or mistimed link.
+- The gap runs from the later of the other package's TOT and that flight's own TOT to the
+  earliest TOT in the waiting package.
 - A deleted flight or package drops its links; an old save drops links to missing flights
   or to the package's own flights (`game/migrator.py`).
 
 ### Files
 
-- `game/ato/prerequisites.py`, `game/ato/package.py`, `game/ato/airtaaskingorder.py`.
-- `game/ato/flightplans/flightplan.py`: the WAIT point (`FlightWaypointType.PREREQUISITE_WAIT = 40`).
-- `game/missiongenerator/prerequisites.py`, `resources/plugins/base/prerequisite-outcomes.lua`.
+- `game/ato/prerequisites.py` (`MINIMUM_GAP`), `game/ato/package.py`, `game/ato/airtaaskingorder.py`.
 - `qt_ui/windows/mission/QPackageDialog.py`, `qt_ui/widgets/ato.py`, `qt_ui/widgets/QTopPanel.py`.
 - `tests/ato/test_flight_prerequisites.py`.
 
 ### Constraints
 
 - Never auto-planned, never red.
-- Generation drops a coalition's links when they fail validation for anything but timing:
-  a WAIT with no release trigger would circle all mission.
+- Do not restore the in-air wait: it strands AI escorts while players fly on.
+- `FlightWaypointType` value 40 was the WAIT point; it is not reused.
 
 ## §138 — Squadron standards
 

@@ -8,15 +8,12 @@ from typing import TYPE_CHECKING, Any, cast
 
 import dcs.lua
 from dcs import Mission, Point
-from dcs.action import Coalition as DcsCoalition
 from dcs.coalition import Coalition
 from dcs.countries import country_dict
 from dcs.terrain import Airport
 from dcs.unit import Static
 from dcs.unitgroup import Group
 
-from game.ato.prerequisites import TimingConflict
-from game.ato.prerequisites import validate as validate_prerequisites
 from game.atcdata import AtcData
 from game.data.carrier_comms import CARRIER_COMMS_PLANS
 from game.dcs.beacons import Beacons
@@ -36,7 +33,6 @@ from game.theater.fogofwar import fog_intact
 from game.theater.theatergroundobject import MotorpoolGroundObject
 from game.unitmap import UnitMap
 from .briefinggenerator import BriefingGenerator, MissionInfoGenerator
-from .prerequisites import generate_events as generate_prerequisite_events
 from .cargoshipgenerator import CargoShipGenerator
 from .convoygenerator import ConvoyGenerator
 from .traingenerator import TrainGenerator
@@ -211,15 +207,7 @@ class MissionGenerator:
         CsarGenerator(self.mission, self.game, self.mission_data).generate()
 
         logging.info("MIZ generation: air units")
-        self.drop_broken_prerequisites()
         self.generate_air_units(tgo_generator)
-        for coalition in self.game.coalitions:
-            generate_prerequisite_events(
-                self.mission,
-                coalition.ato.packages,
-                DcsCoalition.Blue if coalition.player.is_blue else DcsCoalition.Red,
-            )
-
         logging.info("MIZ generation: scripts, triggers, visuals, and drawings")
         RebellionGenerator(self.mission, self.game).generate()
         TriggerGenerator(self.mission, self.game).generate()
@@ -365,22 +353,6 @@ class MissionGenerator:
                 self.mission_data,
             )
             ground_conflict_gen.generate()
-
-    def drop_broken_prerequisites(self) -> None:
-        """§137: a link Take Off would refuse never reaches the mission.
-
-        A package waiting on a link with no release trigger would circle all mission.
-        Late timing is kept: the wait still releases, only later.
-        """
-        for coalition in self.game.coalitions:
-            try:
-                validate_prerequisites(coalition.ato.packages)
-            except TimingConflict:
-                continue
-            except ValueError as error:
-                logging.warning(f"Prerequisites dropped for this mission: {error}")
-                for package in coalition.ato.packages:
-                    package.prerequisite_flights = []
 
     def generate_air_units(self, tgo_generator: TgoGenerator) -> None:
         """Generate the air units for the Operation"""

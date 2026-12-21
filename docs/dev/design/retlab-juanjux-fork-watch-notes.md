@@ -692,9 +692,9 @@ Started from his #801 (ground movement land masks). Every taken PR credits him.
 | #767-#777, #802 | #1612, §137, row B376 | Flight prerequisites; replaced Coordinated TOT §114 (DM call) |
 
 Not taken: #509 (our Tomcat DTC and kneeboard use the BULLSEYE waypoint), #748 (no
-off-map bases), #800 (prerequisites for the outside AI, red only). His prerequisite
-outcome Lua leaned on his IMAC and Realistic CAS scripts; ours is a rewrite
-(`resources/plugins/base/prerequisite-outcomes.lua`). Already ours or from us: #787,
+off-map bases), #800 (prerequisites for the outside AI, red only). His in-air wait and
+its outcome Lua were taken, then removed on 2026-12-20: §137 links move planned times
+only, so do not re-port that half. Already ours or from us: #787,
 #786, #529, #667, #736, #784, #785, #781, #755.
 
 ## Running the watch

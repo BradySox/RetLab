@@ -270,11 +270,9 @@ class QPackageDialog(QDialog):
         row = QHBoxLayout()
         title = QLabel("Waits for:")
         title.setToolTip(
-            "SEAD, DEAD or Fighter Sweep flights of other packages. This package "
-            "circles at its WAIT point until every one succeeds, and goes home if "
-            "one fails. A SEAD or DEAD succeeds when every tracking radar at its "
-            "target is dead; a Fighter Sweep when it ends its sweep with no enemy "
-            "fighters left in its box."
+            "SEAD, DEAD or Fighter Sweep flights of other packages. This package's "
+            "TOT is kept at least 5 minutes after theirs. Planned times only: in the "
+            "mission it flies on schedule, whatever happens to those flights."
         )
         row.addWidget(title)
         self.prerequisite_list = QListWidget()

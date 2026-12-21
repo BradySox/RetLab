@@ -1,0 +1,11 @@
+date: 2026-12-20
+title: Waits for changes planned times only
+change: >-
+  A package linked under Waits for no longer circles at a WAIT point in the
+  mission. Its flights take off, hold, join and push on their planned times,
+  and nobody is sent home if the other flight fails. The link now keeps your
+  TOT at least 5 minutes after the flights you wait for.
+watch: >-
+  A package already linked with a shorter gap has to be moved before Take Off:
+  open it and press Fix TOT. Missions made before this update keep the WAIT
+  point.

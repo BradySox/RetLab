@@ -53,19 +53,13 @@ you wait.
 Next to the TOT field is **ASAP**. Ticked, the TOT is the earliest time all flights can
 arrive; unticked, it is the time you type.
 
-**Waits for** lists the flights of other packages this package waits for. **Add...** picks a
-SEAD, DEAD or Fighter Sweep flight. In the mission the package circles at its **WAIT** point,
-halfway from its base to its first leg, until every one has succeeded:
+**Waits for** times this package behind flights of other packages. **Add...** picks a SEAD, DEAD
+or Fighter Sweep flight, and the package's TOT must be at least 5 minutes after it. Adding one
+offers to move the TOTs; **Fix TOT** does it later. Take Off refuses a link that is broken or
+mistimed.
 
-- A SEAD or DEAD flight succeeds when every tracking radar at its target is dead, whoever
-  kills it.
-- A Fighter Sweep succeeds when it ends its sweep with no enemy fighters left within 50 NM of
-  its leg.
-- If one fails (lands, is lost, or runs out of bombs with the radar still up), a message
-  tells the package to go home, and AI flights do.
-
-The package's TOT must be later than every flight it waits for. Adding one offers to move the
-TOTs; **Fix TOT** does it later. Take Off refuses a link that is broken or mistimed.
+Only the planned times change. In the mission the package flies on schedule whether or not those
+flights succeed, and no message is sent.
 
 ### Time-over-target by task
 

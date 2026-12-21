@@ -356,7 +356,7 @@ linked design note.
 134. **Red flies air patrols only** — a doctrine switch: red's auto-planner flies its CAPs, support and front-line CAS, nothing offensive. On in Syrian Shield.
 135. **Recon and KICAS** — player-only search boxes (100 NM and 50 NM) placed by right-clicking the map; F10 reports reveal a site for good; KICAS wingmen attack on a SAFE call; a KICAS civilian kill costs a turn's income. From upstream #1004. Hand-planned only.
 136. **Campaign map labels** — text on a campaign .miz's Common layer shows on every mission's F10 map; Rolling Thunder and Air Cav name each field's real place.
-137. **Flight prerequisites** — a package circles at WAIT until other packages' SEAD, DEAD or Sweep flights succeed, else goes home. Hand-picked, blue only. From Juan's #767.
+137. **Flight prerequisites** — a package's TOT stays at least 5 minutes after other packages' SEAD, DEAD or Sweep flights. Planned times only: nothing waits in the mission. Hand-picked, blue only. From Juan's #767.
 138. **Squadron standards** — File > Squadron standards: support callsigns and frequencies, tanker TACANs and carrier hull for every campaign. Blue only; a campaign's own value wins.
 139. **Export for DKS** — File > Export for DKS saves a cleaned copy of the turn's mission for Digital Kneeboard Simulator: no unfound enemy sites, border SAMs or enemy aircraft, leg speeds that fit the times. The hosted mission is untouched. File > Upload to DKS makes the player flights, the front line and the nearest AI flights, 16 in all, as a package on the DKS site, in a squadron you pick; it also saves the cleaned mission, which you import there for the rest of the map.
 

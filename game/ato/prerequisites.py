@@ -1,10 +1,10 @@
-"""Flight prerequisites: a package waits for another package's flight (§137).
+"""Flight prerequisites: a package is planned behind another package's flight (§137).
 
 Adapted from juanjux/dcs-escalation game/ato/prerequisites.py (#767-#777, #802;
-LGPL-3.0). A package names SEAD, DEAD or Fighter Sweep flights of OTHER packages;
-in the mission it circles at its wait point until every one succeeds, and goes
-home if any fails. Hand-picked only: the auto-planner never sets one. Design
-note: docs/dev/design/retlab-flight-prerequisites-notes.md.
+LGPL-3.0). A package names SEAD, DEAD or Fighter Sweep flights of OTHER packages
+and its TOT must be at least MINIMUM_GAP after theirs. Planning only: nothing in
+the mission waits on a link. Hand-picked only: the auto-planner never sets one.
+Design note: docs/dev/design/retlab-flight-prerequisites-notes.md.
 """
 
 from __future__ import annotations
@@ -17,38 +17,14 @@ from uuid import UUID
 from .flighttype import FlightType
 
 if TYPE_CHECKING:
-    from game.theater.theatergroup import TheaterUnit
     from .flight import Flight
     from .package import Package
 
 
-OBJECTIVE_FLIGHTS = {FlightType.DEAD, FlightType.SEAD}
-ELIGIBLE = OBJECTIVE_FLIGHTS | {FlightType.SWEEP}
+ELIGIBLE = {FlightType.DEAD, FlightType.SEAD, FlightType.SWEEP}
 
-WAIT_NAME = "WAIT"
-WAIT_PRETTY_NAME = "Wait for prerequisite"
-
-
-def objective_units(target: object) -> list[TheaterUnit]:
-    """The tracking radars a SEAD or DEAD flight must kill to succeed."""
-    from game.data.units import TRACKING_RADAR_CLASSES
-    from game.theater import TheaterGroundObject
-
-    if not isinstance(target, TheaterGroundObject):
-        return []
-    tagged = []
-    for unit in target.units:
-        try:
-            kind = unit.unit_type
-        except (KeyError, StopIteration):
-            continue
-        if kind is not None and kind.unit_class in TRACKING_RADAR_CLASSES:
-            tagged.append(unit)
-    return tagged
-
-
-def outcome_flag(key: UUID) -> str:
-    return f"prerequisite-outcome-{key}"
+#: DM call 2026-12-20: time for the first attack to finish.
+MINIMUM_GAP = timedelta(minutes=5)
 
 
 def package_name(package: Package) -> str:
@@ -125,6 +101,10 @@ def _prerequisite_tot(flight: Flight) -> datetime:
     return max(flight.package.time_over_target, flight.flight_plan.tot)
 
 
+def _too_early(tot: datetime, prerequisite_tot: datetime) -> bool:
+    return tot < prerequisite_tot + MINIMUM_GAP
+
+
 def conflicting_links(
     packages: list[Package], changed: Package, proposed: datetime
 ) -> list[tuple[Package, Flight]]:
@@ -139,10 +119,14 @@ def conflicting_links(
             if flight is None or flight.package is dependent:
                 continue
             if dependent is changed:
-                if _earliest_tot(dependent) + delta <= _prerequisite_tot(flight):
+                if _too_early(
+                    _earliest_tot(dependent) + delta, _prerequisite_tot(flight)
+                ):
                     conflicts.append((dependent, flight))
             elif flight.package is changed:
-                if _earliest_tot(dependent) <= _prerequisite_tot(flight) + delta:
+                if _too_early(
+                    _earliest_tot(dependent), _prerequisite_tot(flight) + delta
+                ):
                     conflicts.append((dependent, flight))
     return conflicts
 
@@ -174,13 +158,6 @@ def validate(
                 )
             if flight.package is package:
                 raise ValueError("A package cannot depend on one of its own flights.")
-            if flight.flight_type in OBJECTIVE_FLIGHTS and not objective_units(
-                flight.package.target
-            ):
-                raise ValueError(
-                    f"{flight_name(flight)} has no tracking radar at its target, so "
-                    "the mission cannot tell when it has succeeded."
-                )
             graph.add(package, flight.package)
             sources.setdefault(package, []).append(flight)
     try:
@@ -209,11 +186,12 @@ def validate(
             for f in required
         )
         earliest = _earliest_tot(package)
-        if earliest <= deadline:
-            threshold = package.time_over_target + (deadline - earliest)
+        if _too_early(earliest, deadline):
+            threshold = package.time_over_target + (deadline + MINIMUM_GAP - earliest)
             conflict = (
-                f"{package_name(package)} needs a TOT later than "
-                f"{threshold:%H:%M:%S} to fly after the flights it waits for."
+                f"{package_name(package)} needs a TOT of "
+                f"{threshold:%H:%M:%S} or later, at least "
+                f"{MINIMUM_GAP.seconds // 60} minutes after the flights it waits for."
             )
             if (
                 adding is not None
@@ -223,9 +201,10 @@ def validate(
                 raise ValueError(conflict)
             if not message:
                 message = conflict
-            adjustments[package] = threshold.replace(
-                second=0, microsecond=0
-            ) + timedelta(minutes=1)
+            whole_minute = threshold.replace(second=0, microsecond=0)
+            if whole_minute < threshold:
+                whole_minute += timedelta(minutes=1)
+            adjustments[package] = whole_minute
     if adjustments:
         raise TimingConflict(message, adjustments)
 
