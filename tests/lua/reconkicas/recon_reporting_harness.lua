@@ -390,6 +390,7 @@ phase1.export = recon_reporting.export()
 -- Site A must not be re-offered after submission.
 recon_reporting.poll()
 phase1.labels_after_resubmit_poll = command_labels()
+phase1.removals_after_submit = #menus.removals
 
 -- Phase 2: SAM radar rule and AI rule; visual impossible ------------------------
 
@@ -408,6 +409,13 @@ STUB_AI_TARGETS = {
 recon_reporting.poll()
 
 local phase2 = { labels = command_labels() }
+local removals_before_idle = #menus.removals
+recon_reporting.poll()
+recon_reporting.poll()
+phase2.idle_removals = #menus.removals - removals_before_idle
+player_unit.id_ = 900
+recon_reporting.poll()
+phase2.respawn_removals = #menus.removals - removals_before_idle
 assert(#phase2.labels == 2, "expected radar (site B) and AI (site C) contacts, got: "
     .. table.concat(phase2.labels, " | "))
 

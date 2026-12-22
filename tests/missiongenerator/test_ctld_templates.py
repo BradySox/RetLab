@@ -37,7 +37,7 @@ def _game(tailor: bool) -> Any:
 def _logistics(cabin: int, cargo: list[CargoInfo]) -> LogisticsInfo:
     transport = SimpleNamespace(cabin_size=cabin)
     return LogisticsInfo(
-        pilot_names=["Huey 1-1"],
+        units=[SimpleNamespace(name="Huey 1-1")],  # type: ignore[list-item]
         transport=transport,  # type: ignore[arg-type]
         blue=Player.BLUE,
         group_name="Huey 1",
@@ -51,6 +51,14 @@ def _generate(tailor: bool, logistics: list[LogisticsInfo]) -> tuple[Any, Missio
     data.logistics = logistics
     templates = CtldTemplateGenerator(mission, _game(tailor), data).generate()
     return templates, mission
+
+
+def test_ctld_gets_the_name_a_unit_ends_up_with() -> None:
+    """The IFF tag renames blue units after their troop entry is built. CTLD matches
+    exact names, so a copy taken early left every blue troop flight unmatched."""
+    info = _logistics(8, [])
+    info.units[0].name = "Huey 1-1 #IFF:(31)[0101]4001FR"
+    assert info.pilot_names == ["Huey 1-1 #IFF:(31)[0101]4001FR"]
 
 
 def test_squads_mirror_the_old_ctld_mix() -> None:

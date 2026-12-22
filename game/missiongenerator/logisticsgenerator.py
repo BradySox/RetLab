@@ -33,7 +33,7 @@ class LogisticsGenerator:
     def generate_logistics(self) -> LogisticsInfo:
         # Add Logisitcs info for the flight
         logistics_info = LogisticsInfo(
-            pilot_names=[u.name for u in self.group.units],
+            units=self.group.units,
             group_name=self.group.name,
             transport=self.flight.squadron.aircraft,
             blue=self.flight.blue,

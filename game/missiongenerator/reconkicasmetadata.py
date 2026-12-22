@@ -7,7 +7,7 @@ Two tables under ``dcsRetribution``:
   flights that have a player seat. The runtime never guesses a site by
   distance; it reads these names.
 * ``Collateral``: which aircraft fly KICAS, which units belong to a neutral
-  base, and which scenery objects are red targets (never collateral).
+  base, and which buildings and scenery are red targets (never collateral).
 
 Both are emitted only when a blue Recon or KICAS flight has a player seat, so
 the plugin stays out of every other mission. Design note:
@@ -23,7 +23,6 @@ from uuid import UUID
 
 from game.ato.flighttype import FlightType
 from game.data.units import UnitClass
-from game.theater.player import Player
 
 if TYPE_CHECKING:
     from game.missiongenerator.aircraft.flightdata import FlightData
@@ -215,7 +214,7 @@ class CollateralMetadata:
     flight_role_by_unit: dict[str, str]
     group_id_by_unit: dict[str, str]
     neutral_asset_names: tuple[str, ...]
-    opposing_scenery_names: tuple[str, ...]
+    opposing_asset_names: tuple[str, ...]
 
 
 class CollateralMetadataGenerator:
@@ -234,13 +233,16 @@ class CollateralMetadataGenerator:
         neutral: set[str] = set()
         opposing: set[str] = set()
         for unit_name, theater in self.unit_map.theater_objects.items():
-            if theater.theater_unit.ground_object.control_point.captured.is_neutral:
+            owner = theater.theater_unit.ground_object.control_point.captured
+            if owner.is_neutral:
                 neutral.add(unit_name)
+            elif owner.is_red:
+                opposing.add(unit_name)
         for scenery_name, scenery in self.unit_map.scenery_objects.items():
             captured = scenery.ground_unit.ground_object.control_point.captured
             if captured.is_neutral:
                 neutral.add(scenery_name)
-            elif captured == Player.RED:
+            elif captured.is_red:
                 opposing.add(scenery_name)
         return CollateralMetadata(
             roles, group_ids, tuple(sorted(neutral)), tuple(sorted(opposing))
@@ -257,7 +259,7 @@ class CollateralMetadataGenerator:
             item.add_key_value("groupId", metadata.group_id_by_unit[name])
         for key, names in (
             ("neutralAssets", metadata.neutral_asset_names),
-            ("opposingScenery", metadata.opposing_scenery_names),
+            ("opposingAssets", metadata.opposing_asset_names),
         ):
             entries = root.add_item(key)
             for name in names:

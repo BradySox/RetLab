@@ -95,6 +95,14 @@ def test_occupancy_loss_removes_menu_and_fires_hook(
     assert events == ["resumed", "report", "report", "abandoned", "resumed"]
 
 
+def test_menu_is_rebuilt_only_when_it_changes(harness_output: dict[str, Any]) -> None:
+    # The report removed its own command; the next poll left the menu alone.
+    assert harness_output["phase1"]["removals_after_submit"] == 1
+    assert harness_output["phase2"]["idle_removals"] == 0
+    # A slot respawned under the same unit name gets its menu again.
+    assert harness_output["phase2"]["respawn_removals"] == 1
+
+
 def test_rejoin_reoffers_only_unsubmitted_sites(harness_output: dict[str, Any]) -> None:
     labels = harness_output["phase4"]["labels"]
     assert len(labels) == 1

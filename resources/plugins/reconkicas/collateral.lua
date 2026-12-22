@@ -37,7 +37,7 @@ local function victim_kind(target, metadata)
         return "campaign_asset"
     end
     -- Ownership exclusion is exact: zones/locations are not ownership evidence.
-    if map_has(metadata.opposing_scenery, id) or map_has(metadata.opposing_scenery, name) then
+    if map_has(metadata.opposing_assets, id) or map_has(metadata.opposing_assets, name) then
         return nil
     end
     local ok, desc = pcall(function() return target:getDesc() end)
@@ -173,13 +173,13 @@ function collateral.initialize(metadata)
     for _, name in pairs(metadata.neutralAssets or {}) do
         if type(name) == "string" then neutral[name] = true end
     end
-    for _, name in pairs(metadata.opposingScenery or {}) do
+    for _, name in pairs(metadata.opposingAssets or {}) do
         if type(name) == "string" then opposing[name] = true end
     end
     metadata.flight_role_by_unit = roles
     metadata.group_id_by_unit = groups
     metadata.neutral_assets = neutral
-    metadata.opposing_scenery = opposing
+    metadata.opposing_assets = opposing
     collateral._metadata = metadata
     if world and type(world.addEventHandler) == "function" then
         world.addEventHandler(collateral)
