@@ -1,0 +1,10 @@
+date: 2026-12-21
+title: Blue troop flights work again
+change: >-
+  Missions generated since December 17 left blue air assault and transport
+  flights without their troops. New missions load and drop them again. The
+  Recon and KICAS report menu also stays open while you use it, and an enemy
+  building destroyed by a KICAS flight never costs you the turn's income.
+watch: >-
+  Generate the turn again to get the fix; a mission made earlier keeps the
+  problem.

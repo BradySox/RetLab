@@ -2285,7 +2285,9 @@ that code.
   reads Modes 1/2/3 from a tag in a unit's name. `iffcodes.py` gives every blue unit one
   LotATC-style tag, `#IFF:(m1)[m2]m3FR`, in `FlightGroupConfigurator.tag_iff_codes` at the
   end of `configure()`, before `unit_map.add_aircraft`, so every consumer sees the tagged
-  name. Mode 1 by task (fighter 10, strike 20, attack 21, SEAD 22, support 30, recon 31),
+  name. The CTLD troop list is built before the tag, so `LogisticsInfo.pilot_names` reads
+  the unit names late (2026-12-21; from 12-17 to then blue troop flights matched nothing).
+  Mode 1 by task (fighter 10, strike 20, attack 21, SEAD 22, support 30, recon 31),
   Mode 3 one octal code per flight from 4001, Mode 2 the board number (8 and 9 read as 7).
   A player F-4E's own Mode 2 option gets the same code. Red is never tagged. The tag shows on
   F10 labels and in Tacview.
@@ -12199,7 +12201,8 @@ out (#1004's own fog setting, its expiring intel store, auto-planning, the voice
   back. Text messages only, to the flight's own players.
 - **Collateral penalty:** a civilian building destroyed by a KICAS jet (its kill, or its last
   hit within two minutes; anything ambiguous is never charged) forfeits the next turn-end's
-  income. `Coalition.collateral_forfeiture_turn`, read with getattr for older saves.
+  income. `Coalition.collateral_forfeiture_turn`, read with getattr for older saves. Red's own
+  buildings and scenery are excluded by exact name (`opposingAssets`; buildings 2026-12-21).
 - **Player only:** the flight creator refuses a Recon or KICAS flight with no player pilot,
   Take Off refuses one that lost its player, and §113's AI fill skips both.
 - **Kneeboard:** a page with the box's center, four corners and size.

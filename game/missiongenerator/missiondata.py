@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from datetime import datetime
-from typing import Optional, TYPE_CHECKING
+from typing import Optional, Sequence, TYPE_CHECKING
 
 from dcs.flyingunit import FlyingUnit
 from dcs.unitgroup import ShipGroup
@@ -113,7 +113,7 @@ class CargoInfo:
 class LogisticsInfo:
     """Logistics information."""
 
-    pilot_names: list[str]
+    units: Sequence[FlyingUnit]
     transport: AircraftType
     blue: Player
     group_name: str = field(default_factory=str)
@@ -124,6 +124,12 @@ class LogisticsInfo:
     target_zone: str = field(default_factory=str)
     cargo: list[CargoInfo] = field(default_factory=list)
     preload: bool = field(default=False)
+
+    @property
+    def pilot_names(self) -> list[str]:
+        """Read late: blue units are renamed (``tag_iff_codes``) after this is built,
+        and CTLD finds an aircraft by its exact name."""
+        return [str(unit.name) for unit in self.units]
 
 
 @dataclass

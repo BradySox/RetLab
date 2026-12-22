@@ -336,6 +336,7 @@ end
 -- Menus ------------------------------------------------------------------------
 
 local menu_roots = {} -- group id -> root menu path token
+local menu_built = {} -- group id -> what the built menu shows: { occupants, labels }
 
 local function remove_flight_menu(group_id)
     local root = menu_roots[group_id]
@@ -343,6 +344,7 @@ local function remove_flight_menu(group_id)
         pcall(missionCommands.removeItemForGroup, group_id, root)
         menu_roots[group_id] = nil
     end
+    menu_built[group_id] = nil
 end
 
 -- Knowledge is per flight: the label reflects only what THIS flight's
@@ -372,6 +374,7 @@ local function contact_label(site_uuid, flight)
     for type_name, _ in pairs(known) do
         parts[#parts + 1] = type_name
     end
+    table.sort(parts)
     if unknown_count > 0 then
         parts[#parts + 1] = tostring(unknown_count) .. " unknown"
     end
@@ -381,7 +384,42 @@ local function contact_label(site_uuid, flight)
     return "Report contact: " .. table.concat(parts, ", ")
 end
 
-local function build_flight_menu(flight)
+local function same_labels(a, b)
+    for site_uuid, label in pairs(a) do
+        if b[site_uuid] ~= label then return false end
+    end
+    for site_uuid in pairs(b) do
+        if a[site_uuid] == nil then return false end
+    end
+    return true
+end
+
+-- Who is in the flight's seats. id_ changes when a slot respawns under the same
+-- unit name, and a respawned group needs its menu added again.
+local function occupants_key(occupied)
+    local parts = {}
+    for _, unit in ipairs(occupied) do
+        parts[#parts + 1] = tostring(player_name_of(unit)) .. "/" .. tostring(unit.id_)
+    end
+    table.sort(parts)
+    return table.concat(parts, "|")
+end
+
+-- Rebuilt only on a change: removing an open menu throws the pilot out of it.
+local function build_flight_menu(flight, occupied)
+    local labels, order = {}, {}
+    for site_uuid in pairs(flight.contacts) do
+        if not flight.submitted[site_uuid] then
+            labels[site_uuid] = contact_label(site_uuid, flight)
+            order[#order + 1] = site_uuid
+        end
+    end
+    table.sort(order)
+    local occupants = occupants_key(occupied)
+    local built = menu_built[flight.group_id]
+    if built and built.occupants == occupants and same_labels(built.labels, labels) then
+        return
+    end
     remove_flight_menu(flight.group_id)
     local ok_root, root = pcall(missionCommands.addSubMenuForGroup,
         flight.group_id, "Overlord Intel")
@@ -389,16 +427,15 @@ local function build_flight_menu(flight)
         return
     end
     menu_roots[flight.group_id] = root
+    menu_built[flight.group_id] = { occupants = occupants, labels = labels }
     flight.menu_commands = {}
-    for site_uuid, _ in pairs(flight.contacts) do
-        if not flight.submitted[site_uuid] then
-            local ok, token = pcall(missionCommands.addCommandForGroup,
-                flight.group_id, contact_label(site_uuid, flight), root, function()
-                    recon_reporting.submit_report(flight.group_id, site_uuid)
-                end)
-            if ok and token ~= nil then
-                flight.menu_commands[site_uuid] = token
-            end
+    for _, site_uuid in ipairs(order) do
+        local ok, token = pcall(missionCommands.addCommandForGroup,
+            flight.group_id, labels[site_uuid], root, function()
+                recon_reporting.submit_report(flight.group_id, site_uuid)
+            end)
+        if ok and token ~= nil then
+            flight.menu_commands[site_uuid] = token
         end
     end
 end
@@ -473,6 +510,7 @@ function recon_reporting.submit_report(group_id, site_uuid)
     if token ~= nil then
         pcall(missionCommands.removeItemForGroup, group_id, token)
         flight.menu_commands[site_uuid] = nil
+        if menu_built[group_id] then menu_built[group_id].labels[site_uuid] = nil end
     end
 
     local first = state._reports[site_uuid]
@@ -618,7 +656,7 @@ function recon_reporting.poll()
                     flight.contacts[site_uuid][unit_name] = true
                 end
             end
-            build_flight_menu(flight)
+            build_flight_menu(flight, occupied)
         elseif flight.active then
             flight.active = false
             remove_flight_menu(flight.group_id)

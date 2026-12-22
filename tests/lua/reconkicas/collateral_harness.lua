@@ -28,7 +28,7 @@ local metadata = {
         { name = "KICAS actor 2", role = "KICAS", groupId = "56" },
     },
     neutralAssets = { "Neutral asset" },
-    opposingScenery = { "Enemy selected scenery" },
+    opposingAssets = { "Enemy selected scenery" },
 }
 assert(collateral.initialize(metadata), "initializer did not register")
 assert(world.handler == collateral and type(world.handler.onEvent) == "function",

@@ -12,6 +12,7 @@ from uuid import UUID, uuid4
 
 from game.collateral import parse_collateral_records
 from game.debriefing import Debriefing, parse_recon_reports
+from game.missiongenerator.reconkicasmetadata import CollateralMetadataGenerator
 from game.sim.gameupdateevents import GameUpdateEvents
 from game.sim.missionresultsprocessor import MissionResultsProcessor
 from game.theater import Player
@@ -163,3 +164,23 @@ def test_only_the_marked_turn_loses_its_income() -> None:
     coalition.collateral_forfeiture_turn = 4
     assert coalition.income_forfeited(4)
     assert not coalition.income_forfeited(5)
+
+
+def test_red_buildings_are_never_collateral() -> None:
+    def owned(owner: Player) -> Any:
+        return SimpleNamespace(
+            ground_object=SimpleNamespace(control_point=SimpleNamespace(captured=owner))
+        )
+
+    unit_map: Any = SimpleNamespace(
+        aircraft={},
+        theater_objects={
+            "Red factory": SimpleNamespace(theater_unit=owned(Player.RED)),
+            "Blue factory": SimpleNamespace(theater_unit=owned(Player.BLUE)),
+            "Neutral depot": SimpleNamespace(theater_unit=owned(Player.NEUTRAL)),
+        },
+        scenery_objects={"Red bridge": SimpleNamespace(ground_unit=owned(Player.RED))},
+    )
+    metadata = CollateralMetadataGenerator(unit_map).generate()
+    assert metadata.opposing_asset_names == ("Red bridge", "Red factory")
+    assert metadata.neutral_asset_names == ("Neutral depot",)
