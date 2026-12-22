@@ -55,8 +55,9 @@ are not offered. Nothing takes a markpoint.
 
 Sources: `FAOR_FLOT.lua:9-11`, `GEO_LINES.lua:586`, `F-14BU_DTC.lua:104-137,164-168`,
 `AH-64D/DTC/NAV/Lines.lua:52,241`, `Areas.lua:3,498-501` (the editor's own area shape,
-matched exactly). The Apache manual (Dec 2025, p195) lists TSD lines and areas as not
-implemented; whether the aircraft draws them today is unverified.
+matched exactly). The Apache manual's 27 Jul 2026 revision added the TSD LINE and AREA
+sub-pages (the copy in the DCS install, `Mods/aircraft/AH-64D/Doc`). The Dec 2025 copy in
+`references/manuals/` still lists them as not implemented. Not yet seen in a cockpit.
 
 ## 4. Where a point ends up, and its number
 

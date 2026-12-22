@@ -28,13 +28,16 @@ Two authoritative sources, cross-checked:
    | `F-16C/F-16C.lua` = `true` | capable |
    | `F14/Entry/F-14B.lua` = `rewrite_settings.Name == "F-14BU"` | capable, **F-14B(U) only** — the plain F-14B reads no cartridge |
    | `FA-18C/FA-18C.lua` = `true` (the AI Hornet) | no `FA-18C_DTC.lua` exists |
-   | `MiG-29-Fulcrum/MiG-29-Fulcrum.lua` = `true` | AI-only module (`MiG-29 Fulcrum AI`, no `Cockpit/`) — nothing ingests a cartridge |
+   | `MiG-29-Fulcrum/MiG-29-Fulcrum.lua` = `true` | capable, but only with ED's full-fidelity **MiG-29A** module (early access since 2025-09-19). This PC has only the AI model, which ships the `DTC/` descriptor. Not built: nobody here can fly it |
    | `CH-47F/CH-47F_bl1.lua` = **`false`** | descriptor folder ships, flag does not — **not capable** |
 
    The CJS Super Hornet mod sets its own flag in
    `Entry/FA-18EFG_AIRCRAFT_DATA.lua` and ships `DTC/{FA-18E,FA-18F,EA-18G}_DTC.lua`.
    **Do not read the capable set off the `CoreMods/aircraft/*/DTC` folders** —
-   that is how CH-47F and the Fulcrum got wrongly listed here until 2026-08-22.
+   that is how CH-47F got wrongly listed here until 2026-08-22. The Fulcrum went
+   the other way: it was called AI-only from 2026-08-22 to 2026-12-22, because
+   the full module is not installed on this PC. Its early access manual (p80)
+   says the DTC manager programs its 3 waypoints, 3 airfields and 3 RSBN beacons.
 
 The retired §11 export predated all of this: it wrote cartridges to the local
 Saved Games library (no MP distribution) against a DCS build whose pre-load didn't
@@ -253,9 +256,10 @@ tags, and the DTC tab (a follow-up PR once #966 merges).
   FLOT/CAP/MEZ rendering, COMM names on the DDI/UFC, Viper DED steerpoint notes.
 - **B91 in-game pass** — the F-14B(U), whose first step is an ME import and needs
   no sortie.
-- ~~CH-47F / MiG-29 builders~~ — **dead, 2026-08-22.** The Chinook sets
-  `DTC = false` and the Fulcrum is an AI-only module with no cockpit; neither can
-  read a cartridge. See the capability table at the top of this note.
+- ~~CH-47F builder~~ — **dead, 2026-08-22.** The Chinook sets `DTC = false`.
+- **MiG-29A builder** — not built (DM call, 2026-12-22). The full module reads a
+  cartridge (`Program_1`-`3` of points, route, airfields, RSBN, target point,
+  weapon settings, CMDS, radio, ADF), but only its owners can check one.
 - **`ELINT` on the Viper** — the authored F-16C cartridge in the same package
   carries a top-level `ELINT.RWR` table: per-emitter `PRI` (priority), `search`,
   `display` and `unknown` flags, three bands. We emit none of it. A campaign-aware

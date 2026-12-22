@@ -7745,10 +7745,10 @@ units carrying `retribution_dtc`, and a post-save zip append for the `DTC/` file
 `generator.py` (`DtcGenerator`, wired in `missiongenerator.py` after the drawings
 pass + after `mission.save`). Both hooks are best-effort — a failure logs and leaves
 the pre-feature miz. The F-14B(U) (`F-14BU`, 2.9.28 — not the F-14B) is the one
-remaining stock jet DCS marks DTC-capable. **CH-47F and the MiG-29 Fulcrum are
-not**, whatever their descriptor folders suggest: the Chinook sets `DTC = false`
-and the Fulcrum is an AI-only module with no cockpit (checked 2026-08-22, see the
-design note's table). The clean first-class seams are PR'd to `dcs-retribution/pydcs`; when the
+remaining stock jet DCS marks DTC-capable. **CH-47F is not**, whatever its
+descriptor folder suggests: it sets `DTC = false`. The MiG-29A takes one, but only
+with ED's full-fidelity module, which nobody here flies; not built (2026-12-22, see
+the design note's table). The clean first-class seams are PR'd to `dcs-retribution/pydcs`; when the
 pin moves, `cartridge.py` shrinks to the model + builders.
 
 Gated `dtc_data_cartridges` (RetLab Features → Cockpit & kneeboard, default **ON** — the
