@@ -898,6 +898,7 @@ class Faction:
             self.remove_aircraft("vwv_ch46d_late")  # "CH-46D Sea Knight (Late)"
             self.remove_vehicle("vwv_vn_guardTower")
             self.remove_vehicle("VWV_DSHK_HMG")
+            self.remove_vehicle("VWV_DSHK_HMG_NOCREW")
             self.remove_vehicle("vap_m35_gun_truck")
             self.remove_vehicle("vap_vc_tunnel")
             self.remove_vehicle("vap_civ_zis_150")
