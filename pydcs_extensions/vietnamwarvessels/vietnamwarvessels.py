@@ -2795,6 +2795,15 @@ class VWV_DSHK_HMG(unittype.VehicleType):
 
 
 @vehiclemod
+class VWV_DSHK_HMG_NOCREW(unittype.VehicleType):
+    id = "VWV_DSHK_HMG_NOCREW"
+    name = "[VWV] DShK HMG (no crew)"
+    detection_range = 5000
+    threat_range = 1800
+    air_weapon_dist = 1800
+
+
+@vehiclemod
 class vap_mutt_gun(unittype.VehicleType):
     id = "vap_mutt_gun"
     name = "VAP US MUTT Gun"
@@ -3202,6 +3211,22 @@ class vwv_cgo_mule(unittype.StaticType):
     category = "Cargos"
     rate = 3
     can_cargo = True
+
+
+class vwv_towbar(unittype.StaticType):
+    id = "vwv_towbar"
+    name = "[VWV] Towbar"
+    shape_name = "vwv_towbar"
+    category = "ADEquipment"
+    rate = 1
+
+
+class vwv_bridle_set(unittype.StaticType):
+    id = "vwv_bridle_set"
+    name = "[VWV] Bridle Set"
+    shape_name = "vwv_bridle_set"
+    category = "ADEquipment"
+    rate = 1
 
 
 class vwv_farp_marsdenmat(unittype.StaticType):
