@@ -4,6 +4,20 @@ Moved out of `CLAUDE.md` 2026-09-23. The standing rules it implies are summarise
 *Upstream PRs — standing rules*; this file is the PR-by-PR record. Its counts go stale fast —
 re-verify with GitHub before acting on any line.
 
+**2026-12-22: native DTC follow-ups (Brady's picks).** pydcs #39 (the DTC seams) merged
+2026-12-19; #966 now pins pydcs `4d090611`.
+
+- **#966** (draft) merged `dev` @ `c9e152de`. The route is left to the mission (`mirror_NAV_PTS`),
+  because upstream has no terrain height for a steerpoint. Cold starts wait for the pilot; hot,
+  runway and air starts load at spawn. Head `db499e89`.
+- **#1016** (draft, opened 2026-12-22) a DTC tab in Edit Flight: the loading choice and one tick
+  box per section. Stacked on #966.
+- **#1017** (draft, opened 2026-12-22) F-14B(U): plan 1 lines and named points, the TIS send-to
+  list. No JDAM targets and no plan 2 route, for the same height reason. Stacked on #1016.
+- **AH-64D**: branch `dtc-apache` on the PR fork, no PR yet; held for the DM's ramp check. Front
+  line and tanker areas only; SAM target points left out (no height for the TADS).
+- **MiG-29A**: not carved. Only owners of the full module can use or check it.
+
 **2026-12-07: adopted six upstream changes into RetLab (Brady's picks from a sweep of upstream's open and recent PRs).** One RetLab PR each; upstream authors kept as commit authors.
 
 - **#994** Airboss with more than one carrier: RetLab #1576. The SRS coordinate loop is left out; RetLab never calls `EnableSRS`.

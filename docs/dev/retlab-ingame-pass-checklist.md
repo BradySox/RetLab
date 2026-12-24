@@ -1851,6 +1851,11 @@ route `eta` is per leg rather than a running total (`NAV/Routes.lua`). Read the 
 line as a run of short lines and the tanker as an area. The manual (Dec 2025, p195)
 lists TSD lines and areas as not implemented, so an empty TSD is a possible result.
 
+**2026-12-22, manual moved on.** The 27 Jul 2026 revision in the DCS install added the TSD
+LINE and AREA sub-pages, so the front line and tanker areas should draw. The upstream port
+(branch `dtc-apache`) carries those two only, with the mission route kept; this row covers
+RetLab's builder. Check mission: `RetLab probes\dtc_check_apache.miz`.
+
 `apache.py` is the fourth §74 builder: WPTHZ waypoints W01.., the ALPHA route in
 the editor's own leg shape, fogged SAM sites as TGT points, the FLOT as TSD
 lines. Partitions the planner computes nothing for are omitted or ship as the
