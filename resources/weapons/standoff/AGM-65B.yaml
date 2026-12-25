@@ -3,6 +3,7 @@ year: 1975
 range: 13
 fallback: AGM-65A
 clsids:
+  - "{F111C_AGM_65B}"   # AGM-65B A/G Missile
   - "{HB_F4E_AGM-65B_LAU117_SWA}"   # (Special Weapons Adapter) AGM-65B - Maverick B (TV Guided) (LAU-117)(Special Weapons Adapter) 
   - "{RB75B}"   # Rb-75B (AGM-65B Maverick) (TV ASM)
   - "{HB_F4E_AGM-65B_LAU117}"   # AGM-65B - Maverick B (TV Guided) (LAU-117)

@@ -6,32 +6,32 @@ local unitPayloads = {
 			["name"] = "Retribution DEAD",
 			["pylons"] = {
 				[1] = {
-					["CLSID"] = "{F111C_ELINT}",
-					["num"] = 12,
-				},
-				[2] = {
 					["CLSID"] = "{F111C_FLIR}",
 					["num"] = 11,
 				},
-				[3] = {
+				[2] = {
 					["CLSID"] = "{F111C_EL_L_8222}",
 					["num"] = 10,
 				},
-				[4] = {
+				[3] = {
 					["CLSID"] = "{F111C_AGM_130}",
 					["num"] = 9,
 				},
-				[5] = {
-					["CLSID"] = "{F111C_AGM_130}",
+				[4] = {
+					["CLSID"] = "{F111C_AGM_65D}",
 					["num"] = 8,
+				},
+				[5] = {
+					["CLSID"] = "{F111C_AGM_65D}",
+					["num"] = 5,
 				},
 				[6] = {
 					["CLSID"] = "{F111C_AGM_130}",
-					["num"] = 5,
+					["num"] = 4,
 				},
 				[7] = {
-					["CLSID"] = "{F111C_AGM_130}",
-					["num"] = 4,
+					["CLSID"] = "{F111C_ELINT}",
+					["num"] = 1,
 				},
 			},
 			["tasks"] = {
@@ -43,32 +43,32 @@ local unitPayloads = {
 			["name"] = "Retribution Strike",
 			["pylons"] = {
 				[1] = {
-					["CLSID"] = "{F111C_ELINT}",
-					["num"] = 12,
-				},
-				[2] = {
 					["CLSID"] = "{F111C_FLIR}",
 					["num"] = 11,
 				},
-				[3] = {
+				[2] = {
 					["CLSID"] = "{F111C_EL_L_8222}",
 					["num"] = 10,
 				},
-				[4] = {
+				[3] = {
 					["CLSID"] = "{F111C_GBU10}",
 					["num"] = 9,
 				},
-				[5] = {
+				[4] = {
 					["CLSID"] = "{F111C_GBU10}",
 					["num"] = 8,
 				},
-				[6] = {
+				[5] = {
 					["CLSID"] = "{F111C_GBU10}",
 					["num"] = 5,
 				},
-				[7] = {
+				[6] = {
 					["CLSID"] = "{F111C_GBU10}",
 					["num"] = 4,
+				},
+				[7] = {
+					["CLSID"] = "{F111C_ELINT}",
+					["num"] = 1,
 				},
 			},
 			["tasks"] = {
@@ -80,32 +80,28 @@ local unitPayloads = {
 			["name"] = "Retribution Anti-ship",
 			["pylons"] = {
 				[1] = {
-					["CLSID"] = "{F111C_ELINT}",
-					["num"] = 12,
-				},
-				[2] = {
 					["CLSID"] = "{F111C_FLIR}",
 					["num"] = 11,
 				},
-				[3] = {
-					["CLSID"] = "{F111C_AN_AXQ_14}",
+				[2] = {
+					["CLSID"] = "{F111C_EL_L_8222}",
 					["num"] = 10,
 				},
-				[4] = {
-					["CLSID"] = "{F111C_AGM_84_ARM}",
+				[3] = {
+					["CLSID"] = "{AGM_84D}",
 					["num"] = 9,
 				},
-				[5] = {
-					["CLSID"] = "{F111C_AGM_84_ARM}",
+				[4] = {
+					["CLSID"] = "{AGM_84D}",
 					["num"] = 8,
 				},
-				[6] = {
-					["CLSID"] = "{F111C_AGM_84_ARM}",
+				[5] = {
+					["CLSID"] = "{AGM_84D}",
 					["num"] = 5,
 				},
-				[7] = {
-					["CLSID"] = "{F111C_AGM_84_ARM}",
-					["num"] = 4,
+				[6] = {
+					["CLSID"] = "{F111C_ELINT}",
+					["num"] = 1,
 				},
 			},
 			["tasks"] = {
@@ -117,32 +113,32 @@ local unitPayloads = {
 			["name"] = "Retribution OCA/Runway",
 			["pylons"] = {
 				[1] = {
-					["CLSID"] = "{F111C_GBU24}",
-					["num"] = 9,
-				},
-				[2] = {
-					["CLSID"] = "{F111C_GBU24}",
-					["num"] = 8,
-				},
-				[3] = {
-					["CLSID"] = "{F111C_GBU24}",
-					["num"] = 5,
-				},
-				[4] = {
-					["CLSID"] = "{F111C_GBU24}",
-					["num"] = 4,
-				},
-				[5] = {
-					["CLSID"] = "{F111C_EL_L_8222}",
-					["num"] = 10,
-				},
-				[6] = {
 					["CLSID"] = "{F111C_FLIR}",
 					["num"] = 11,
 				},
+				[2] = {
+					["CLSID"] = "{F111C_EL_L_8222}",
+					["num"] = 10,
+				},
+				[3] = {
+					["CLSID"] = "{F111C_GBU24}",
+					["num"] = 9,
+				},
+				[4] = {
+					["CLSID"] = "{F111C_GBU24}",
+					["num"] = 8,
+				},
+				[5] = {
+					["CLSID"] = "{F111C_GBU24}",
+					["num"] = 5,
+				},
+				[6] = {
+					["CLSID"] = "{F111C_GBU24}",
+					["num"] = 4,
+				},
 				[7] = {
 					["CLSID"] = "{F111C_ELINT}",
-					["num"] = 12,
+					["num"] = 1,
 				},
 			},
 			["tasks"] = {
@@ -154,32 +150,32 @@ local unitPayloads = {
 			["name"] = "Retribution CAS",
 			["pylons"] = {
 				[1] = {
-					["CLSID"] = "{F111C_ELINT}",
-					["num"] = 12,
-				},
-				[2] = {
 					["CLSID"] = "{F111C_FLIR}",
 					["num"] = 11,
 				},
-				[3] = {
+				[2] = {
 					["CLSID"] = "{F111C_EL_L_8222}",
 					["num"] = 10,
 				},
-				[4] = {
+				[3] = {
 					["CLSID"] = "{F111C_GBU16}",
 					["num"] = 9,
 				},
-				[5] = {
+				[4] = {
 					["CLSID"] = "{F111C_GBU16}",
 					["num"] = 8,
 				},
-				[6] = {
+				[5] = {
 					["CLSID"] = "{F111C_GBU16}",
 					["num"] = 5,
 				},
-				[7] = {
+				[6] = {
 					["CLSID"] = "{F111C_GBU16}",
 					["num"] = 4,
+				},
+				[7] = {
+					["CLSID"] = "{F111C_ELINT}",
+					["num"] = 1,
 				},
 			},
 			["tasks"] = {
@@ -191,32 +187,32 @@ local unitPayloads = {
 			["name"] = "Retribution SEAD Sweep",
 			["pylons"] = {
 				[1] = {
-					["CLSID"] = "{F111C_ELINT}",
-					["num"] = 12,
-				},
-				[2] = {
 					["CLSID"] = "{F111C_FLIR}",
 					["num"] = 11,
 				},
-				[3] = {
+				[2] = {
 					["CLSID"] = "{F111C_EL_L_8222}",
 					["num"] = 10,
 				},
-				[4] = {
+				[3] = {
 					["CLSID"] = "{B06DD79A-F21E-4EB9-BD9D-AB3844618C93}",
 					["num"] = 9,
 				},
-				[5] = {
-					["CLSID"] = "{F111C_AGM_130}",
+				[4] = {
+					["CLSID"] = "{F111C_AGM_65D}",
 					["num"] = 8,
 				},
-				[6] = {
-					["CLSID"] = "{F111C_AGM_130}",
+				[5] = {
+					["CLSID"] = "{F111C_AGM_65D}",
 					["num"] = 5,
 				},
-				[7] = {
+				[6] = {
 					["CLSID"] = "{B06DD79A-F21E-4EB9-BD9D-AB3844618C93}",
 					["num"] = 4,
+				},
+				[7] = {
+					["CLSID"] = "{F111C_ELINT}",
+					["num"] = 1,
 				},
 			},
 			["tasks"] = {
@@ -228,76 +224,32 @@ local unitPayloads = {
 			["name"] = "Retribution OCA/Aircraft",
 			["pylons"] = {
 				[1] = {
-					["CLSID"] = "{F111C_ELINT}",
-					["num"] = 12,
-				},
-				[2] = {
 					["CLSID"] = "{F111C_FLIR}",
 					["num"] = 11,
 				},
-				[3] = {
+				[2] = {
 					["CLSID"] = "{F111C_EL_L_8222}",
 					["num"] = 10,
 				},
-				[4] = {
-					["CLSID"] = "{TER_9A_3*MK-82_Snakeye}",
+				[3] = {
+					["CLSID"] = "{HB_F4E_MK-82_Snakeye_6x}",
 					["num"] = 9,
-					["settings"] = {
-						["00_prfx_arm_delay_ctrl_M904E4"] = 4,
-						["00_prfx_function_delay_ctrl_M904E4"] = 0,
-						["01_prfx_arm_delay_ctrl_M905"] = 4,
-						["01_prfx_function_delay_ctrl_M905"] = 0,
-						["NFP_PRESID"] = "MDRN_B_A",
-						["NFP_PRESVER"] = 2,
-						["NFP_VIS_DrawArgNo_57"] = 0,
-						["NFP_fuze_type_nose"] = "M904E4",
-						["NFP_fuze_type_tail"] = "M905",
-					},
+				},
+				[4] = {
+					["CLSID"] = "{HB_F4E_MK-82_Snakeye_6x}",
+					["num"] = 8,
 				},
 				[5] = {
-					["CLSID"] = "{TER_9A_3*MK-82_Snakeye}",
-					["num"] = 8,
-					["settings"] = {
-						["00_prfx_arm_delay_ctrl_M904E4"] = 4,
-						["00_prfx_function_delay_ctrl_M904E4"] = 0,
-						["01_prfx_arm_delay_ctrl_M905"] = 4,
-						["01_prfx_function_delay_ctrl_M905"] = 0,
-						["NFP_PRESID"] = "MDRN_B_A",
-						["NFP_PRESVER"] = 2,
-						["NFP_VIS_DrawArgNo_57"] = 0,
-						["NFP_fuze_type_nose"] = "M904E4",
-						["NFP_fuze_type_tail"] = "M905",
-					},
+					["CLSID"] = "{HB_F4E_MK-82_Snakeye_6x}",
+					["num"] = 5,
 				},
 				[6] = {
-					["CLSID"] = "{TER_9A_3*MK-82_Snakeye}",
-					["num"] = 5,
-					["settings"] = {
-						["00_prfx_arm_delay_ctrl_M904E4"] = 4,
-						["00_prfx_function_delay_ctrl_M904E4"] = 0,
-						["01_prfx_arm_delay_ctrl_M905"] = 4,
-						["01_prfx_function_delay_ctrl_M905"] = 0,
-						["NFP_PRESID"] = "MDRN_B_A",
-						["NFP_PRESVER"] = 2,
-						["NFP_VIS_DrawArgNo_57"] = 0,
-						["NFP_fuze_type_nose"] = "M904E4",
-						["NFP_fuze_type_tail"] = "M905",
-					},
+					["CLSID"] = "{HB_F4E_MK-82_Snakeye_6x}",
+					["num"] = 4,
 				},
 				[7] = {
-					["CLSID"] = "{TER_9A_3*MK-82_Snakeye}",
-					["num"] = 4,
-					["settings"] = {
-						["00_prfx_arm_delay_ctrl_M904E4"] = 4,
-						["00_prfx_function_delay_ctrl_M904E4"] = 0,
-						["01_prfx_arm_delay_ctrl_M905"] = 4,
-						["01_prfx_function_delay_ctrl_M905"] = 0,
-						["NFP_PRESID"] = "MDRN_B_A",
-						["NFP_PRESVER"] = 2,
-						["NFP_VIS_DrawArgNo_57"] = 0,
-						["NFP_fuze_type_nose"] = "M904E4",
-						["NFP_fuze_type_tail"] = "M905",
-					},
+					["CLSID"] = "{F111C_ELINT}",
+					["num"] = 1,
 				},
 			},
 			["tasks"] = {
@@ -309,32 +261,32 @@ local unitPayloads = {
 			["name"] = "Retribution Armed Recon",
 			["pylons"] = {
 				[1] = {
-					["CLSID"] = "{F111C_ELINT}",
-					["num"] = 12,
-				},
-				[2] = {
 					["CLSID"] = "{F111C_FLIR}",
 					["num"] = 11,
 				},
-				[3] = {
+				[2] = {
 					["CLSID"] = "{F111C_EL_L_8222}",
 					["num"] = 10,
 				},
-				[4] = {
+				[3] = {
 					["CLSID"] = "{F111C_AGM_130}",
 					["num"] = 9,
 				},
-				[5] = {
-					["CLSID"] = "{F111C_AGM_130}",
+				[4] = {
+					["CLSID"] = "{F111C_AGM_65D}",
 					["num"] = 8,
+				},
+				[5] = {
+					["CLSID"] = "{F111C_AGM_65D}",
+					["num"] = 5,
 				},
 				[6] = {
 					["CLSID"] = "{F111C_AGM_130}",
-					["num"] = 5,
+					["num"] = 4,
 				},
 				[7] = {
-					["CLSID"] = "{F111C_AGM_130}",
-					["num"] = 4,
+					["CLSID"] = "{F111C_ELINT}",
+					["num"] = 1,
 				},
 			},
 			["tasks"] = {
@@ -346,60 +298,32 @@ local unitPayloads = {
 			["name"] = "Retribution BAI",
 			["pylons"] = {
 				[1] = {
-					["CLSID"] = "{F111C_ELINT}",
-					["num"] = 12,
-				},
-				[2] = {
 					["CLSID"] = "{F111C_FLIR}",
 					["num"] = 11,
 				},
-				[3] = {
+				[2] = {
 					["CLSID"] = "{F111C_EL_L_8222}",
 					["num"] = 10,
 				},
-				[4] = {
-					["CLSID"] = "{TER_9A_3*CBU-97}",
+				[3] = {
+					["CLSID"] = "{5335D97A-35A5-4643-9D9B-026C75961E52}",
 					["num"] = 9,
-					["settings"] = {
-						["NFP_PRESID"] = "MDRN_CC_A_SUU65Plus_SFW",
-						["NFP_PRESVER"] = 1,
-						["NFP_fuze_type_nose"] = "FZU39",
-						["function_altitude_ctrl_FZU39_SUU65_SFW"] = 457.2,
-						["function_delay_ctrl_FZU39_SUU65_SFW"] = 2.23,
-					},
+				},
+				[4] = {
+					["CLSID"] = "{5335D97A-35A5-4643-9D9B-026C75961E52}",
+					["num"] = 8,
 				},
 				[5] = {
-					["CLSID"] = "{TER_9A_3*CBU-97}",
-					["num"] = 8,
-					["settings"] = {
-						["NFP_PRESID"] = "MDRN_CC_A_SUU65Plus_SFW",
-						["NFP_PRESVER"] = 1,
-						["NFP_fuze_type_nose"] = "FZU39",
-						["function_altitude_ctrl_FZU39_SUU65_SFW"] = 457.2,
-						["function_delay_ctrl_FZU39_SUU65_SFW"] = 2.23,
-					},
+					["CLSID"] = "{5335D97A-35A5-4643-9D9B-026C75961E52}",
+					["num"] = 5,
 				},
 				[6] = {
-					["CLSID"] = "{TER_9A_3*CBU-97}",
-					["num"] = 5,
-					["settings"] = {
-						["NFP_PRESID"] = "MDRN_CC_A_SUU65Plus_SFW",
-						["NFP_PRESVER"] = 1,
-						["NFP_fuze_type_nose"] = "FZU39",
-						["function_altitude_ctrl_FZU39_SUU65_SFW"] = 457.2,
-						["function_delay_ctrl_FZU39_SUU65_SFW"] = 2.23,
-					},
+					["CLSID"] = "{5335D97A-35A5-4643-9D9B-026C75961E52}",
+					["num"] = 4,
 				},
 				[7] = {
-					["CLSID"] = "{TER_9A_3*CBU-97}",
-					["num"] = 4,
-					["settings"] = {
-						["NFP_PRESID"] = "MDRN_CC_A_SUU65Plus_SFW",
-						["NFP_PRESVER"] = 1,
-						["NFP_fuze_type_nose"] = "FZU39",
-						["function_altitude_ctrl_FZU39_SUU65_SFW"] = 457.2,
-						["function_delay_ctrl_FZU39_SUU65_SFW"] = 2.23,
-					},
+					["CLSID"] = "{F111C_ELINT}",
+					["num"] = 1,
 				},
 			},
 			["tasks"] = {
@@ -411,32 +335,32 @@ local unitPayloads = {
 			["name"] = "Retribution SEAD",
 			["pylons"] = {
 				[1] = {
-					["CLSID"] = "{F111C_ELINT}",
-					["num"] = 12,
-				},
-				[2] = {
 					["CLSID"] = "{F111C_FLIR}",
 					["num"] = 11,
 				},
-				[3] = {
+				[2] = {
 					["CLSID"] = "{F111C_EL_L_8222}",
 					["num"] = 10,
 				},
-				[4] = {
+				[3] = {
 					["CLSID"] = "{B06DD79A-F21E-4EB9-BD9D-AB3844618C93}",
 					["num"] = 9,
 				},
-				[5] = {
+				[4] = {
 					["CLSID"] = "{B06DD79A-F21E-4EB9-BD9D-AB3844618C93}",
 					["num"] = 8,
 				},
-				[6] = {
+				[5] = {
 					["CLSID"] = "{B06DD79A-F21E-4EB9-BD9D-AB3844618C93}",
 					["num"] = 5,
 				},
-				[7] = {
+				[6] = {
 					["CLSID"] = "{B06DD79A-F21E-4EB9-BD9D-AB3844618C93}",
 					["num"] = 4,
+				},
+				[7] = {
+					["CLSID"] = "{F111C_ELINT}",
+					["num"] = 1,
 				},
 			},
 			["tasks"] = {
@@ -448,32 +372,32 @@ local unitPayloads = {
 			["name"] = "Retribution SEAD Escort",
 			["pylons"] = {
 				[1] = {
-					["CLSID"] = "{F111C_ELINT}",
-					["num"] = 12,
-				},
-				[2] = {
 					["CLSID"] = "{F111C_FLIR}",
 					["num"] = 11,
 				},
-				[3] = {
+				[2] = {
 					["CLSID"] = "{F111C_EL_L_8222}",
 					["num"] = 10,
 				},
-				[4] = {
+				[3] = {
 					["CLSID"] = "{B06DD79A-F21E-4EB9-BD9D-AB3844618C93}",
 					["num"] = 9,
 				},
-				[5] = {
-					["CLSID"] = "{F111C_AGM_130}",
+				[4] = {
+					["CLSID"] = "{F111C_AGM_65D}",
 					["num"] = 8,
 				},
-				[6] = {
-					["CLSID"] = "{F111C_AGM_130}",
+				[5] = {
+					["CLSID"] = "{F111C_AGM_65D}",
 					["num"] = 5,
 				},
-				[7] = {
+				[6] = {
 					["CLSID"] = "{B06DD79A-F21E-4EB9-BD9D-AB3844618C93}",
 					["num"] = 4,
+				},
+				[7] = {
+					["CLSID"] = "{F111C_ELINT}",
+					["num"] = 1,
 				},
 			},
 			["tasks"] = {

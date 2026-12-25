@@ -3,27 +3,38 @@ from typing import Dict, List, Set, Any
 from dcs import task
 from dcs.planes import PlaneType
 from dcs.unitpropertydescription import UnitPropertyDescription
-from dcs.weapons_data import Weapons
+from dcs.weapons_data import Weapons, weapon_ids
 
 from game.modsupport import planemod
 from pydcs_extensions.weapon_injector import inject_weapons
 
 
+# Read from the mod's Lua at v2.261223, not from a pydcs export.
 class WeaponsF111C:
+    AGM_12B_Bullpup___LAU_34 = {
+        "clsid": "{F111C_AGM12B_VIKHR_LAU34}",
+        "name": "AGM-12B Bullpup - LAU-34",
+        "weight": 84,
+    }
     AGM_130_TV_Guided_Missile = {
         "clsid": "{F111C_AGM_130}",
         "name": "AGM-130 TV Guided Missile",
-        "weight": 970,
+        "weight": 1019,
     }
     AGM_142_Popeye = {
         "clsid": "{F111C_AGM_142_ARM}",
         "name": "AGM-142 Popeye",
         "weight": 1360,
     }
-    AGM_84D_Harpoon = {
-        "clsid": "{F111C_AGM_84_ARM}",
-        "name": "AGM-84D Harpoon",
-        "weight": 540,
+    AGM_65B_A_G_Missile = {
+        "clsid": "{F111C_AGM_65B}",
+        "name": "AGM-65B A/G Missile",
+        "weight": 349,
+    }
+    AGM_65D_TV_Guided_Missile = {
+        "clsid": "{F111C_AGM_65D}",
+        "name": "AGM-65D TV Guided Missile",
+        "weight": 349,
     }
     AN_ASW_55 = {"clsid": "{F111C_AN_ASW_55}", "name": "AN/ASW-55", "weight": 865}
     AN_AXQ_14 = {"clsid": "{F111C_AN_AXQ_14}", "name": "AN/AXQ-14", "weight": 182}
@@ -31,6 +42,11 @@ class WeaponsF111C:
         "clsid": "{F111C_EL_L_8222}",
         "name": "Elta EL/L 8222",
         "weight": 110,
+    }
+    F_111C_Ground_Service_Equipment = {
+        "clsid": "{F111C_GSE}",
+        "name": "F-111C Ground Service Equipment",
+        "weight": 568,
     }
     GBU_10_2000_lb_TV_Guided_Bomb = {
         "clsid": "{F111C_GBU10}",
@@ -57,6 +73,11 @@ class WeaponsF111C:
         "name": "GBU-24 2000 lb Penetrator TV Guided Bomb",
         "weight": 970,
     }
+    GBU_28_4000_lb_Penetrator_TV_Guided_Bomb = {
+        "clsid": "{F111C_GBU28}",
+        "name": "GBU-28 4000 lb Penetrator TV Guided Bomb",
+        "weight": 1250,
+    }
     Integrated_ELINT = {
         "clsid": "{F111C_ELINT}",
         "name": "Integrated ELINT",
@@ -70,6 +91,10 @@ class WeaponsF111C:
 
 
 inject_weapons(WeaponsF111C)
+
+# The A-4E mod injects its own LAU-34 Shrike over the pydcs name, so
+# Weapons.AGM_45B_Shrike_ARM__LAU_34_ is the wrong store here.
+_STOCK_AGM_45B_LAU_34 = weapon_ids["{LAU_34_AGM_45B}"]
 
 
 @planemod
@@ -91,18 +116,30 @@ class F111C(PlaneType):
     radio_frequency = 127.5
 
     livery_name = "F111C"  # from livery_entry
+
+    # Station 3 (GUN) holds only <CLEAN>, so it has no class.
+    class Pylon1:
+        Integrated_ELINT = (1, WeaponsF111C.Integrated_ELINT)
+
     # ERRR <CLEAN>
 
     class Pylon2:
-        Smoke_Generator___orange_ = (2, Weapons.Smoke_Generator___orange_)
+        Mk_83___1000lb_GP_Bomb_LD = (2, Weapons.Mk_83___1000lb_GP_Bomb_LD)
+        Mk_83_AIR__BSU_85____1000_lb_GP_Chute_Retarded_Bomb_HD = (
+            2,
+            Weapons.Mk_83_AIR__BSU_85____1000_lb_GP_Chute_Retarded_Bomb_HD,
+        )
 
-    # ERRR <CLEAN>
     # ERRR <CLEAN>
 
     class Pylon4:
-        AIM_9M_Sidewinder_IR_AAM = (4, Weapons.AIM_9M_Sidewinder_IR_AAM)
-        AIM_9L_Sidewinder_IR_AAM = (4, Weapons.AIM_9L_Sidewinder_IR_AAM)
-        AGM_84D_Harpoon = (4, WeaponsF111C.AGM_84D_Harpoon)
+        LAU_7___AIM_9M_Sidewinder_IR_AAM = (4, Weapons.LAU_7___AIM_9M_Sidewinder_IR_AAM)
+        LAU_7_with_AIM_9L = (4, Weapons.LAU_7_with_AIM_9L)
+        AGM_12B_Bullpup___LAU_34 = (4, WeaponsF111C.AGM_12B_Bullpup___LAU_34)
+        AGM_45A_Shrike_ARM__LAU_34_ = (4, Weapons.AGM_45A_Shrike_ARM__LAU_34_)
+        AGM_45B_Shrike_ARM__LAU_34_ = (4, _STOCK_AGM_45B_LAU_34)
+        AGM_65B_A_G_Missile = (4, WeaponsF111C.AGM_65B_A_G_Missile)
+        AGM_65D_TV_Guided_Missile = (4, WeaponsF111C.AGM_65D_TV_Guided_Missile)
         AGM_88C_HARM___High_Speed_Anti_Radiation_Missile_ = (
             4,
             Weapons.AGM_88C_HARM___High_Speed_Anti_Radiation_Missile_,
@@ -113,31 +150,62 @@ class F111C(PlaneType):
             4,
             Weapons.BRU_41A___6_x_BDU_33___25lb_Practice_Bomb_LD,
         )
-        BDU_45___500lb_Practice_Bomb = (4, Weapons.BDU_45___500lb_Practice_Bomb)
-        BDU_45B___500lb_Practice_Bomb = (4, Weapons.BDU_45B___500lb_Practice_Bomb)
-        TER_9_A___3_x_CBU_87___202_x_CEM_Cluster_Bomb = (
+        BDU_50LD___500lb_Inert_Practice_Bomb_LD = (
             4,
-            Weapons.TER_9_A___3_x_CBU_87___202_x_CEM_Cluster_Bomb,
+            Weapons.BDU_50LD___500lb_Inert_Practice_Bomb_LD,
         )
-        TER_9_A___3_x_CBU_97___10_x_SFW_Cluster_Bomb = (
+        BDU_50HD___500lb_Inert_Practice_Bomb_HD = (
             4,
-            Weapons.TER_9_A___3_x_CBU_97___10_x_SFW_Cluster_Bomb,
+            Weapons.BDU_50HD___500lb_Inert_Practice_Bomb_HD,
         )
-        BRU_42___3_x_Mk_82___500lb_GP_Bomb_LD = (
+        Mk_84_AIR__BSU_50____2000_lb_TP_Chute_Retarded_Bomb_HD = (
             4,
-            Weapons.BRU_42___3_x_Mk_82___500lb_GP_Bomb_LD,
+            Weapons.Mk_84_AIR__BSU_50____2000_lb_TP_Chute_Retarded_Bomb_HD,
         )
-        TER_9_A___3_x_Mk_82_Snakeye___500lb_GP_Bomb_HD = (
+        BDU_50LGB___500lb_Laser_Guided_Inert_Practice_Bomb_LD = (
             4,
-            Weapons.TER_9_A___3_x_Mk_82_Snakeye___500lb_GP_Bomb_HD,
+            Weapons.BDU_50LGB___500lb_Laser_Guided_Inert_Practice_Bomb_LD,
         )
-        BRU_42___3_x_Mk_82_AIR_Ballute___500lb_GP_Bomb_HD = (
+        M117___750lb_GP_Bomb_LD = (4, Weapons.M117___750lb_GP_Bomb_LD)
+        Mk_82___500lb_GP_Bomb_LD = (4, Weapons.Mk_82___500lb_GP_Bomb_LD)
+        Mk_82_Snakeye___500lb_GP_Bomb_HD = (4, Weapons.Mk_82_Snakeye___500lb_GP_Bomb_HD)
+        Mk_82_AIR_Ballute___500lb_GP_Bomb_HD = (
             4,
-            Weapons.BRU_42___3_x_Mk_82_AIR_Ballute___500lb_GP_Bomb_HD,
+            Weapons.Mk_82_AIR_Ballute___500lb_GP_Bomb_HD,
+        )
+        CBU_87___202_x_CEM_Cluster_Bomb = (4, Weapons.CBU_87___202_x_CEM_Cluster_Bomb)
+        CBU_97___10_x_SFW_Cluster_Bomb = (4, Weapons.CBU_97___10_x_SFW_Cluster_Bomb)
+        Mk_20_Rockeye___490lbs_CBU__247_x_HEAT_Bomblets = (
+            4,
+            Weapons.Mk_20_Rockeye___490lbs_CBU__247_x_HEAT_Bomblets,
         )
         BRU_41A___6_x_Mk_82___500lb_GP_Bomb_LD = (
             4,
             Weapons.BRU_41A___6_x_Mk_82___500lb_GP_Bomb_LD,
+        )
+        _6x_Mk_82_Snakeye___500lb_GP_Bomb_HD__MER__ = (
+            4,
+            Weapons._6x_Mk_82_Snakeye___500lb_GP_Bomb_HD__MER__,
+        )
+        _6x_Mk_82_AIR_Ballute___500lb_GP_Bomb_HD__MER_ = (
+            4,
+            Weapons._6x_Mk_82_AIR_Ballute___500lb_GP_Bomb_HD__MER_,
+        )
+        _6x_Mk_20_Rockeye___490lbs_CBU__247_x_HEAT_Bomblets__MER__ = (
+            4,
+            Weapons._6x_Mk_20_Rockeye___490lbs_CBU__247_x_HEAT_Bomblets__MER__,
+        )
+        _6x_BDU_50LD___500lb_Practice_Bomb_LD__MER_ = (
+            4,
+            Weapons._6x_BDU_50LD___500lb_Practice_Bomb_LD__MER_,
+        )
+        _6x_BDU_50HD___500lb_Practice_Bomb_HD__MER_ = (
+            4,
+            Weapons._6x_BDU_50HD___500lb_Practice_Bomb_HD__MER_,
+        )
+        _6x_BLU_107_B_Durandal___219kg_Concrete_Piercing_Chute_Retarded_Bomb_w_Booster__MER_ = (
+            4,
+            Weapons._6x_BLU_107_B_Durandal___219kg_Concrete_Piercing_Chute_Retarded_Bomb_w_Booster__MER_,
         )
         Mk_83___1000lb_GP_Bomb_LD = (4, Weapons.Mk_83___1000lb_GP_Bomb_LD)
         Mk_83_AIR__BSU_85____1000_lb_GP_Chute_Retarded_Bomb_HD = (
@@ -157,49 +225,89 @@ class F111C(PlaneType):
             4,
             WeaponsF111C.GBU_24_2000_lb_Penetrator_TV_Guided_Bomb,
         )
+        GBU_28_4000_lb_Penetrator_TV_Guided_Bomb = (
+            4,
+            WeaponsF111C.GBU_28_4000_lb_Penetrator_TV_Guided_Bomb,
+        )
+        MXU_648_TP = (4, Weapons.MXU_648_TP)
         Fuel_Tank_FT600 = (4, Weapons.Fuel_Tank_FT600)
 
     # ERRR <CLEAN>
 
     class Pylon5:
-        AIM_9M_Sidewinder_IR_AAM = (5, Weapons.AIM_9M_Sidewinder_IR_AAM)
-        AIM_9L_Sidewinder_IR_AAM = (5, Weapons.AIM_9L_Sidewinder_IR_AAM)
+        LAU_7___AIM_9M_Sidewinder_IR_AAM = (5, Weapons.LAU_7___AIM_9M_Sidewinder_IR_AAM)
+        LAU_7_with_AIM_9L = (5, Weapons.LAU_7_with_AIM_9L)
+        AGM_12B_Bullpup___LAU_34 = (5, WeaponsF111C.AGM_12B_Bullpup___LAU_34)
+        AGM_45A_Shrike_ARM__LAU_34_ = (5, Weapons.AGM_45A_Shrike_ARM__LAU_34_)
+        AGM_45B_Shrike_ARM__LAU_34_ = (5, _STOCK_AGM_45B_LAU_34)
         AN_ASQ_T50_TCTS_Pod___ACMI_Pod = (5, Weapons.AN_ASQ_T50_TCTS_Pod___ACMI_Pod)
-        AGM_84D_Harpoon = (5, WeaponsF111C.AGM_84D_Harpoon)
+        AGM_65B_A_G_Missile = (5, WeaponsF111C.AGM_65B_A_G_Missile)
+        AGM_65D_TV_Guided_Missile = (5, WeaponsF111C.AGM_65D_TV_Guided_Missile)
+        AGM_84D_Harpoon_AShM = (5, Weapons.AGM_84D_Harpoon_AShM)
         AGM_88C_HARM___High_Speed_Anti_Radiation_Missile_ = (
             5,
             Weapons.AGM_88C_HARM___High_Speed_Anti_Radiation_Missile_,
         )
-        AGM_130_TV_Guided_Missile = (5, WeaponsF111C.AGM_130_TV_Guided_Missile)
         BRU_41A___6_x_BDU_33___25lb_Practice_Bomb_LD = (
             5,
             Weapons.BRU_41A___6_x_BDU_33___25lb_Practice_Bomb_LD,
         )
-        BDU_45___500lb_Practice_Bomb = (5, Weapons.BDU_45___500lb_Practice_Bomb)
-        BDU_45B___500lb_Practice_Bomb = (5, Weapons.BDU_45B___500lb_Practice_Bomb)
-        TER_9_A___3_x_CBU_87___202_x_CEM_Cluster_Bomb = (
+        BDU_50LD___500lb_Inert_Practice_Bomb_LD = (
             5,
-            Weapons.TER_9_A___3_x_CBU_87___202_x_CEM_Cluster_Bomb,
+            Weapons.BDU_50LD___500lb_Inert_Practice_Bomb_LD,
         )
-        TER_9_A___3_x_CBU_97___10_x_SFW_Cluster_Bomb = (
+        BDU_50HD___500lb_Inert_Practice_Bomb_HD = (
             5,
-            Weapons.TER_9_A___3_x_CBU_97___10_x_SFW_Cluster_Bomb,
+            Weapons.BDU_50HD___500lb_Inert_Practice_Bomb_HD,
         )
-        BRU_42___3_x_Mk_82___500lb_GP_Bomb_LD = (
+        Mk_84_AIR__BSU_50____2000_lb_TP_Chute_Retarded_Bomb_HD = (
             5,
-            Weapons.BRU_42___3_x_Mk_82___500lb_GP_Bomb_LD,
+            Weapons.Mk_84_AIR__BSU_50____2000_lb_TP_Chute_Retarded_Bomb_HD,
         )
-        TER_9_A___3_x_Mk_82_Snakeye___500lb_GP_Bomb_HD = (
+        BDU_50LGB___500lb_Laser_Guided_Inert_Practice_Bomb_LD = (
             5,
-            Weapons.TER_9_A___3_x_Mk_82_Snakeye___500lb_GP_Bomb_HD,
+            Weapons.BDU_50LGB___500lb_Laser_Guided_Inert_Practice_Bomb_LD,
         )
-        BRU_42___3_x_Mk_82_AIR_Ballute___500lb_GP_Bomb_HD = (
+        M117___750lb_GP_Bomb_LD = (5, Weapons.M117___750lb_GP_Bomb_LD)
+        Mk_82___500lb_GP_Bomb_LD = (5, Weapons.Mk_82___500lb_GP_Bomb_LD)
+        Mk_82_Snakeye___500lb_GP_Bomb_HD = (5, Weapons.Mk_82_Snakeye___500lb_GP_Bomb_HD)
+        Mk_82_AIR_Ballute___500lb_GP_Bomb_HD = (
             5,
-            Weapons.BRU_42___3_x_Mk_82_AIR_Ballute___500lb_GP_Bomb_HD,
+            Weapons.Mk_82_AIR_Ballute___500lb_GP_Bomb_HD,
+        )
+        CBU_87___202_x_CEM_Cluster_Bomb = (5, Weapons.CBU_87___202_x_CEM_Cluster_Bomb)
+        CBU_97___10_x_SFW_Cluster_Bomb = (5, Weapons.CBU_97___10_x_SFW_Cluster_Bomb)
+        Mk_20_Rockeye___490lbs_CBU__247_x_HEAT_Bomblets = (
+            5,
+            Weapons.Mk_20_Rockeye___490lbs_CBU__247_x_HEAT_Bomblets,
         )
         BRU_41A___6_x_Mk_82___500lb_GP_Bomb_LD = (
             5,
             Weapons.BRU_41A___6_x_Mk_82___500lb_GP_Bomb_LD,
+        )
+        _6x_Mk_82_Snakeye___500lb_GP_Bomb_HD__MER__ = (
+            5,
+            Weapons._6x_Mk_82_Snakeye___500lb_GP_Bomb_HD__MER__,
+        )
+        _6x_Mk_82_AIR_Ballute___500lb_GP_Bomb_HD__MER_ = (
+            5,
+            Weapons._6x_Mk_82_AIR_Ballute___500lb_GP_Bomb_HD__MER_,
+        )
+        _6x_Mk_20_Rockeye___490lbs_CBU__247_x_HEAT_Bomblets__MER__ = (
+            5,
+            Weapons._6x_Mk_20_Rockeye___490lbs_CBU__247_x_HEAT_Bomblets__MER__,
+        )
+        _6x_BDU_50LD___500lb_Practice_Bomb_LD__MER_ = (
+            5,
+            Weapons._6x_BDU_50LD___500lb_Practice_Bomb_LD__MER_,
+        )
+        _6x_BDU_50HD___500lb_Practice_Bomb_HD__MER_ = (
+            5,
+            Weapons._6x_BDU_50HD___500lb_Practice_Bomb_HD__MER_,
+        )
+        _6x_BLU_107_B_Durandal___219kg_Concrete_Piercing_Chute_Retarded_Bomb_w_Booster__MER_ = (
+            5,
+            Weapons._6x_BLU_107_B_Durandal___219kg_Concrete_Piercing_Chute_Retarded_Bomb_w_Booster__MER_,
         )
         Mk_83___1000lb_GP_Bomb_LD = (5, Weapons.Mk_83___1000lb_GP_Bomb_LD)
         Mk_83_AIR__BSU_85____1000_lb_GP_Chute_Retarded_Bomb_HD = (
@@ -220,52 +328,103 @@ class F111C(PlaneType):
             WeaponsF111C.GBU_24_2000_lb_Penetrator_TV_Guided_Bomb,
         )
         Elta_EL_L_8222 = (5, WeaponsF111C.Elta_EL_L_8222)
+        MXU_648_TP = (5, Weapons.MXU_648_TP)
         Fuel_Tank_FT600 = (5, Weapons.Fuel_Tank_FT600)
 
     # ERRR <CLEAN>
+
+    class Pylon6:
+        F_111C_Ground_Service_Equipment = (
+            6,
+            WeaponsF111C.F_111C_Ground_Service_Equipment,
+        )
+
     # ERRR <CLEAN>
+
+    class Pylon7:
+        Mk_83___1000lb_GP_Bomb_LD = (7, Weapons.Mk_83___1000lb_GP_Bomb_LD)
+        Mk_83_AIR__BSU_85____1000_lb_GP_Chute_Retarded_Bomb_HD = (
+            7,
+            Weapons.Mk_83_AIR__BSU_85____1000_lb_GP_Chute_Retarded_Bomb_HD,
+        )
+
     # ERRR <CLEAN>
 
     class Pylon8:
-        AIM_9M_Sidewinder_IR_AAM = (8, Weapons.AIM_9M_Sidewinder_IR_AAM)
-        AIM_9L_Sidewinder_IR_AAM = (8, Weapons.AIM_9L_Sidewinder_IR_AAM)
-        AGM_84D_Harpoon = (8, WeaponsF111C.AGM_84D_Harpoon)
+        LAU_7___AIM_9M_Sidewinder_IR_AAM = (8, Weapons.LAU_7___AIM_9M_Sidewinder_IR_AAM)
+        LAU_7_with_AIM_9L = (8, Weapons.LAU_7_with_AIM_9L)
+        AGM_12B_Bullpup___LAU_34 = (8, WeaponsF111C.AGM_12B_Bullpup___LAU_34)
+        AGM_45A_Shrike_ARM__LAU_34_ = (8, Weapons.AGM_45A_Shrike_ARM__LAU_34_)
+        AGM_45B_Shrike_ARM__LAU_34_ = (8, _STOCK_AGM_45B_LAU_34)
+        AGM_65B_A_G_Missile = (8, WeaponsF111C.AGM_65B_A_G_Missile)
+        AGM_65D_TV_Guided_Missile = (8, WeaponsF111C.AGM_65D_TV_Guided_Missile)
+        AGM_84D_Harpoon_AShM = (8, Weapons.AGM_84D_Harpoon_AShM)
         AGM_88C_HARM___High_Speed_Anti_Radiation_Missile_ = (
             8,
             Weapons.AGM_88C_HARM___High_Speed_Anti_Radiation_Missile_,
         )
         AN_AXQ_14 = (8, WeaponsF111C.AN_AXQ_14)
         AN_ASW_55 = (8, WeaponsF111C.AN_ASW_55)
-        AGM_130_TV_Guided_Missile = (8, WeaponsF111C.AGM_130_TV_Guided_Missile)
         BRU_41A___6_x_BDU_33___25lb_Practice_Bomb_LD = (
             8,
             Weapons.BRU_41A___6_x_BDU_33___25lb_Practice_Bomb_LD,
         )
-        BDU_45___500lb_Practice_Bomb = (8, Weapons.BDU_45___500lb_Practice_Bomb)
-        BDU_45B___500lb_Practice_Bomb = (8, Weapons.BDU_45B___500lb_Practice_Bomb)
-        TER_9_A___3_x_CBU_87___202_x_CEM_Cluster_Bomb = (
+        BDU_50LD___500lb_Inert_Practice_Bomb_LD = (
             8,
-            Weapons.TER_9_A___3_x_CBU_87___202_x_CEM_Cluster_Bomb,
+            Weapons.BDU_50LD___500lb_Inert_Practice_Bomb_LD,
         )
-        TER_9_A___3_x_CBU_97___10_x_SFW_Cluster_Bomb = (
+        BDU_50HD___500lb_Inert_Practice_Bomb_HD = (
             8,
-            Weapons.TER_9_A___3_x_CBU_97___10_x_SFW_Cluster_Bomb,
+            Weapons.BDU_50HD___500lb_Inert_Practice_Bomb_HD,
         )
-        BRU_42___3_x_Mk_82___500lb_GP_Bomb_LD = (
+        Mk_84_AIR__BSU_50____2000_lb_TP_Chute_Retarded_Bomb_HD = (
             8,
-            Weapons.BRU_42___3_x_Mk_82___500lb_GP_Bomb_LD,
+            Weapons.Mk_84_AIR__BSU_50____2000_lb_TP_Chute_Retarded_Bomb_HD,
         )
-        TER_9_A___3_x_Mk_82_Snakeye___500lb_GP_Bomb_HD = (
+        BDU_50LGB___500lb_Laser_Guided_Inert_Practice_Bomb_LD = (
             8,
-            Weapons.TER_9_A___3_x_Mk_82_Snakeye___500lb_GP_Bomb_HD,
+            Weapons.BDU_50LGB___500lb_Laser_Guided_Inert_Practice_Bomb_LD,
         )
-        BRU_42___3_x_Mk_82_AIR_Ballute___500lb_GP_Bomb_HD = (
+        M117___750lb_GP_Bomb_LD = (8, Weapons.M117___750lb_GP_Bomb_LD)
+        Mk_82___500lb_GP_Bomb_LD = (8, Weapons.Mk_82___500lb_GP_Bomb_LD)
+        Mk_82_Snakeye___500lb_GP_Bomb_HD = (8, Weapons.Mk_82_Snakeye___500lb_GP_Bomb_HD)
+        Mk_82_AIR_Ballute___500lb_GP_Bomb_HD = (
             8,
-            Weapons.BRU_42___3_x_Mk_82_AIR_Ballute___500lb_GP_Bomb_HD,
+            Weapons.Mk_82_AIR_Ballute___500lb_GP_Bomb_HD,
+        )
+        CBU_87___202_x_CEM_Cluster_Bomb = (8, Weapons.CBU_87___202_x_CEM_Cluster_Bomb)
+        CBU_97___10_x_SFW_Cluster_Bomb = (8, Weapons.CBU_97___10_x_SFW_Cluster_Bomb)
+        Mk_20_Rockeye___490lbs_CBU__247_x_HEAT_Bomblets = (
+            8,
+            Weapons.Mk_20_Rockeye___490lbs_CBU__247_x_HEAT_Bomblets,
         )
         BRU_41A___6_x_Mk_82___500lb_GP_Bomb_LD = (
             8,
             Weapons.BRU_41A___6_x_Mk_82___500lb_GP_Bomb_LD,
+        )
+        _6x_Mk_82_Snakeye___500lb_GP_Bomb_HD__MER__ = (
+            8,
+            Weapons._6x_Mk_82_Snakeye___500lb_GP_Bomb_HD__MER__,
+        )
+        _6x_Mk_82_AIR_Ballute___500lb_GP_Bomb_HD__MER_ = (
+            8,
+            Weapons._6x_Mk_82_AIR_Ballute___500lb_GP_Bomb_HD__MER_,
+        )
+        _6x_Mk_20_Rockeye___490lbs_CBU__247_x_HEAT_Bomblets__MER__ = (
+            8,
+            Weapons._6x_Mk_20_Rockeye___490lbs_CBU__247_x_HEAT_Bomblets__MER__,
+        )
+        _6x_BDU_50LD___500lb_Practice_Bomb_LD__MER_ = (
+            8,
+            Weapons._6x_BDU_50LD___500lb_Practice_Bomb_LD__MER_,
+        )
+        _6x_BDU_50HD___500lb_Practice_Bomb_HD__MER_ = (
+            8,
+            Weapons._6x_BDU_50HD___500lb_Practice_Bomb_HD__MER_,
+        )
+        _6x_BLU_107_B_Durandal___219kg_Concrete_Piercing_Chute_Retarded_Bomb_w_Booster__MER_ = (
+            8,
+            Weapons._6x_BLU_107_B_Durandal___219kg_Concrete_Piercing_Chute_Retarded_Bomb_w_Booster__MER_,
         )
         Mk_83___1000lb_GP_Bomb_LD = (8, Weapons.Mk_83___1000lb_GP_Bomb_LD)
         Mk_83_AIR__BSU_85____1000_lb_GP_Chute_Retarded_Bomb_HD = (
@@ -285,14 +444,20 @@ class F111C(PlaneType):
             8,
             WeaponsF111C.GBU_24_2000_lb_Penetrator_TV_Guided_Bomb,
         )
+        MXU_648_TP = (8, Weapons.MXU_648_TP)
         Fuel_Tank_FT600 = (8, Weapons.Fuel_Tank_FT600)
 
     # ERRR <CLEAN>
 
     class Pylon9:
-        AIM_9M_Sidewinder_IR_AAM = (9, Weapons.AIM_9M_Sidewinder_IR_AAM)
-        AIM_9L_Sidewinder_IR_AAM = (9, Weapons.AIM_9L_Sidewinder_IR_AAM)
-        AGM_84D_Harpoon = (9, WeaponsF111C.AGM_84D_Harpoon)
+        LAU_7___AIM_9M_Sidewinder_IR_AAM = (9, Weapons.LAU_7___AIM_9M_Sidewinder_IR_AAM)
+        LAU_7_with_AIM_9L = (9, Weapons.LAU_7_with_AIM_9L)
+        AGM_12B_Bullpup___LAU_34 = (9, WeaponsF111C.AGM_12B_Bullpup___LAU_34)
+        AGM_45A_Shrike_ARM__LAU_34_ = (9, Weapons.AGM_45A_Shrike_ARM__LAU_34_)
+        AGM_45B_Shrike_ARM__LAU_34_ = (9, _STOCK_AGM_45B_LAU_34)
+        AGM_65B_A_G_Missile = (9, WeaponsF111C.AGM_65B_A_G_Missile)
+        AGM_65D_TV_Guided_Missile = (9, WeaponsF111C.AGM_65D_TV_Guided_Missile)
+        AGM_84D_Harpoon_AShM = (9, Weapons.AGM_84D_Harpoon_AShM)
         AGM_88C_HARM___High_Speed_Anti_Radiation_Missile_ = (
             9,
             Weapons.AGM_88C_HARM___High_Speed_Anti_Radiation_Missile_,
@@ -303,31 +468,62 @@ class F111C(PlaneType):
             9,
             Weapons.BRU_41A___6_x_BDU_33___25lb_Practice_Bomb_LD,
         )
-        BDU_45___500lb_Practice_Bomb = (9, Weapons.BDU_45___500lb_Practice_Bomb)
-        BDU_45B___500lb_Practice_Bomb = (9, Weapons.BDU_45B___500lb_Practice_Bomb)
-        TER_9_A___3_x_CBU_87___202_x_CEM_Cluster_Bomb = (
+        BDU_50LD___500lb_Inert_Practice_Bomb_LD = (
             9,
-            Weapons.TER_9_A___3_x_CBU_87___202_x_CEM_Cluster_Bomb,
+            Weapons.BDU_50LD___500lb_Inert_Practice_Bomb_LD,
         )
-        TER_9_A___3_x_CBU_97___10_x_SFW_Cluster_Bomb = (
+        BDU_50HD___500lb_Inert_Practice_Bomb_HD = (
             9,
-            Weapons.TER_9_A___3_x_CBU_97___10_x_SFW_Cluster_Bomb,
+            Weapons.BDU_50HD___500lb_Inert_Practice_Bomb_HD,
         )
-        BRU_42___3_x_Mk_82___500lb_GP_Bomb_LD = (
+        Mk_84_AIR__BSU_50____2000_lb_TP_Chute_Retarded_Bomb_HD = (
             9,
-            Weapons.BRU_42___3_x_Mk_82___500lb_GP_Bomb_LD,
+            Weapons.Mk_84_AIR__BSU_50____2000_lb_TP_Chute_Retarded_Bomb_HD,
         )
-        TER_9_A___3_x_Mk_82_Snakeye___500lb_GP_Bomb_HD = (
+        BDU_50LGB___500lb_Laser_Guided_Inert_Practice_Bomb_LD = (
             9,
-            Weapons.TER_9_A___3_x_Mk_82_Snakeye___500lb_GP_Bomb_HD,
+            Weapons.BDU_50LGB___500lb_Laser_Guided_Inert_Practice_Bomb_LD,
         )
-        BRU_42___3_x_Mk_82_AIR_Ballute___500lb_GP_Bomb_HD = (
+        M117___750lb_GP_Bomb_LD = (9, Weapons.M117___750lb_GP_Bomb_LD)
+        Mk_82___500lb_GP_Bomb_LD = (9, Weapons.Mk_82___500lb_GP_Bomb_LD)
+        Mk_82_Snakeye___500lb_GP_Bomb_HD = (9, Weapons.Mk_82_Snakeye___500lb_GP_Bomb_HD)
+        Mk_82_AIR_Ballute___500lb_GP_Bomb_HD = (
             9,
-            Weapons.BRU_42___3_x_Mk_82_AIR_Ballute___500lb_GP_Bomb_HD,
+            Weapons.Mk_82_AIR_Ballute___500lb_GP_Bomb_HD,
+        )
+        CBU_87___202_x_CEM_Cluster_Bomb = (9, Weapons.CBU_87___202_x_CEM_Cluster_Bomb)
+        CBU_97___10_x_SFW_Cluster_Bomb = (9, Weapons.CBU_97___10_x_SFW_Cluster_Bomb)
+        Mk_20_Rockeye___490lbs_CBU__247_x_HEAT_Bomblets = (
+            9,
+            Weapons.Mk_20_Rockeye___490lbs_CBU__247_x_HEAT_Bomblets,
         )
         BRU_41A___6_x_Mk_82___500lb_GP_Bomb_LD = (
             9,
             Weapons.BRU_41A___6_x_Mk_82___500lb_GP_Bomb_LD,
+        )
+        _6x_Mk_82_Snakeye___500lb_GP_Bomb_HD__MER__ = (
+            9,
+            Weapons._6x_Mk_82_Snakeye___500lb_GP_Bomb_HD__MER__,
+        )
+        _6x_Mk_82_AIR_Ballute___500lb_GP_Bomb_HD__MER_ = (
+            9,
+            Weapons._6x_Mk_82_AIR_Ballute___500lb_GP_Bomb_HD__MER_,
+        )
+        _6x_Mk_20_Rockeye___490lbs_CBU__247_x_HEAT_Bomblets__MER__ = (
+            9,
+            Weapons._6x_Mk_20_Rockeye___490lbs_CBU__247_x_HEAT_Bomblets__MER__,
+        )
+        _6x_BDU_50LD___500lb_Practice_Bomb_LD__MER_ = (
+            9,
+            Weapons._6x_BDU_50LD___500lb_Practice_Bomb_LD__MER_,
+        )
+        _6x_BDU_50HD___500lb_Practice_Bomb_HD__MER_ = (
+            9,
+            Weapons._6x_BDU_50HD___500lb_Practice_Bomb_HD__MER_,
+        )
+        _6x_BLU_107_B_Durandal___219kg_Concrete_Piercing_Chute_Retarded_Bomb_w_Booster__MER_ = (
+            9,
+            Weapons._6x_BLU_107_B_Durandal___219kg_Concrete_Piercing_Chute_Retarded_Bomb_w_Booster__MER_,
         )
         Mk_83___1000lb_GP_Bomb_LD = (9, Weapons.Mk_83___1000lb_GP_Bomb_LD)
         Mk_83_AIR__BSU_85____1000_lb_GP_Chute_Retarded_Bomb_HD = (
@@ -347,13 +543,17 @@ class F111C(PlaneType):
             9,
             WeaponsF111C.GBU_24_2000_lb_Penetrator_TV_Guided_Bomb,
         )
+        GBU_28_4000_lb_Penetrator_TV_Guided_Bomb = (
+            9,
+            WeaponsF111C.GBU_28_4000_lb_Penetrator_TV_Guided_Bomb,
+        )
+        MXU_648_TP = (9, Weapons.MXU_648_TP)
         Fuel_Tank_FT600 = (9, Weapons.Fuel_Tank_FT600)
 
     # ERRR <CLEAN>
 
     class Pylon10:
         Elta_EL_L_8222 = (10, WeaponsF111C.Elta_EL_L_8222)
-        AN_AXQ_14 = (10, WeaponsF111C.AN_AXQ_14)
 
     # ERRR <CLEAN>
 
@@ -362,12 +562,7 @@ class F111C(PlaneType):
 
     # ERRR <CLEAN>
 
-    class Pylon12:
-        Integrated_ELINT = (12, WeaponsF111C.Integrated_ELINT)
-
-    # ERRR <CLEAN>
-
-    pylons: Set[int] = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12}
+    pylons: Set[int] = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11}
 
     tasks = [
         task.GroundAttack,
