@@ -4,3 +4,4 @@ fallback: AGM-12A
 clsids:
   - "{AGM_12B}"
   - "{AGM_12B_SWA}"
+  - "{F111C_AGM12B_VIKHR_LAU34}"   # AGM-12B Bullpup - LAU-34

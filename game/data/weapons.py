@@ -71,6 +71,8 @@ def clsid_migrator(clsid: str) -> str:
         "{SUPERHORNET_PYLON_03_MB_FT_1X_FPU-8A_HV}": "{SUPERHORNET_PYLON_03_MB_FT_1X_FPU-12A_HV}",
         "{SUPERHORNET_PYLON_09_MB_FT_1X_FPU-8A_HV}": "{SUPERHORNET_PYLON_09_MB_FT_1X_FPU-12A_HV}",
         "{SUPERHORNET_PYLON_02_MB_JS_2X_BRU_AGM-154C}": "{SUPERHORNET_PYLON_02_MB_JS_2X_BRU55_AGM-154A}",
+        # F-111C mod v2.261223 dropped its own Harpoon for the stock one.
+        "{F111C_AGM_84_ARM}": "{AGM_84D}",
     }
     while clsid in migration_map:
         clsid = migration_map[clsid]

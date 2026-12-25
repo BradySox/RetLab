@@ -90,7 +90,7 @@ class GeneratorOptions(QtWidgets.QWizardPage):
                 self.f4e_expanded_weapons,
             ),
             ("F-22A Raptor (v2.1.0)", self.f22_raptor),
-            ("F-111C Aardvark (Warpig Production v2.260208)", self.f111c),
+            ("F-111C Aardvark (Warpig Production v2.261223)", self.f111c),
             ("JAS 39 Gripen (v1.8.5-beta)", self.jas39_gripen),
             ("OH-6 Cayuse (v1.7)", self.oh_6),
             ("OV-10A Bronco", self.ov10a_bronco),

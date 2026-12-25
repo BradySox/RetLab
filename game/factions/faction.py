@@ -1173,7 +1173,7 @@ class Faction:
             self.remove_aircraft("VSN_F35A_AG")
             self.remove_aircraft("VSN_F35B_AG")
             self.remove_aircraft("VSN_F35C_AG")
-        # Warpig Productions F-111C v2.260103
+        # Warpig Productions F-111C v2.261223
         if not mod_settings.f111c:
             self.remove_aircraft("F111C")
 
