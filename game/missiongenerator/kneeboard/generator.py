@@ -36,6 +36,7 @@ from .support import (
     FriendlyPackagesPage,
     SupportPage,
 )
+from .navaids import build_navaid_pages
 from .pages import KneeboardIndexPage, NotesPage, SavedPointsPage, SitrepPage
 from .packagesmap import PackagesMapPage, _abbreviated_target_name
 from .taskpages import SearchAreaTaskPage, SeadTaskPage, StrikeTaskPage
@@ -137,6 +138,14 @@ class KneeboardGenerator(MissionInfoGenerator):
                 ordered_pages.append(self._build_index_page(aircraft, flight_blocks))
             for _flight, concrete in flight_blocks:
                 ordered_pages.extend(concrete)
+            # Once per deck, at the back: the same list serves every flight (§140).
+            ordered_pages.extend(
+                build_navaid_pages(
+                    self.game,
+                    self.game.coalition_for(flights[0].friendly).bullseye,
+                    self.dark_kneeboard,
+                )
+            )
 
             for idx, page in enumerate(ordered_pages):
                 # The suffix picks the encoder: photographic recon basemaps go

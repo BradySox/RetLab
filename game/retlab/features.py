@@ -1071,6 +1071,12 @@ FEATURES: tuple[Feature, ...] = (
     Feature("squadron_standards", "Squadron standards", 138),
     # A menu action, not a setting (game/retlab/dks_export.py).
     Feature("dks_export", "Export for DKS", 139),
+    Feature(
+        "navaid_kneeboard",
+        "Navaid kneeboard pages",
+        140,
+        settings_fields=("navaid_kneeboard",),
+    ),
     # Always-on engine plugins — major RetLab machinery documented in design notes
     # rather than a numbered "Features at a Glance" entry.
     Feature("skynet_iads", "Skynet IADS engine", plugin_id="skynetiads"),

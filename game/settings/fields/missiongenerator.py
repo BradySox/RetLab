@@ -20,6 +20,7 @@ from ..enums import (
     DatalinkPolicy,
     DefaultPlayerLaserCode,
     FastForwardStopCondition,
+    NavaidKneeboard,
 )
 from ..layout import GAMEPLAY_SECTION, KNEEBOARD_SECTION, MISSION_GENERATOR_PAGE
 
@@ -201,6 +202,19 @@ class MissionGeneratorSettings:
             "both sides' losses (enemy as claimed), bases captured or "
             "lost, and downed pilots recovered. Hidden on turn 1 and after a quiet "
             "turn. On by default."
+        ),
+    )
+    navaid_kneeboard: NavaidKneeboard = choices_option(
+        "Navaid kneeboard pages",
+        page=MISSION_GENERATOR_PAGE,
+        section=KNEEBOARD_SECTION,
+        choices={policy.value: policy for policy in NavaidKneeboard},
+        default=NavaidKneeboard.AUTO,
+        detail=(
+            "Adds pages at the back of each aircraft's kneeboard listing the TACAN, "
+            "VOR and ADF beacons within 100 NM of the campaign's bases, each "
+            "with its bearing and distance from bullseye. Auto adds them when the "
+            "mission date is before 1995. Maps with no beacons get no pages."
         ),
     )
     never_delay_player_flights: bool = boolean_option(
