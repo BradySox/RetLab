@@ -54,6 +54,9 @@ class ConflictTheater:
         self.neutral_border_postures: dict[str, str] = {}
         #: §136: the campaign's Common-layer text, drawn on every mission's F10 map.
         self.map_labels: list[MapLabel] = []
+        #: §111: the campaign's ``front_on_border:``. A new game's sectors start with
+        #: the country they are in, not with the nearest base.
+        self.front_on_border = False
 
     def __setstate__(self, state: dict[str, Any]) -> None:
         if "landmap_path" not in state:
@@ -75,6 +78,7 @@ class ConflictTheater:
         # An unmarked list predates the flag, so it is left alone.
         state.setdefault("neutral_border_postures", {})
         state.setdefault("map_labels", [])
+        state.setdefault("front_on_border", False)
         existing = state.get("neutral_border_zones")
         if not existing or all(
             getattr(zone, "from_terrain", False) for zone in existing

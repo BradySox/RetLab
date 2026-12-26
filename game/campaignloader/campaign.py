@@ -171,6 +171,7 @@ class Campaign:
         # Load IADS Config from campaign yaml
         iads_data = self.data.get("iads_config", [])
         t.iads_network = IadsNetwork(advanced_iads, iads_data)
+        t.front_on_border = bool(self.data.get("front_on_border", False))
         return t
 
     def load_air_wing_config(self, theater: ConflictTheater) -> CampaignAirWingConfig:

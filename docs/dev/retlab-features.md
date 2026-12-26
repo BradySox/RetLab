@@ -11263,6 +11263,9 @@ sectors by how clear the win was; a base falls with its sector; a road through e
 sectors carries no convoys. Setting *Sectors decide the ground war*, on for new games; a
 save from before it keeps it off. Not flown (row B232).
 
+A campaign can start its front on the real border with `front_on_border: true` (built
+2026-12-26 for Hatay 1975, row B393). See the design note.
+
 Step 3 (a CAS battle-map kneeboard card per front) is agreed with Brady, not built.
 
 **Design note:** [retlab-sector-war-notes.md](design/retlab-sector-war-notes.md) has the

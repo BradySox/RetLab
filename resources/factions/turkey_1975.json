@@ -1,0 +1,49 @@
+{
+  "country": "Turkey",
+  "name": "Turkey 1975",
+  "authors": "RetLab",
+  "description": "<p>Turkey in the mid-1970s, fighting alone under the US arms embargo: F-100D Super Sabres, F-104G Starfighters and the first F-4E Phantoms, with an army still largely on American equipment. The F-5E stands in for the F-5A, the M60A3 for the M48. Stock DCS units only.</p>",
+  "locales": [
+    "tr_TR"
+  ],
+  "aircrafts": [
+    "C-47 Skytrain",
+    "F-100D Super Sabre",
+    "F-104G Starfighter",
+    "F-4E-45MC Phantom II",
+    "F-5E Tiger II",
+    "UH-1H Iroquois"
+  ],
+  "awacs": [],
+  "tankers": [],
+  "frontline_units": [
+    "M113",
+    "M2A1 Half-Track",
+    "M60A3 \"Patton\""
+  ],
+  "artillery_units": [
+    "M109A6 Paladin"
+  ],
+  "logistics_units": [
+    "Truck M818 6x6"
+  ],
+  "infantry_units": [
+    "Infantry M249",
+    "Infantry M4"
+  ],
+  "missiles": [],
+  "preset_groups": [
+    "Hawk"
+  ],
+  "naval_units": [],
+  "air_defense_units": [
+    "EWR AN/FPS-117 Radar",
+    "Bofors 40 mm Gun",
+    "M45 Quadmount"
+  ],
+  "requirements": {},
+  "carrier_names": [],
+  "helicopter_carrier_names": [],
+  "has_jtac": false,
+  "doctrine": "coldwar"
+}

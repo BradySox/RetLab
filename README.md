@@ -284,6 +284,7 @@ Most of this is opt-in. Full list with toggles, defaults and known limitations:
 | Fulda Gap 1985 | Germany | The 52nd TFW's Phantoms at Spangdahlem against the 8th Guards Army and the 16th Air Army |
 | Northern Shield 1988 | Germany | Red Tide from the north: NATO across the Baltic takes the East German coast by air assault |
 | Central Front 1989 | Germany | Day 1 of a Pact attack: the 1989 squadrons at their real fields, four fronts |
+| Hatay 1975 | Syria | Turkey alone against Syria with F-100Ds, F-104Gs and its first F-4Es; no tankers or AWACS |
 | Eastern Reach 2025 | Persian Gulf | Marines at Jask drive up the highway to Kerman; every deep strike needs a tanker |
 
 - **Red Tide** — the Pact overran the Fulda Gap, took Hamburg and seized Copenhagen; the thrust
@@ -377,6 +378,13 @@ Most of this is opt-in. Full list with toggles, defaults and known limitations:
   and radar sites near the fronts stand where S3ntry's Germany CW Template and Carsten's framework put the
   real ones, with one SA-5 at Badingen and three SA-10s. Take Gotha, Allstedt and Magdeburg
   to win, lose Frankfurt and you lose. Stock DCS units only.
+
+- **Hatay 1975** — fictional: Syria attacks across the Hatay border on 6 October 1975, while
+  Turkey is under the American arms embargo. Turkey fights alone with about 65 fighters
+  (F-100D, F-104G, F-5E and one F-4E squadron) and no tankers or AWACS. The short-legged jets
+  sit forward and the Phantoms fly from Diyarbakir. Two fronts, Gaziantep to Minakh and Hatay
+  to Aleppo, under SA-6s with an SA-2 and SA-3 belt behind. Take Aleppo and Abu al-Duhur to
+  win, lose Incirlik and you lose. Stock DCS units only.
 
 The Vietnam campaign layer also changes how the enemy fights: Hanoi answers the campaign clock
 by surging the Trail or opening a Tet-style ground push on a scheduled window, and its MiGs fly

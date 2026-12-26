@@ -110,6 +110,10 @@ version: "10.8"
   any command centre, comms tower or power station static runs in range mode whether or not
   the key says so; the New Game wizard's Advanced IADS box is the per-game opt-out. A
   campaign with no buildings stays basic.
+- `front_on_border: true` starts each side with its own country, so the front starts on the
+  real border instead of halfway along the roads. It applies to a country whose bases are all
+  on one side, on a map with border data, in a new game with *Sectors decide the ground war*
+  on.
 - `recommended_*_money` / `*_income_multiplier` set the starting and per-turn economy per
   side — the lever for making one side the aggressor.
 - `control_point_strengths:` (optional) overrides a base's starting strength (`0..1`). The
