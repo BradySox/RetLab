@@ -14,10 +14,12 @@ Design note: docs/dev/design/retlab-hatay-1975-campaign-notes.md
 import copy
 from collections import defaultdict
 from pathlib import Path
-from typing import Any
+from types import SimpleNamespace
+from typing import Any, Optional
 
 import pytest
 import yaml
+from dcs.mapping import LatLng, Point
 from dcs.mission import Mission
 
 from game import persistency
@@ -27,6 +29,10 @@ from game.dcs.aircrafttype import AircraftType
 from game.factions import FACTIONS
 from game.theater import ConflictTheater
 from game.theater.controlpoint import Airfield
+from game.theater.sectors import BLUE as BLUE_SIDE
+from game.theater.sectors import RED as RED_SIDE
+from game.theater.sectors import sector_map_for
+from game.theater.sectorwar import _border_owners
 from game.theater.start_generator import ModSettings
 
 YAML = Path("resources/campaigns/hatay_1975.yaml")
@@ -127,6 +133,54 @@ def test_the_two_fronts(loaded: tuple[Campaign, ConflictTheater]) -> None:
         if cp.starting_coalition != other.starting_coalition
     }
     assert opposed == FRONTS
+
+
+def test_the_front_starts_on_the_border(tmp_path: Path) -> None:
+    """Syria held a pocket west of Gaziantep and Turkey held Afrin (2026-12-26)."""
+    persistency.setup(str(tmp_path), False, 0)
+    campaign = Campaign.from_file(YAML)
+    theater = campaign.load_theater(campaign.advanced_iads)
+    assert theater.front_on_border
+    # A bare theater has no coalitions; the owners read only which side a base is on.
+    game = SimpleNamespace(settings=SimpleNamespace(sector_war=False))
+    for cp in theater.controlpoints:
+        cp._coalition = SimpleNamespace(  # type: ignore[assignment]
+            player=cp.starting_coalition, game=game
+        )
+    sector_map = sector_map_for(theater)
+    owners = _border_owners(theater, sector_map)
+
+    def side_at(lat: float, lon: float) -> Optional[int]:
+        point = Point.from_latlng(LatLng(lat, lon), theater.terrain)
+        sector = sector_map.sector_at(point.x, point.y)
+        assert sector is not None
+        return owners.get(sector.name)
+
+    assert side_at(37.02, 36.63) == BLUE_SIDE  # Islahiye, Turkey
+    assert side_at(36.51, 36.87) == RED_SIDE  # Afrin, Syria
+    assert side_at(36.53, 37.95) == RED_SIDE  # Manbij, Syria
+
+
+def test_the_motor_pools_clear_the_capture_zone(
+    loaded: tuple[Campaign, ConflictTheater],
+) -> None:
+    """Parked reserve vehicles inside it block a base capture."""
+    mission = Mission()
+    mission.load_file(str(MIZ))
+    pools = [
+        group
+        for coalition in mission.coalition.values()
+        for country in coalition.countries.values()
+        for group in country.static_group
+        if group.units[0].type == "Garage A"
+    ]
+    assert pools
+    for pool in pools:
+        nearest = min(
+            cp.position.distance_to_point(pool.position)
+            for cp in loaded[1].controlpoints
+        )
+        assert nearest > 3000, pool.name
 
 
 def test_every_road_leaves_its_bases_off_road() -> None:

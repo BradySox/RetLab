@@ -191,6 +191,16 @@ Red Tide (Fulda front, 55 NM route); one strong win took Psyrtsha on Abchazian B
 whose sector already touches the border. No road was cut at the start of Abchazian Blitz,
 Red Tide or Desert Storm.
 
+### `front_on_border:` (2026-12-26)
+
+A campaign yaml key, off by default; Hatay 1975 is the only user. The step 1 territory grows
+by driving cost, so on Hatay it gave Syria about 750 square NM of Turkey and Turkey about
+5,800 of Syria. With the key, `SectorWar.start` gives each sector to the side whose countries
+hold most of it (`_border_owners`), read from `resources/borders/`. A country with bases on
+both sides, or none, is left to the old rule. Base sectors are synced afterwards, so a base
+always holds its own. Sectors are about 10 NM across, so the line follows the border to
+within a few miles, not exactly.
+
 ## Not checked
 
 - How large filled drawings look and perform on the DCS F10 map. The largest piece is

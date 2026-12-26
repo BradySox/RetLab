@@ -30,6 +30,8 @@ version: "10.9"
 # The Syrian net is wired by range from the .miz's command posts, comms towers and
 # power sources. Turkey has no nodes.
 advanced_iads: true
+# Each side starts holding its own country, so the front starts on the real border.
+front_on_border: true
 settings:
   squadron_start_full: true
   restrict_weapons_by_date: true

@@ -26,6 +26,8 @@ Caucasus map and not a Vietnam campaign.
 - Turkey fights alone: no US squadrons, tankers or AWACS.
 - Turkish airfields like Anatolian Reach.
 - Short-legged jets forward, F-4Es at the rear.
+- The front starts on the real border (`front_on_border: true`). The default line gave Syria a
+  pocket in Turkey west of Gaziantep and Turkey the land around Afrin.
 
 ## Bases
 
@@ -64,6 +66,8 @@ the faction is not used: it is a 1981 jet.
 
 - The first draft used spots harvested from shipped Syria campaigns. The DM moved 47 of its
   122 groups in the Mission Editor; every site kept its owning base.
+- The Gaziantep motor pool was moved about 1.3 miles further out after that save. It stood
+  inside the capture zone, where its parked vehicles block a capture.
 - The `ground_forces` block pins 14 Syrian SAM sites by their `.miz` group name.
 - The Ataturk and Birecik dams are not targets: neither stood in 1975.
 - Syria's opening attack is extra armor behind Minakh and Atarib plus a larger budget. It is

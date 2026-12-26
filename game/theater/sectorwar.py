@@ -14,6 +14,8 @@ from typing import TYPE_CHECKING, Any, Optional
 
 import numpy as np
 import numpy.typing as npt
+import shapely
+from shapely.geometry import Polygon
 
 from game.theater.frontbattles import battle_stretch_m
 from game.theater.player import Player
@@ -58,6 +60,8 @@ class SectorWar:
             for sector_id, side in sector_map.owners(territory).items()
             if side is not None
         }
+        if theater.front_on_border:
+            owners.update(_border_owners(theater, sector_map))
         war = cls(owners)
         war.sync_bases(theater)
         return war
@@ -246,6 +250,36 @@ def ensure(game: Game) -> None:
             game.sector_war.sync_bases(game.theater)
     except Exception:
         logging.exception("Sector war could not start; fronts stay on strength")
+
+
+def _border_owners(theater: ConflictTheater, sector_map: SectorMap) -> dict[str, int]:
+    """Each sector's side by the country it lies in, for `front_on_border`.
+
+    Only a country whose bases are all on one side counts. A sector goes to the side
+    whose countries hold most of it; one in no such country is left out.
+    """
+    from game.theater.terrainborders import load_terrain_borders
+
+    held: dict[int, list[Polygon]] = {BLUE: [], RED: []}
+    bases = [cp for cp in land_control_points(theater) if not cp.captured.is_neutral]
+    for entry in load_terrain_borders(theater.terrain.name):
+        shape = Polygon(entry["border"]).buffer(0)
+        sides = {
+            BLUE if cp.captured.is_blue else RED
+            for cp in bases
+            if shape.contains(shapely.Point(cp.position.x, cp.position.y))
+        }
+        if len(sides) == 1:
+            held[sides.pop()].append(shape)
+    blue, red = shapely.union_all(held[BLUE]), shapely.union_all(held[RED])
+    owners: dict[str, int] = {}
+    for sector in sector_map.sectors:
+        outline = sector_map.shape(sector.id)
+        in_blue = outline.intersection(blue).area
+        in_red = outline.intersection(red).area
+        if in_blue or in_red:
+            owners[sector.name] = BLUE if in_blue >= in_red else RED
+    return owners
 
 
 def _base_sectors(sector_map: SectorMap) -> dict[Any, str]:
