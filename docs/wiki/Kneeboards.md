@@ -91,8 +91,7 @@ A reference list of the radio beacons within 100 NM of the campaign's bases, for
 GPS. It prints once at the back of each aircraft's deck.
 
 - **TACAN and VOR**: station, ident, TACAN channel, VOR frequency and type.
-- **ADF and RSBN beacons**: one row per airfield, with each ADF frequency in kHz and its idents.
-  RSBN channels are for the Soviet jets that carry it.
+- **ADF beacons**: one row per airfield, with each frequency in kHz and its idents. Always one page.
 - **From BE** is the true bearing and distance in NM from bullseye.
 - A beacon with no name in the DCS data reads "near" the closest airfield.
 - ILS is on Mission Info. Tanker TACANs are on Support Info.

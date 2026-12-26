@@ -12418,7 +12418,8 @@ A reference list of the map's radio beacons for cockpits with no GPS (DM ask, 20
 
 - `navaid_kneeboard` (`NavaidKneeboard`: Auto / Always / Never, default Auto). Auto adds the pages
   when the mission date is before 1995.
-- Two tables: TACAN and VOR, then ADF with an RSBN column when the area has any. 2 to 4 pages.
+- Two tables: TACAN and VOR (a second page on a busy map), then ADF, always one page (DM call).
+  A long ADF list goes to two columns at the largest font that fits. No RSBN (DM call).
 - Only beacons within 100 NM of a campaign base, either side's (DM call). A field's beacons are
   measured from the field, so its outer and inner beacons stay together.
 - Position is true bearing and NM from bullseye (DM call), as on the threat pages.

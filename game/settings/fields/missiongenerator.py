@@ -212,7 +212,7 @@ class MissionGeneratorSettings:
         default=NavaidKneeboard.AUTO,
         detail=(
             "Adds pages at the back of each aircraft's kneeboard listing the TACAN, "
-            "VOR, ADF and RSBN beacons within 100 NM of the campaign's bases, each "
+            "VOR and ADF beacons within 100 NM of the campaign's bases, each "
             "with its bearing and distance from bullseye. Auto adds them when the "
             "mission date is before 1995. Maps with no beacons get no pages."
         ),

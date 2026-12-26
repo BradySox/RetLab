@@ -1,16 +1,20 @@
-"""The navaid reference pages (§140): TACAN/VOR stations and ADF/RSBN beacons.
+"""The navaid reference pages (§140): TACAN/VOR stations and ADF beacons.
 
 One set per airframe deck, not per flight. Data is the terrain's beacons.lua export
-(game/dcs/beacons.py). ILS, PRMG and moving beacons stay off: they have their own places
-on the deck.
+(game/dcs/beacons.py). ILS and moving beacons have their own places
+on the deck; RSBN is left out (DM call).
 """
 
 from __future__ import annotations
 
+import textwrap
 from collections import defaultdict
 from dataclasses import dataclass
+from itertools import zip_longest
+from pathlib import Path
 from typing import Iterable, List, Optional, TYPE_CHECKING
 
+from PIL import ImageFont
 from dcs.mapping import Point
 from dcs.terrain.terrain import Airport
 
@@ -21,7 +25,7 @@ from game.utils import nautical_miles
 
 from ..kneeboard_page import KneeboardPage
 from .threatintel import _bullseye_brg_range
-from .writer import TableKneeboardPage
+from .writer import KneeboardPageWriter, TableKneeboardPage
 
 if TYPE_CHECKING:
     from game import Game
@@ -113,32 +117,17 @@ def build_navaid_pages(
             + [_bullseye_brg_range(bullseye, s.position)]
             for s in sorted(stations, key=lambda s: (s.name.lower(), s.ident))
         ]
-        pages += _table(
+        pages += TableKneeboardPage(
+            "Navaids",
             "TACAN and VOR",
             ["Station", "ID", "TCN", "VOR", "Type", "From BE"],
             rows,
+            _FONT_SIZE,
             dark,
-        )
-    adf_rows, has_rsbn = _adf_and_rsbn_rows(nearby, bullseye)
-    if adf_rows:
-        heading, headers = "ADF beacons", ["Station", "kHz and ID", "From BE"]
-        if has_rsbn:
-            heading, headers = "ADF and RSBN beacons", [
-                "Station",
-                "kHz and ID",
-                "RSBN",
-                "From BE",
-            ]
-        pages += _table(heading, headers, adf_rows, dark)
+        ).paginate()
+    if adf_rows := _adf_rows(nearby, bullseye):
+        pages.append(AdfPage(adf_rows, dark))
     return pages
-
-
-def _table(
-    heading: str, headers: List[str], rows: List[List[str]], dark: bool
-) -> List[KneeboardPage]:
-    return TableKneeboardPage(
-        "Navaids", heading, headers, rows, _FONT_SIZE, dark
-    ).paginate()
 
 
 def _airport_of(beacon_id: str, airports: dict[int, Airport]) -> Optional[Airport]:
@@ -236,33 +225,129 @@ def _portable_tacans(theater: ConflictTheater, known: list[_Station]) -> list[_S
     ]
 
 
-def _adf_and_rsbn_rows(
+def _adf_rows(
     nearby: Iterable[tuple[str, Beacon, Point]], bullseye: Bullseye
-) -> tuple[List[List[str]], bool]:
-    """One row per station: "313 BM/LG  645 B/L", its RSBN channel, its position."""
+) -> List[AdfRow]:
+    """One row per station: its "313 BM/LG" entries and its position."""
     adf: dict[str, dict[float, set[str]]] = defaultdict(lambda: defaultdict(set))
-    rsbn: dict[str, str] = {}
     positions: dict[str, Point] = {}
     for name, beacon, position in nearby:
-        if beacon.beacon_type in _ADF_TYPES:
-            # A few exports carry an impossible frequency (751 MHz); do not guess.
-            if beacon.hertz is None or not 150e3 <= beacon.hertz <= 1.8e6:
-                continue
-            adf[name][beacon.hertz / 1e3].add(beacon.callsign)
-        elif beacon.beacon_type is BeaconType.BEACON_TYPE_RSBN and beacon.channel:
-            rsbn[name] = f"{beacon.channel} {beacon.callsign}"
-        else:
+        if beacon.beacon_type not in _ADF_TYPES:
             continue
+        # A few exports carry an impossible frequency (751 MHz); do not guess.
+        if beacon.hertz is None or not 150e3 <= beacon.hertz <= 1.8e6:
+            continue
+        adf[name][beacon.hertz / 1e3].add(beacon.callsign)
         positions.setdefault(name, position)
-
-    rows = []
-    for name in sorted(positions, key=str.lower):
-        freqs = "  ".join(
-            f"{khz:g} {'/'.join(sorted(idents))}"
-            for khz, idents in sorted(adf.get(name, {}).items())
+    return [
+        AdfRow(
+            name,
+            [
+                f"{khz:g} {'/'.join(sorted(idents))}"
+                for khz, idents in sorted(adf[name].items())
+            ],
+            _bullseye_brg_range(bullseye, positions[name]),
         )
-        row = [name, freqs]
-        if rsbn:
-            row.append(rsbn.get(name, ""))
-        rows.append(row + [_bullseye_brg_range(bullseye, positions[name])])
-    return rows, bool(rsbn)
+        for name in sorted(adf, key=str.lower)
+    ]
+
+
+@dataclass(frozen=True)
+class AdfRow:
+    name: str
+    beacons: List[str]
+    from_bullseye: str
+
+
+class AdfPage(KneeboardPage):
+    """Every ADF beacon on one page (DM call): one column, or two when it is long.
+
+    The font is the largest that fits, so a short list stays easy to read.
+    """
+
+    _COLUMN_GAP = 32
+    _NAME_WIDTH = 18
+    _POSITION_WIDTH = 7
+
+    def __init__(self, rows: List[AdfRow], dark_kneeboard: bool) -> None:
+        self.rows = rows
+        self.dark_kneeboard = dark_kneeboard
+
+    def write(self, path: Path) -> None:
+        writer = KneeboardPageWriter(dark_theme=self.dark_kneeboard)
+        writer.title("Navaids")
+        writer.heading("ADF beacons (kHz and ID)")
+        writer.rule()
+        columns, font = self._layout(writer)
+        left, top = writer.position
+        width = (writer.image_size[0] - 2 * writer.page_margin + self._COLUMN_GAP) // 2
+        for index, lines in enumerate(columns):
+            writer.x, writer.y = left + index * width, top
+            writer.text("\n".join(lines), font=font)
+        writer.write(path)
+
+    def _layout(
+        self, writer: KneeboardPageWriter
+    ) -> tuple[List[List[str]], ImageFont.FreeTypeFont]:
+        full = writer.image_size[0] - 2 * writer.page_margin
+        height = writer.image_size[1] - writer.page_margin - writer.y
+        columns: List[List[str]] = []
+        for size in range(_FONT_SIZE, 9, -1):
+            font = ImageFont.truetype(
+                "courbd.ttf", size, layout_engine=ImageFont.Layout.BASIC
+            )
+            capacity = height // writer._line_height(font)
+            for count in (1, 2):
+                width = (full - self._COLUMN_GAP * (count - 1)) // count
+                chars = int(width // font.getlength("0"))
+                columns = self._columns(chars, count)
+                if max(len(line) for c in columns for line in c) > chars:
+                    continue
+                if max(len(c) for c in columns) <= capacity:
+                    return columns, font
+        return columns, font
+
+    def _columns(self, chars: int, count: int) -> List[List[str]]:
+        """The lines of each column, split between stations."""
+        name_width = min(self._NAME_WIDTH, max(len(r.name) for r in self.rows))
+        name_width = max(name_width, len("Station"))
+        beacon_width = chars - name_width - self._POSITION_WIDTH - 4
+        blocks = [self._block(r, name_width, beacon_width) for r in self.rows]
+        # Only as wide as the entries need, so one column does not sprawl.
+        widest = max(len(b) for block in blocks for _, b, _ in block)
+        beacon_width = max(widest, len("kHz ID"))
+
+        def line(name: str, beacons: str, position: str) -> str:
+            return f"{name:<{name_width}}  {beacons:<{beacon_width}}  {position}"
+
+        header = [
+            line("Station", "kHz ID", "From BE"),
+            line("-" * name_width, "-" * beacon_width, "-" * self._POSITION_WIDTH),
+        ]
+        total = sum(len(block) for block in blocks)
+        columns = [list(header)]
+        for block in blocks:
+            if len(columns) < count and len(columns[-1]) - 2 >= total / count:
+                columns.append(list(header))
+            columns[-1] += [line(*cells) for cells in block]
+        return columns
+
+    @staticmethod
+    def _block(
+        row: AdfRow, name_width: int, beacon_width: int
+    ) -> List[tuple[str, str, str]]:
+        """A station's lines. Long names and beacon lists run onto a second line."""
+        names = textwrap.wrap(row.name, name_width)
+        beacons = [""]
+        for entry in row.beacons:
+            joined = f"{beacons[-1]}  {entry}" if beacons[-1] else entry
+            if beacons[-1] and len(joined) > beacon_width:
+                beacons.append(entry)
+            else:
+                beacons[-1] = joined
+        return [
+            (name, beacon, row.from_bullseye if index == 0 else "")
+            for index, (name, beacon) in enumerate(
+                zip_longest(names, beacons, fillvalue="")
+            )
+        ]

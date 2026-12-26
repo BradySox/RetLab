@@ -12,8 +12,14 @@ from dcs.mapping import Point
 from dcs.terrain.caucasus import Caucasus
 
 from game.dcs.beacons import Beacon, Beacons, BeaconType
-from game.missiongenerator.kneeboard import KneeboardGenerator, generator
+from game.missiongenerator.kneeboard import (
+    KneeboardGenerator,
+    KneeboardPageWriter,
+    generator,
+)
 from game.missiongenerator.kneeboard.navaids import (
+    AdfPage,
+    AdfRow,
     build_navaid_pages,
     navaid_pages_wanted,
 )
@@ -123,10 +129,10 @@ def test_far_stations_ils_dme_and_bad_frequencies_are_left_off(
         },
     )
     (page,) = pages
-    assert [row[:2] for row in page.rows] == [["In", "300 OK"]]
+    assert [(row.name, row.beacons) for row in page.rows] == [("In", ["300 OK"])]
 
 
-def test_airfield_beacons_share_a_row_with_its_rsbn(
+def test_airfield_beacons_share_a_row_and_rsbn_is_left_off(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     field = f"airfield{KOBULETI.id}"
@@ -143,15 +149,33 @@ def test_airfield_beacons_share_a_row_with_its_rsbn(
             f"{field}_3": _beacon(BeaconType.BEACON_TYPE_RSBN, "AR", None, 24),
         },
     )
-    assert page.headers == ["Station", "kHz and ID", "RSBN", "From BE"]
-    assert page.rows[0][:3] == ["Kobuleti", "313 BM/LG  645 L", "24 AR"]
+    assert [(r.name, r.beacons) for r in page.rows] == [
+        ("Kobuleti", ["313 BM/LG", "645 L"])
+    ]
+
+
+def test_a_long_adf_list_stays_on_one_page_with_every_beacon(tmp_path: Path) -> None:
+    rows = [
+        AdfRow(f"Strasbourg {i}", [f"{300 + i} AB/CD", "740 B/L"], "210/136")
+        for i in range(85)
+    ]
+    page = AdfPage(rows, dark_kneeboard=False)
+    assert page.paginate() == [page]
+    writer = KneeboardPageWriter()
+    columns, font = page._layout(writer)
+    assert len(columns) == 2 and font.size >= 12
+    column_px = (writer.image_size[0] - 2 * writer.page_margin - 32) / 2
+    assert all(font.getlength(line) <= column_px for c in columns for line in c)
+    page.write(tmp_path / "adf.png")
+    text = (tmp_path / "adf.txt").read_text("utf8")
+    assert all(f"{300 + i} AB/CD" in text for i in range(85))
 
 
 def test_real_caucasus_pages_render(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     pages = _pages(monkeypatch)
-    assert [p.heading for p in pages] == ["TACAN and VOR", "ADF beacons"]
+    assert len(pages) == 2 and isinstance(pages[1], AdfPage)
     kobuleti = next(row for row in pages[0].rows if row[0] == "Kobuleti")
     assert kobuleti[1:3] == ["KBL", "67X"]
     for index, page in enumerate(pages):
