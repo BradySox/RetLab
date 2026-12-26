@@ -73,6 +73,9 @@ def patch_pydcs_payload_loader() -> None:
             FlyingType._UnitPayloadGlobals = {
                 v.internal_name: v.id for k, v in task.MainTask.map.items()
             }
+            # DCS's own F-104G.lua tags its fits with GAI, a task pydcs does not
+            # know; the undefined name aborted the whole planning pass.
+            FlyingType._UnitPayloadGlobals.setdefault("GAI", task.Intercept.id)
 
         FlyingType.scan_payload_dir()
         if cls.payloads is not None:
