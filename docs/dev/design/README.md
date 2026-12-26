@@ -20,6 +20,7 @@ Read before touching a campaign's `.yaml`, `.miz` or build tool.
 | Falklands — Mount Pleasant 2032 | `retlab-mount-pleasant-2032-campaign-notes.md` — built by `tools/build_mount_pleasant_2032_miz.py`; defensive, plays both ways with Invert Sides |
 | Falklands — Operation Corporate 1982 | `retlab-corporate-1982-campaign-notes.md` — built by `tools/build_corporate_1982_miz.py`; plays both ways with Invert Sides |
 | Iraq — Desert Aladeen: The H-3 Front | `retlab-desert-aladeen-h3-campaign-notes.md` — built by `tools/build_desert_aladeen_h3_miz.py`; Starfire's original stays untouched |
+| Syria — Hatay 1975 | `retlab-hatay-1975-campaign-notes.md` — the `.miz` is the DM's Mission Editor save, no build tool; Turkey alone, no tankers, so short-legged jets sit forward and the F-4Es at Diyarbakir |
 | Germany — Fulda Gap 1985 | `retlab-fulda-gap-1985-campaign-notes.md` — the `.miz` is the DM's hand laydown, no build tool; SAM sites from Carsten's framework; Gutersloh is a rear base with no road |
 | Germany — Central Front 1989 | `retlab-central-front-1989-campaign-notes.md` — built by `tools/build_central_front_1989_miz.py` from Red Tide, Fulda and Northern Shield; the whole map, every template SAM site on its own side of the border |
 | Germany — Northern Shield 1988 | `retlab-northern-shield-1988-campaign-notes.md` — the `.miz` is the DM's hand laydown with Carsten's template SAM sites, no build tool; no land front until Barth falls to an air assault |

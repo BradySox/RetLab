@@ -1,0 +1,168 @@
+---
+name: Syria - Hatay 1975
+theater: Syria
+authors: RetLab
+recommended_player_faction: Turkey 1975
+recommended_enemy_faction: Syria 1973
+description:
+  <p><strong>Note -</strong> Built for the F-4E, F-104G and F-100D. Every unit is stock
+  DCS. Turkey has no tankers and no AWACS.</p>
+  <p>Syria never accepted the loss of Hatay. The province went to Turkey in 1939, and
+  every Syrian map printed since has drawn it on the wrong side of the border. By the
+  autumn of 1975 Damascus had its reasons to think the time had come. The army that had
+  crossed the Golan two years earlier was rebuilt with Soviet tanks and Soviet missiles.
+  Turkey was still paying for Cyprus. Washington had cut off arms in February, and in
+  July Ankara had closed most of the American bases in reply.</p>
+  <p>On the morning of 6 October, two years to the day after the Golan, Syrian armor
+  crossed the border at Bab al-Hawa on the road to Antakya, and at Azaz on the road to
+  Gaziantep. SA-6 batteries moved up behind the columns.</p>
+  <p>No one is coming to help. The Turkish Air Force has what it had on Cyprus, Super
+  Sabres and Starfighters, and its first squadron of Phantoms at Incirlik. The border is
+  minutes from the runway at Gaziantep, and Aleppo is minutes beyond that. Hold Hatay,
+  break the missile belt, and take the war to Aleppo.</p>
+miz: hatay_1975.miz
+performance: 2
+recommended_start_date: 1975-10-06
+# Syria opens the war, so it starts with the larger army reserve.
+recommended_player_money: 1500
+recommended_enemy_money: 2200
+version: "10.9"
+# The Syrian net is wired by range from the .miz's command posts, comms towers and
+# power sources. Turkey has no nodes.
+advanced_iads: true
+settings:
+  squadron_start_full: true
+  restrict_weapons_by_date: true
+  restrict_props_by_date: true
+  plugins:
+    skynetiads: true
+victory:
+  description: "Hold Incirlik. Take Aleppo and Abu al-Duhur."
+  win_when:
+    - label: "Aleppo and Abu al-Duhur are taken"
+      capture_cps: [Aleppo, Abu al-Duhur]
+  lose_when:
+    - label: "Incirlik falls"
+      lose_cps: [Incirlik]
+# Sites named in the .miz, pinned so the front gets the SA-6s and the rear the SA-2s.
+ground_forces:
+  Afrin SA-6: SA-6
+  Atarib SA-6: SA-6
+  Idlib SA-6: SA-6
+  Aleppo West SA-2: SA-2/S-75
+  Aleppo North SA-3: SA-3/S-125
+  Al Safira SA-3: SA-3/S-125
+  Kuweires SA-2: SA-2/S-75
+  Abu al-Duhur SA-2: SA-2/S-75
+  Hama SA-2: SA-2/S-75
+  Hama SA-3: SA-3/S-125
+  Latakia SA-2: SA-2/S-75
+  Latakia SA-3: SA-3/S-125
+  Tabqa SA-2: SA-2/S-75
+  Tabqa SA-3: SA-3/S-125
+# Sources and stand-ins: docs/dev/design/retlab-hatay-1975-campaign-notes.md
+squadrons:
+  # --- Turkey ------------------------------------------------------------------
+  # There are no tankers, so the shorter-legged jets sit forward and the Phantoms
+  # sit at the rear.
+  Incirlik:
+    - primary: BAI
+      secondary: air-to-ground
+      aircraft:
+        - TuAF 111 Filo (F-100D)
+      size: 12
+    - primary: BARCAP
+      secondary: any
+      aircraft:
+        - TuAF 191 Filo (F-104G)
+      size: 12
+    - primary: Strike
+      secondary: air-to-ground
+      aircraft:
+        - TuAF 181 Filo (F-100D)
+      size: 8
+  Gaziantep:
+    - primary: CAS
+      secondary: air-to-ground
+      aircraft:
+        - TuAF 132 Filo (F-100D)
+      size: 8
+  Hatay:
+    - primary: TARCAP
+      secondary: any
+      aircraft:
+        - TuAF 3rd Main Jet Base F-5 Squadron
+      size: 8
+  Sanliurfa:
+    - primary: BARCAP
+      secondary: air-to-air
+      aircraft:
+        - TuAF 141 Filo (F-104G)
+      size: 6
+  # 176 NM from Aleppo. Konya (249 NM) is past the F-4E's 200 NM planning range.
+  Diyarbakir:
+    - primary: SEAD
+      secondary: any
+      aircraft:
+        - TuAF 113 Filo (1975)
+      size: 12
+  Konya:
+    - primary: Transport
+      aircraft:
+        - C-47 Skytrain
+      size: 4
+  Adana Sakirpasa:
+    - primary: Air Assault
+      secondary: any
+      aircraft:
+        - Turkish Army Aviation
+      size: 8
+  # --- Syria ---------------------------------------------------------------------
+  Abu al-Duhur:
+    - primary: BARCAP
+      secondary: air-to-air
+      aircraft:
+        - 679th Squadron
+      size: 16
+  Kuweires:
+    - primary: TARCAP
+      secondary: any
+      aircraft:
+        - 8th Squadron
+      size: 12
+    - primary: CAS
+      secondary: air-to-ground
+      aircraft:
+        - Syrian Air Force MiG-15bis (Kuweires)
+      size: 8
+  Tabqa:
+    - primary: Escort
+      secondary: any
+      aircraft:
+        - 825th Squadron
+      size: 10
+  Hama:
+    - primary: BARCAP
+      secondary: air-to-air
+      aircraft:
+        - 725th Squadron
+      size: 12
+  Bassel Al-Assad:
+    - primary: BAI
+      secondary: air-to-ground
+      aircraft:
+        - Syrian Air Force MiG-15bis (Latakia)
+      size: 12
+  Aleppo:
+    - primary: Transport
+      aircraft:
+        - 253th Squadron
+        - Mi-8MTV2 Hip
+      size: 4
+  Taftanaz:
+    - primary: Air Assault
+      secondary: any
+      aircraft:
+        - 255th Squadron
+        - Mi-8MTV2 Hip
+      size: 4
