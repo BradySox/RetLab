@@ -19,6 +19,7 @@ from .settings import (
     DatalinkPolicy,
     DIFFICULTY_REALISM_PAGE,
     IadsEngine,
+    NavaidKneeboard,
     NightMissions,
     Settings,
 )

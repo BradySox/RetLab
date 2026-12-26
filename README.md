@@ -223,6 +223,8 @@ Most of this is opt-in. Full list with toggles, defaults and known limitations:
 - A SITREP page reports last turn: both sides' losses, base changes, pilots recovered.
 - A Threat Intel Brief gives one card per enemy air-defense system. Un-engaged sites show only a
   threat tier.
+- Cold War missions carry navaid pages: every TACAN, VOR, ADF and RSBN beacon near the campaign,
+  with its bearing and distance from bullseye.
 - Missions report back each flight's track, time airborne, fuel, shots and hits.
 - Every generated mission is archived to a dated copy DCS's mission browser lists.
 - Also: target intel panels, impact-first debriefs, custom kneeboard import, era-gated cockpit

@@ -359,6 +359,7 @@ linked design note.
 137. **Flight prerequisites** — a package's TOT stays at least 5 minutes after other packages' SEAD, DEAD or Sweep flights. Planned times only: nothing waits in the mission. Hand-picked, blue only. From Juan's #767.
 138. **Squadron standards** — File > Squadron standards: support callsigns and frequencies, tanker TACANs and carrier hull for every campaign. Blue only; a campaign's own value wins.
 139. **Export for DKS** — File > Export for DKS saves a cleaned copy of the turn's mission for Digital Kneeboard Simulator: no unfound enemy sites, border SAMs or enemy aircraft, leg speeds that fit the times. The hosted mission is untouched. File > Upload to DKS makes the player flights, the front line and the nearest AI flights, 16 in all, as a package on the DKS site, in a squadron you pick; it also saves the cleaned mission, which you import there for the rest of the map.
+140. **Navaid kneeboard** — TACAN, VOR, ADF and RSBN beacons within 100 NM of the campaign's bases, with bearing and distance from bullseye, at the back of each airframe's deck. Auto: missions before 1995.
 
 ### Retired, removed or shelved — do not restore
 

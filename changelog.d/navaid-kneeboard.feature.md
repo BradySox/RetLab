@@ -1,0 +1,1 @@
+* **[Kneeboard]** Missions dated before 1995 get navaid pages: the TACAN, VOR, ADF and RSBN beacons within 100 NM of the campaign's bases, with bearing and distance from bullseye. The **Navaid kneeboard pages** setting can also be Always or Never.

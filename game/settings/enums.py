@@ -140,6 +140,15 @@ class DatalinkPolicy(Enum):
 
 
 @unique
+class NavaidKneeboard(Enum):
+    """When the navaid reference pages (§140) go on the kneeboard."""
+
+    AUTO = "Auto (campaigns before 1995)"
+    ALWAYS = "Always"
+    NEVER = "Never"
+
+
+@unique
 class CarrierDeckPolicy(Enum):
     """Save-compat stub. The carrier six-pack setting (§64) persisted this enum
     in saves; it is kept only so they unpickle, and the migration drops the
@@ -189,6 +198,7 @@ SERIALIZABLE_ENUM_TYPES = (
     DatalinkPolicy,
     DefaultPlayerLaserCode,
     IadsEngine,
+    NavaidKneeboard,
     RadioDiscipline,
     CombatStance,
     StartType,

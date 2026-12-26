@@ -11,7 +11,7 @@ type's flight decks stacked together. The fork's layout is built around that fac
 
 ## What's in the deck
 
-Pages are generated per client flight, in this order. Only the first two are unconditional — the
+Pages are generated per client flight, in this order (Navaids print once per aircraft type, at the back). Only the first two are unconditional — the
 rest appear when they have something to say, or when their setting is on.
 
 | # | Page | When |
@@ -24,6 +24,7 @@ rest appear when they have something to say, or when their setting is on.
 | 6 | **Threat Intel Brief** | `generate_threat_intel_kneeboard` **(default ON)** and enemy air defenses exist |
 | 7 | **Recon** overview / detail / airfield-departure | `generate_target_recon_kneeboard` |
 | 8 | **Friendly Packages** + targets map | `generate_all_packages_kneeboard` |
+| 9 | **Navaids** | `navaid_kneeboard`: by default, missions dated before 1995 |
 
 A **flight index** is prepended when 2+ client flights share the airframe — see below.
 
@@ -84,6 +85,19 @@ The enemy air-defense dossier: one card per system with guidance, band, range an
 bullseye position; once engaged it gets a full card. This
 is on by default and is the single most useful page in the deck for a SEAD or strike crew.
 
+### Navaids
+
+A reference list of the radio beacons within 100 NM of the campaign's bases, for cockpits with no
+GPS. It prints once at the back of each aircraft's deck.
+
+- **TACAN and VOR**: station, ident, TACAN channel, VOR frequency and type.
+- **ADF and RSBN beacons**: one row per airfield, with each ADF frequency in kHz and its idents.
+  RSBN channels are for the Soviet jets that carry it.
+- **From BE** is the true bearing and distance in NM from bullseye.
+- A beacon with no name in the DCS data reads "near" the closest airfield.
+- ILS is on Mission Info. Tanker TACANs are on Support Info.
+- Normandy, The Channel and WWII Marianas have no beacons, so no page.
+
 ### Shared-airframe flight index
 
 DCS stacks every deck for an airframe together, so a four-flight Hornet mission is a wall of pages.
@@ -131,12 +145,13 @@ Old saves migrate automatically (no custom kneeboards until you add them).
 
 ## Settings reference
 
-All five live on the **Kneeboards** settings page.
+These live on the **Kneeboards** settings page.
 
 | Setting | Default | Effect |
 |---|---|---|
 | `generate_threat_intel_kneeboard` | **ON** | The enemy air-defense dossier page (recon-fog aware) |
 | `generate_sitrep_kneeboard` | **ON** | The previous-turn SITREP page |
+| `navaid_kneeboard` | **Auto** | The navaid pages: Auto (before 1995), Always or Never |
 | `generate_target_recon_kneeboard` | OFF | Recon overview / detail / airfield-departure pages |
 | `generate_all_packages_kneeboard` | OFF | Friendly-packages list + targets map |
 | `generate_dark_kneeboard` | OFF | Dark theme, for night flying |

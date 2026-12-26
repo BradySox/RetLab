@@ -12411,3 +12411,29 @@ Constraints:
   2026-12-19). The bullseye goes as a plain unflown point.
 - DKS names pylons its own way. `_STATIONS` holds the F-4E, F-14, F-15E, F-16C and UH-1H maps; a
   store DKS lacks is left off and listed at the end.
+
+## §140 — Navaid kneeboard pages
+
+A reference list of the map's radio beacons for cockpits with no GPS (DM ask, 2026-12-26).
+
+- `navaid_kneeboard` (`NavaidKneeboard`: Auto / Always / Never, default Auto). Auto adds the pages
+  when the mission date is before 1995.
+- Two tables: TACAN and VOR, then ADF with an RSBN column when the area has any. 2 to 4 pages.
+- Only beacons within 100 NM of a campaign base, either side's (DM call). A field's beacons are
+  measured from the field, so its outer and inner beacons stay together.
+- Position is true bearing and NM from bullseye (DM call), as on the threat pages.
+- Printed once per airframe deck, after every flight's block, so the §27 index numbers hold.
+
+Files: `game/missiongenerator/kneeboard/navaids.py`, `KneeboardGenerator.generate`,
+`tests/missiongenerator/test_kneeboard_navaids.py`. Data: `resources/dcs/beacons/*.json`.
+
+Gotchas:
+
+- The channel comes from `Beacon.tacan_channel`: the VOR frequency wins over the exported channel,
+  as in the Mission Editor's `me_beaconsInfo.lua`. Wunstorf reads 95Y though the file says 116.
+- Some exports are wrong. A VOR outside 108-118 MHz (Hahn, 482 MHz) prints no frequency, and an
+  ADF beacon outside 150-1800 kHz (751 MHz) is left off.
+- An airfield beacon takes the pydcs field name, not the beacon's. An unnamed en-route station
+  reads "near" the closest field with a runway; Germany's numbered helipads are no landmark.
+- A DME paired with an ILS is left off. Portable TACANs are listed when their setting is on.
+- Carrier and tanker TACANs are not repeated here.
