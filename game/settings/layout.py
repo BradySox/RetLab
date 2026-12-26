@@ -448,6 +448,7 @@ _LAYOUT_SPEC: list[tuple[str, list[tuple[str, list[str]]]]] = [
                     "generate_all_packages_kneeboard",
                     "generate_threat_intel_kneeboard",
                     "generate_sitrep_kneeboard",
+                    "navaid_kneeboard",
                 ],
             ),
         ],

@@ -47,6 +47,7 @@ from .enums import (
     DefaultPlayerLaserCode,
     FastForwardStopCondition,
     IadsEngine,
+    NavaidKneeboard,
     NightMissions,
     TargetIntelPrecision,
 )
@@ -75,6 +76,7 @@ __all__ = [
     "DefaultPlayerLaserCode",
     "FastForwardStopCondition",
     "IadsEngine",
+    "NavaidKneeboard",
     "NightMissions",
     "TargetIntelPrecision",
     "FIELD_LAYOUT",

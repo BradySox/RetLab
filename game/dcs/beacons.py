@@ -184,6 +184,12 @@ class Beacons:
         yield from cls._dict_for_theater(theater).values()
 
     @classmethod
+    def items_for_theater(
+        cls, theater: ConflictTheater
+    ) -> Iterator[tuple[str, Beacon]]:
+        yield from cls._dict_for_theater(theater).items()
+
+    @classmethod
     def for_airfield(
         cls, airfield_id: int, theater: ConflictTheater
     ) -> dict[str, Beacon]:
