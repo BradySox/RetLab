@@ -399,16 +399,6 @@ REAL_BUILDINGS: dict[str, tuple[str, list[tuple[str, str, float, float]]]] = {
             ("BROCKEN_TRANSMITTER", "75899441", 51.799995, 10.61547),
         ],
     ),
-    "CF85-IADS-Power-Erfurt": (
-        "power",
-        [
-            ("POWERPLANT", "70627671", 50.984658, 11.120459),
-            ("COOLING_TOWER", "84807076", 50.982783, 11.121067),
-            ("COOLING_TOWER", "84807073", 50.982038, 11.121041),
-            ("POWER_HUB", "109899620", 50.980298, 11.118493),
-            ("POWER_HUB", "109899617", 50.980057, 11.118482),
-        ],
-    ),
     "NS88-Neubrandenburg-Works": (
         "factory",
         [

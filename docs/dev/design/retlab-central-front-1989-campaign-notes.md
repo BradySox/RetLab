@@ -157,3 +157,32 @@ bases; the KC-135s in England (they fly from Rhein-Main).
 - **Influence zones from Red Tide are removed.** They bound objectives to Red Tide's bases.
 - **Fulda's and Northern Shield's markers keep their names** (`CF85-`, `NS88-`). A rename
   breaks nothing here, but their own tests pin them in their own `.miz` files.
+
+## Real buildings as targets
+
+26 placeholder targets are real buildings on the Germany map (2026-12-28): 15 factories, 9
+command posts, the Brocken transmitter and the Neubrandenburg power plant.
+
+- The building positions come from the Germany building list in Magman102's
+  [RetroCampaign](https://github.com/Magman102/RetroCampaign) (LGPL-3.0), used with
+  Magman102's agreement.
+- `REAL_BUILDINGS` in `tools/build_central_front_1989_miz.py` holds them.
+  `--buildings-only` swaps them into the current `.miz`.
+- The full build needs the S3ntry and Carsten template `.miz` files. They were not on the DM's
+  PC on 2026-12-28, so this change used `--buildings-only`.
+- Each target keeps its name, base, side and building count, so income is unchanged. A
+  headless New Game before and after gave the same 389 IADS links, point defense aside
+  (it is rolled at random).
+- Buildings are matched by place, never by object id: ids differ between the list and the
+  zones already in RetLab's campaigns.
+
+Left as placeholders:
+
+| Target | Why |
+|---|---|
+| Erfurt power plant | The real plant is 2.26 miles away; moving there drops EWR S3-130's power link |
+| Sperenberg factory | Only scattered sheds nearby |
+| Northern Guardian Workshop A-2 | Nearest buildings are on Peenemunde airfield or across the border |
+| Lubmin power plant | Only power hubs on the map |
+| Rostock CommandCenter-16 | Only a town hall nearby |
+| Comms at Erfurt, Dessau, Stendal and Juterbog | Only airfield beacon huts nearby |

@@ -248,3 +248,26 @@ def test_every_rail_line_runs_beside_a_road(
             rails += 1
             assert other in cp.connected_points, (cp.name, other.name)
     assert rails
+
+
+def test_the_real_buildings_replaced_their_placeholders(
+    loaded: tuple[Campaign, ConflictTheater],
+) -> None:
+    """A placeholder left beside its scenery twin is a second target of the same name."""
+    from game.scenery_group import SceneryGroup
+    from tools.build_central_front_1989_miz import REAL_BUILDINGS
+
+    mission = _miz()
+    placeholders = {
+        str(group.name)
+        for coalition in mission.coalition.values()
+        for country in coalition.countries.values()
+        for group in country.static_group
+    }
+    assert not placeholders & set(REAL_BUILDINGS)
+    scenery = {
+        str(group.zone_def.name): (group.category, len(list(group.zones)))
+        for group in SceneryGroup.from_trigger_zones(mission.triggers._zones)
+    }
+    for name, (category, buildings) in REAL_BUILDINGS.items():
+        assert scenery.get(name) == (category, len(buildings)), name
