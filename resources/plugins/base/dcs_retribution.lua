@@ -22,6 +22,7 @@ naval_magazines_state = {} -- §81 navalmagazines plugin appends/updates {group=
 ejection_events = {} -- {unit=<aircraft unit name>, x=, z=} added via S_EVENT_EJECTION
 crash_positions = {} -- {unit=, x=, z=} added via S_EVENT_CRASH; places a survivor with no ejection
 csar_rescued = {} -- UUID strings of downed pilots rescued by Ops.CSAR (see OpsCSAR.lua)
+csar_rescued_details = {} -- {uuid=<survivor group>, ejectee=<aircraft unit name>} for pilots who ejected and were flown home this mission
 mission_ended = false
 dirty_state = false -- Track if state has changed and needs writing
 
@@ -268,6 +269,7 @@ function write_state()
         ["ejection_events"] = ejection_events,
         ["crash_positions"] = crash_positions,
         ["csar_rescued"] = csar_rescued,
+        ["csar_rescued_details"] = csar_rescued_details,
         ["recon_reporting"] = recon_reporting_payload(),
         -- Tracks ride only on the final write: this file is rewritten every 15 s
         -- and a 60v60 track set is ~1 MB to encode. See sortie_recorder.lua.
@@ -424,10 +426,17 @@ end
 -- 170 km away at an F-4E's crash site.
 LANDING_MATCH_M = 20000
 
-function landing_ejection_for(x, z)
+local function coalition_of(object)
+    local ok, side = pcall(function() return object:getCoalition() end)
+    return ok and side or nil
+end
+
+-- `side` keeps a red parachute off a blue pilot; a record without one matches any.
+function landing_ejection_for(x, z, side)
     local best, best_distance = nil, nil
     for _, ej in ipairs(ejection_events) do
-        if not ej.landed and ej.x ~= nil and ej.z ~= nil then
+        local same_side = side == nil or ej.side == nil or ej.side == side
+        if same_side and not ej.landed and ej.x ~= nil and ej.z ~= nil then
             local dx, dz = ej.x - x, ej.z - z
             local distance = math.sqrt(dx * dx + dz * dz)
             if distance <= LANDING_MATCH_M
@@ -540,7 +549,7 @@ local function onEvent(event)
     if event.id == world.event.S_EVENT_EJECTION and event.initiator and event.initiator.getName then
         local ok, name = pcall(function() return event.initiator:getName() end)
         if ok and name then
-            local ejection = { unit = name }
+            local ejection = { unit = name, side = coalition_of(event.initiator) }
             local posOk, position = pcall(function() return event.initiator:getPosition() end)
             if posOk and position and position.p then
                 ejection.x = position.p.x
@@ -554,7 +563,8 @@ local function onEvent(event)
     if event.id == world.event.S_EVENT_LANDING_AFTER_EJECTION and event.initiator then
         local posOk, position = pcall(function() return event.initiator:getPoint() end)
         if posOk and position then
-            local ej = landing_ejection_for(position.x, position.z)
+            local ej = landing_ejection_for(
+                position.x, position.z, coalition_of(event.initiator))
             if ej then
                 ej.x = position.x
                 ej.z = position.z

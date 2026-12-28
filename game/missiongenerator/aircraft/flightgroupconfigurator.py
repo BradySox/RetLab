@@ -251,6 +251,13 @@ class FlightGroupConfigurator:
             custom_name=self.flight.custom_name,
             laser_codes=laser_codes,
             start_type=self.flight.start_type,
+            ai_pilot_names={
+                str(unit.name): pilot.name
+                for unit, pilot in zip(
+                    self.group.units, self.flight.roster.iter_pilots()
+                )
+                if pilot is not None and not pilot.player
+            },
             patrol_speed=patrol_speed,
             dtc_options=self.flight.dtc_options,
             saved_points=list(self.flight.saved_points),

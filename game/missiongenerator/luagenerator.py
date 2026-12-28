@@ -669,6 +669,25 @@ class LuaGenerator:
                     "true" if downed.needs_hover_extraction(settings) else "false",
                 )
 
+        # Player flights by group name: OpsCSAR.lua cannot tell an empty player seat
+        # from an AI aircraft. AI pilot names: DCS has none, so a MAYDAY would read
+        # out the unit name.
+        client_flights = csar_object.get_or_create_item("clientFlights")
+        ai_pilots = csar_object.get_or_create_item("aiPilots")
+        for flight in self.mission_data.flights:
+            if not (
+                settings.csar_enabled
+                if flight.friendly.is_blue
+                else settings.csar_enabled_red
+            ):
+                continue
+            if flight.client_units:
+                client_flights.add_item().add_key_value("groupName", flight.group_name)
+            for unit_name, pilot_name in flight.ai_pilot_names.items():
+                ai_pilot = ai_pilots.add_item()
+                ai_pilot.add_key_value("unitName", unit_name)
+                ai_pilot.add_key_value("pilot", pilot_name)
+
         # RetLab: the rescue flights, for the King's on-scene systems
         # (resources/plugins/opscsar/KingOnScene.lua). A fixed-wing CSAR flight is
         # the King, a helicopter CSAR flight the Jolly, and a SANDY is a Sandy.

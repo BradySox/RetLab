@@ -997,6 +997,79 @@ def test_loss_position_prefers_the_crash_point() -> None:
     }
 
 
+def _delivered_debriefing(ejected: list[str]) -> tuple[Any, Pilot]:
+    """A mission that says it flew home the pilot of "Jet| Pilot #1"."""
+    from game.debriefing import Debriefing, StateData
+    from game.theater.player import Player
+
+    pilot = Pilot("Ivan Doe")
+    squadron = SimpleNamespace(
+        player=Player.BLUE, aircraft=SimpleNamespace(display_name="F/A-18C")
+    )
+    unit = SimpleNamespace(pilot=pilot, flight=SimpleNamespace(squadron=squadron))
+    unit_map = MagicMock()
+    unit_map.flight = {"Jet| Pilot #1": unit}.get
+    state = StateData.from_json(
+        {
+            # No position: DCS could not read one, and the rescue still counts.
+            "ejection_events": [{"unit": name} for name in ejected],
+            "csar_rescued_details": [
+                {"uuid": "Pilot 260.00kHz-7#001", "ejectee": "Jet| Pilot #1"},
+                {"uuid": "malformed"},
+            ],
+        },
+        unit_map,
+    )
+    fake: Any = SimpleNamespace(
+        state_data=state,
+        unit_map=unit_map,
+        rescued_pilots={},
+        ejected_pilot_positions={},
+        loss_positions={},
+    )
+    fake.delivered_ejectees = Debriefing._delivered_ejectees(fake)
+    return fake, pilot
+
+
+@pytest.mark.parametrize("player, turns", [(False, 4), (True, 2)])
+def test_a_pilot_flown_home_the_same_mission_recovers(player: bool, turns: int) -> None:
+    from game.theater.player import Player
+
+    debriefing, pilot = _delivered_debriefing(["Jet| Pilot #1"])
+    pilot.player = player
+    game = _make_game()
+    game.settings.invulnerable_player_pilots = False
+    game.settings.csar_ai_recovery_turns = 4
+    game.settings.csar_player_recovery_turns = 2
+    csar = CsarService(game)
+    with patch.object(csar, "down_pilot") as down:
+        MissionResultsProcessor(game)._process_lost_pilot(
+            _loss(pilot, Player.BLUE), debriefing, csar
+        )
+    down.assert_not_called()
+    assert pilot.recovering and pilot.turns_until_available == turns
+    assert [p.name for p in debriefing.rescued_pilots.values()] == ["Ivan Doe"]
+
+
+def test_an_invulnerable_player_flown_home_stays_on_duty() -> None:
+    from game.theater.player import Player
+
+    debriefing, pilot = _delivered_debriefing(["Jet| Pilot #1"])
+    pilot.player = True
+    game = _make_game()
+    game.settings.invulnerable_player_pilots = True
+    MissionResultsProcessor(game)._process_lost_pilot(
+        _loss(pilot, Player.BLUE), debriefing, CsarService(game)
+    )
+    assert not pilot.recovering
+
+
+def test_a_rescue_with_no_ejection_behind_it_is_not_credited() -> None:
+    debriefing, _ = _delivered_debriefing([])
+    assert debriefing.delivered_ejectees == []
+    assert debriefing.rescued_pilots == {}
+
+
 def test_csar_disabled_kills() -> None:
     from game.theater.player import Player
 
@@ -1342,8 +1415,8 @@ def test_ai_only_checks_are_asked_of_the_whole_group() -> None:
     assert lua.count("getPlayerName") == 1
     assert "local function group_has_player(group)" in lua
     # Both consumers go through it: the proximity scan and the LZ event handler.
-    assert "not (ai_only and group_has_player(group))" in lua
-    assert "return not group_has_player(group)" in lua
+    assert "not (ai_only and is_player_flight(group))" in lua
+    assert "return not is_player_flight(group)" in lua
 
 
 def test_boarded_hook_resolves_the_pilot_from_our_own_list() -> None:
@@ -2241,6 +2314,7 @@ def test_generate_csar_data_lists_the_rescue_flights_for_the_king() -> None:
             flight_type=task,
             aircraft_type=SimpleNamespace(helicopter=helicopter),
             client_units=[object()] * clients,
+            ai_pilot_names={} if clients else {f"{group} Pilot #1": "Ivan Doe"},
             friendly=Player.BLUE,
             package=SimpleNamespace(target=target),
         )
@@ -2263,6 +2337,17 @@ def test_generate_csar_data_lists_the_rescue_flights_for_the_king() -> None:
     runtime.execute(lua_data.serialize())
     flights = runtime.globals().dcsRetribution.CSAR.rescueFlights
     rows = {flights[i].groupName: flights[i] for i in range(1, len(flights) + 1)}
+
+    csar = runtime.globals().dcsRetribution.CSAR
+    # Every flight with a player seat, whatever its task.
+    assert {row.groupName for row in csar.clientFlights.values()} == {
+        "King 1",
+        "Sandy 1",
+        "Enfield 1",
+    }
+    assert [(row.unitName, row.pilot) for row in csar.aiPilots.values()] == [
+        ("Jolly 1 Pilot #1", "Ivan Doe")
+    ]
 
     assert set(rows) == {"King 1", "Jolly 1", "Sandy 1"}
     assert rows["King 1"].role == "king" and rows["King 1"].player == "true"
