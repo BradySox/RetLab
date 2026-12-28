@@ -668,6 +668,17 @@ class CampaignManagementSettings:
             "is off; otherwise the AI commander chooses the stance."
         ),
     )
+    automate_opfor_front_line_stance: bool = boolean_option(
+        "Automatically manage OPFOR front line stances",
+        CAMPAIGN_MANAGEMENT_PAGE,
+        HQ_AUTOMATION_SECTION,
+        default=True,
+        detail=(
+            "Turn off to set red's front line stances yourself, from a red base's "
+            "Ground Forces HQ tab. Only applies while 'Enable OPFOR "
+            "Buy/Sell/Transfer Cheat' is on; otherwise red always manages its own."
+        ),
+    )
     auto_procurement_balance: int = bounded_int_option(
         "AI ground unit procurement budget ratio (%) for OWNFOR",
         CAMPAIGN_MANAGEMENT_PAGE,

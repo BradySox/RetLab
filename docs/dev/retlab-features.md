@@ -2788,6 +2788,7 @@ part that rots, so it was checked line by line rather than inferred from names:
 | `ctld` | `jtacsmoke`, `fc3LaserCode` | `autolase` | not even read unless `autolase` is true |
 | `cruisemissiles` | `defenderWakeRadiusNm`, `defenderWakeExtraS` | `defenderWake` | used only past `if not DEFENDER_WAKE then return` |
 | `airboss` | `useUH60mod`, `rescueDuration`, `rescueZoneRadius` | `enableRescueHelo` | used only inside `AddRescueHelo` (lines 67–204) |
+| `airboss` | `tankerTakeoffType` | `enableTanker` | how the S-3B recovery tanker starts; from upstream #1013 |
 | `vietnamops` | `ngfsAutoIntervalS` | `ngfsAuto` | only scheduled under `if AUTO then` |
 
 **Three candidates were checked and rejected**, which is why the list is 13 and not more:
@@ -6013,7 +6014,15 @@ commits cherry-picked with him as author. **They are open PRs: re-sync if he cha
     implementations of the same transfer-ownership work; #959's model stays (a hidden RED
     mutation is ignored, not raised as `PermissionError`) and #958's duplicate members were
     removed. Tests from both were fitted to the one model.
+  - **Merged upstream 2026-12-28; the stance half adopted the same day.** With the cheat on,
+    `FrontLineStanceTask.management_allowed` reads `automate_opfor_front_line_stance` for RED
+    (default on, so the AI still sets its own), and `QGroundForcesStrategy` lists the
+    neighbors hostile to the base's owner. It listed red ones for a red base before.
   - Row B184.
+- **[#1014](https://github.com/dcs-retribution/dcs-retribution/pull/1014) motorpools added on
+  load** (2026-12-28). `Migrator._register_motorpools` puts every motorpool in `game.db.tgos`.
+  Only `begin_turn_0` filled it, so clicking a motorpool added to an older save raised
+  `KeyError`. Upstream closed #960 in its favor; the fork keeps #960's re-homing.
 
 ---
 

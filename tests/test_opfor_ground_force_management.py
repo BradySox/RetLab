@@ -12,6 +12,7 @@ from PySide6.QtCore import QPoint
 from PySide6.QtGui import QContextMenuEvent
 from PySide6.QtWidgets import QApplication, QLabel, QMenu
 
+from game.commander.tasks.frontlinestancetask import FrontLineStanceTask
 from game.purchaseadapter import GroundUnitPurchaseAdapter
 from game.migrator import Migrator
 from game.theater.base import Base
@@ -30,6 +31,9 @@ from qt_ui.windows.basemenu.NewUnitTransferDialog import (
     TransferDestinationComboBox,
 )
 from qt_ui.windows.basemenu.QBaseMenu2 import QBaseMenu2
+from qt_ui.windows.basemenu.ground_forces.QGroundForcesStrategy import (
+    QGroundForcesStrategy,
+)
 from qt_ui.windows.settings.QSettingsWindow import CheatSettingsBox
 
 
@@ -621,3 +625,57 @@ def test_red_transfer_model_rejects_mutation_when_cheat_is_disabled() -> None:
     # The fork's model ignores a hidden RED mutation rather than raising.
     model.new_transfer(transfer, SimpleNamespace())
     transfers.new_transfer.assert_not_called()
+
+
+def test_red_ground_forces_strategy_lists_only_hostile_neighbours(
+    app: QApplication,
+) -> None:
+    def point(name: str, captured: Player) -> Any:
+        p = SimpleNamespace(id=name, name=name, captured=captured, stances={})
+        p.is_friendly = lambda player: p.captured == player
+        return p
+
+    cp = point("Red base", Player.RED)
+    cp.connected_points = [
+        point("Blue", Player.BLUE),
+        point("Red neighbour", Player.RED),
+        point("Neutral", Player.NEUTRAL),
+    ]
+    game = SimpleNamespace(settings=SimpleNamespace(enable_frontline_cheats=False))
+
+    strategy = QGroundForcesStrategy(cp, cast(Any, game))
+
+    labels = [cast(QLabel, w).text() for w in cast(Any, strategy).findChildren(QLabel)]
+    assert labels == ["Blue"]
+    assert set(cp.stances) == {"Blue"}
+
+
+@pytest.mark.parametrize(
+    "player, cheat, automate_blue, automate_opfor, expected",
+    [
+        (Player.BLUE, False, True, False, True),
+        (Player.BLUE, True, False, True, False),
+        (Player.RED, False, False, False, True),
+        (Player.RED, True, False, True, True),
+        (Player.RED, True, True, False, False),
+    ],
+)
+def test_front_line_stance_automation_respects_opfor_setting(
+    player: Player,
+    cheat: bool,
+    automate_blue: bool,
+    automate_opfor: bool,
+    expected: bool,
+) -> None:
+    state = SimpleNamespace(
+        context=SimpleNamespace(
+            coalition=SimpleNamespace(player=player),
+            settings=SimpleNamespace(
+                enable_enemy_buy_sell=cheat,
+                automate_front_line_stance=automate_blue,
+                automate_opfor_front_line_stance=automate_opfor,
+            ),
+        )
+    )
+
+    assert FrontLineStanceTask.management_allowed(cast(Any, state)) is expected
