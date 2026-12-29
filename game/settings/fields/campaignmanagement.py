@@ -339,8 +339,8 @@ class CampaignManagementSettings:
         detail=(
             "Downed pilots this close together are collected by a single AI rescue "
             "flight rather than one flight each: the survivors walk to the same "
-            "landing zone, or are hoisted on the same hover. Only affects the "
-            "auto-planner -- a package planned by hand still targets one pilot. Set "
+            "landing zone, or are hoisted on the same hover. An AI rescue you plan by "
+            "hand collects them too, except a pilot who has a flight of their own. Set "
             "to 0 to plan a separate flight for every pilot."
         ),
     )

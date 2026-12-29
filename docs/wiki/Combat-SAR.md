@@ -108,7 +108,7 @@ There is no raid mission against the holding field — win the field back with t
 
 Survivors within `csar_cluster_radius` (**1000 m**) of each other come out on **one flight**
 instead of one flight each: they walk to the same landing zone, or are hoisted on the same hover.
-This only affects the auto-planner — a package you build by hand still targets one pilot. Set it
+An AI rescue you plan by hand collects them too, except a pilot who has a flight of their own. Set it
 to 0 to plan a separate flight for every pilot.
 
 The cluster is rebuilt at runtime rather than trusted from the plan, so a survivor already killed
