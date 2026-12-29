@@ -9432,6 +9432,13 @@ stance. Red's stance is not shown. Display only — nothing about how the line m
 - A capture recreates the front, so a new front starts with no arrow.
 - Direction comes from `blue_forward_heading` (the route's own bearing), not the bounds'
   left/right heading.
+- **Averaged direction (2026-12-28).** `FrontLine.blue_forward_heading_at` averages the road's
+  bearing over `HEADING_SPAN` (5 miles), or a fifth of the road if that is shorter. On a road
+  drawn at every bend one segment is one bend, and a front faced across its road (Central Front
+  1989, Schweinfurt to Allstedt, 89 degrees). A segment longer than the span keeps its own
+  bearing. Turn-1 fronts in the other shipped campaigns turn 12 degrees at most, and their
+  centers move 1.7 miles at most. `find_ground_position` slides a front that starts on excluded
+  ground along this direction, so a new direction can also move it. Checklist B401.
 - Server: `FrontMovementJs` on `FrontLineJs.movement` (`game/server/frontlines/models.py`).
   Client: `FrontMovementLayer`, layer row `frontMovement`, a sub-row of Front lines, on by
   default.
@@ -11872,6 +11879,11 @@ base only when the route is used up; a short route still completes in one turn.
 - Turning the setting off lands every column on the road at its next stop the next turn, as
   convoys did before. Trains (§123) and cargo ships are untouched.
 - On for new games; a save from before it keeps it off (`Game.ground_movement_era`).
+- **Fewer waypoints (2026-12-28).** A column gets a waypoint about every 3 miles, plus one
+  wherever the road strays a quarter mile from the straight line between two, so DCS cannot
+  take a shorter road. Before, it got every drawn point: up to 347. `thin_road_points` runs
+  when the mission is built, for convoys and for the road legs of armor moves; the journey and
+  the map keep every point. Checklist B400.
 
 ### Files
 
@@ -11881,6 +11893,7 @@ base only when the route is used up; a short route still completes in one turn.
 | Switch and distances | `game/groundmovement/settings.py`, `game/settings/fields/campaignmanagement.py` |
 | Convoy progress | `game/transfers.py` (`Convoy.prepare_ground_movement`, `PendingTransfers._advance_ground_convoys`) |
 | Spawn and leg | `game/missiongenerator/convoygenerator.py` |
+| Fewer waypoints on a finely drawn road | `game/missiongenerator/roadwaypoints.py` |
 | Map | `game/server/supplyroutes/models.py` (finds columns on the road too) |
 | Tests | `tests/groundmovement/` |
 | In-game pass | B340 |

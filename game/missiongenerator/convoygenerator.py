@@ -13,6 +13,7 @@ from dcs.unitgroup import VehicleGroup
 
 from game.dcs.groundunittype import GroundUnitType
 from game.missiongenerator.groundforcepainter import GroundForcePainter
+from game.missiongenerator.roadwaypoints import thin_road_points
 from game.transfers import Convoy, Train
 from game.unitmap import UnitMap
 from game.utils import kph
@@ -212,12 +213,13 @@ class ConvoyGenerator:
         route = convoy.origin.convoy_route_to(convoy.destination)
         if journey is not None:
             # §131: only this turn's leg. A waiting column gets none and holds.
-            wpts.extend(convoy.mission_route()[1:])
+            wpts.extend(thin_road_points(convoy.mission_route())[1:])
         elif self.game.settings.convoys_travel_full_distance:
             # When the spawn was walked clear of the runway, the authored start is
             # the point we just moved away from -- keeping it as the first waypoint
             # would drive the convoy straight back onto it.
-            wpts.extend(route[1:] if cleared else route)
+            thinned = thin_road_points(route)
+            wpts.extend(thinned[1:] if cleared else thinned)
         else:
             # convoys_travel_full_distance is disabled, so have the convoy only move the
             # first segment on the route. This option aims to remove long routes for
@@ -226,7 +228,7 @@ class ConvoyGenerator:
             # Select the first route segment from the origin towards the destination so
             # the convoy spawns at the origin CP. This allows the convoy to be targeted
             # by BAI flights and starts it within the protection umbrella of the CP.
-            wpts.append(route[1])
+            wpts.append(thin_road_points(route)[1])
 
         for wpt in wpts:
             group.add_waypoint(
