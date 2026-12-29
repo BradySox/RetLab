@@ -39,6 +39,8 @@ LGPL-3.0, ported by hand: his tree and ours split long ago.
 
 - A mover gets a 2-waypoint route; one undrivable member pins a group. `mobile: false`
   (§49's flag) always means fixed, whatever `ground_mobility` says.
+- Thin a column's waypoints only when the mission is built (`thin_road_points`). The journey
+  counts miles along every drawn point, and off-road legs are never thinned.
 - Movers last 90 minutes; no phantom units; losses book natively.
 - A red SAM or armor group that moves goes back to unknown on blue's map (§3) until it is
   engaged or heard again.

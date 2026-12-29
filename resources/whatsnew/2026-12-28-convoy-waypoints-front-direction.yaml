@@ -1,0 +1,9 @@
+date: 2026-12-28
+title: Fewer convoy waypoints and steadier front lines
+change: >-
+  Convoys and armor columns get a waypoint about every 3 miles and at sharp bends, not one at
+  every point of the road. Front lines face the way the road runs over about 5 miles, so
+  a front on a winding road no longer turns to follow one bend. Both work in every campaign.
+watch: >-
+  Watch whether convoys stay on the drawn road and whether each front crosses its road
+  squarely.

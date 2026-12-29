@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from itertools import groupby
 from typing import TYPE_CHECKING
 
 from dcs import Point
@@ -11,6 +12,7 @@ from dcs.task import OptAlarmState, OptROE
 from game.groundmovement.dispatch import active_transit, validate_transit
 from game.groundmovement.orders import GroundPosition
 from game.groundmovement.settings import distance_per_turn, enabled
+from game.missiongenerator.roadwaypoints import thin_road_points
 from game.unitmap import TheaterUnitMapping
 from game.utils import kph
 from game.theater.theatergroundobject import IadsGroundObject
@@ -93,10 +95,16 @@ def generate_armor_movement(generator: GroundObjectGenerator) -> None:
     group.units[0].heading = departure.position.heading_between_point(
         Point(points[1].x, points[1].z, generator.m.terrain)
     )
-    for index, point in enumerate(points[1:], journey.segment_index):
-        on_road = journey.route.segments[index].on_road
-        group.add_waypoint(
-            Point(point.x, point.z, generator.m.terrain),
-            speed=40 if on_road else 20,
-            move_formation=PointAction.OnRoad if on_road else PointAction.OffRoad,
-        )
+    legs = zip(points[1:], journey.route.segments[journey.segment_index :])
+    here = Point(points[0].x, points[0].z, generator.m.terrain)
+    # Only road stretches are thinned: off road DCS drives straight between points.
+    for on_road, stretch in groupby(legs, key=lambda leg: leg[1].on_road):
+        drive = [here]
+        drive += [Point(p.x, p.z, generator.m.terrain) for p, _ in stretch]
+        here = drive[-1]
+        for point in (thin_road_points(drive) if on_road else drive)[1:]:
+            group.add_waypoint(
+                point,
+                speed=40 if on_road else 20,
+                move_formation=PointAction.OnRoad if on_road else PointAction.OffRoad,
+            )

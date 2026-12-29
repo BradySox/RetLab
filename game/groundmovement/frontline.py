@@ -72,16 +72,9 @@ def _within_front_width(
     width = game.settings.max_frontline_width * 1000
     if route.distance(point) > width / 2 + _TOUCH_M:
         return False
-    distance = progress
-    segment = front.segments[-1]
-    for candidate in front.segments:
-        segment = candidate
-        if distance <= candidate.length:
-            break
-        distance -= candidate.length
     projected = route.interpolate(progress)
     center = Point(projected.x, projected.y, game.theater.terrain)
-    heading = segment.blue_forward_heading.right
+    heading = front.blue_forward_heading_at(progress).right
     center = FrontLineConflictDescription.find_ground_position(
         center, width, heading, game.theater
     )
