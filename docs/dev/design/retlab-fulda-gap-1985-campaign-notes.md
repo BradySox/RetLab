@@ -9,7 +9,7 @@ Owner: this note. CI lock: `tests/retlab/test_fulda_gap_1985.py`.
 |---|---|
 | Files | `resources/campaigns/fulda_gap_1985.yaml` + `.miz` |
 | `.miz` | **Hand-edited by the DM in the Mission Editor.** First built from `red_tide.miz` by `tools/build_fulda_gap_1985_miz.py`, deleted; it is in the first commit of PR #1377 on GitHub |
-| Routes | M-113 groups traced from real town lat/lon; first and last waypoints Off Road, the rest On Road |
+| Routes | M-113 groups on DCS's own roads, every waypoint Off Road (`retlab-supply-road-redraw-notes.md`). Frankfurt–Fritzlar has only its rail line since 2026-12-28 (DM call) |
 | Factions | `NATO Central Front 1985`, `Warsaw Pact Central Front 1985` (both new, stock DCS) |
 | Squadrons | 20 squadrons, 103 blue and 54 red aircraft; presets new and existing (480th TFS, 526th TFS, JBG 31, RAF 31 Sqn, NATO E-3A, 336 OBVP, 357 ShAP) |
 | Checklist row | B278 |

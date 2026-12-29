@@ -538,17 +538,20 @@ def main() -> None:
         "--loose", action="store_true", help="the drawn bends only show the way"
     )
     parser.add_argument("--cut", nargs="*", default=[], help="roads to remove")
+    parser.add_argument("--keep", nargs="*", default=[], help="roads to leave as drawn")
     args = parser.parse_args()
     folder = REPO / "resources" / "campaigns"
     data = yaml.safe_load((folder / f"{args.campaign}.yaml").read_text("utf-8"))
     mission = dcs.Mission()
     mission.load_file(str(folder / data["miz"]))
     roads = mission_roads(mission)
-    if missing := set(args.cut) - set(roads):
+    if missing := {*args.cut, *args.keep} - set(roads):
         raise SystemExit(f"No such road: {sorted(missing)}. Roads: {sorted(roads)}")
     for country in mission.coalition["blue"].countries.values():
         country.vehicle_group = [
-            group for group in country.vehicle_group if group.name not in args.cut
+            group
+            for group in country.vehicle_group
+            if group.name not in {*args.cut, *args.keep}
         ]
     bases = campaign_bases(args.campaign)
     done = redraw_mission(mission, bases, dcs_root(args.dcs), args.loose)

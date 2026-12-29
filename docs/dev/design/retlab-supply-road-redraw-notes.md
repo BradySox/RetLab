@@ -2,7 +2,8 @@
 
 `tools/redraw_supply_roads.py` moves a campaign's drawn supply roads onto the roads DCS
 really has. `tools/dcs_roads.py` reads DCS's road graph. Both are build-time tools and need a
-DCS install. Central Front 1989 is the first campaign redrawn (2026-12-28).
+DCS install. Central Front 1989 was the first campaign redrawn (2026-12-28);
+21 more followed.
 
 ## Why
 
@@ -42,8 +43,10 @@ Long legs are the main cause: under 3 miles between points, 8% of the road is of
 - Junction loops and slip-road zigzags are trimmed (`trim_zigzags`).
 - Two roads on the same pavement get exactly the same line (`follow`).
 - An out-and-back spur into a town is cut, so a road can pass a town it used to touch.
-- The road starts 1 mile from a base's reference point, which is its runway. That first mile
-  is off road, as before.
+- The road starts 1 mile from an airfield's reference point, which is its runway. That first
+  mile is off road, as before. At a FOB it starts 1,000 ft out.
+- Only M-113 groups of Combined Joint Task Forces Blue are roads. Anatolian Reach has two USA
+  armor groups with M-113s and long routes.
 - **Every redrawn point is Off Road.** The Mission Editor paths each On Road leg itself. The
   first redraw had 997 of them and the editor froze on opening it, twice (2026-12-28). The
   log stops after the terrain loads and names no cause. Scenic Merge (1,754) and Allied
@@ -53,6 +56,27 @@ Long legs are the main cause: under 3 miles between points, 8% of the road is of
 - A leg stays as drawn when DCS has no link, when the road is over 1.8 times the leg plus 3
   miles, when it passes within 2.5 miles of a third base, or when it enters a country the old
   line did not.
+
+## Hand-drawn lines (`--loose`)
+
+Older campaigns were drawn by hand with 3 to 8 bends a road, often miles from any road. Going
+through each bend made spurs and zigzags. With `--loose` the drawn line only shows the way:
+
+- The road goes from base to base. A road costs more the farther it is from the drawn line,
+  and a little less where another supply road already runs.
+- If that has no good result, it goes through the bends and skips the ones no road reaches.
+- `--cut <names>` removes roads. `--keep <names>` leaves roads as drawn.
+- `--draw` writes the `.miz` and changes nothing in it but the roads.
+
+**Check the ground under a front-line road.** The front needs ground the landmap allows, and
+DCS's roads leave it in the mountains. Share of the road on allowed ground:
+
+| Road | As drawn | On DCS roads | |
+|---|---|---|---|
+| Iron Gate, Kutaisi–Khashuri | 98% | 81% | kept as drawn |
+| Northern Flank, Bardufoss–Alta | 20% | 7% | kept as drawn; the redraw lost its border battles |
+
+The other 21 front-line roads came out the same, better, or within 5 points.
 
 ## Side effects
 
