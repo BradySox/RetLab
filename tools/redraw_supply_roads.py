@@ -21,7 +21,7 @@ import math
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Callable, Sequence
+from typing import Any, Callable, Optional, Sequence
 
 REPO = Path(__file__).resolve().parents[1]
 if str(REPO) not in sys.path:
@@ -59,17 +59,31 @@ BASE_CLEARANCE = 1600.0
 #: A leg this many times longer than its straight line is a detour, not its road.
 MAX_DETOUR = 1.8
 DETOUR_SLACK = 3 * MILE
+#: A base with no road at its edge joins one within this distance, off road.
+FAR_GATE = 3 * MILE
+#: A drawn bend with no road near it is skipped, up to MAX_SKIP in a row, when the road
+#: past it stays this close to the drawn line.
+MAX_SKIP = 5
+CORRIDOR = 10 * MILE
 #: A road this close to a third base is in that base's area.
 OTHER_BASE = 2.5 * MILE
 
 
 @dataclass
 class Leg:
-    start: XY
-    end: XY
+    #: The drawn points it covers: two, or more where bends were skipped.
+    drawn: list[XY]
     way: list[XY]
     #: Why the old straight drawing was kept; empty when the road was used.
     rejected: str = ""
+
+    @property
+    def start(self) -> XY:
+        return self.drawn[0]
+
+    @property
+    def end(self) -> XY:
+        return self.drawn[-1]
 
 
 @dataclass
@@ -82,7 +96,8 @@ class Redraw:
     new: list[XY] = field(default_factory=list)
 
 
-Check = Callable[[XY, XY, list[XY]], str]
+#: Given the drawn points of a leg and the road found, says what is wrong with the road.
+Check = Callable[[Sequence[XY], list[XY]], str]
 
 
 def gates(graph: RoadGraph, base: XY) -> list[Hit]:
@@ -97,7 +112,7 @@ def gates(graph: RoadGraph, base: XY) -> list[Hit]:
             )
             for hit in graph.nearest(at, BASE_CLEARANCE).values():
                 found.setdefault(hit.edge, hit)
-    return list(found.values())
+    return list(found.values() or graph.nearest(base, FAR_GATE).values())
 
 
 def trace(graph: RoadGraph, name: str, old: Sequence[XY], check: Check) -> Redraw:
@@ -105,27 +120,70 @@ def trace(graph: RoadGraph, name: str, old: Sequence[XY], check: Check) -> Redra
     result = Redraw(name, list(old))
     hits = [list(graph.nearest(p, SNAP, prefer_main=True).values()) for p in old]
     hits[0], hits[-1] = gates(graph, old[0]), gates(graph, old[-1])
-    for i in range(len(old) - 1):
-        way = graph.best_route(old[i], hits[i], old[i + 1], hits[i + 1])
-        straight = math.dist(old[i], old[i + 1])
-        why = ""
-        if not way:
-            why = "DCS has no road link"
-        else:
-            driven = length(drop_overrun(way))
+
+    def leg(i: int, k: int) -> Leg:
+        drawn = list(old[i : k + 1])
+        way = graph.best_route(old[i], hits[i], old[k], hits[k])
+        why = "DCS has no road link"
+        if way:
+            driven, straight = length(drop_overrun(way)), length(drawn)
             if driven > MAX_DETOUR * straight + DETOUR_SLACK:
                 why = (
                     f"{driven / MILE:.0f} mi by road for a {straight / MILE:.0f} mi leg"
                 )
+            elif k > i + 1 and strays(way, drawn) > CORRIDOR:
+                why = "the road is too far from the drawn line"
             else:
-                why = check(old[i], old[i + 1], way)
-        result.legs.append(Leg(old[i], old[i + 1], [] if why else way, why))
+                why = check(drawn, way)
+        return Leg(drawn, [] if why else way, why)
+
+    spans = [(i, i + 1, leg(i, i + 1)) for i in range(len(old) - 1)]
+    result.legs = [found for _, _, found in skip_bends(spans, leg)]
     raw: list[XY] = [old[0]]
-    for leg in result.legs:
-        raw += leg.way or [leg.start, leg.end]
+    for piece in result.legs:
+        raw += piece.way or piece.drawn
     raw.append(old[-1])
     result.way = clear_of_bases(trim_zigzags(drop_overrun(drop_loops(raw))))
     return result
+
+
+def strays(way: Sequence[XY], drawn: Sequence[XY]) -> float:
+    """How far a road gets from the drawn line, in metres."""
+    return float(shapely.distance(LineString(drawn), shapely.points(way)).max())
+
+
+Span = tuple[int, int, Leg]
+
+
+def skip_bends(spans: list[Span], leg: Callable[[int, int], Leg]) -> list[Span]:
+    """Replace legs that found no road with one that skips the bends between them.
+
+    A hand-placed bend can lie miles from any road, which fails the legs on both sides.
+    """
+    at = 0
+    while at < len(spans):
+        if not spans[at][2].rejected:
+            at += 1
+            continue
+        for skipped in range(1, MAX_SKIP + 1):
+            # Of the ways that skip this many, the one nearest the drawn line.
+            best: Optional[tuple[float, int, Leg]] = None
+            for low in range(max(0, at - skipped), at + 1):
+                if low + skipped >= len(spans):
+                    break
+                joined = leg(spans[low][0], spans[low + skipped][1])
+                if joined.rejected:
+                    continue
+                off = strays(joined.way, joined.drawn)
+                if best is None or off < best[0]:
+                    best = off, low, joined
+            if best is not None:
+                _, at, joined = best
+                whole = (spans[at][0], spans[at + skipped][1], joined)
+                spans[at : at + skipped + 1] = [whole]
+                break
+        at += 1
+    return spans
 
 
 def clear_of_bases(way: list[XY]) -> list[XY]:
@@ -251,11 +309,11 @@ def redraw(graph: RoadGraph, roads: dict[str, list[XY]], check: Check) -> list[R
 def campaign_check(bases: dict[str, XY], borders: dict[str, Any]) -> Check:
     """Reject a leg that passes a third base or enters a country the old line did not."""
 
-    def check(start: XY, end: XY, way: list[XY]) -> str:
-        line, straight = LineString(way), LineString([start, end])
+    def check(drawn: Sequence[XY], way: list[XY]) -> str:
+        line, straight = LineString(way), LineString(drawn)
         for name, at in bases.items():
             base = Point(at)
-            near = min(math.dist(at, start), math.dist(at, end))
+            near = min(math.dist(at, drawn[0]), math.dist(at, drawn[-1]))
             if near < OTHER_BASE or straight.distance(base) < OTHER_BASE:
                 continue
             if line.distance(base) < OTHER_BASE:

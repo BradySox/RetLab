@@ -1,6 +1,7 @@
 """The road reader and the redraw, on made-up road networks (no DCS needed)."""
 
 import math
+from typing import Sequence
 
 import numpy as np
 from shapely.geometry import LineString, Point
@@ -39,7 +40,7 @@ def _bent_road() -> list[tuple[int, int, int, list[XY]]]:
     return [(1, 2, 1, up), (2, 3, 1, down)]
 
 
-def _no_check(start: XY, end: XY, way: list[XY]) -> str:
+def _no_check(drawn: Sequence[XY], way: list[XY]) -> str:
     return ""
 
 
@@ -155,6 +156,21 @@ def test_a_leg_without_a_road_stays_as_drawn() -> None:
     [road] = redraw(_graph(_bent_road()), {"road": old}, _no_check)
     assert road.legs[0].rejected == "DCS has no road link"
     assert road.new == old
+
+
+def test_a_bend_with_no_road_near_it_is_skipped() -> None:
+    # The drawn bend is 5 km off the road, too far to find it.
+    old = [(0.0, 0.0), (12000.0, 13000.0), (40000.0, 0.0)]
+    [road] = redraw(_graph(_bent_road()), {"road": old}, _no_check)
+    assert [(leg.drawn, leg.rejected) for leg in road.legs] == [(old, "")]
+    assert min(math.dist(p, (20000, 12000)) for p in road.new) < 1
+
+
+def test_a_base_off_the_road_joins_the_nearest_one() -> None:
+    old = [(0.0, -4000.0), (40000.0, 0.0)]
+    [road] = redraw(_graph(_bent_road()), {"road": old}, _no_check)
+    assert not road.legs[0].rejected
+    assert road.new[0] == old[0]
 
 
 def test_a_leg_past_another_base_or_border_stays_as_drawn() -> None:

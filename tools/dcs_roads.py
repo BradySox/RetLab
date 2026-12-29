@@ -46,6 +46,8 @@ MAX_JOIN_GAP = 60.0
 #: Ends closer than this simply follow on.
 _TOUCHING = 20.0
 MAX_REROUTES = 12
+#: Maps whose pydcs name is not their folder's name.
+_FOLDERS = {"MarianaIslandsWWII": "MarianasWWII"}
 BAD_JOIN_COST = 2400.0
 #: A road network smaller than this many pieces is a farm track or an island pier.
 MIN_NETWORK = 200
@@ -70,7 +72,7 @@ def length(points: Sequence[XY]) -> float:
 
 
 def road_file(dcs_root: Path, terrain: str) -> Path:
-    folder = dcs_root / "Mods" / "terrains" / terrain / "roads"
+    folder = dcs_root / "Mods" / "terrains" / _FOLDERS.get(terrain, terrain) / "roads"
     files = sorted(folder.glob("*.rn4"), key=lambda f: f.stat().st_size)
     if not files:
         raise SystemExit(f"No road graph (*.rn4) in {folder}")
