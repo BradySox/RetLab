@@ -65,7 +65,8 @@ EWR 4.3 km, Kerman's first missile site 5.9 km, and the rest of Jiroft and Kahnu
 - The map, coalitions and weather come from `operation_noisy_cricket.miz`; every group and
   zone in it is stripped.
 - The six roads are the real highway, traced with OpenStreetMap routing on 2026-11-07,
-  3-4 junctions per leg, every waypoint On Road.
+  3-4 junctions per leg. Redrawn on DCS's own roads 2026-12-28, every waypoint Off Road
+  (`retlab-supply-road-redraw-notes.md`).
 - Every marker is placed by job (`Job.AIR_DEFENSE`, `GARRISON`, `DEPOT`, `EWR`, `TOWN`,
   `SPOT`). The tool reads the check mission's output from `Saved Games\DCS\Logs` itself.
 - Six spots moved after the first check run (2026-11-07): Kerman's town centre is inside
