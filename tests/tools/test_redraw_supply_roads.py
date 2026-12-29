@@ -17,6 +17,7 @@ from tools.redraw_supply_roads import (
     cut_spurs,
     finish,
     follow,
+    gates,
     redraw,
     trim_zigzags,
 )
@@ -257,3 +258,17 @@ def test_a_long_piece_is_cut_at_the_runway_mile_not_dropped() -> None:
     assert math.dist(done.way[0], done.way[1]) == pytest.approx(1600.0, abs=1)
     assert done.way[1][1] == 0.0
     assert math.dist(done.way[-1], done.way[-2]) == pytest.approx(1600.0, abs=1)
+
+
+def test_a_road_goes_round_a_bay_instead_of_across_it() -> None:
+    # A pier points at the base from 3 km over the water; the road round is 11 km.
+    pier = [(-20000.0 + 500 * i, 0.0) for i in range(35)]
+    bay = [(-3000.0, 500.0 * i) for i in range(9)]
+    bay += [(-3000.0 + 500 * i, 4000.0) for i in range(1, 7)]
+    bay += [(0.0, 4000.0 - 500 * i) for i in range(1, 8)]
+    drawn: list[XY] = [(-20000.0, 0.0), (0.0, 0.0)]
+    graph = _graph([(1, 2, 1, pier), (2, 3, 1, bay)]).along(drawn)
+    starts, ends = gates(graph, drawn[0]), list(graph.nearest(drawn[1], 5000).values())
+    ends += [hit for hit in graph.nearest((-3000.0, 0.0), 300).values()]
+    way = graph.best_route(drawn[0], starts, drawn[1], ends, 6.0)
+    assert (0.0, 4000.0) in way
