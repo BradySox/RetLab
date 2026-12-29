@@ -62,8 +62,9 @@ Long legs are the main cause: under 3 miles between points, 8% of the road is of
 - **Convoys off full distance.** With both *Ground movement* and *Convoys drive the full
   distance between control points* off, a convoy drives only to the first waypoint, now
   about a mile. Both are on by default.
-- **Convoys get every point.** A convoy's DCS route has 51 to 225 On Road waypoints on these
-  roads, and up to 498 on the longest. Thinning them is not built.
+- **Convoys get fewer points than the road has.** `thin_road_points` gives a convoy one about
+  every 3 miles and at sharp bends (features doc §131): 12 to 49 on these roads in a test
+  mission, where every drawn point would be 51 to 225.
 
 ## Central Front 1989
 
