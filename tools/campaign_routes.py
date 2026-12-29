@@ -25,7 +25,7 @@ import re
 import sys
 import zipfile
 from pathlib import Path
-from typing import Any, Iterable, Optional
+from typing import Any, Collection, Iterable, Optional
 
 REPO = Path(__file__).resolve().parents[1]
 if str(REPO) not in sys.path:
@@ -329,28 +329,32 @@ def draw_into_miz(
 
 
 def redraw_in_miz(
-    miz_path: Path, roads: dict[str, Waypoints], cut: Iterable[str] = ()
+    miz_path: Path, roads: dict[str, Waypoints], cut: Collection[str] = ()
 ) -> None:
     """Give named road groups new waypoints and remove the ``cut`` ones.
 
     Nothing else in the file changes. The first and last waypoints must stay the same.
+    A road drawn twice under one name keeps the later copy, which is the one RetLab uses.
     """
     import copy
 
     entries, index, table = _read_miz(miz_path)
     before = copy.deepcopy(table)
-    left, gone = set(roads), set(cut)
+    left, gone, done = set(roads), set(cut), set[str]()
     for country in table["coalition"]["blue"].get("country", {}).values():
+        if country["id"] != dcs.countries.CombinedJointTaskForcesBlue.id:
+            continue
         groups = country.get("vehicle", {}).get("group", {})
-        for key, group in list(groups.items()):
+        for key, group in reversed(list(groups.items())):
             name = group["name"]
             if group["units"][1]["type"] != ROUTE_TYPE:
                 continue
-            if name in gone:
-                gone.remove(name)
+            if name in cut or name in done:
+                gone.discard(name)
                 del groups[key]
             elif name in left:
                 left.remove(name)
+                done.add(name)
                 old = [p for _, p in sorted(group["route"]["points"].items())]
                 new = []
                 for n, (x, y) in enumerate(roads[name]):
@@ -369,27 +373,23 @@ def redraw_in_miz(
             }
     if left or gone:
         raise SystemExit(f"{miz_path.name}: no such road {sorted(left | gone)}")
-    if _without(table, ROUTE_TYPE) != _without(before, ROUTE_TYPE):
+    if _without_roads(table) != _without_roads(before):
         raise SystemExit(f"{miz_path.name}: something other than roads changed")
     _write_miz(miz_path, entries, index, table)
 
 
-def _without(table: dict[Any, Any], unit_type: str) -> Any:
-    """The mission table with every group of one vehicle type left out."""
-    if not isinstance(table, dict):
-        return table
-    kept = [
-        _without(value, unit_type)
-        for value in table.values()
-        if not (
-            isinstance(value, dict)
-            and "route" in value
-            and isinstance(value.get("units"), dict)
-            and value["units"].get(1, {}).get("type") == unit_type
-        )
-    ]
-    named = all(isinstance(key, int) for key in table)
-    return kept if named else {k: _without(v, unit_type) for k, v in table.items()}
+def _without_roads(table: dict[Any, Any]) -> dict[Any, Any]:
+    """The mission table without the M-113 groups RetLab reads as blue-block roads."""
+    import copy
+
+    out = copy.deepcopy(table)
+    for country in out["coalition"]["blue"].get("country", {}).values():
+        if country["id"] == dcs.countries.CombinedJointTaskForcesBlue.id:
+            groups = country.get("vehicle", {}).get("group", {})
+            kept = [g for g in groups.values() if g["units"][1]["type"] != ROUTE_TYPE]
+            if "vehicle" in country:
+                country["vehicle"]["group"] = kept
+    return out
 
 
 def convert(stem: str, saved_games: str) -> None:

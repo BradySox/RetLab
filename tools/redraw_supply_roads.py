@@ -425,10 +425,11 @@ def campaign_check(bases: dict[str, XY], borders: dict[str, Any]) -> Check:
 
 
 def mission_roads(mission: dcs.Mission) -> dict[str, Any]:
+    """The groups RetLab reads as roads. Another country's M-113s are just armor."""
+    country = mission.country(dcs.countries.CombinedJointTaskForcesBlue.name)
     return {
         str(group.name): group
-        for country in mission.coalition["blue"].countries.values()
-        for group in country.vehicle_group
+        for group in (country.vehicle_group if country else ())
         if group.units[0].type == ROUTE_TYPE
     }
 
