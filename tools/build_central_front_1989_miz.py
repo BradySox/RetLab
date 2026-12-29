@@ -18,6 +18,8 @@ docs/dev/design/retlab-central-front-1989-campaign-notes.md.
 A one-time bootstrap: once the DM saves the .miz in the Mission Editor it is the record,
 and this tool refuses to overwrite it without --force.
 
+    python tools/build_central_front_1989_miz.py --buildings-only
+    python tools/build_central_front_1989_miz.py --redraw-roads "<DCS folder>"
     python tools/build_central_front_1989_miz.py [--force] [--s3ntry PATH] [--carsten PATH]
 """
 
@@ -50,7 +52,13 @@ from campaign_placement import (  # noqa: E402
     default_check_dir,
     write_check_mission,
 )
-from campaign_routes import draw as draw_path  # noqa: E402
+from campaign_routes import draw as draw_path, save_mission  # noqa: E402
+from tools.redraw_supply_roads import (  # noqa: E402
+    Redraw,
+    mission_roads,
+    redraw_mission,
+    report,
+)
 
 CAMPAIGNS = REPO / "resources" / "campaigns"
 BASE_MIZ = CAMPAIGNS / "red_tide.miz"
@@ -228,34 +236,26 @@ TOWNS: dict[str, tuple[float, float]] = {
 
 #: (from, to, towns in driving order). Every pair is one M-113 route.
 ROADS: list[tuple[str, str, list[str]]] = [
-    # NATO
-    ("Spangdahlem", "Bitburg", []),
-    ("Spangdahlem", "Hahn", ["Wittlich", "Kirchberg"]),
-    ("Spangdahlem", "Ramstein", ["Trier", "Homburg", "Landstuhl"]),
-    ("Hahn", "Pferdsfeld", ["Simmern"]),
-    ("Hahn", "Cologne", ["Kirchberg", "Cochem", "Mayen", "Koblenz", "Bonn"]),
-    ("Cologne", "Norvenich", ["Duren"]),
-    ("Cologne", "Frankfurt", ["Bonn", "Diez"]),
-    ("Pferdsfeld", "Frankfurt", ["Bad Kreuznach", "Mainz", "Wiesbaden"]),
-    ("Ramstein", "Frankfurt", ["Kaiserslautern", "Alzey", "Mainz"]),
-    ("Ramstein", "Baden-Soellingen",
-     ["Kaiserslautern", "Mannheim", "Bruchsal", "Karlsruhe", "Rastatt"]),
+    # Only what feeds a front, plus the rear roads he drew (DM call, 2026-12-28). A rear base
+    # needs no road: aircraft and airlifted supplies reach it. No towns: the direct way.
+    ("Norvenich", "Cologne", []),
+    ("Cologne", "Frankfurt", []),
+    ("Bitburg", "Spangdahlem", []),
+    ("Spangdahlem", "Hahn", []),
+    ("Hahn", "Pferdsfeld", []),
+    ("Pferdsfeld", "Frankfurt", []),
+    ("Ramstein", "Frankfurt", []),
     # Fulda's Frankfurt-Fulda rail line needs a road between the same two bases, or
     # the map's supply-route layer raises (front_is_active) and the game never loads.
     ("Frankfurt", "Fulda", ["Hanau", "Gelnhausen", "Schluchtern"]),
-    ("Frankfurt", "Schweinfurt", ["Aschaffenburg", "Wurzburg", "Kitzingen"]),
-    ("Frankfurt", "Gutersloh", ["Giessen", "Marburg", "Kassel", "Paderborn"]),
-    ("Cologne", "Gutersloh", ["Dusseldorf", "Essen", "Dortmund", "Hamm"]),
+    ("Frankfurt", "Schweinfurt", ["Aschaffenburg", "Wurzburg"]),
     ("Gutersloh", "Ahlhorn", ["Osnabruck", "Cloppenburg"]),
-    # Pact
+    # Pact. Haina-Allstedt is the next front once Haina falls.
     ("Stendal", "Mahlwinkel", ["Tangerhutte"]),
-    ("Stendal", "Larz", ["Perleberg", "Pritzwalk", "Wittstock"]),
-    ("Mahlwinkel", "Kothen", ["Magdeburg", "Stassfurt", "Bernburg"]),
-    ("Kothen", "Merseburg", ["Halle"]),
     ("Merseburg", "Allstedt", []),
-    ("Merseburg", "Brandis", ["Leipzig"]),
-    ("Brandis", "Holzdorf", ["Wurzen", "Torgau", "Herzberg"]),
-    ("Holzdorf", "Kothen", ["Wittenberg", "Dessau"]),
+    ("Larz", "Stendal", ["Pritzwalk"]),
+    ("Merseburg", "Brandis", []),
+    ("Brandis", "Holzdorf", []),
     ("Allstedt", "Haina", ["Weimar", "Erfurt", "Gotha"]),
     # The fronts: the North German Plain, the Helmstedt autobahn, the Fulda Gap and
     # the Meiningen road.
@@ -311,6 +311,221 @@ ECONOMY = [
     ("red", "factory", "Brandenburg"), ("red", "factory", "Rostock"),
     ("red", "factory", "Szczecin"),
 ]  # fmt: skip
+
+
+# --- real buildings ---------------------------------------------------------------
+
+#: A placeholder static -> the real map buildings that replace it, (type, id, lat, lon). From
+#: the Germany building list in Magman102's RetroCampaign (LGPL-3.0), same kind within
+#: about 2 NM. The count matches the placeholder's, since income is per building. The
+#: scenery is found by place: map updates renumber object ids.
+REAL_BUILDINGS: dict[str, tuple[str, list[tuple[str, str, float, float]]]] = {
+    "red_tide-Ramstein Factory": (
+        "factory",
+        [
+            ("INDUSTRIAL_BALTIC_03", "101353750", 49.454427, 7.597803),
+            ("INDUSTRIAL_BALTIC_03", "101353742", 49.45479, 7.597582),
+            ("INDUSTRIAL_BALTIC_03", "101353727", 49.454374, 7.596992),
+            ("INDUSTRIAL_BALTIC_03", "101353779", 49.45487, 7.598372),
+        ],
+    ),
+    "operation_ba-FACTORY-50": (
+        "factory",
+        [
+            ("INDUSTRIAL_BALTIC_03", "137063709", 53.025165, 8.765609),
+            ("INDUSTRIAL_BALTIC_03", "137063704", 53.025299, 8.7652),
+            ("INDUSTRIAL_BALTIC_04", "137063713", 53.024859, 8.76595),
+            ("INDUSTRIAL_BALTIC_03", "137063697", 53.025436, 8.764787),
+        ],
+    ),
+    "CF89-blue-factory-Essen": (
+        "factory",
+        [
+            ("INDUSTRIAL_BALTIC_03", "120384450", 51.482484, 6.99212),
+            ("INDUSTRIAL_EU_01", "87304155", 51.482302, 6.991209),
+            ("INDUSTRIAL_BALTIC_04", "120384522", 51.483203, 6.992433),
+            ("INDUSTRIAL_BALTIC_02", "120384658", 51.482968, 6.993327),
+        ],
+    ),
+    "CF89-blue-factory-Hamburg": (
+        "factory",
+        [
+            ("INDUSTRIAL_BALTIC_03", "142101441", 53.55993, 9.979522),
+            ("INDUSTRIAL_BALTIC_03", "142101388", 53.55965, 9.979161),
+            ("INDUSTRIAL_EU_01", "91973268", 53.560348, 9.979787),
+            ("INDUSTRIAL_BALTIC_03", "142101330", 53.559371, 9.9788),
+        ],
+    ),
+    "CF89-blue-factory-Frankfurt": (
+        "factory",
+        [
+            ("INDUSTRIAL_BALTIC_03", "104721668", 50.107417, 8.715487),
+            ("INDUSTRIAL_EU_01", "83748941", 50.107406, 8.714557),
+            ("INDUSTRIAL_EU_03", "83749056", 50.107654, 8.716614),
+            ("INDUSTRIAL_EU_03", "83749078", 50.107735, 8.71686),
+        ],
+    ),
+    "CF89-blue-factory-Stuttgart": (
+        "factory",
+        [
+            ("INDUSTRIAL_EU_03", "81798346", 48.798685, 9.202402),
+            ("INDUSTRIAL_EU_03", "81798340", 48.798817, 9.20222),
+            ("INDUSTRIAL_EU_03", "81798351", 48.798553, 9.202584),
+            ("INDUSTRIAL_EU_03", "81798333", 48.798948, 9.202038),
+        ],
+    ),
+    "CF85-Buna-Works": (
+        "factory",
+        [
+            ("INDUSTRIAL_BALTIC_05", "85574033", 51.394937, 11.968315),
+            ("INDUSTRIAL_BALTIC_04", "113380792", 51.394566, 11.968031),
+            ("INDUSTRIAL_BALTIC_02", "113380756", 51.395397, 11.96757),
+            ("INDUSTRIAL_BALTIC_06", "74475117", 51.394498, 11.967174),
+        ],
+    ),
+    "CF85-Leuna-Works": (
+        "factory",
+        [
+            ("INDUSTRIAL_BALTIC_07", "85573799", 51.315061, 12.014135),
+            ("INDUSTRIAL_BALTIC_07", "85573800", 51.315174, 12.014854),
+            ("INDUSTRIAL_BALTIC_03", "112287884", 51.314582, 12.014171),
+            ("INDUSTRIAL_BALTIC_03", "112287883", 51.314669, 12.014718),
+        ],
+    ),
+    "CF85-IADS-Comms-Brocken": (
+        "comms",
+        [
+            ("BROCKEN_TRANSMITTER", "75899441", 51.799995, 10.61547),
+        ],
+    ),
+    "NS88-Neubrandenburg-Works": (
+        "factory",
+        [
+            ("INDUSTRIAL_BALTIC_05", "91373647", 53.546931, 13.318511),
+            ("INDUSTRIAL_BALTIC_04", "139092093", 53.5472, 13.317989),
+            ("INDUSTRIAL_BALTIC_07", "91373597", 53.546315, 13.318444),
+            ("INDUSTRIAL_BALTIC_02", "139092115", 53.547259, 13.319464),
+        ],
+    ),
+    "NS88-IADS-Power-Neubrandenburg": (
+        "power",
+        [
+            ("POWERPLANT", "71593466", 53.575002, 13.303122),
+            ("COOLING_TOWER", "91701319", 53.576127, 13.305732),
+            ("COOLING_TOWER", "91701318", 53.57642, 13.306887),
+            ("POWER_HUB", "140009656", 53.575671, 13.310674),
+            ("POWER_HUB", "140009655", 53.575764, 13.311048),
+        ],
+    ),
+    "operation_ba-FACTORY-52": (
+        "factory",
+        [
+            ("INDUSTRIAL_BALTIC_02", "144466103", 53.93066, 12.30468),
+            ("INDUSTRIAL_BALTIC_04", "144466083", 53.930789, 12.304082),
+            ("INDUSTRIAL_BALTIC_07", "92487698", 53.930797, 12.303253),
+            ("INDUSTRIAL_BALTIC_07", "92487697", 53.931419, 12.303526),
+        ],
+    ),
+    "CF89-IADS-HQ-157FRBr": (
+        "commandcenter",
+        [
+            ("MILITARY_BUILDING_04", "142499873", 53.787249, 12.280479),
+        ],
+    ),
+    "CF89-IADS-HQ-KommandoMilitrbezirkV": (
+        "commandcenter",
+        [
+            ("MILITARY_BUILDING_01", "91373666", 53.523715, 13.323558),
+        ],
+    ),
+    "CF89-IADS-HQ-KommandoMilitrbezirkIII": (
+        "commandcenter",
+        [
+            ("MILITARY_BUILDING_01", "85688383", 51.348084, 12.379088),
+        ],
+    ),
+    "CF89-IADS-HQ-163FRBr": (
+        "commandcenter",
+        [
+            ("MILITARY_BUILDING_01", "85714351", 51.368502, 12.435693),
+        ],
+    ),
+    "CF89-IADS-HQ-6FlottillederVolksmarine": (
+        "commandcenter",
+        [
+            ("MILITARY_BUILDING_04", "147996697", 54.598414, 13.232429),
+        ],
+    ),
+    "CF89-IADS-HQ-18FRBr": (
+        "commandcenter",
+        [
+            ("KASERNE_GDR_02", "109151825", 50.92822, 10.714912),
+        ],
+    ),
+    "CF89-IADS-HQ-49GardeFRBr": (
+        "commandcenter",
+        [
+            ("MILITARY_BUILDING_04", "126951469", 52.364608, 11.55689),
+        ],
+    ),
+    "CF89-IADS-HQ-202FRBr": (
+        "commandcenter",
+        [
+            ("MILITARY_BUILDING_07", "123383117", 52.123863, 11.677126),
+        ],
+    ),
+    "CF89-IADS-hq-GSFG-Wunsdorf": (
+        "commandcenter",
+        [
+            ("MILITARY_BUILDING_01", "87924930", 52.172583, 13.474476),
+        ],
+    ),
+    "CF89-red-factory-Magdeburg": (
+        "factory",
+        [
+            ("INDUSTRIAL_BALTIC_02", "122586779", 52.107794, 11.633239),
+            ("INDUSTRIAL_BALTIC_04", "122586840", 52.107952, 11.633791),
+            ("INDUSTRIAL_BALTIC_07", "87867457", 52.108293, 11.634363),
+            ("INDUSTRIAL_BALTIC_06", "76465273", 52.107096, 11.634082),
+        ],
+    ),
+    "CF89-red-factory-Halle": (
+        "factory",
+        [
+            ("INDUSTRIAL_BALTIC_03", "114475485", 51.477758, 11.995634),
+            ("INDUSTRIAL_BALTIC_03", "114475465", 51.477787, 11.99507),
+            ("INDUSTRIAL_BALTIC_03", "114475524", 51.477729, 11.996198),
+            ("INDUSTRIAL_BALTIC_03", "114475497", 51.478464, 11.995727),
+        ],
+    ),
+    "CF89-red-factory-Brandenburg": (
+        "factory",
+        [
+            ("INDUSTRIAL_BALTIC_02", "125583729", 52.40346, 12.5303),
+            ("INDUSTRIAL_BALTIC_02", "125583747", 52.403196, 12.530635),
+            ("INDUSTRIAL_BALTIC_04", "125583803", 52.403688, 12.531225),
+            ("INDUSTRIAL_BALTIC_07", "88629369", 52.403914, 12.531959),
+        ],
+    ),
+    "CF89-red-factory-Rostock": (
+        "factory",
+        [
+            ("INDUSTRIAL_BALTIC_07", "92774426", 54.076969, 12.155927),
+            ("INDUSTRIAL_BALTIC_07", "92774425", 54.077388, 12.155582),
+            ("INDUSTRIAL_BALTIC_03", "145859988", 54.076436, 12.156455),
+            ("INDUSTRIAL_BALTIC_07", "92774428", 54.077173, 12.15692),
+        ],
+    ),
+    "CF89-red-factory-Szczecin": (
+        "factory",
+        [
+            ("INDUSTRIAL_BALTIC_03", "136866440", 53.423804, 14.566877),
+            ("INDUSTRIAL_BALTIC_03", "136866416", 53.423585, 14.566569),
+            ("INDUSTRIAL_BALTIC_03", "136866389", 53.423367, 14.566269),
+            ("INDUSTRIAL_BALTIC_07", "91054270", 53.424275, 14.566003),
+        ],
+    ),
+}
 
 
 # --- helpers --------------------------------------------------------------------
@@ -637,6 +852,78 @@ def drop_cross_border_scenery(
     return [z for z in zones if id(z) not in dropped]
 
 
+# --- real buildings for placeholder statics ---------------------------------------
+
+
+def use_real_buildings(m: Mission) -> list[str]:
+    """Swap each REAL_BUILDINGS placeholder for a scenery target of the same name."""
+    from dcs.triggers import TriggerZoneCircular
+
+    swapped = []
+    for side in ("blue", "red"):
+        for country in m.coalition[side].countries.values():
+            for group in list(country.static_group):
+                if group.name not in REAL_BUILDINGS:
+                    continue
+                category, buildings = REAL_BUILDINGS[group.name]
+                spots = [_xy(m.terrain, lat, lon) for _, _, lat, lon in buildings]
+                x = sum(s[0] for s in spots) / len(spots)
+                y = sum(s[1] for s in spots) / len(spots)
+                radius = max(math.dist((x, y), s) for s in spots) + 30
+                objective = m.triggers.add_triggerzone(
+                    Point(x, y, m.terrain),
+                    radius=radius,
+                    name=str(group.name),
+                    color={1: 0, 2: 0, 3: 1, 4: 0.15},
+                    properties={1: {"key": "PROPERTY_1", "value": category}},
+                )
+                assert isinstance(objective, TriggerZoneCircular)
+                for n, ((kind, object_id, _, _), spot) in enumerate(
+                    zip(buildings, spots), 1
+                ):
+                    m.triggers.add_triggerzone(
+                        Point(*spot, m.terrain),
+                        radius=10,
+                        name=f"{group.name} {n}",
+                        color={1: 1, 2: 1, 3: 1, 4: 0.15},
+                        properties={
+                            1: {"key": "OBJECT ID", "value": object_id},
+                            2: {"key": "NAME", "value": kind.lower()},
+                        },
+                    )
+                country.static_group.remove(group)
+                swapped.append(str(group.name))
+    return swapped
+
+
+# --- roads ----------------------------------------------------------------------
+
+
+def road_name(a: str, b: str) -> str:
+    return f"CF89 Road {a} - {b}"
+
+
+def redraw_roads(m: Mission, dcs_folder: Path) -> list[Redraw]:
+    """Put every road back to its ROADS towns, then follow DCS's roads through them.
+
+    A road that is no longer in ROADS is removed from the mission.
+    """
+    country = m.coalition["blue"].countries["Combined Joint Task Forces Blue"]
+    bases: dict[str, tuple[float, float]] = {}
+    for name, group in mission_roads(m).items():
+        a, b = name.removeprefix("CF89 Road ").split(" - ")
+        ends = group.points[0].position, group.points[-1].position
+        bases[a], bases[b] = ((p.x, p.y) for p in ends)
+        country.vehicle_group.remove(group)
+    for a, b, towns in ROADS:
+        points = [bases[a], *(_xy(m.terrain, *TOWNS[t]) for t in towns), bases[b]]
+        draw_path(m, country, "route", road_name(a, b), points)
+        road = country.vehicle_group[-1]
+        road.points[0].action = PointAction.OffRoad
+        road.points[-1].action = PointAction.OffRoad
+    return redraw_mission(m, bases, dcs_folder)
+
+
 # --- the build ------------------------------------------------------------------
 
 
@@ -679,7 +966,32 @@ def main(argv: Optional[list[str]] = None) -> int:
     parser.add_argument(
         "--no-placement", action="store_true", help="skip the placed markers"
     )
+    parser.add_argument(
+        "--buildings-only",
+        action="store_true",
+        help="only swap REAL_BUILDINGS into the current .miz (needs no templates)",
+    )
+    parser.add_argument(
+        "--redraw-roads",
+        type=Path,
+        metavar="DCS_FOLDER",
+        help="only redraw ROADS along DCS's real roads in the current .miz",
+    )
     args = parser.parse_args(argv)
+    if args.redraw_roads:
+        current = Mission()
+        current.load_file(str(DST))
+        report(redraw_roads(current, args.redraw_roads))
+        save_mission(current, args.out)
+        print(f"saved {args.out}")
+        return 0
+    if args.buildings_only:
+        current = Mission()
+        current.load_file(str(DST))
+        swapped = use_real_buildings(current)
+        save_mission(current, args.out)
+        print(f"saved {args.out}: {len(swapped)} placeholders became real buildings")
+        return 0
     if args.out.exists() and not args.force:
         raise SystemExit(
             f"Refusing to overwrite {args.out.name}: once the DM saves it in the Mission"
@@ -1054,12 +1366,18 @@ def main(argv: Optional[list[str]] = None) -> int:
         points = [base_xy[a]]
         points += [_xy(terrain, *TOWNS[t]) for t in towns]
         points.append(base_xy[b])
-        draw_path(m, cjtf_blue, "route", f"CF89 Road {a} - {b}", points)
+        draw_path(m, cjtf_blue, "route", road_name(a, b), points)
         # An On Road first or last leg the editor cannot path crashes the Mission
         # Editor (dcs.log, 2026-10-20 and 2026-11-29): the ends leave the base off road.
         road = cjtf_blue.vehicle_group[-1]
         road.points[0].action = PointAction.OffRoad
         road.points[-1].action = PointAction.OffRoad
+    # The redraw needs DCS, so a rebuild keeps the roads the current .miz has.
+    redrawn = Mission()
+    redrawn.load_file(str(DST))
+    for name, group in mission_roads(redrawn).items():
+        if name in mission_roads(m):
+            mission_roads(m)[name].points[:] = group.points
     for a, b, waypoints in SEA_LANES:
         points = [base_xy[a]]
         points += [_xy(terrain, lat, lon) for lat, lon in waypoints]
@@ -1073,7 +1391,10 @@ def main(argv: Optional[list[str]] = None) -> int:
         if kind == "rail" and name in RAIL_FROM_FULDA:
             draw_path(m, cjtf_blue, "rail", name, points)
 
-    m.save(str(args.out))
+    swapped = use_real_buildings(m)
+    missing = sorted(set(REAL_BUILDINGS) - set(swapped))
+    assert not missing, missing
+    save_mission(m, args.out)
     counts = {
         k: sum(1 for kk, _, _ in taken_sites if kk == k) for k, _, _ in taken_sites
     }

@@ -256,6 +256,9 @@ shape the convoy drives and the polyline the player sees — so you can add as m
 intermediates as you like without ever changing which bases the route connects. Use
 3–5 to follow the real corridor.
 
+**Since 2026-12-28** `tools/redraw_supply_roads.py` reads DCS's road graph from an install
+([notes](retlab-supply-road-redraw-notes.md)); Red Tide has not been redrawn.
+
 **Method.** DCS's own road graph (`terrain.city_graph`) ships empty in the release
 pydcs, so we can't A* the roads in-process. But every modern DCS map is
 **real-world-coordinate**, so trace the real road network by its real latitude/

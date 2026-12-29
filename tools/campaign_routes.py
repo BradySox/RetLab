@@ -43,6 +43,11 @@ LANE_TYPE = HandyWind.id
 #: A rail line is a train drawn on the track (features doc §123).
 RAIL_TYPE = "Train"
 
+#: The Mission Editor paths every On Road leg itself, and froze on a map with 997 of them
+#: (2026-12-28). A road with more points than this is drawn Off Road; RetLab only reads
+#: the positions.
+MAX_ON_ROAD_POINTS = 20
+
 Waypoints = list[tuple[float, float]]
 
 
@@ -81,11 +86,11 @@ def draw(
     first = dcs.mapping.Point(points[0][0], points[0][1], mission.terrain)
     if kind == "route":
         group = mission.vehicle_group(country, name, Armor.M_113, first, group_size=1)
-        group.points[0].action = PointAction.OnRoad
+        dense = len(points) > MAX_ON_ROAD_POINTS
+        action = PointAction.OffRoad if dense else PointAction.OnRoad
+        group.points[0].action = action
         for x, y in points[1:]:
-            group.add_waypoint(
-                dcs.mapping.Point(x, y, mission.terrain), PointAction.OnRoad
-            )
+            group.add_waypoint(dcs.mapping.Point(x, y, mission.terrain), action)
     elif kind == "rail":
         from game.missiongenerator.traingenerator import draw_rail_line
 
@@ -94,6 +99,16 @@ def draw(
         ship = mission.ship_group(country, name, HandyWind, first)
         for x, y in points[1:]:
             ship.add_waypoint(dcs.mapping.Point(x, y, mission.terrain))
+
+
+def save_mission(mission: dcs.Mission, path: Path) -> None:
+    """Save with each zip entry once. pydcs adds another ``theatre`` on every save."""
+    mission.save(str(path))
+    with zipfile.ZipFile(path) as archive:
+        entries = {i.filename: archive.read(i) for i in archive.infolist()}
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as archive:
+        for name, data in entries.items():
+            archive.writestr(name, data)
 
 
 def carry_route_groups(mission: dcs.Mission, current_miz: Path) -> None:

@@ -73,7 +73,7 @@ Fehmarn, Schwerin, Schwaan and Usadel, were bases for an hour and went as empty 
 (Ahlhorn–Stendal through Verden, Soltau, Uelzen and Salzwedel), the Helmstedt autobahn
 (Gutersloh–Mahlwinkel through Hanover, Braunschweig and Magdeburg), the Fulda Gap
 (Fulda–Haina through Eisenach) and the Meiningen road (Schweinfurt–Allstedt through
-Meiningen, Suhl, Erfurt and Weimar). Every road traces real towns in driving order; the
+Meiningen, Suhl, Erfurt and Weimar). The front roads trace real towns in driving order; the
 tables are in the build tool.
 
 **Air defense, about 90 sites.** In this order, each skipped within 1,500 m of an earlier site of
@@ -157,3 +157,41 @@ bases; the KC-135s in England (they fly from Rhein-Main).
 - **Influence zones from Red Tide are removed.** They bound objectives to Red Tide's bases.
 - **Fulda's and Northern Shield's markers keep their names** (`CF85-`, `NS88-`). A rename
   breaks nothing here, but their own tests pin them in their own `.miz` files.
+
+## Supply roads
+
+20 roads, all on DCS's own roads (2026-12-28). The DM drew which stay: the four fronts, what
+feeds them, and the rear roads he wants. Kothen and Baden-Soellingen have none; aircraft and
+airlifts still reach them, and only an air assault can take them. `ROADS` in the build tool
+lists the roads and any towns they go through; `--redraw-roads "<DCS folder>"` traces them and
+removes a road that is no longer listed. A full rebuild keeps the roads the current `.miz` has. Numbers and side effects:
+[retlab-supply-road-redraw-notes.md](retlab-supply-road-redraw-notes.md).
+
+## Real buildings as targets
+
+26 placeholder targets are real buildings on the Germany map (2026-12-28): 15 factories, 9
+command posts, the Brocken transmitter and the Neubrandenburg power plant.
+
+- The building positions come from the Germany building list in Magman102's
+  [RetroCampaign](https://github.com/Magman102/RetroCampaign) (LGPL-3.0), used with
+  Magman102's agreement.
+- `REAL_BUILDINGS` in `tools/build_central_front_1989_miz.py` holds them.
+  `--buildings-only` swaps them into the current `.miz`.
+- The full build needs the S3ntry and Carsten template `.miz` files. They were not on the DM's
+  PC on 2026-12-28, so this change used `--buildings-only`.
+- Each target keeps its name, base, side and building count, so income is unchanged. A
+  headless New Game before and after gave the same 389 IADS links, point defense aside
+  (it is rolled at random).
+- Buildings are matched by place, never by object id: ids differ between the list and the
+  zones already in RetLab's campaigns.
+
+Left as placeholders:
+
+| Target | Why |
+|---|---|
+| Erfurt power plant | The real plant is 2.26 miles away; moving there drops EWR S3-130's power link |
+| Sperenberg factory | Only scattered sheds nearby |
+| Northern Guardian Workshop A-2 | Nearest buildings are on Peenemunde airfield or across the border |
+| Lubmin power plant | Only power hubs on the map |
+| Rostock CommandCenter-16 | Only a town hall nearby |
+| Comms at Erfurt, Dessau, Stendal and Juterbog | Only airfield beacon huts nearby |
