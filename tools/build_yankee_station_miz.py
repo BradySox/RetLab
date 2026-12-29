@@ -54,6 +54,7 @@ from tools.campaign_placement import (  # noqa: E402
     probe_output_path,
     write_review_map,
 )
+from tools.campaign_routes import carry_route_groups  # noqa: E402
 
 #: The last commit with the old (Psou DMZ) layout.
 BASE_COMMIT = "0c28ad4c2"
@@ -172,123 +173,6 @@ ITEMS: tuple[Item, ...] = tuple(
     + _items("FOB Ban Laboy", RED_BLOCK, "BanLaboy", pads=2, garrison=1, aaa=2, ammo=1)
     + _items("FOB Tchepone", RED_BLOCK, "Tchepone", pads=4, garrison=2, aaa=2)
     + [Item("YS-Tchepone-Depot", Job.SPOT, "Goryachy Klyuch depot", AMMO, RED_BLOCK)]
-)
-
-#: Roads: (from, real highway points (lat, lon), to). OpenStreetMap routing
-#: 2026-11-13; the Senaki-Sukhumi-Gudauta-Sochi legs are Black Sea Coast 1985's.
-ROADS = (
-    (
-        "Kutaisi",
-        ((42.1503, 42.3499), (42.1877, 42.237), (42.2579, 42.1224)),
-        "Senaki-Kolkhi",
-    ),
-    (
-        "Kobuleti",
-        (
-            (41.9893, 41.7741),
-            (42.1152, 41.6965),
-            (42.2154, 41.7645),
-            (42.2491, 41.9524),
-        ),
-        "Senaki-Kolkhi",
-    ),
-    (
-        "Senaki-Kolkhi",
-        (
-            (42.3331, 41.8754),
-            (42.4204, 41.794),
-            (42.53, 41.80),
-            (42.712, 41.47),
-            (42.83, 41.18),
-        ),
-        "Sukhumi-Babushara",
-    ),
-    (
-        "Sukhumi-Babushara",
-        ((42.9722, 41.0661), (43.0637, 40.9669), (43.0885, 40.7722)),
-        "Gudauta",
-    ),
-    (
-        "Gudauta",
-        ((43.2165, 40.481), (43.2314, 40.3178), (43.3281, 40.2156), (43.3866, 40.0595)),
-        "Sochi-Adler",
-    ),
-    (
-        "Sochi-Adler",
-        (
-            (43.5846, 39.7653),
-            (43.6679, 39.6155),
-            (43.7984, 39.4574),
-            (43.9117, 39.3262),
-            (44.0163, 39.1751),
-        ),
-        "FOB Vinh Linh",
-    ),
-    # The DMZ front.
-    (
-        "FOB Vinh Linh",
-        ((44.1418, 39.0449), (44.1736, 38.9701), (44.2101, 38.8923)),
-        "FOB Dong Ha",
-    ),
-    # Route 9: Dong Ha to Khe Sanh, then the Khe Sanh front down to Tchepone.
-    (
-        "FOB Dong Ha",
-        ((44.2783, 38.7959), (44.2901, 38.7581), (44.301, 38.7197)),
-        "FOB Khe Sanh",
-    ),
-    (
-        "FOB Khe Sanh",
-        ((44.3543, 38.7054), (44.4709, 38.8351), (44.5198, 38.928), (44.5999, 39.0222)),
-        "FOB Tchepone",
-    ),
-    # The Trail, over the Shaumyan pass and down the north slope.
-    (
-        "FOB Vinh Linh",
-        ((44.1406, 39.1686), (44.1993, 39.2423), (44.2843, 39.28)),
-        "FOB Mu Gia",
-    ),
-    (
-        "FOB Mu Gia",
-        ((44.3747, 39.3611), (44.3982, 39.4051), (44.4358, 39.4747)),
-        "FOB Ban Karai",
-    ),
-    (
-        "FOB Ban Karai",
-        ((44.4557, 39.4864), (44.4874, 39.4125), (44.5149, 39.3256)),
-        "FOB Ban Laboy",
-    ),
-    (
-        "FOB Ban Laboy",
-        ((44.5686, 39.2273), (44.6004, 39.1898), (44.6358, 39.1789)),
-        "FOB Tchepone",
-    ),
-    # South Vietnam's coast road.
-    (
-        "FOB Dong Ha",
-        (
-            (44.3191, 38.6972),
-            (44.3711, 38.5776),
-            (44.4618, 38.4451),
-            (44.5175, 38.3121),
-            (44.5509, 38.1337),
-        ),
-        "Gelendzhik",
-    ),
-    (
-        "Gelendzhik",
-        ((44.6399, 37.9838), (44.6963, 37.8681), (44.7363, 37.7847)),
-        "Novorossiysk",
-    ),
-    (
-        "Novorossiysk",
-        ((44.7677, 37.7059), (44.8494, 37.7229), (44.8732, 37.9133)),
-        "Krymsk",
-    ),
-    (
-        "Novorossiysk",
-        ((44.7718, 37.6961), (44.8951, 37.6013), (44.9139, 37.4003)),
-        "Anapa-Vityazevo",
-    ),
 )
 
 #: Ships: (group name, block, unit type, lat, lon). Naval-1/Naval-2 keep their names
@@ -527,29 +411,6 @@ def _author(mission: Mission, placer: Placer, anchors: dict[str, Point]) -> list
     return unplaced
 
 
-def _author_roads(mission: Mission, anchors: dict[str, Point]) -> None:
-    print("\nroads:")
-    for index, (start, corridor, end) in enumerate(ROADS, start=1):
-        points = (
-            [anchors[start]]
-            + [_xy(mission.terrain, lat, lon) for lat, lon in corridor]
-            + [anchors[end]]
-        )
-        group = mission.vehicle_group(
-            country=_country(mission, BLUE_BLOCK),
-            name=f"YS-Road-{index} {start} - {end}",
-            _type=ROAD,
-            position=points[0],
-        )
-        # Off-road ends: an On Road end the ME cannot route to crashes it on load
-        # (Black Sea Coast 1985, 2026-11-08).
-        group.points[0].action = PointAction.OffRoad
-        for point in points[1:-1]:
-            group.add_waypoint(point, PointAction.OnRoad)
-        group.add_waypoint(points[-1], PointAction.OffRoad)
-        print(f"  {group.name} ({len(points)} waypoints)")
-
-
 def _author_sea(mission: Mission, theater: Any) -> None:
     print("\nships:")
     for name, block, unit_type, lat, lon in SHIPS:
@@ -571,7 +432,8 @@ def main() -> None:
     print(f"removed {_strip_old(mission)} old groups")
     _set_ownership(mission)
     unplaced = _author(mission, placer, anchors)
-    _author_roads(mission, anchors)
+    # The roads are drawn in the .miz (tools/redraw_supply_roads.py), so keep them.
+    carry_route_groups(mission, DEST)
     _author_sea(mission, theater)
 
     write_review_map(

@@ -33,7 +33,7 @@ import shapely  # noqa: E402
 from dcs.point import PointAction  # noqa: E402
 from shapely.geometry import LineString, Point, Polygon  # noqa: E402
 
-from tools.campaign_routes import ROUTE_TYPE, save_mission  # noqa: E402
+from tools.campaign_routes import ROUTE_TYPE, redraw_in_miz  # noqa: E402
 from tools.dcs_roads import (  # noqa: E402
     Hit,
     RoadGraph,
@@ -503,16 +503,25 @@ def main() -> None:
     parser.add_argument(
         "--loose", action="store_true", help="the drawn bends only show the way"
     )
+    parser.add_argument("--cut", nargs="*", default=[], help="roads to remove")
     args = parser.parse_args()
     folder = REPO / "resources" / "campaigns"
     data = yaml.safe_load((folder / f"{args.campaign}.yaml").read_text("utf-8"))
     mission = dcs.Mission()
     mission.load_file(str(folder / data["miz"]))
+    roads = mission_roads(mission)
+    if missing := set(args.cut) - set(roads):
+        raise SystemExit(f"No such road: {sorted(missing)}. Roads: {sorted(roads)}")
+    for country in mission.coalition["blue"].countries.values():
+        country.vehicle_group = [
+            group for group in country.vehicle_group if group.name not in args.cut
+        ]
     bases = campaign_bases(args.campaign)
     done = redraw_mission(mission, bases, dcs_root(args.dcs), args.loose)
     report(done)
     if args.draw:
-        save_mission(mission, folder / data["miz"])
+        new = {road.name: road.new for road in done}
+        redraw_in_miz(folder / data["miz"], new, args.cut)
 
 
 if __name__ == "__main__":

@@ -127,6 +127,22 @@ def carry_route_groups(mission: dcs.Mission, current_miz: Path) -> None:
     for kind, name, points in route_groups(current):
         if name not in existing:
             draw(mission, country, kind, name, points)
+    drawn = _road_actions(current)
+    for group in country.vehicle_group:
+        # A short road's ends stay Off Road: On Road ends can crash the editor.
+        if group.name in drawn and group.name not in existing:
+            for point, action in zip(group.points, drawn[group.name]):
+                point.action = action
+
+
+def _road_actions(mission: dcs.Mission) -> dict[str, list[PointAction]]:
+    return {
+        str(group.name): [point.action for point in group.points]
+        for side in ("blue", "red")
+        for country in mission.coalition[side].countries.values()
+        for group in country.vehicle_group
+        if group.units[0].type == ROUTE_TYPE
+    }
 
 
 # --- raw side: converting a hand-authored campaign ------------------------------
@@ -310,6 +326,70 @@ def draw_into_miz(
     if _without_paths(table) != untouched:
         raise SystemExit(f"{miz_path.name}: something other than route groups changed")
     _write_miz(miz_path, entries, index, table)
+
+
+def redraw_in_miz(
+    miz_path: Path, roads: dict[str, Waypoints], cut: Iterable[str] = ()
+) -> None:
+    """Give named road groups new waypoints and remove the ``cut`` ones.
+
+    Nothing else in the file changes. The first and last waypoints must stay the same.
+    """
+    import copy
+
+    entries, index, table = _read_miz(miz_path)
+    before = copy.deepcopy(table)
+    left, gone = set(roads), set(cut)
+    for country in table["coalition"]["blue"].get("country", {}).values():
+        groups = country.get("vehicle", {}).get("group", {})
+        for key, group in list(groups.items()):
+            name = group["name"]
+            if group["units"][1]["type"] != ROUTE_TYPE:
+                continue
+            if name in gone:
+                gone.remove(name)
+                del groups[key]
+            elif name in left:
+                left.remove(name)
+                old = [p for _, p in sorted(group["route"]["points"].items())]
+                new = []
+                for n, (x, y) in enumerate(roads[name]):
+                    # Only the first waypoint has tasks and a locked time.
+                    point = copy.deepcopy(old[0] if n == 0 else old[-1])
+                    point.update({"x": x, "y": y, "action": PointAction.OffRoad.value})
+                    new.append(point)
+                for a, b in ((old[0], new[0]), (old[-1], new[-1])):
+                    if abs(a["x"] - b["x"]) + abs(a["y"] - b["y"]) > 1:
+                        raise SystemExit(f"{name}: an end of the road moved")
+                group["route"]["points"] = {n + 1: p for n, p in enumerate(new)}
+                group["route"].pop("spans", None)
+        if groups:
+            country["vehicle"]["group"] = {
+                n + 1: group for n, group in enumerate(groups.values())
+            }
+    if left or gone:
+        raise SystemExit(f"{miz_path.name}: no such road {sorted(left | gone)}")
+    if _without(table, ROUTE_TYPE) != _without(before, ROUTE_TYPE):
+        raise SystemExit(f"{miz_path.name}: something other than roads changed")
+    _write_miz(miz_path, entries, index, table)
+
+
+def _without(table: dict[Any, Any], unit_type: str) -> Any:
+    """The mission table with every group of one vehicle type left out."""
+    if not isinstance(table, dict):
+        return table
+    kept = [
+        _without(value, unit_type)
+        for value in table.values()
+        if not (
+            isinstance(value, dict)
+            and "route" in value
+            and isinstance(value.get("units"), dict)
+            and value["units"].get(1, {}).get("type") == unit_type
+        )
+    ]
+    named = all(isinstance(key, int) for key in table)
+    return kept if named else {k: _without(v, unit_type) for k, v in table.items()}
 
 
 def convert(stem: str, saved_games: str) -> None:
