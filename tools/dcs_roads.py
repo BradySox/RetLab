@@ -15,6 +15,7 @@ data. Design note: docs/dev/design/retlab-supply-road-redraw-notes.md
 
 from __future__ import annotations
 
+import copy
 import heapq
 import math
 import mmap
@@ -27,7 +28,8 @@ from typing import Any, Iterable, Optional, Sequence
 
 import numpy as np
 import numpy.typing as npt
-from shapely.geometry import LineString, Point
+import shapely
+from shapely.geometry import LineString, MultiLineString, Point
 from shapely.ops import nearest_points, substring
 
 XY = tuple[float, float]
@@ -46,6 +48,19 @@ MAX_JOIN_GAP = 60.0
 #: Ends closer than this simply follow on.
 _TOUCHING = 20.0
 MAX_REROUTES = 12
+#: ``along``: a road this near the drawn line costs no extra, and one STRAY_SCALE beyond
+#: that costs double, in metres.
+FREE_PLAY = 1600.0
+STRAY_SCALE = 5000.0
+#: ``along``: cost of the cross-country stretch between a base and its road.
+OFF_ROAD_COST = 3.0
+#: The same past OFF_ROAD_REACH: a long hop cut across a bay instead of round it.
+FAR_OFF_ROAD_COST = 12.0
+OFF_ROAD_REACH = 1600.0
+#: ``along``: cost of a road no other route uses yet, so near routes share one.
+NEW_ROAD_COST = 1.2
+#: Maps whose pydcs name is not their folder's name.
+_FOLDERS = {"MarianaIslandsWWII": "MarianasWWII"}
 BAD_JOIN_COST = 2400.0
 #: A road network smaller than this many pieces is a farm track or an island pier.
 MIN_NETWORK = 200
@@ -70,7 +85,7 @@ def length(points: Sequence[XY]) -> float:
 
 
 def road_file(dcs_root: Path, terrain: str) -> Path:
-    folder = dcs_root / "Mods" / "terrains" / terrain / "roads"
+    folder = dcs_root / "Mods" / "terrains" / _FOLDERS.get(terrain, terrain) / "roads"
     files = sorted(folder.glob("*.rn4"), key=lambda f: f.stat().st_size)
     if not files:
         raise SystemExit(f"No road graph (*.rn4) in {folder}")
@@ -196,6 +211,7 @@ class RoadGraph:
         steps = np.hypot(*np.diff(self.points, axis=0).T)
         along = np.r_[0.0, np.cumsum(steps)]
         self._length = along[offsets[1:] - 1] - along[offsets[:-1]]
+        self._off_road = (1.0, 1.0)
         self._cost = np.array([type_cost(n) for n in self.names] + [_TRACK_COST] * 256)[
             kind
         ]
@@ -233,6 +249,30 @@ class RoadGraph:
             data["kind"],
             list(data["names"]),
         )
+
+    def along(
+        self, drawn: Sequence[XY], used: Sequence[Sequence[XY]] = ()
+    ) -> RoadGraph:
+        """The same roads, dearer the farther they are from a drawn line.
+
+        A road in ``used``, which another route already follows, is a little cheaper.
+        """
+        middle = self.points[(self.offsets[:-1] + self.offsets[1:] - 1) // 2]
+        off = shapely.distance(LineString(drawn), shapely.points(middle))
+        graph = copy.copy(self)
+        # On a short road a mile to the side is another road, not the same one.
+        free = min(FREE_PLAY, length(drawn) / 10)
+        scale = min(STRAY_SCALE, length(drawn) / 4)
+        cost = self._cost * (1 + np.maximum(off - free, 0) / scale)
+        graph._off_road = (OFF_ROAD_COST, FAR_OFF_ROAD_COST)
+        if used:
+            # Dearer elsewhere, not cheaper here: the search needs costs of 1 or more.
+            lines = MultiLineString([LineString(line) for line in used])
+            shapely.prepare(lines)
+            fresh = ~shapely.dwithin(lines, shapely.points(middle), 40.0)
+            cost = cost * np.where(fresh, NEW_ROAD_COST, 1.0)
+        graph._cost = cost
+        return graph
 
     def _shared_ids(self, a: Array, b: Array, road: Array) -> Array:
         """Junction ids whose road ends are too far apart to be one junction."""
@@ -355,6 +395,12 @@ class RoadGraph:
         gap = LineString(self._line(a)).distance(LineString(self._line(b)))
         return bool(gap > MAX_JOIN_GAP)
 
+    def _stub(self, base: XY, hit: Hit) -> float:
+        """Cost of the cross-country stretch between a base and its road."""
+        far = max(math.dist(base, hit.position) - OFF_ROAD_REACH, 0.0)
+        close = math.dist(base, hit.position) - far
+        return close * self._off_road[0] + far * self._off_road[1]
+
     def _search(
         self,
         origin: XY,
@@ -372,7 +418,8 @@ class RoadGraph:
         for hit in starts:
             line = self._line(hit.edge)
             i = hit.segment - int(self.offsets[hit.edge])
-            stub, rate = math.dist(origin, hit.position), float(self._cost[hit.edge])
+            stub = self._stub(origin, hit)
+            rate = float(self._cost[hit.edge])
             for node, way in zip(
                 self._ends[hit.edge].tolist(),
                 (
@@ -386,7 +433,8 @@ class RoadGraph:
         for hit in ends:
             line = self._line(hit.edge)
             j = hit.segment - int(self.offsets[hit.edge])
-            stub, rate = math.dist(goal, hit.position), float(self._cost[hit.edge])
+            stub = self._stub(goal, hit)
+            rate = float(self._cost[hit.edge])
             for node, way in zip(
                 self._ends[hit.edge].tolist(),
                 (
@@ -407,7 +455,7 @@ class RoadGraph:
                 )
                 between = line[i + 1 : j + 1] if forward else line[j + 1 : i + 1][::-1]
                 way = [start.position, *between, hit.position]
-                cost = math.dist(origin, start.position) + stub + length(way) * rate
+                cost = self._stub(origin, start) + stub + length(way) * rate
                 if cost < final_cost:
                     final_cost, direct = cost, way
         if not {self.network[h.edge] for h in starts} & {

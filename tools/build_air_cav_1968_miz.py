@@ -46,9 +46,9 @@ from tools.campaign_placement import (  # noqa: E402
     probe_output_path,
     write_review_map,
 )
+from tools.campaign_routes import carry_route_groups  # noqa: E402
 
 DEST = _REPO_ROOT / "resources/campaigns/marianas_air_cav_1968.miz"
-FORAGER = _REPO_ROOT / "resources/campaigns/marianas_forager_1944.miz"
 REVIEW_MAP = _REPO_ROOT / "tmp/air_cav_1968_placement.html"
 
 BLUE_AIRFIELDS = (
@@ -67,7 +67,6 @@ RED_AAA = AirDefence.ZSU_23_4_Shilka
 BLUE_AAA = AirDefence.Vulcan
 ARMOR = Armor.M_1_Abrams
 FOB = Unarmed.SKP_11
-ROAD = Armor.M_113
 AMMO = Warehouse._Ammunition_depot
 STRIKE = Fortification.Tech_combine
 
@@ -126,19 +125,6 @@ ITEMS: tuple[Item, ...] = tuple(
     + _items("Isley", BLUE_BLOCK, "Isley", aaa=1)
     # Ushi's runway approaches are over the sea, so its gun sits inland.
     + [Item("AC-Ushi-AAA-1", Job.SPOT, "Ushi inland", BLUE_AAA, BLUE_BLOCK)]
-)
-
-#: Guam's roads: (from, real road points (lat, lon), to). Route 2 down the west
-#: coast, Route 4 round the south and up the east side, Route 17 across the middle.
-ROADS = (
-    ("Orote", ((13.4330, 144.6790), (13.4080, 144.6620)), "Agat"),
-    ("Agat", ((13.3600, 144.6530), (13.3250, 144.6580)), "Umatac"),
-    ("Umatac", ((13.2700, 144.6680), (13.2600, 144.7050)), "Inarajan"),
-    ("Inarajan", ((13.3050, 144.7650), (13.3350, 144.7600)), "Talofofo"),
-    ("Talofofo", ((13.3800, 144.7700),), "Yona"),
-    ("Yona", ((13.4400, 144.7600), (13.4650, 144.7550)), "Agana"),
-    ("Agat", ((13.3800, 144.6750),), "Base Area Lamlam"),
-    ("Base Area Lamlam", ((13.3600, 144.7250),), "Talofofo"),
 )
 
 #: The carrier works off Guam's west coast. The Stennis is only the sentinel; the
@@ -264,57 +250,6 @@ def _author(mission: Mission, placer: Placer, anchors: dict[str, Point]) -> list
     return unplaced
 
 
-def _copy_forager_routes(mission: Mission) -> int:
-    """Saipan and Tinian roads and the three sea lanes, as Forager draws them."""
-    forager = Mission()
-    forager.load_file(str(FORAGER))
-    copied = 0
-    blue = _country(mission, BLUE_BLOCK)
-    for country in forager.coalition["blue"].countries.values():
-        for group in country.vehicle_group:
-            if group.units[0].type != ROAD.id or "Orote" in group.name:
-                continue
-            new = mission.vehicle_group(
-                blue, group.name, ROAD, group.points[0].position
-            )
-            new.points[0].action = group.points[0].action
-            for point in group.points[1:]:
-                new.add_waypoint(point.position, point.action)
-            copied += 1
-        for ship in country.ship_group:
-            if ship.units[0].type != MizCampaignLoader.SHIPPING_LANE_UNIT_TYPE:
-                continue
-            lane = mission.ship_group(
-                blue, ship.name, ships.HandyWind, ship.points[0].position
-            )
-            for point in ship.points[1:]:
-                lane.add_waypoint(point.position)
-            copied += 1
-    return copied
-
-
-def _author_roads(mission: Mission, anchors: dict[str, Point]) -> None:
-    print("\nGuam roads:")
-    for start, corridor, end in ROADS:
-        points = (
-            [anchors[start]]
-            + [_xy(mission.terrain, lat, lon) for lat, lon in corridor]
-            + [anchors[end]]
-        )
-        group = mission.vehicle_group(
-            country=_country(mission, BLUE_BLOCK),
-            name=f"{start}-{end} Route",
-            _type=ROAD,
-            position=points[0],
-        )
-        # Off-road ends: an On Road end the ME cannot route to crashes it on load.
-        group.points[0].action = PointAction.OffRoad
-        for point in points[1:-1]:
-            group.add_waypoint(point, PointAction.OnRoad)
-        group.add_waypoint(points[-1], PointAction.OffRoad)
-        print(f"  {group.name} ({len(points)} waypoints)")
-
-
 #: The real place each field plays, drawn on the map for reference (DM ask 2026-12-12).
 FIELD_LABELS = {
     "Isley": "Bien Hoa",
@@ -356,8 +291,8 @@ def main() -> None:
     anchors = _anchors(mission)
     placer = _place(mission, landmap, anchors)
     unplaced = _author(mission, placer, anchors)
-    print(f"\ncopied {_copy_forager_routes(mission)} Forager routes and lanes")
-    _author_roads(mission, anchors)
+    # The roads are drawn in the .miz (tools/redraw_supply_roads.py), so keep them.
+    carry_route_groups(mission, DEST)
     draw_labels(mission, FIELD_LABELS, REGION_LABELS)
 
     name, lat, lon = CARRIER

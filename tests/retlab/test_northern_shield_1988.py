@@ -295,8 +295,8 @@ def test_the_soviet_iads_net() -> None:
     assert statics.count("GeneratorF") == 3
 
 
-def test_every_road_leaves_its_bases_off_road() -> None:
-    """An On Road first leg the editor cannot path crashes it (dcs.log, 2026-10-20)."""
+def test_every_road_is_off_road() -> None:
+    """The editor paths each On Road leg, and freezes on a redrawn road's hundreds."""
     roads = [
         group
         for country in _miz().coalition["blue"].countries.values()
@@ -307,7 +307,7 @@ def test_every_road_leaves_its_bases_off_road() -> None:
     for group in roads:
         assert group.points[0].action.value == "Off Road", group.name
         assert group.points[-1].action.value == "Off Road", group.name
-        assert all(p.action.value == "On Road" for p in group.points[1:-1]), group.name
+        assert all(p.action.value == "Off Road" for p in group.points[1:-1]), group.name
 
 
 def test_the_nordbahn(loaded: tuple[Campaign, ConflictTheater]) -> None:

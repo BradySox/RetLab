@@ -51,6 +51,7 @@ from tools.campaign_placement import (  # noqa: E402
     probe_output_path,
     write_review_map,
 )
+from tools.campaign_routes import carry_route_groups  # noqa: E402
 
 DEST = _REPO_ROOT / "resources/campaigns/rolling_thunder_1967.miz"
 REVIEW_MAP = _REPO_ROOT / "tmp/rolling_thunder_1967_placement.html"
@@ -91,7 +92,6 @@ EWR = AirDefence.x_1L13_EWR
 ARMOR = Armor.M_1_Abrams
 FOB = Unarmed.SKP_11
 HELIPAD = Heliport.Invisible_FARP
-ROAD = Armor.M_113
 FACTORY = Fortification.Workshop_A
 AMMO = Warehouse._Ammunition_depot
 
@@ -193,110 +193,6 @@ ITEMS: tuple[Item, ...] = tuple(
     + _items("Sukhumi-Babushara", BLUE_BLOCK, "DaNang", aaa=1)
     + _items("Senaki-Kolkhi", BLUE_BLOCK, "PhuCat", aaa=1)
     + _items("Kutaisi", BLUE_BLOCK, "Pleiku", aaa=1, garrison=1)
-)
-
-#: Roads: (from, real highway points (lat, lon), to). The coast road and the
-#: Georgian legs are Yankee Station's (OpenStreetMap routing, 2026-11-13).
-ROADS = (
-    # North Vietnam.
-    ("Krasnodar-Center", ((45.050, 39.080),), "Krasnodar-Pashkovsky"),
-    (
-        "Krasnodar-Center",
-        ((45.010, 38.780), (44.900, 38.450), (44.870, 38.160)),
-        "Krymsk",
-    ),
-    ("Krymsk", ((44.950, 37.750), (44.940, 37.500)), "Anapa-Vityazevo"),
-    ("Krymsk", ((44.840, 37.670), (44.760, 37.720)), "Novorossiysk"),
-    ("Novorossiysk", ((44.660, 37.900), (44.600, 38.000)), "Gelendzhik"),
-    (
-        "Gelendzhik",
-        (
-            (44.5509, 38.1337),
-            (44.5175, 38.3121),
-            (44.4618, 38.4451),
-            (44.3711, 38.5776),
-            (44.3191, 38.6972),
-            (44.2101, 38.8923),
-            (44.1736, 38.9701),
-            (44.1418, 39.0449),
-        ),
-        "FOB Vinh Linh",
-    ),
-    (
-        "Krasnodar-Center",
-        ((44.880, 39.190), (44.770, 39.870)),
-        "Maykop-Khanskaya",
-    ),
-    # Into Laos and down the Trail.
-    (
-        "Maykop-Khanskaya",
-        ((44.770, 39.870), (44.990, 41.120), (44.630, 41.940), (44.200, 42.700)),
-        "Mineralnye Vody",
-    ),
-    ("Mineralnye Vody", ((44.040, 43.060), (43.680, 43.530)), "Nalchik"),
-    ("Nalchik", ((43.550, 43.950), (43.330, 44.300)), "Beslan"),
-    ("Mozdok", ((43.510, 44.590), (43.300, 44.560)), "Beslan"),
-    ("Beslan", ((43.130, 44.400), (43.070, 44.280)), "FOB Tchepone"),
-    (
-        "FOB Tchepone",
-        ((42.920, 44.040), (42.730, 43.780), (42.630, 43.550)),
-        "FOB Ban Karai",
-    ),
-    ("FOB Ban Karai", ((42.550, 43.300),), "FOB Lang Vei"),
-    ("FOB Lang Vei", ((42.400, 43.050), (42.300, 42.850)), "Kutaisi"),
-    # The DMZ front and South Vietnam's coast.
-    ("FOB Vinh Linh", ((44.0163, 39.1751),), "FOB Con Thien"),
-    (
-        "FOB Con Thien",
-        ((43.7984, 39.4574), (43.6679, 39.6155), (43.5846, 39.7653)),
-        "Sochi-Adler",
-    ),
-    ("Sochi-Adler", ((43.520, 40.000), (43.600, 40.100)), "FOB Khe Sanh"),
-    (
-        "Gudauta",
-        ((43.3866, 40.0595), (43.3281, 40.2156), (43.2314, 40.3178), (43.2165, 40.481)),
-        "Sochi-Adler",
-    ),
-    (
-        "Sukhumi-Babushara",
-        ((43.0885, 40.7722), (43.0637, 40.9669), (42.9722, 41.0661)),
-        "Gudauta",
-    ),
-    (
-        "Senaki-Kolkhi",
-        (
-            (42.3331, 41.8754),
-            (42.4204, 41.794),
-            (42.53, 41.80),
-            (42.712, 41.47),
-            (42.83, 41.18),
-        ),
-        "Sukhumi-Babushara",
-    ),
-    (
-        "Kutaisi",
-        ((42.1503, 42.3499), (42.1877, 42.237), (42.2579, 42.1224)),
-        "Senaki-Kolkhi",
-    ),
-    (
-        "Kobuleti",
-        (
-            (41.9893, 41.7741),
-            (42.1152, 41.6965),
-            (42.2154, 41.7645),
-            (42.2491, 41.9524),
-        ),
-        "Senaki-Kolkhi",
-    ),
-    ("Kobuleti", ((41.800, 41.780), (41.700, 41.700)), "Batumi"),
-    # Thailand.
-    (
-        "Kutaisi",
-        ((42.110, 43.040), (41.990, 43.600), (41.980, 44.110), (41.850, 44.700)),
-        "Tbilisi-Lochini",
-    ),
-    ("Tbilisi-Lochini", ((41.650, 45.000),), "Vaziani"),
-    ("Tbilisi-Lochini", ((41.660, 44.950),), "Soganlug"),
 )
 
 #: Ships: (group name, block, unit type, lat, lon). Naval-1 is Yankee Station; the
@@ -438,29 +334,6 @@ def _author(mission: Mission, placer: Placer, anchors: dict[str, Point]) -> list
     return unplaced
 
 
-def _author_roads(mission: Mission, anchors: dict[str, Point]) -> None:
-    print("\nroads:")
-    for index, (start, corridor, end) in enumerate(ROADS, start=1):
-        points = (
-            [anchors[start]]
-            + [_xy(mission.terrain, lat, lon) for lat, lon in corridor]
-            + [anchors[end]]
-        )
-        group = mission.vehicle_group(
-            country=_country(mission, BLUE_BLOCK),
-            name=f"RT-Road-{index} {start} - {end}",
-            _type=ROAD,
-            position=points[0],
-        )
-        # Off-road ends: an On Road end the ME cannot route to crashes it on load
-        # (Black Sea Coast 1985, 2026-11-08).
-        group.points[0].action = PointAction.OffRoad
-        for point in points[1:-1]:
-            group.add_waypoint(point, PointAction.OnRoad)
-        group.add_waypoint(points[-1], PointAction.OffRoad)
-        print(f"  {group.name} ({len(points)} waypoints)")
-
-
 def _author_sea(mission: Mission, landmap: Any) -> None:
     from shapely.geometry import Point as ShapelyPoint
 
@@ -528,7 +401,8 @@ def main() -> None:
     anchors = _anchors(mission)
     placer = _place(mission, landmap, anchors)
     unplaced = _author(mission, placer, anchors)
-    _author_roads(mission, anchors)
+    # The roads are drawn in the .miz (tools/redraw_supply_roads.py), so keep them.
+    carry_route_groups(mission, DEST)
     _author_sea(mission, landmap)
     draw_labels(mission, FIELD_LABELS, REGION_LABELS)
 

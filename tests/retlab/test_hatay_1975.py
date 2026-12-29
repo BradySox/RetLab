@@ -183,8 +183,8 @@ def test_the_motor_pools_clear_the_capture_zone(
         assert nearest > 3000, pool.name
 
 
-def test_every_road_leaves_its_bases_off_road() -> None:
-    """An On Road first leg the editor cannot path crashes it (dcs.log, 2026-10-20)."""
+def test_every_road_is_off_road() -> None:
+    """The editor paths each On Road leg, and freezes on a redrawn road's hundreds."""
     mission = Mission()
     mission.load_file(str(MIZ))
     roads = [
@@ -197,7 +197,7 @@ def test_every_road_leaves_its_bases_off_road() -> None:
     for group in roads:
         assert group.points[0].action.value == "Off Road", group.name
         assert group.points[-1].action.value == "Off Road", group.name
-        assert all(p.action.value == "On Road" for p in group.points[1:-1]), group.name
+        assert all(p.action.value == "Off Road" for p in group.points[1:-1]), group.name
 
 
 def test_every_pinned_sam_is_a_red_site(

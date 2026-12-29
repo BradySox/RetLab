@@ -1,16 +1,23 @@
 """The road reader and the redraw, on made-up road networks (no DCS needed)."""
 
 import math
+from typing import Sequence
 
 import numpy as np
+import pytest
 from shapely.geometry import LineString, Point
 
 from tools.dcs_roads import RoadGraph, drop_loops, drop_overrun, join, length
 from tools.redraw_supply_roads import (
+    Leg,
     MAX_OFF,
+    Redraw,
     XY,
     campaign_check,
+    cut_spurs,
+    finish,
     follow,
+    gates,
     redraw,
     trim_zigzags,
 )
@@ -39,7 +46,7 @@ def _bent_road() -> list[tuple[int, int, int, list[XY]]]:
     return [(1, 2, 1, up), (2, 3, 1, down)]
 
 
-def _no_check(start: XY, end: XY, way: list[XY]) -> str:
+def _no_check(drawn: Sequence[XY], way: list[XY]) -> str:
     return ""
 
 
@@ -157,6 +164,46 @@ def test_a_leg_without_a_road_stays_as_drawn() -> None:
     assert road.new == old
 
 
+def test_a_bend_with_no_road_near_it_is_skipped() -> None:
+    # The drawn bend is 5 km off the road, too far to find it.
+    old = [(0.0, 0.0), (12000.0, 13000.0), (40000.0, 0.0)]
+    [road] = redraw(_graph(_bent_road()), {"road": old}, _no_check)
+    assert [(leg.drawn, leg.rejected) for leg in road.legs] == [(old, "")]
+    assert min(math.dist(p, (20000, 12000)) for p in road.new) < 1
+
+
+def test_a_loose_line_does_not_pull_the_road_up_a_side_street() -> None:
+    (_, _, _, up), down = _bent_road()
+    side = [(10000.0, 6000.0 + y * 500.0) for y in range(7)]
+    graph = _graph([(1, 4, 1, up[:11]), (4, 2, 1, up[10:]), down, (4, 5, 1, side)])
+    # The bend lies at the end of the side street, 3 km off the through road.
+    old = [(0.0, 0.0), side[-1], (40000.0, 0.0)]
+    [bends] = redraw(graph, {"road": old}, _no_check)
+    [loose] = redraw(graph, {"road": old}, _no_check, loose=True)
+    assert LineString(bends.legs[0].way).distance(Point(side[-1])) < 1
+    assert LineString(loose.legs[0].way).distance(Point(side[-1])) > 2000
+    assert LineString(loose.new).distance(Point(20000, 12000)) < 1
+
+
+def test_a_long_spur_on_a_divided_road_is_cut() -> None:
+    out = [(x * 200.0, 0.0) for x in range(26)]
+    # 3 km of the other carriageway, 20 m off, then on north.
+    back = [(5000.0 - x * 200.0, 20.0) for x in range(16)]
+    on = [(2000.0, 20.0 + y * 200.0) for y in range(1, 20)]
+    way = cut_spurs([*out, *back, *on])
+    assert max(p[0] for p in way) < 2400
+    assert (way[0], way[-1]) == (out[0], on[-1])
+    straight = [(x * 200.0, 0.0) for x in range(50)]
+    assert cut_spurs(straight) == straight
+
+
+def test_a_base_off_the_road_joins_the_nearest_one() -> None:
+    old = [(0.0, -4000.0), (40000.0, 0.0)]
+    [road] = redraw(_graph(_bent_road()), {"road": old}, _no_check)
+    assert not road.legs[0].rejected
+    assert road.new[0] == old[0]
+
+
 def test_a_leg_past_another_base_or_border_stays_as_drawn() -> None:
     from shapely.geometry import box
 
@@ -183,3 +230,45 @@ def test_two_roads_that_join_share_a_waypoint() -> None:
     }
     through, branch = redraw(graph, roads, _no_check)
     assert set(through.new[1:-1]) & set(branch.new[1:-1])
+
+
+def test_the_road_reaches_a_fob_but_stops_short_of_a_runway() -> None:
+    way = [(float(x), 0.0) for x in range(0, 20001, 100)]
+    road = Redraw("A - B", [way[0], way[-1]], [Leg([way[0], way[-1]], way)])
+    done = finish(road, runways=[(500.0, 0.0)])
+    assert done.way[1] == (1600.0, 0.0)
+    assert done.way[-2] == (19700.0, 0.0)
+
+
+def test_a_road_that_joins_another_still_ends_at_its_own_base() -> None:
+    road: list[XY] = [(float(x), 0.0) for x in range(0, 20001, 100)]
+    graph = _graph([(0, 1, 1, road)])
+    drawn: dict[str, list[XY]] = {
+        "A - B": [(0.0, 0.0), (20000.0, 0.0)],
+        "C - B": [(5000.0, 30.0), (20000.0, 20.0)],
+    }
+    for done in redraw(graph, drawn, lambda *_: "", True, runways=[]):
+        assert (done.new[0], done.new[-1]) == (done.old[0], done.old[-1])
+
+
+def test_a_long_piece_is_cut_at_the_runway_mile_not_dropped() -> None:
+    way: list[XY] = [(0.0, 0.0), (500.0, 0.0), (6000.0, 0.0), (6000.0, 9000.0)]
+    way += [(6000.0, 19500.0), (6000.0, 20000.0)]
+    done = finish(Redraw("A - B", [way[0], way[-1]], [Leg([way[0], way[-1]], way)]))
+    assert math.dist(done.way[0], done.way[1]) == pytest.approx(1600.0, abs=1)
+    assert done.way[1][1] == 0.0
+    assert math.dist(done.way[-1], done.way[-2]) == pytest.approx(1600.0, abs=1)
+
+
+def test_a_road_goes_round_a_bay_instead_of_across_it() -> None:
+    # A pier points at the base from 3 km over the water; the road round is 11 km.
+    pier = [(-20000.0 + 500 * i, 0.0) for i in range(35)]
+    bay = [(-3000.0, 500.0 * i) for i in range(9)]
+    bay += [(-3000.0 + 500 * i, 4000.0) for i in range(1, 7)]
+    bay += [(0.0, 4000.0 - 500 * i) for i in range(1, 8)]
+    drawn: list[XY] = [(-20000.0, 0.0), (0.0, 0.0)]
+    graph = _graph([(1, 2, 1, pier), (2, 3, 1, bay)]).along(drawn)
+    starts, ends = gates(graph, drawn[0]), list(graph.nearest(drawn[1], 5000).values())
+    ends += [hit for hit in graph.nearest((-3000.0, 0.0), 300).values()]
+    way = graph.best_route(drawn[0], starts, drawn[1], ends, 6.0)
+    assert (0.0, 4000.0) in way

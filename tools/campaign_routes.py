@@ -25,7 +25,7 @@ import re
 import sys
 import zipfile
 from pathlib import Path
-from typing import Any, Iterable, Optional
+from typing import Any, Collection, Iterable, Optional
 
 REPO = Path(__file__).resolve().parents[1]
 if str(REPO) not in sys.path:
@@ -127,6 +127,22 @@ def carry_route_groups(mission: dcs.Mission, current_miz: Path) -> None:
     for kind, name, points in route_groups(current):
         if name not in existing:
             draw(mission, country, kind, name, points)
+    drawn = _road_actions(current)
+    for group in country.vehicle_group:
+        # A short road's ends stay Off Road: On Road ends can crash the editor.
+        if group.name in drawn and group.name not in existing:
+            for point, action in zip(group.points, drawn[group.name]):
+                point.action = action
+
+
+def _road_actions(mission: dcs.Mission) -> dict[str, list[PointAction]]:
+    return {
+        str(group.name): [point.action for point in group.points]
+        for side in ("blue", "red")
+        for country in mission.coalition[side].countries.values()
+        for group in country.vehicle_group
+        if group.units[0].type == ROUTE_TYPE
+    }
 
 
 # --- raw side: converting a hand-authored campaign ------------------------------
@@ -310,6 +326,70 @@ def draw_into_miz(
     if _without_paths(table) != untouched:
         raise SystemExit(f"{miz_path.name}: something other than route groups changed")
     _write_miz(miz_path, entries, index, table)
+
+
+def redraw_in_miz(
+    miz_path: Path, roads: dict[str, Waypoints], cut: Collection[str] = ()
+) -> None:
+    """Give named road groups new waypoints and remove the ``cut`` ones.
+
+    Nothing else in the file changes. The first and last waypoints must stay the same.
+    A road drawn twice under one name keeps the later copy, which is the one RetLab uses.
+    """
+    import copy
+
+    entries, index, table = _read_miz(miz_path)
+    before = copy.deepcopy(table)
+    left, gone, done = set(roads), set(cut), set[str]()
+    for country in table["coalition"]["blue"].get("country", {}).values():
+        if country["id"] != dcs.countries.CombinedJointTaskForcesBlue.id:
+            continue
+        groups = country.get("vehicle", {}).get("group", {})
+        for key, group in reversed(list(groups.items())):
+            name = group["name"]
+            if group["units"][1]["type"] != ROUTE_TYPE:
+                continue
+            if name in cut or name in done:
+                gone.discard(name)
+                del groups[key]
+            elif name in left:
+                left.remove(name)
+                done.add(name)
+                old = [p for _, p in sorted(group["route"]["points"].items())]
+                new = []
+                for n, (x, y) in enumerate(roads[name]):
+                    # Only the first waypoint has tasks and a locked time.
+                    point = copy.deepcopy(old[0] if n == 0 else old[-1])
+                    point.update({"x": x, "y": y, "action": PointAction.OffRoad.value})
+                    new.append(point)
+                for a, b in ((old[0], new[0]), (old[-1], new[-1])):
+                    if abs(a["x"] - b["x"]) + abs(a["y"] - b["y"]) > 1:
+                        raise SystemExit(f"{name}: an end of the road moved")
+                group["route"]["points"] = {n + 1: p for n, p in enumerate(new)}
+                group["route"].pop("spans", None)
+        if groups:
+            country["vehicle"]["group"] = {
+                n + 1: group for n, group in enumerate(groups.values())
+            }
+    if left or gone:
+        raise SystemExit(f"{miz_path.name}: no such road {sorted(left | gone)}")
+    if _without_roads(table) != _without_roads(before):
+        raise SystemExit(f"{miz_path.name}: something other than roads changed")
+    _write_miz(miz_path, entries, index, table)
+
+
+def _without_roads(table: dict[Any, Any]) -> dict[Any, Any]:
+    """The mission table without the M-113 groups RetLab reads as blue-block roads."""
+    import copy
+
+    out = copy.deepcopy(table)
+    for country in out["coalition"]["blue"].get("country", {}).values():
+        if country["id"] == dcs.countries.CombinedJointTaskForcesBlue.id:
+            groups = country.get("vehicle", {}).get("group", {})
+            kept = [g for g in groups.values() if g["units"][1]["type"] != ROUTE_TYPE]
+            if "vehicle" in country:
+                country["vehicle"]["group"] = kept
+    return out
 
 
 def convert(stem: str, saved_games: str) -> None:

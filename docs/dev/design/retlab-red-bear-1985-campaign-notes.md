@@ -82,7 +82,7 @@ map already carry, not from generic marker rings.
 | USSR | **Termez** (off-map) | 11th GvBAP Su-24M 12, 226th SAP An-26B 2 |
 | USSR | **Mazar-i-Sharif**, **Pul-i-Khumri** (FOBs) | none; garrisons, SAMs, depots |
 
-**Roads** (one M-113 route group each, On Road): Shindand – Herat (Adraskan); Herat – Qala i
+**Roads** (one M-113 route group each, on DCS's own roads and Off Road since 2026-12-28, `retlab-supply-road-redraw-notes.md`): Shindand – Herat (Adraskan); Herat – Qala i
 Naw (Karukh, Sabzak pass); Qala i Naw – Maymana (Bala Murghab, Ghormach, Qaisar, Almar);
 Maymana – Mazar-i-Sharif (Dowlatabad, Andkhoy, Sheberghan, Balkh); Mazar – Pul-i-Khumri
 (Khulm, Aybak); Pul-i-Khumri – Bagram (Doshi, the Salang, Jabal Saraj, Charikar); Herat –

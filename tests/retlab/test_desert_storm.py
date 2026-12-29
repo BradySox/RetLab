@@ -286,7 +286,7 @@ def test_desert_storm_red_tempo() -> None:
 
 
 def test_desert_storm_supply_graph_is_the_red_interior() -> None:
-    """12 authored routes -- the red highway net (the interdiction target set).
+    """The authored routes -- the red highway net (the interdiction target set).
     Endpoints are exact CP XY (closest-CP binding reads first/last waypoint only),
     so pin the corridor spine: a laydown edit that moves a base silently re-pairs
     the route. The blue H-3 -> H-2 -> Al-Asad ladder legs are .miz path groups
@@ -298,8 +298,8 @@ def test_desert_storm_supply_graph_is_the_red_interior() -> None:
     assert ((75938, 13806), (157133, -61805)) in endpoints
     assert ((157133, -61805), (279544, -97450)) in endpoints
     assert ((279544, -97450), (339469, -94071)) in endpoints
-    # The Mosul-Erbil arc ties the north together.
-    assert ((339469, -94071), (330838, -22360)) in endpoints
+    # Cut 2026-12-28 (DM call): rear roads that only doubled the way north.
+    assert ((339469, -94071), (330838, -22360)) not in endpoints
 
 
 def test_desert_storm_miz_authors_the_kari_network() -> None:
