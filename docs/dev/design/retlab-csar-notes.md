@@ -66,6 +66,15 @@ Everything is an override on the `CSAR` instance, set before `__Start`, so `Moos
 - **Names.** AI pilots are called by their campaign name (`aiPilots`) in the MAYDAY, the SAR
   request and the list. A bearing-and-range position no longer repeats the distance.
 
+### The survival countdown was a turn short (2026-12-28)
+
+A pilot is downed while results are processed; `finish_turn` then advances the turn counter and
+`advance_turn_for` aged him at once, so 2 turns gave one planned rescue and 1 gave none.
+`advance_turn_for` now skips the countdown for a pilot downed in the turn that is ending. The test
+is `turn_downed >= game.turn - 1`, not `== game.turn`, because the counter has already moved.
+Found by Druss99's review of #929 (2026-12-11); #929 at `b7f02d8a` still has it, and the landing
+pickup defect above. His third finding, the parachute match, was fixed here on 2026-09-13.
+
 ### The AI-rescue fallback credited flights the mission had already answered (2026-08-30)
 
 `commit_csar_results` resolves rescues in two passes: Ops.CSAR pickups in `state.json` are
@@ -187,7 +196,9 @@ is a King-specific branch in `aircraftbehavior.py`, not a change to this plan.
   lift instead of one flight each. The planner takes the whole cluster off the board,
   `EmbarkToTransport`'s zone stretches to the furthest member, and OpsCSAR.lua rebuilds the
   cluster at runtime rather than trusting an injected list — so a mate already killed or
-  collected does not get credited.
+  collected does not get credited. Since 2026-12-28 the landing `Embarking` task names every
+  mate's group (#929 names only the target's, and DCS boards only the groups named). Left out:
+  a mate in the water, or one with a CSAR flight of his own.
 - **Control-point radius.** A pilot who comes down within `csar_control_point_radius` (default
   15 nm) of a base generates no rescue at all: friendly ground means they walk back and go into
   recovery, enemy ground means they are captured.

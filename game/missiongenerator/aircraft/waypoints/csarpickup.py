@@ -8,6 +8,7 @@ from dcs.task import (
     RunScript,
 )
 
+from game.ato import FlightType
 from game.squadrons.downedpilot import DownedPilot
 from game.settings import Settings
 from game.utils import Distance, feet, meters
@@ -113,10 +114,35 @@ class CsarPickupBuilder(PydcsWaypointBuilder):
         waypoint.add_task(
             Embarking(
                 position=Vector2(waypoint.position.x, waypoint.position.y),
-                groupids=[pilot_group.group_id],
+                groupids=[pilot_group.group_id, *self._cluster_group_ids(target)],
                 duration=PICKUP_DURATION_SECONDS,
             )
         )
+
+    def _cluster_group_ids(self, target: DownedPilot) -> list[int]:
+        """The other survivors this landing also collects.
+
+        DCS boards only the groups the Embarking task names, so a cluster-mate left
+        out stands there while the auto-planner counts them as picked up.
+        """
+        coalition = self.flight.coalition
+        settings = coalition.game.settings
+        # A survivor somebody planned a separate flight for waits for that flight.
+        own_flight = {
+            package.target.id
+            for package in coalition.ato.packages
+            if isinstance(package.target, DownedPilot)
+            and any(f.flight_type is FlightType.CSAR for f in package.flights)
+        }
+        groups = self.mission_data.csar_pilot_groups
+        return [
+            groups[str(mate.id)].group_id
+            for mate in target.cluster(meters(settings.csar_cluster_radius))
+            if mate is not target
+            and mate.id not in own_flight
+            and not mate.needs_hover_extraction(settings)
+            and str(mate.id) in groups
+        ]
 
     def _build_hover_hold(self, waypoint: MovingPoint, target: DownedPilot) -> None:
         """Hands the flight to OpsCSAR.lua, which holds it in a hover."""

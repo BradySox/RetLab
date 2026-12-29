@@ -1,0 +1,10 @@
+date: 2026-12-28
+title: CSAR survival turns and group pickups
+change: >-
+  A downed pilot now gets the full number of survival turns in your settings. The
+  turn he went down in used to count, so 2 turns gave one chance at a rescue. An AI
+  helicopter that lands for several pilots close together is now told to board all
+  of them.
+watch: >-
+  Watch an AI landing pickup with two or more pilots close together, and check that
+  they all board.

@@ -348,6 +348,10 @@ class CsarService:
                 self._apply_fate(fate, control_point, downed.pilot, downed.was_player)
                 self._remove(downed)
                 continue
+            if downed.turn_downed >= self.game.turn - 1:
+                # Shot down in the turn that is ending (finish_turn has already
+                # advanced the counter), so no rescue could be planned for them yet.
+                continue
             downed.turns_remaining -= 1
             if downed.turns_remaining <= 0:
                 self.go_mia(downed)
