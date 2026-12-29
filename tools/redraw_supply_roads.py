@@ -28,6 +28,7 @@ if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
 
 import dcs  # noqa: E402
+import numpy as np  # noqa: E402
 import shapely  # noqa: E402
 from dcs.point import PointAction  # noqa: E402
 from shapely.geometry import LineString, Point, Polygon  # noqa: E402
@@ -54,6 +55,7 @@ TRIM_WINDOW = 1.2 * MILE
 #: Two roads this close for longer than MIN_SHARED run on the same pavement.
 SAME_ROAD = 40.0
 MIN_SHARED = 1000.0
+SPUR_STEP = 100.0
 #: The road starts this far from a base's reference point, which is its runway.
 BASE_CLEARANCE = 1600.0
 #: A leg this many times longer than its straight line is a detour, not its road.
@@ -65,6 +67,13 @@ FAR_GATE = 3 * MILE
 #: past it stays this close to the drawn line.
 MAX_SKIP = 5
 CORRIDOR = 10 * MILE
+#: The same for a whole road, which leaves the line only where the terrain makes it.
+WIDE_CORRIDOR = 15 * MILE
+#: A road this many times longer than the drawn line is checked against going through
+#: the drawn bends, which wins when it is SHORTER and no more than MAX_GAPS is off road.
+LONG_WAY = 1.2
+SHORTER = 0.8
+MAX_GAPS = 0.15
 #: A road this close to a third base is in that base's area.
 OTHER_BASE = 2.5 * MILE
 
@@ -115,8 +124,30 @@ def gates(graph: RoadGraph, base: XY) -> list[Hit]:
     return list(found.values() or graph.nearest(base, FAR_GATE).values())
 
 
-def trace(graph: RoadGraph, name: str, old: Sequence[XY], check: Check) -> Redraw:
-    """Follow the roads through a drawn route's points."""
+def trace(
+    graph: RoadGraph,
+    name: str,
+    old: Sequence[XY],
+    check: Check,
+    loose: bool = False,
+    used: Sequence[Sequence[XY]] = (),
+) -> Redraw:
+    """Follow the roads through a drawn route's points.
+
+    ``loose`` is for a line drawn by hand on the map, whose bends only show the way: the
+    road goes from base to base near the line, and through the bends only if that fails.
+    """
+    if loose:
+        whole = base_to_base(graph.along(old, used), name, old, check)
+        if whole and length(whole.way) <= LONG_WAY * length(old):
+            return whole
+        bends = trace(graph, name, old, check)
+        gaps = sum(length(leg.drawn) for leg in bends.legs if leg.rejected)
+        # A short gap in a carefully drawn road beats a long way round it.
+        short = length(bends.way) < SHORTER * length(whole.way) if whole else True
+        if not whole or (short and gaps <= MAX_GAPS * length(old)):
+            return bends
+        return whole
     result = Redraw(name, list(old))
     hits = [list(graph.nearest(p, SNAP, prefer_main=True).values()) for p in old]
     hits[0], hits[-1] = gates(graph, old[0]), gates(graph, old[-1])
@@ -139,6 +170,29 @@ def trace(graph: RoadGraph, name: str, old: Sequence[XY], check: Check) -> Redra
 
     spans = [(i, i + 1, leg(i, i + 1)) for i in range(len(old) - 1)]
     result.legs = [found for _, _, found in skip_bends(spans, leg)]
+    return finish(result)
+
+
+def base_to_base(
+    near: RoadGraph, name: str, old: Sequence[XY], check: Check
+) -> Optional[Redraw]:
+    """The best road near the drawn line, or None when there is no good one."""
+    way = near.best_route(
+        old[0], gates(near, old[0]), old[-1], gates(near, old[-1]), 6.0
+    )
+    if (
+        not way
+        or length(drop_overrun(way)) > MAX_DETOUR * length(old) + DETOUR_SLACK
+        or strays(way, old) > WIDE_CORRIDOR
+        or check(old, way)
+    ):
+        return None
+    return finish(Redraw(name, list(old), [Leg(list(old), way)]))
+
+
+def finish(result: Redraw) -> Redraw:
+    """Join the legs into one line without loops, overruns or the road inside a base."""
+    old = result.old
     raw: list[XY] = [old[0]]
     for piece in result.legs:
         raw += piece.way or piece.drawn
@@ -227,6 +281,40 @@ def trim_zigzags(way: Sequence[XY]) -> list[XY]:
     return out
 
 
+def cut_spurs(way: list[XY]) -> list[XY]:
+    """Cut each stretch the line drives out and straight back, however long.
+
+    On a divided road the two directions are separate lines some 20 m apart.
+    """
+    while True:
+        line, along = LineString(way), np.array(_along(way))
+
+        def apart(at: Any, step: Any) -> Any:
+            out = shapely.line_interpolate_point(line, np.maximum(at - step, 0))
+            back = shapely.line_interpolate_point(
+                line, np.minimum(at + step, along[-1])
+            )
+            return shapely.distance(out, back) > SAME_ROAD
+
+        inner = (along > SPUR_STEP) & (along < along[-1] - SPUR_STEP)
+        turns = np.nonzero(inner & ~apart(along, SPUR_STEP))[0]
+        if not len(turns):
+            return way
+        # The longest spur first; the turns inside it go with it.
+        spans = []
+        for turn in turns.tolist():
+            most = min(along[turn], along[-1] - along[turn])
+            steps = np.arange(SPUR_STEP, most, SPUR_STEP)
+            gone = np.nonzero(apart(along[turn], steps))[0]
+            arm = (int(gone[0]) if len(gone) else len(steps)) * SPUR_STEP
+            spans.append((arm, turn))
+        arm, turn = max(spans)
+        low = int(np.searchsorted(along, along[turn] - arm, side="right")) - 1
+        high = int(np.searchsorted(along, along[turn] + arm, side="left"))
+        low, high = min(max(low, 0), turn - 1), max(min(high, len(way) - 1), turn + 1)
+        way = way[: low + 1] + way[high:]
+
+
 def follow(way: list[XY], other: Sequence[XY]) -> list[XY]:
     """Put a road on ``other``'s exact line wherever both use the same pavement."""
     line = LineString(other)
@@ -295,8 +383,15 @@ def shared_points(roads: Sequence[Redraw]) -> set[XY]:
     return found
 
 
-def redraw(graph: RoadGraph, roads: dict[str, list[XY]], check: Check) -> list[Redraw]:
-    done = [trace(graph, name, points, check) for name, points in roads.items()]
+def redraw(
+    graph: RoadGraph, roads: dict[str, list[XY]], check: Check, loose: bool = False
+) -> list[Redraw]:
+    done = list[Redraw]()
+    for name, points in roads.items():
+        used = [road.way for road in done]
+        done.append(trace(graph, name, points, check, loose, used))
+        if loose:
+            done[-1].way = cut_spurs(done[-1].way)
     for i, road in enumerate(done):
         for other in done[:i]:
             road.way = follow(road.way, other.way)
@@ -311,12 +406,14 @@ def campaign_check(bases: dict[str, XY], borders: dict[str, Any]) -> Check:
 
     def check(drawn: Sequence[XY], way: list[XY]) -> str:
         line, straight = LineString(way), LineString(drawn)
+        # On a small island every road passes within a few miles of every base.
+        reach = min(OTHER_BASE, math.dist(drawn[0], drawn[-1]) / 4)
         for name, at in bases.items():
             base = Point(at)
             near = min(math.dist(at, drawn[0]), math.dist(at, drawn[-1]))
-            if near < OTHER_BASE or straight.distance(base) < OTHER_BASE:
+            if near < reach or straight.distance(base) < reach:
                 continue
-            if line.distance(base) < OTHER_BASE:
+            if line.distance(base) < reach:
                 return f"passes {name}"
         for country, shape in borders.items():
             inside = line.intersection(shape).length
@@ -337,7 +434,7 @@ def mission_roads(mission: dcs.Mission) -> dict[str, Any]:
 
 
 def redraw_mission(
-    mission: dcs.Mission, bases: dict[str, XY], root: Path
+    mission: dcs.Mission, bases: dict[str, XY], root: Path, loose: bool = False
 ) -> list[Redraw]:
     """Redraw every supply road of a loaded campaign mission in place."""
     from game.theater.terrainborders import load_terrain_borders
@@ -353,7 +450,7 @@ def redraw_mission(
         for name, group in groups.items()
     }
     graph = RoadGraph.load(type(mission.terrain).__name__, root)
-    done = redraw(graph, drawn, campaign_check(bases, borders))
+    done = redraw(graph, drawn, campaign_check(bases, borders), loose)
     for road in done:
         group = groups[road.name]
         last = group.points[-1]
@@ -403,12 +500,16 @@ def main() -> None:
     parser.add_argument("campaign")
     parser.add_argument("--dcs", type=Path)
     parser.add_argument("--draw", action="store_true")
+    parser.add_argument(
+        "--loose", action="store_true", help="the drawn bends only show the way"
+    )
     args = parser.parse_args()
     folder = REPO / "resources" / "campaigns"
     data = yaml.safe_load((folder / f"{args.campaign}.yaml").read_text("utf-8"))
     mission = dcs.Mission()
     mission.load_file(str(folder / data["miz"]))
-    done = redraw_mission(mission, campaign_bases(args.campaign), dcs_root(args.dcs))
+    bases = campaign_bases(args.campaign)
+    done = redraw_mission(mission, bases, dcs_root(args.dcs), args.loose)
     report(done)
     if args.draw:
         save_mission(mission, folder / data["miz"])

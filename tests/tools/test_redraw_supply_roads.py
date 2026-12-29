@@ -11,6 +11,7 @@ from tools.redraw_supply_roads import (
     MAX_OFF,
     XY,
     campaign_check,
+    cut_spurs,
     follow,
     redraw,
     trim_zigzags,
@@ -164,6 +165,31 @@ def test_a_bend_with_no_road_near_it_is_skipped() -> None:
     [road] = redraw(_graph(_bent_road()), {"road": old}, _no_check)
     assert [(leg.drawn, leg.rejected) for leg in road.legs] == [(old, "")]
     assert min(math.dist(p, (20000, 12000)) for p in road.new) < 1
+
+
+def test_a_loose_line_does_not_pull_the_road_up_a_side_street() -> None:
+    (_, _, _, up), down = _bent_road()
+    side = [(10000.0, 6000.0 + y * 500.0) for y in range(7)]
+    graph = _graph([(1, 4, 1, up[:11]), (4, 2, 1, up[10:]), down, (4, 5, 1, side)])
+    # The bend lies at the end of the side street, 3 km off the through road.
+    old = [(0.0, 0.0), side[-1], (40000.0, 0.0)]
+    [bends] = redraw(graph, {"road": old}, _no_check)
+    [loose] = redraw(graph, {"road": old}, _no_check, loose=True)
+    assert LineString(bends.legs[0].way).distance(Point(side[-1])) < 1
+    assert LineString(loose.legs[0].way).distance(Point(side[-1])) > 2000
+    assert LineString(loose.new).distance(Point(20000, 12000)) < 1
+
+
+def test_a_long_spur_on_a_divided_road_is_cut() -> None:
+    out = [(x * 200.0, 0.0) for x in range(26)]
+    # 3 km of the other carriageway, 20 m off, then on north.
+    back = [(5000.0 - x * 200.0, 20.0) for x in range(16)]
+    on = [(2000.0, 20.0 + y * 200.0) for y in range(1, 20)]
+    way = cut_spurs([*out, *back, *on])
+    assert max(p[0] for p in way) < 2400
+    assert (way[0], way[-1]) == (out[0], on[-1])
+    straight = [(x * 200.0, 0.0) for x in range(50)]
+    assert cut_spurs(straight) == straight
 
 
 def test_a_base_off_the_road_joins_the_nearest_one() -> None:

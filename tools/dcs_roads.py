@@ -15,6 +15,7 @@ data. Design note: docs/dev/design/retlab-supply-road-redraw-notes.md
 
 from __future__ import annotations
 
+import copy
 import heapq
 import math
 import mmap
@@ -27,7 +28,8 @@ from typing import Any, Iterable, Optional, Sequence
 
 import numpy as np
 import numpy.typing as npt
-from shapely.geometry import LineString, Point
+import shapely
+from shapely.geometry import LineString, MultiLineString, Point
 from shapely.ops import nearest_points, substring
 
 XY = tuple[float, float]
@@ -46,6 +48,12 @@ MAX_JOIN_GAP = 60.0
 #: Ends closer than this simply follow on.
 _TOUCHING = 20.0
 MAX_REROUTES = 12
+#: ``along``: a road this near the drawn line costs no extra, and one STRAY_SCALE beyond
+#: that costs double, in metres.
+FREE_PLAY = 1600.0
+STRAY_SCALE = 5000.0
+#: ``along``: cost of a road no other route uses yet, so near routes share one.
+NEW_ROAD_COST = 1.2
 #: Maps whose pydcs name is not their folder's name.
 _FOLDERS = {"MarianaIslandsWWII": "MarianasWWII"}
 BAD_JOIN_COST = 2400.0
@@ -235,6 +243,26 @@ class RoadGraph:
             data["kind"],
             list(data["names"]),
         )
+
+    def along(
+        self, drawn: Sequence[XY], used: Sequence[Sequence[XY]] = ()
+    ) -> RoadGraph:
+        """The same roads, dearer the farther they are from a drawn line.
+
+        A road in ``used``, which another route already follows, is a little cheaper.
+        """
+        middle = self.points[(self.offsets[:-1] + self.offsets[1:] - 1) // 2]
+        off = shapely.distance(LineString(drawn), shapely.points(middle))
+        graph = copy.copy(self)
+        cost = self._cost * (1 + np.maximum(off - FREE_PLAY, 0) / STRAY_SCALE)
+        if used:
+            # Dearer elsewhere, not cheaper here: the search needs costs of 1 or more.
+            lines = MultiLineString([LineString(line) for line in used])
+            shapely.prepare(lines)
+            fresh = ~shapely.dwithin(lines, shapely.points(middle), 40.0)
+            cost = cost * np.where(fresh, NEW_ROAD_COST, 1.0)
+        graph._cost = cost
+        return graph
 
     def _shared_ids(self, a: Array, b: Array, road: Array) -> Array:
         """Junction ids whose road ends are too far apart to be one junction."""
