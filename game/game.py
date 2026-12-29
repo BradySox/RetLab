@@ -899,6 +899,7 @@ class Game:
         from game.missiongenerator.frontlineconflictdescription import (
             FrontLineConflictDescription,
         )
+        from game.theater.frontbattles import battles_for
 
         zones = []
 
@@ -910,6 +911,13 @@ class Game:
             zones.append(position[0])
             zones.append(front_line.blue_cp.position)
             zones.append(front_line.red_cp.position)
+            # §111: the ground units stand at these, which can be miles away.
+            battles = battles_for(self.theater, front_line)
+            if battles is not None:
+                zones.extend(
+                    Point(site.x, site.y, self.theater.terrain)
+                    for site in battles.sites
+                )
 
         for cp in self.theater.controlpoints:
             # If do_not_cull_carrier is enabled, add carriers as culling point

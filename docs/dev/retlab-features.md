@@ -11302,6 +11302,8 @@ choices, the algorithm and the step 2 notes.
 - `game/missiongenerator/drawingsgenerator.py`: `generate_territory`, drawn first; the
   front line is drawn along the battle stretch when there is one.
 - `game/theater/frontbattles.py`: each front's stretch of border and its battle sites.
+  Front line smoke rises along the sites, and the culling keep area covers them as well as the
+  line across the road (2026-12-28). Checklist B404.
 - `game/missiongenerator/flotgenerator.py`: `battle_slots`, `pick_battles`,
   `_battle_point`; each group keeps its own forward heading (`_local`).
 - `game/server/frontlines/models.py`: the app map's front line follows the battle stretch.

@@ -1,14 +1,19 @@
 from __future__ import annotations
 
+import math
 import random
-from typing import Any, TYPE_CHECKING
+from typing import Any, Iterator, TYPE_CHECKING
 
+from dcs.mapping import Point
 from dcs.mission import Mission
 from dcs.unit import Static
 from dcs.unittype import StaticType
 
+from game.theater.frontbattles import battles_for
+
 if TYPE_CHECKING:
     from game import Game
+    from game.theater import FrontLine
 
 from .frontlineconflictdescription import FrontLineConflictDescription
 
@@ -72,6 +77,30 @@ class VisualsGenerator:
         self.mission = mission
         self.game = game
 
+    def _smoke_positions(self, front_line: FrontLine) -> Iterator[Point]:
+        """Evenly spaced along the ground being fought over."""
+        settings = self.game.settings
+        spacing = settings.perf_smoke_spacing
+        battles = battles_for(self.game.theater, front_line)
+        if battles is None:
+            bounds = FrontLineConflictDescription.frontline_bounds(
+                front_line, self.game.theater
+            )
+            for offset in range(0, bounds.length, spacing):
+                yield bounds.left_position.point_from_heading(
+                    bounds.heading_from_left_to_right.degrees, offset
+                )
+            return
+        # Battles can cover twice the frontline width; the frame rate cannot take
+        # twice the smoke, so it is spread thinner instead.
+        most = settings.max_frontline_width * 1000
+        total = sum(site.width for site in battles.sites)
+        spacing = math.ceil(spacing * max(1.0, total / most))
+        for site in battles.sites:
+            for offset in range(0, max(1, int(site.width)), spacing):
+                x, y = site.point_along(offset - site.width / 2)
+                yield Point(x, y, self.game.theater.terrain)
+
     def _generate_frontline_smokes(self) -> None:
         country = list(self.mission.coalition["neutrals"].countries.values())[0]
         for front_line in self.game.theater.conflicts():
@@ -80,17 +109,7 @@ class VisualsGenerator:
             if from_cp.is_global or to_cp.is_global:
                 continue
 
-            bounds = FrontLineConflictDescription.frontline_bounds(
-                front_line, self.game.theater
-            )
-
-            for offset in range(
-                0, bounds.length, self.game.settings.perf_smoke_spacing
-            ):
-                position = bounds.left_position.point_from_heading(
-                    bounds.heading_from_left_to_right.degrees, offset
-                )
-
+            for position in self._smoke_positions(front_line):
                 for k, v in FRONT_SMOKE_TYPE_CHANCES.items():
                     if random.randint(0, 100) <= k:
                         pos = position.random_point_within(
