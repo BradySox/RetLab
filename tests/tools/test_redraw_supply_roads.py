@@ -4,6 +4,7 @@ import math
 from typing import Sequence
 
 import numpy as np
+import pytest
 from shapely.geometry import LineString, Point
 
 from tools.dcs_roads import RoadGraph, drop_loops, drop_overrun, join, length
@@ -247,3 +248,12 @@ def test_a_road_that_joins_another_still_ends_at_its_own_base() -> None:
     }
     for done in redraw(graph, drawn, lambda *_: "", True, runways=[]):
         assert (done.new[0], done.new[-1]) == (done.old[0], done.old[-1])
+
+
+def test_a_long_piece_is_cut_at_the_runway_mile_not_dropped() -> None:
+    way: list[XY] = [(0.0, 0.0), (500.0, 0.0), (6000.0, 0.0), (6000.0, 9000.0)]
+    way += [(6000.0, 19500.0), (6000.0, 20000.0)]
+    done = finish(Redraw("A - B", [way[0], way[-1]], [Leg([way[0], way[-1]], way)]))
+    assert math.dist(done.way[0], done.way[1]) == pytest.approx(1600.0, abs=1)
+    assert done.way[1][1] == 0.0
+    assert math.dist(done.way[-1], done.way[-2]) == pytest.approx(1600.0, abs=1)

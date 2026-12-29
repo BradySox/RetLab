@@ -275,7 +275,30 @@ def clear_of_bases(
         (i for i, p in enumerate(inner) if math.dist(p, last) < at_last),
         default=len(inner),
     )
-    return [first, *inner[low:high], last] if low < high else [first, last]
+    if low >= high:
+        return [first, last]
+    # A long piece of road is cut where it leaves the base, not dropped whole.
+    start = [_leaving(inner[low - 1], inner[low], first, at_first)] if low else []
+    end = (
+        [_leaving(inner[high], inner[high - 1], last, at_last)]
+        if high < len(inner)
+        else []
+    )
+    return [first, *start, *inner[low:high], *end, last]
+
+
+def _leaving(inside: XY, outside: XY, base: XY, radius: float) -> XY:
+    """Where the piece from ``inside`` to ``outside`` is ``radius`` from the base."""
+    low, high = 0.0, 1.0
+    for _ in range(30):
+        mid = (low + high) / 2
+        x = inside[0] + (outside[0] - inside[0]) * mid
+        y = inside[1] + (outside[1] - inside[1]) * mid
+        low, high = (mid, high) if math.dist((x, y), base) < radius else (low, mid)
+    return (
+        inside[0] + (outside[0] - inside[0]) * high,
+        inside[1] + (outside[1] - inside[1]) * high,
+    )
 
 
 def _along(way: Sequence[XY]) -> list[float]:
