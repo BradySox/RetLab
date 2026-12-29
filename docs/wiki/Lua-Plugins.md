@@ -78,6 +78,7 @@ setting off costs nothing at runtime.
 |---|---|---|
 | `skynetiads` | on | **Skynet-IADS** (upstream's) — SAM/EWR networking, HARM defence, point defence, mobile-SAM shoot-and-scoot, the advanced comms/power/command graph. Its F10 debug menus are off by default. The fork's build adds HDSUC and CurrentHill SAM profiles; see [IADS Engine: Skynet](IADS-Engine-Skynet). |
 | `c130j` | on | Turns the player C-130J into an EC-130H Compass Call (jamming) and RC-130H Rivet Joint (ISR/ELINT) platform — `FlightType.JAMMING`. Supersedes the retired generic `ewrj`. |
+| `aeajamming` | on | Blue EA-18G and EA-6B flights with ALQ-99 or ALQ-249 pods jam SAM radars and can defeat radar missiles near them. Players use F10 > AEA MENU; AI crews jam when threatened. _Timberwolf_'s script; see [Electronic Warfare and ISR](Electronic-Warfare-and-ISR). |
 | `gpsjamming` | always | GPS denial — satellite-guided weapons released inside the bubble land long. Inert unless a live GPS-jamming group is on the map. |
 | `neutralborder` | always | Neutral-country border defense: SAM batteries inside each non-belligerent border, a radio hail on entry, the whole country turning hostile when pressed. Inert unless the setting is on. |
 

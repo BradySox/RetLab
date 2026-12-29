@@ -1,0 +1,36 @@
+{
+    "nameInUI": "Growler and Prowler jamming",
+    "descriptionInUI": "An EA-18G or EA-6B carrying ALQ-99 or ALQ-249 pods jams enemy SAM radars and can break the guidance of radar missiles fired at aircraft near it, on any task. Players run it from the F10 menu. AI crews jam when a radar tracks an aircraft near them or a radar missile is fired at one. A jammed site holds fire for up to 30 seconds and is then left free to shoot for at least 20. Blue only. Based on _Timberwolf_'s Growler script.",
+    "defaultValue": true,
+    "specificOptions": [
+        {
+            "nameInUI": "Jamming range (% of the script's full range)",
+            "descriptionInUI": "Scales how far away a SAM radar can be jammed. At 70, three ALQ-99 pods on normal power reach about 54 NM between 5,000 and 20,000 ft, more above that and less below.",
+            "mnemonic": "rangePct",
+            "defaultValue": 70,
+            "minimumValue": 10,
+            "maximumValue": 150
+        },
+        {
+            "nameInUI": "Chance a radar missile is defeated (%)",
+            "descriptionInUI": "Rolled once per missile, however many jammers are up, when it comes within 10 NM of a transmitting jammer, or of its target if that aircraft is within 25 NM of the jammer. Heat-seeking and anti-radiation missiles are never affected.",
+            "mnemonic": "missileDefeatPct",
+            "defaultValue": 50,
+            "minimumValue": 0,
+            "maximumValue": 100
+        },
+        {
+            "nameInUI": "Debug output (testing only)",
+            "descriptionInUI": "Off by default. On, every jamming decision is written to dcs.log.",
+            "mnemonic": "DEBUG",
+            "defaultValue": false
+        }
+    ],
+    "scriptsWorkOrders": [],
+    "configurationWorkOrders": [
+        {
+            "file": "aea_jamming.lua",
+            "mnemonic": "aeajamming"
+        }
+    ]
+}

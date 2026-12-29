@@ -43,6 +43,7 @@ from .cruisemissileluadata import populate_cruise_missiles_lua
 from .idleplugins import MissionWork, idle_reason
 from .reconkicasmetadata import populate_recon_kicas_lua
 from .missiondata import MissionData
+from .aeajammingluadata import populate_aea_jamming_lua
 from .gpsjammingluadata import populate_gps_jamming_lua
 from .navalmagazineluadata import populate_naval_magazines_lua
 from .neutralborderluadata import populate_neutral_border_lua
@@ -554,6 +555,10 @@ class LuaGenerator:
         # is not Off and flights were spawned; the civtraffic plugin switches the
         # queued ones on to hold the airborne count.
         populate_civil_traffic_lua(lua_data, self.mission_data)
+
+        # Growler and Prowler jamming (§141) -- emits dcsRetribution.aeaJammers only when
+        # a blue EA-18G or EA-6B carries jamming pods.
+        populate_aea_jamming_lua(lua_data, self.mission_data)
 
         # Neutral-faction border defense (§98) -- emits dcsRetribution.neutralBorder
         # only when neutral_border_defense is on and the generator could build

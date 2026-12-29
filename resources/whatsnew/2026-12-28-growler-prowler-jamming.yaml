@@ -1,0 +1,11 @@
+date: 2026-12-28
+title: Growlers and Prowlers jam
+change: >-
+  An EA-18G or EA-6B carrying ALQ-99 or ALQ-249 pods now jams enemy SAM radars and can
+  defeat radar missiles fired near it, on any task. In the jet, use F10 > AEA MENU > JMRS
+  > XMIT. AI crews start jamming when a radar tracks their package. A jammed site holds
+  fire for up to 30 seconds, then is free to shoot for at least 20. The script is by
+  _Timberwolf_. Turn it off or tune it in the plugin options.
+watch: >-
+  Watch whether SAMs shoot less while you transmit but still shoot sometimes, and whether
+  AI Growlers start jamming inside a SAM ring.

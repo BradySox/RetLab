@@ -14,6 +14,7 @@ from dcs.task import (
 
 from game.ato import FlightType
 from game.data.doctrine import Doctrine
+from game.missiongenerator.aeajammingluadata import window_action
 from game.theater import NavalControlPoint
 from game.utils import nautical_miles, feet
 from .pydcswaypointbuilder import PydcsWaypointBuilder
@@ -39,6 +40,9 @@ class JoinPointBuilder(PydcsWaypointBuilder):
             waypoint.tasks.append(OptFormation.rotary_wedge())
         else:
             waypoint.tasks.append(OptFormation.finger_four_open())
+
+        if arm_jammers := window_action(self.flight, self.group, opening=True):
+            waypoint.tasks.append(arm_jammers)
 
         doctrine = self.flight.coalition.doctrine
 

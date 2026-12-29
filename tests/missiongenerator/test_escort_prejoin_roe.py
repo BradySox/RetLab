@@ -71,6 +71,7 @@ def _join_builder(flight_type: FlightType) -> Any:
         ),
     )
     builder.package = builder.flight.package
+    builder.group = SimpleNamespace(units=[])
     return builder
 
 
