@@ -364,6 +364,23 @@ def test_moving_convoy_has_no_zero_length_departure_leg(
     assert group.points[-1].position.distance_to_point(route[-1]) < 0.01
 
 
+def test_convoy_on_a_finely_drawn_road_gets_few_waypoints(world: Any) -> None:
+    a, b = world.a.position, world.b.position
+    road = tuple(
+        a.new_in_same_map(a.x + (b.x - a.x) * i / 500, a.y + (b.y - a.y) * i / 500)
+        for i in range(501)
+    )
+    world.a.convoy_routes[world.b] = road
+    convoy = _order(world).transport
+    assert isinstance(convoy, Convoy)
+    route = convoy.mission_route()
+    group = ConvoyGenerator(Mission(), world.game, UnitMap()).generate_convoy(convoy)
+
+    assert len(route) > 100
+    assert len(group.points) < len(route) / 2
+    assert group.points[-1].position.distance_to_point(route[-1]) < 0.01
+
+
 def test_intermediate_base_remains_a_stop_and_cancel_refunds_there(world: Any) -> None:
     c = _CP(world.game, "C", world.b.position.x + 300 * METERS_PER_MILE)
     world.b.convoy_routes[c] = (world.b.position, c.position)

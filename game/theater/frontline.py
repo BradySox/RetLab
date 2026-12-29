@@ -32,6 +32,12 @@ MAX_TERRAIN_DIFFICULTY = 4.0
 _TERRAIN_SAMPLES = 8
 
 
+#: The length of road a front line's direction is averaged over: 5 miles, in metres.
+HEADING_SPAN = 5 * 1609.344
+#: On a short road (Guam) that is most of it, so never more than this share.
+HEADING_SPAN_SHARE = 0.2
+
+
 @dataclass
 class FrontLineSegment:
     """
@@ -180,8 +186,40 @@ class FrontLine(MissionTarget):
 
     @property
     def blue_forward_heading(self) -> Heading:
-        """The heading toward the start of the next red segment or red base."""
-        return self.active_segment.blue_forward_heading
+        """The way the road runs toward red, where the front stands."""
+        return self.blue_forward_heading_at(self._blue_route_progress)
+
+    def blue_forward_heading_at(self, distance: float) -> Heading:
+        """The way the road runs toward red, ``distance`` from blue's base.
+
+        On a finely drawn road one segment is one bend, so the heading is averaged over
+        HEADING_SPAN of road. A segment that long already is the road's direction.
+        """
+        segment = self._segment_at(distance)
+        span = min(HEADING_SPAN, self.route_length * HEADING_SPAN_SHARE)
+        if segment.length >= span:
+            return segment.blue_forward_heading
+        behind = self._point_at(distance - span / 2)
+        ahead = self._point_at(distance + span / 2)
+        # A hairpin: the road is back where it was, so the two points say nothing.
+        if behind.distance_to_point(ahead) < span / 10:
+            return segment.blue_forward_heading
+        return Heading.from_degrees(behind.heading_between_point(ahead))
+
+    def _segment_at(self, distance: float) -> FrontLineSegment:
+        for segment in self.segments:
+            if distance <= segment.length:
+                return segment
+            distance -= segment.length
+        return self.segments[-1]
+
+    def _point_at(self, distance: float) -> Point:
+        """Like point_along_route_from_blue, but a base for a point past the end."""
+        if distance <= 0:
+            return self.segments[0].point_a
+        if distance >= self.route_length:
+            return self.segments[-1].point_b
+        return self.point_along_route_from_blue(distance)
 
     @property
     def active_segment(self) -> FrontLineSegment:
