@@ -15,6 +15,17 @@
             "descriptionInUI": "An extra tanker over the carrier, on top of any tanker Retribution plans."
         },
         {
+            "nameInUI": "Recovery tanker start",
+            "mnemonic": "tankerTakeoffType",
+            "defaultValue": "Hot",
+            "choices": [
+                "Hot",
+                "In Flight"
+            ],
+            "enabledWhen": "enableTanker",
+            "descriptionInUI": "Hot: the S-3B starts with engines running and launches. In Flight: it appears already flying, and may reappear in the air instead of landing when it runs low on fuel."
+        },
+        {
             "nameInUI": "Airboss AWACS",
             "mnemonic": "enableAWACS",
             "defaultValue": false,

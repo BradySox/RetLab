@@ -270,6 +270,7 @@ _LAYOUT_SPEC: list[tuple[str, list[tuple[str, list[str]]]]] = [
                     "outside_ai_plans_red",
                     "automate_front_line_stance",
                     "default_front_line_stance",
+                    "automate_opfor_front_line_stance",
                 ],
             ),
             (
