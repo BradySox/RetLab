@@ -7517,7 +7517,8 @@ package-mates share the comm plan and SA picture):
     the straight **chord**. §90 rung E bows the front, and `FrontLineBounds.polyline` is
     the bowed trace the F10 drawing (`drawingsgenerator.py`) and the web map
     (`server/frontlines/models.py`) both read. So the cockpit drew a ruler where the map
-    the player planned on drew a salient. `flot_segments` now returns `polyline`, which
+    the player planned on drew a salient. `flot_segments` now returns `polyline` (or, since 2026-12-28, the border
+    where a front has §111 battles, simplified to 500 m), which
     fixes all four cartridges at once.
   - Each front went on its own line set, so a theater with several fronts drew
     disconnected 80 km stubs — a picture that cannot say which side is hostile.

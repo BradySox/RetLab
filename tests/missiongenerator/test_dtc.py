@@ -2314,11 +2314,32 @@ def test_flot_segments_follow_the_bowed_front(monkeypatch: pytest.MonkeyPatch) -
         "FrontLineConflictDescription.frontline_bounds",
         staticmethod(lambda front_line, theater: front_line.bounds),
     )
+    monkeypatch.setattr(
+        "game.missiongenerator.dtc.common.battles_for", lambda theater, front: None
+    )
     name, points = flot_segments(game)[0]  # type: ignore[arg-type]
     assert name == "Front"
     assert len(points) == 3
     # The middle sample sits off the chord by its own depth.
     assert points[1][1] != 0.0
+
+
+def test_flot_segments_follow_the_border_where_the_battles_are(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The F10 map draws the border when a front fights along it (§111)."""
+    game = SimpleNamespace(
+        theater=SimpleNamespace(conflicts=lambda: [SimpleNamespace(name="Front")])
+    )
+    border = ((0.0, 0.0), (5000.0, 100.0), (10000.0, 0.0), (10000.0, 9000.0))
+    monkeypatch.setattr(
+        "game.missiongenerator.dtc.common.battles_for",
+        lambda theater, front: SimpleNamespace(line=border, sites=()),
+    )
+    # The 100 m corner is dropped; the real one stays.
+    assert flot_segments(game) == [  # type: ignore[arg-type]
+        ("Front", [(0.0, 0.0), (10000.0, 0.0), (10000.0, 9000.0)])
+    ]
 
 
 def test_red_land_boundary_chains_the_fronts(monkeypatch: pytest.MonkeyPatch) -> None:
