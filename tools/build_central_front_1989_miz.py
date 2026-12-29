@@ -52,7 +52,7 @@ from campaign_placement import (  # noqa: E402
     default_check_dir,
     write_check_mission,
 )
-from campaign_routes import draw as draw_path  # noqa: E402
+from campaign_routes import draw as draw_path, save_mission  # noqa: E402
 from tools.redraw_supply_roads import (  # noqa: E402
     Redraw,
     mission_roads,
@@ -985,14 +985,14 @@ def main(argv: Optional[list[str]] = None) -> int:
         current = Mission()
         current.load_file(str(DST))
         report(redraw_roads(current, args.redraw_roads))
-        current.save(str(args.out))
+        save_mission(current, args.out)
         print(f"saved {args.out}")
         return 0
     if args.buildings_only:
         current = Mission()
         current.load_file(str(DST))
         swapped = use_real_buildings(current)
-        current.save(str(args.out))
+        save_mission(current, args.out)
         print(f"saved {args.out}: {len(swapped)} placeholders became real buildings")
         return 0
     if args.out.exists() and not args.force:
@@ -1397,7 +1397,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     swapped = use_real_buildings(m)
     missing = sorted(set(REAL_BUILDINGS) - set(swapped))
     assert not missing, missing
-    m.save(str(args.out))
+    save_mission(m, args.out)
     counts = {
         k: sum(1 for kk, _, _ in taken_sites if kk == k) for k, _, _ in taken_sites
     }

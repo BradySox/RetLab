@@ -38,6 +38,10 @@ Long legs are the main cause: under 3 miles between points, 8% of the road is of
 - An out-and-back spur into a town is cut, so a road can pass a town it used to touch.
 - The road starts 1 mile from a base's reference point, which is its runway. That first mile
   is off road, as before.
+- **Every redrawn point is Off Road.** The Mission Editor paths each On Road leg itself. The
+  first redraw had 997 of them and the editor froze on opening it, twice (2026-12-28). The
+  log stops after the terrain loads and names no cause. Scenic Merge (1,754) and Allied
+  Sword (983) ship their dense roads Off Road. RetLab reads only the positions.
 - Two roads that join keep a waypoint on the same spot. Ground movement (§131) treats roads
   as joined only at a shared point.
 - A leg stays as drawn when DCS has no link, when the road is over 1.8 times the leg plus 3

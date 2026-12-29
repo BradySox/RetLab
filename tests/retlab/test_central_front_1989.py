@@ -129,7 +129,24 @@ def test_every_road_leaves_its_bases_off_road() -> None:
     for group in roads:
         assert group.points[0].action.value == "Off Road", group.name
         assert group.points[-1].action.value == "Off Road", group.name
-        assert all(p.action.value == "On Road" for p in group.points[1:-1]), group.name
+
+
+def test_the_editor_can_open_the_map() -> None:
+    """It paths every On Road leg, and froze on 997 of them (2026-12-28)."""
+    from tools.campaign_routes import MAX_ON_ROAD_POINTS
+    from tools.redraw_supply_roads import mission_roads
+
+    for name, group in mission_roads(_miz()).items():
+        on_road = [p for p in group.points if p.action.value == "On Road"]
+        assert len(on_road) <= MAX_ON_ROAD_POINTS, name
+
+
+def test_no_zip_entry_is_repeated() -> None:
+    import zipfile
+
+    with zipfile.ZipFile(MIZ) as archive:
+        names = archive.namelist()
+    assert len(names) == len(set(names))
 
 
 def test_the_roads_follow_dcs_roads() -> None:

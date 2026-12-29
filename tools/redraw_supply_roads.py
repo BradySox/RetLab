@@ -30,7 +30,7 @@ import dcs  # noqa: E402
 from dcs.point import PointAction  # noqa: E402
 from shapely.geometry import LineString, Point, Polygon  # noqa: E402
 
-from tools.campaign_routes import ROUTE_TYPE  # noqa: E402
+from tools.campaign_routes import ROUTE_TYPE, save_mission  # noqa: E402
 from tools.dcs_roads import (  # noqa: E402
     Hit,
     RoadGraph,
@@ -288,7 +288,9 @@ def redraw_mission(
         del group.points[1:]
         for x, y in road.new[1:-1]:
             group.add_waypoint(
-                dcs.mapping.Point(x, y, mission.terrain), PointAction.OnRoad
+                # Off Road: the editor froze pathing this many On Road legs.
+                dcs.mapping.Point(x, y, mission.terrain),
+                PointAction.OffRoad,
             )
         group.points.append(last)
     return done
@@ -337,7 +339,7 @@ def main() -> None:
     done = redraw_mission(mission, campaign_bases(args.campaign), dcs_root(args.dcs))
     report(done)
     if args.draw:
-        mission.save(str(folder / data["miz"]))
+        save_mission(mission, folder / data["miz"])
 
 
 if __name__ == "__main__":
