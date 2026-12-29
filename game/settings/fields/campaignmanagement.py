@@ -339,8 +339,8 @@ class CampaignManagementSettings:
         detail=(
             "Downed pilots this close together are collected by a single AI rescue "
             "flight rather than one flight each: the survivors walk to the same "
-            "landing zone, or are hoisted on the same hover. Only affects the "
-            "auto-planner -- a package planned by hand still targets one pilot. Set "
+            "landing zone, or are hoisted on the same hover. An AI rescue you plan by "
+            "hand collects them too, except a pilot who has a flight of their own. Set "
             "to 0 to plan a separate flight for every pilot."
         ),
     )
@@ -666,6 +666,17 @@ class CampaignManagementSettings:
             "Starting stance for your front lines at campaign start and after a "
             "capture. Only applies when 'Automatically manage front line stances' "
             "is off; otherwise the AI commander chooses the stance."
+        ),
+    )
+    automate_opfor_front_line_stance: bool = boolean_option(
+        "Automatically manage OPFOR front line stances",
+        CAMPAIGN_MANAGEMENT_PAGE,
+        HQ_AUTOMATION_SECTION,
+        default=True,
+        detail=(
+            "Turn off to set red's front line stances yourself, from a red base's "
+            "Ground Forces HQ tab. Only applies while 'Enable OPFOR "
+            "Buy/Sell/Transfer Cheat' is on; otherwise red always manages its own."
         ),
     )
     auto_procurement_balance: int = bounded_int_option(

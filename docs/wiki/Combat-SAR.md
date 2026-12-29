@@ -28,6 +28,11 @@ Eligible airframes: **CH-47D**, **CH-47Fbl1**, **CH-53E**, **Mi-8MT**, **SH-60B*
 
 By default the auto-planner sends a **pair**. Turn on `csar_single_flight` to send one.
 
+In a flight with two or more player helicopters, each crew has its own page under **F10 > CSAR**,
+labeled with its callsign and player name. Use your own: the commands act on that aircraft.
+
+A pilot who ejects and is flown home in the same mission goes straight into recovery.
+
 ### The King
 
 The **C-130J-30** flies CSAR as the on-scene commander. It holds a racetrack near the survivor —
@@ -103,7 +108,7 @@ There is no raid mission against the holding field — win the field back with t
 
 Survivors within `csar_cluster_radius` (**1000 m**) of each other come out on **one flight**
 instead of one flight each: they walk to the same landing zone, or are hoisted on the same hover.
-This only affects the auto-planner — a package you build by hand still targets one pilot. Set it
+An AI rescue you plan by hand collects them too, except a pilot who has a flight of their own. Set it
 to 0 to plan a separate flight for every pilot.
 
 The cluster is rebuilt at runtime rather than trusted from the plan, so a survivor already killed

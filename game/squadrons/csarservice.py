@@ -237,6 +237,16 @@ class CsarService:
             f"and will return to {downed.squadron} in {turns} turn(s).",
         )
 
+    def recover_delivered(self, pilot: Pilot) -> None:
+        """A pilot who ejected and was flown home before the mission ended."""
+        turns = self._recovery_turns(pilot.player)
+        pilot.begin_recovery(turns)
+        self.game.message(
+            "Pilot rescued",
+            f"{pilot.name} was flown home by CSAR during the mission and returns to "
+            f"duty in {turns} turn(s).",
+        )
+
     def go_mia(self, downed: DownedPilot) -> None:
         captor = self._nearest_enemy_control_point(downed)
         downed.pilot.go_mia(held_at=captor.id if captor is not None else None)
@@ -337,6 +347,10 @@ class CsarService:
                 fate, control_point = resolved
                 self._apply_fate(fate, control_point, downed.pilot, downed.was_player)
                 self._remove(downed)
+                continue
+            if downed.turn_downed >= self.game.turn - 1:
+                # Shot down in the turn that is ending (finish_turn has already
+                # advanced the counter), so no rescue could be planned for them yet.
                 continue
             downed.turns_remaining -= 1
             if downed.turns_remaining <= 0:

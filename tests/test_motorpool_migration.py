@@ -6,11 +6,13 @@ from types import SimpleNamespace
 from typing import Any, cast
 from unittest.mock import MagicMock, patch
 
+import pytest
 from dcs.mapping import Point
 from dcs.terrain import Caucasus, Terrain
 from dcs.vehicles import Armor
 
 from game import persistency
+from game.db.gamedb import GameDb
 from game.dcs.groundunittype import GroundUnitType
 from game.migrator import Migrator
 from game.theater.controlpoint import ControlPointType
@@ -54,6 +56,7 @@ def _migrator_with(cp: object, enabled: bool = True) -> Migrator:
     game = SimpleNamespace(
         theater=SimpleNamespace(controlpoints=[cp]),
         settings=SimpleNamespace(motorpool_enabled=enabled),
+        db=GameDb(),
     )
     m = Migrator.__new__(Migrator)
     m.game = game  # type: ignore[assignment]
@@ -69,6 +72,32 @@ def test_injects_tgo_for_authored_cp_without_one() -> None:
     m = _migrator_with(cp)
     m._ensure_motorpool_tgos()
     assert any(isinstance(o, MotorpoolGroundObject) for o in cp.connected_objectives)
+
+
+def test_motorpool_added_on_load_is_registered() -> None:
+    cp = _MigrationControlPoint("CP", Point(0.0, 0.0, Caucasus()), {})
+    cp.preset_locations.motorpools = [_loc()]
+    m = _migrator_with(cp)
+
+    m._ensure_motorpool_tgos()
+
+    pool = cast(MotorpoolGroundObject, cp.connected_objectives[0])
+    assert m.game.db.tgos.get(pool.id) is pool
+
+
+@pytest.mark.parametrize("enabled", [True, False])
+def test_unregistered_saved_motorpool_is_registered(enabled: bool) -> None:
+    cp = _MigrationControlPoint("CP", Point(0.0, 0.0, Caucasus()), {})
+    location = _loc()
+    cp.preset_locations.motorpools = [location]
+    saved = MotorpoolGroundObject("Saved depot", location, cast(Any, cp), None)
+    cp.connected_objectives = [saved]
+    m = _migrator_with(cp, enabled)
+
+    m._ensure_motorpool_tgos()
+    m._ensure_motorpool_tgos()
+
+    assert m.game.db.tgos.get(saved.id) is saved
 
 
 def test_no_injection_without_authored_locations() -> None:
@@ -251,6 +280,7 @@ def test_loaded_migration_rehomes_without_generating_groups(
     game = SimpleNamespace(
         theater=SimpleNamespace(controlpoints=[owner, farp]),
         settings=SimpleNamespace(motorpool_enabled=True, motorpool_spawn_cap=10),
+        db=GameDb(),
         current_group_id=20,
         current_unit_id=10,
         next_group_id=next_group_id,

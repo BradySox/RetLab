@@ -758,10 +758,35 @@ def test_advance_turn_expires_to_mia() -> None:
     game = _make_game()
     downed = _make_downed(game, Player.BLUE, was_player=True)
     downed.turns_remaining = 1
+    game.turn += 2
     coalition = downed.squadron.coalition
     CsarService(game).advance_turn_for(coalition)
     assert downed.pilot.missing_in_action
     assert downed not in coalition.downed_pilots
+
+
+@pytest.mark.parametrize("survival_turns", [1, 2, 3])
+def test_a_downed_pilot_gets_every_survival_turn_to_be_rescued(
+    survival_turns: int,
+) -> None:
+    """The real order: down during results, then the turn counter, then the aging."""
+    from game.theater.player import Player
+
+    game = _make_game(csar_survival_turns=survival_turns)
+    downed = _make_downed(game, Player.BLUE, was_player=True)
+    coalition = downed.squadron.coalition
+
+    chances = 0
+    while True:
+        game.turn += 1
+        CsarService(game).advance_turn_for(coalition)
+        if downed not in coalition.downed_pilots:
+            break
+        chances += 1
+        assert downed.turns_remaining == survival_turns - chances + 1
+
+    assert chances == survival_turns
+    assert downed.pilot.missing_in_action
 
 
 def test_advance_turn_decrements_without_expiry() -> None:
@@ -770,6 +795,7 @@ def test_advance_turn_decrements_without_expiry() -> None:
     game = _make_game()
     downed = _make_downed(game, Player.BLUE, was_player=True)
     downed.turns_remaining = 3
+    game.turn += 2  # A full turn after the one they went down in.
     CsarService(game).advance_turn_for(downed.squadron.coalition)
     assert downed.turns_remaining == 2
     assert downed.pilot.downed
@@ -995,6 +1021,79 @@ def test_loss_position_prefers_the_crash_point() -> None:
         "Jet| Pilot #1": (70.0, 80.0),
         "Jet| Pilot #2": (90.0, 95.0),
     }
+
+
+def _delivered_debriefing(ejected: list[str]) -> tuple[Any, Pilot]:
+    """A mission that says it flew home the pilot of "Jet| Pilot #1"."""
+    from game.debriefing import Debriefing, StateData
+    from game.theater.player import Player
+
+    pilot = Pilot("Ivan Doe")
+    squadron = SimpleNamespace(
+        player=Player.BLUE, aircraft=SimpleNamespace(display_name="F/A-18C")
+    )
+    unit = SimpleNamespace(pilot=pilot, flight=SimpleNamespace(squadron=squadron))
+    unit_map = MagicMock()
+    unit_map.flight = {"Jet| Pilot #1": unit}.get
+    state = StateData.from_json(
+        {
+            # No position: DCS could not read one, and the rescue still counts.
+            "ejection_events": [{"unit": name} for name in ejected],
+            "csar_rescued_details": [
+                {"uuid": "Pilot 260.00kHz-7#001", "ejectee": "Jet| Pilot #1"},
+                {"uuid": "malformed"},
+            ],
+        },
+        unit_map,
+    )
+    fake: Any = SimpleNamespace(
+        state_data=state,
+        unit_map=unit_map,
+        rescued_pilots={},
+        ejected_pilot_positions={},
+        loss_positions={},
+    )
+    fake.delivered_ejectees = Debriefing._delivered_ejectees(fake)
+    return fake, pilot
+
+
+@pytest.mark.parametrize("player, turns", [(False, 4), (True, 2)])
+def test_a_pilot_flown_home_the_same_mission_recovers(player: bool, turns: int) -> None:
+    from game.theater.player import Player
+
+    debriefing, pilot = _delivered_debriefing(["Jet| Pilot #1"])
+    pilot.player = player
+    game = _make_game()
+    game.settings.invulnerable_player_pilots = False
+    game.settings.csar_ai_recovery_turns = 4
+    game.settings.csar_player_recovery_turns = 2
+    csar = CsarService(game)
+    with patch.object(csar, "down_pilot") as down:
+        MissionResultsProcessor(game)._process_lost_pilot(
+            _loss(pilot, Player.BLUE), debriefing, csar
+        )
+    down.assert_not_called()
+    assert pilot.recovering and pilot.turns_until_available == turns
+    assert [p.name for p in debriefing.rescued_pilots.values()] == ["Ivan Doe"]
+
+
+def test_an_invulnerable_player_flown_home_stays_on_duty() -> None:
+    from game.theater.player import Player
+
+    debriefing, pilot = _delivered_debriefing(["Jet| Pilot #1"])
+    pilot.player = True
+    game = _make_game()
+    game.settings.invulnerable_player_pilots = True
+    MissionResultsProcessor(game)._process_lost_pilot(
+        _loss(pilot, Player.BLUE), debriefing, CsarService(game)
+    )
+    assert not pilot.recovering
+
+
+def test_a_rescue_with_no_ejection_behind_it_is_not_credited() -> None:
+    debriefing, _ = _delivered_debriefing([])
+    assert debriefing.delivered_ejectees == []
+    assert debriefing.rescued_pilots == {}
 
 
 def test_csar_disabled_kills() -> None:
@@ -1342,8 +1441,8 @@ def test_ai_only_checks_are_asked_of_the_whole_group() -> None:
     assert lua.count("getPlayerName") == 1
     assert "local function group_has_player(group)" in lua
     # Both consumers go through it: the proximity scan and the LZ event handler.
-    assert "not (ai_only and group_has_player(group))" in lua
-    assert "return not group_has_player(group)" in lua
+    assert "not (ai_only and is_player_flight(group))" in lua
+    assert "return not is_player_flight(group)" in lua
 
 
 def test_boarded_hook_resolves_the_pilot_from_our_own_list() -> None:
@@ -1483,6 +1582,7 @@ def _pickup_builder(
     builder = CsarPickupBuilder.__new__(CsarPickupBuilder)
     settings = SimpleNamespace(
         csar_hover_extraction=hover,
+        csar_cluster_radius=1000,
         use_ai_combat_landing=False,
         switch_baro_fix=switch_baro_fix,
         # Taken from the real default rather than repeated, so the briefed hover the
@@ -1502,7 +1602,8 @@ def _pickup_builder(
             is_helo=True,
             package=SimpleNamespace(target=downed),
             coalition=SimpleNamespace(
-                game=SimpleNamespace(settings=settings, theater=theater)
+                game=SimpleNamespace(settings=settings, theater=theater),
+                ato=SimpleNamespace(packages=[]),
             ),
         ),
     )
@@ -1537,6 +1638,60 @@ def test_csar_pickup_embarks_without_a_land_task() -> None:
     assert len(embarking) == 1
     assert embarking[0].params["groupsForEmbarking"] == {4242: 4242}
     assert not [t for t in tasks if isinstance(t, Land)]
+
+
+def test_a_landing_rescue_embarks_the_whole_cluster() -> None:
+    """DCS boards only the groups the task names. Left out: anyone too far off, in the
+    water, or with a rescue flight of their own."""
+    from dcs.task import Embarking
+    from game.missiongenerator.missiondata import CsarPilotGroupInfo
+
+    downed = _standalone_downed()
+    builder = _pickup_builder(downed, hover=False)
+    groups = builder.mission_data.csar_pilot_groups
+
+    def add(group_id: int, x: float, in_water: bool = False) -> DownedPilot:
+        mate = DownedPilot(
+            pilot=Pilot(f"Mate {group_id}"),
+            squadron=downed.squadron,
+            _position=Point(x, 0.0, _TERRAIN),
+            player=downed.player,
+            turn_downed=1,
+            turns_remaining=3,
+            was_player=False,
+            aircraft_name="F/A-18C Hornet",
+            in_water=in_water,
+        )
+        downed.squadron.coalition.downed_pilots.append(mate)
+        groups[str(mate.id)] = CsarPilotGroupInfo(
+            group_name=f"CSAR {group_id}",
+            unit_name=f"CSAR {group_id} Unit #1",
+            group_id=group_id,
+            blue=True,
+        )
+        return mate
+
+    add(1, 400.0)
+    add(2, 5000.0)
+    add(3, 500.0, in_water=True)
+    planned = add(4, 600.0)
+    builder.flight.coalition.ato.packages.append(
+        cast(
+            Any,
+            SimpleNamespace(
+                target=planned, flights=[_csar_flight_targeting(planned, 0)]
+            ),
+        )
+    )
+
+    waypoint = MagicMock()
+    waypoint.position = Point(10.0, 20.0, _TERRAIN)
+    with patch.object(_PydcsWaypointBuilder, "build", return_value=waypoint):
+        builder.build()
+
+    tasks = [call.args[0] for call in waypoint.add_task.call_args_list]
+    embarking = [t for t in tasks if isinstance(t, Embarking)]
+    assert embarking[0].params["groupsForEmbarking"] == {4242: 4242, 1: 1}
 
 
 def _layout_builder(hover: bool, target: DownedPilot) -> Any:
@@ -2241,6 +2396,7 @@ def test_generate_csar_data_lists_the_rescue_flights_for_the_king() -> None:
             flight_type=task,
             aircraft_type=SimpleNamespace(helicopter=helicopter),
             client_units=[object()] * clients,
+            ai_pilot_names={} if clients else {f"{group} Pilot #1": "Ivan Doe"},
             friendly=Player.BLUE,
             package=SimpleNamespace(target=target),
         )
@@ -2263,6 +2419,17 @@ def test_generate_csar_data_lists_the_rescue_flights_for_the_king() -> None:
     runtime.execute(lua_data.serialize())
     flights = runtime.globals().dcsRetribution.CSAR.rescueFlights
     rows = {flights[i].groupName: flights[i] for i in range(1, len(flights) + 1)}
+
+    csar = runtime.globals().dcsRetribution.CSAR
+    # Every flight with a player seat, whatever its task.
+    assert {row.groupName for row in csar.clientFlights.values()} == {
+        "King 1",
+        "Sandy 1",
+        "Enfield 1",
+    }
+    assert [(row.unitName, row.pilot) for row in csar.aiPilots.values()] == [
+        ("Jolly 1 Pilot #1", "Ivan Doe")
+    ]
 
     assert set(rows) == {"King 1", "Jolly 1", "Sandy 1"}
     assert rows["King 1"].role == "king" and rows["King 1"].player == "true"
@@ -2306,6 +2473,7 @@ def test_advance_turn_expires_a_duplicate_record_once() -> None:
         in_water=False,
     )
     coalition.downed_pilots.append(second)
+    game.turn += 2
     CsarService(game).advance_turn_for(coalition)
     assert first.pilot.missing_in_action
     assert coalition.downed_pilots == []

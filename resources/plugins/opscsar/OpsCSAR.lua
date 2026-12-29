@@ -108,6 +108,7 @@ local function opscsar_main()
     end
 
     csar_rescued = csar_rescued or {}
+    csar_rescued_details = csar_rescued_details or {}
     local cfg = dcsRetribution.CSAR
     -- The mission-wide default. The pickup style is decided per pilot though (see
     -- entry.hover), because a survivor in the water has to be hoisted whatever
@@ -125,6 +126,25 @@ local function opscsar_main()
     -- channel (game/missiongenerator/csarbeacon.py) and prints it on the kneeboard.
     -- 0 or absent falls back to stock MOOSE behaviour.
     local beacon_hz = tonumber(cfg.beaconHz) or 0
+
+    -- Groups generated with player seats. DCS cannot tell an empty player seat from
+    -- an AI aircraft, so a helicopter its pilot just walked out of looks like an AI
+    -- rescuer standing beside the survivor.
+    local client_flights = {}
+    for _, flight in pairs(type(cfg.clientFlights) == "table" and cfg.clientFlights or {}) do
+        if type(flight) == "table" and flight.groupName then
+            client_flights[flight.groupName] = true
+        end
+    end
+
+    -- Aircraft unit name -> campaign pilot, AI seats only. DCS has no name for an AI
+    -- pilot, and a unit name describes the flight's target rather than its crew.
+    local ai_pilot_names = {}
+    for _, pilot in pairs(type(cfg.aiPilots) == "table" and cfg.aiPilots or {}) do
+        if type(pilot) == "table" and pilot.unitName and pilot.pilot then
+            ai_pilot_names[pilot.unitName] = pilot.pilot
+        end
+    end
 
     opscsar_log(
         "=== CSAR starting (default AI pickup: "
@@ -164,6 +184,341 @@ local function opscsar_main()
             end
         end
         return nil
+    end
+
+    -- ------------------------------------------------------------------
+    -- Changes to MOOSE's own behaviour, applied to one instance at a time so the
+    -- bundled Moose.lua stays stock. From upstream #929; see retlab-csar-notes.md.
+    -- ------------------------------------------------------------------
+
+    -- Stock Ops.CSAR lists only the first live unit of each group, so the second
+    -- crew of a two-player flight had no menu and could not pick anybody up.
+    local function serve_every_crew(my)
+        local menu_crews = {} -- group name -> the crews its menu was built for
+
+        local function crewed_units(group)
+            local crews = {}
+            for _, unit in pairs(group:GetUnits() or {}) do
+                if unit:IsAlive() and unit:GetPlayerName() then
+                    local seats = my.AircraftType[unit:GetTypeName()]
+                    if seats == nil or seats > 0 then
+                        table.insert(crews, unit)
+                    end
+                end
+            end
+            table.sort(crews, function(a, b)
+                return a:GetName() < b:GetName()
+            end)
+            return crews
+        end
+
+        local function add_commands(group, parent, unit_name)
+            local function command(key, method)
+                MENU_GROUP_COMMAND:New(
+                    group,
+                    my.gettext:GetEntry(key, my.locale),
+                    parent,
+                    method,
+                    my,
+                    unit_name
+                )
+            end
+            command("MENUACTIVE", my._DisplayActiveSAR)
+            command("MENUCHECK", my._CheckOnboard)
+            command("MENUFLARE", my._SignalFlare)
+            command("MENUSMOKE", my._Reqsmoke)
+            if my.AllowIRStrobe then
+                command("MENUSTROBE", my._ReqIRStrobe)
+            end
+            if my.EnableMenuSmokeMASH then
+                command("MENUMASH", my._ReqsmokeMash)
+            end
+        end
+
+        local function build_menu(group, crews)
+            local title = my.topmenuname or my.gettext:GetEntry("MENUTOP", my.locale)
+            local root = MENU_GROUP:New(group, title)
+            if #crews == 1 then
+                add_commands(group, root, crews[1]:GetName())
+            else
+                -- A DCS menu belongs to the group, so each crew needs its own page
+                -- to act on its own aircraft.
+                for _, unit in ipairs(crews) do
+                    local label = string.format(
+                        "%s (%s)",
+                        tostring(unit:GetCallsign() or unit:GetName()),
+                        unit:GetPlayerName()
+                    )
+                    add_commands(
+                        group, MENU_GROUP:New(group, label, root), unit:GetName()
+                    )
+                end
+            end
+            return root
+        end
+
+        function my:_AddMedevacMenuItem()
+            local units = {}
+            for _, group in pairs(self.allheligroupset:GetSetObjects()) do
+                local crews = crewed_units(group)
+                if #crews > 0 then
+                    local names = {}
+                    for _, unit in ipairs(crews) do
+                        units[unit:GetName()] = unit:GetName()
+                        table.insert(names, unit:GetName() .. "=" .. unit:GetPlayerName())
+                    end
+                    local group_name = group:GetName()
+                    local signature = table.concat(names, "|")
+                    -- MOOSE clears addedTo when a player takes a seat.
+                    local root = self.addedTo[group_name]
+                    if root == nil or menu_crews[group_name] ~= signature then
+                        if root ~= nil then
+                            root:Remove()
+                        end
+                        self.addedTo[group_name] = build_menu(group, crews)
+                        menu_crews[group_name] = signature
+                    end
+                end
+            end
+            self.csarUnits = units
+            return self
+        end
+    end
+
+    -- Reports survivors who ejected this mission and were flown home. They have no
+    -- Retribution id yet, so the campaign finds them by the aircraft they left.
+    -- Taken from MOOSE's manifest as it empties: Rescued fires a second later and
+    -- no longer says who was aboard.
+    local function report_same_mission_rescues(my)
+        local rescue_pilots = my._RescuePilots
+        function my:_RescuePilots(heli_unit)
+            local heli_name = heli_unit:GetName()
+            local manifest = self.inTransitGroups[heli_name]
+            local result = rescue_pilots(self, heli_unit)
+            if manifest ~= nil and self.inTransitGroups[heli_name] == nil then
+                for group_name, survivor in pairs(manifest) do
+                    local aircraft = survivor.originalUnit
+                    if aircraft and ejected_units and ejected_units[aircraft] then
+                        table.insert(
+                            csar_rescued_details,
+                            { uuid = group_name, ejectee = aircraft }
+                        )
+                        dirty_state = true
+                        opscsar_log(
+                            "The pilot of " .. aircraft .. " was flown home by "
+                            .. heli_name
+                        )
+                    end
+                end
+            end
+            return result
+        end
+    end
+
+    -- Names survivors by pilot rather than by DCS unit name.
+    local function use_pilot_names(my)
+        local add_csar = my._AddCsar
+        function my:_AddCsar(
+            side, country, point, typename, unit_name, player_name, freq,
+            no_message, description, force_description
+        )
+            local pilot = nil
+            if player_name == nil or player_name == "" then
+                pilot = ai_pilot_names[unit_name or ""]
+            end
+            if pilot ~= nil then
+                -- The type name is only ever spoken, in the MAYDAY.
+                typename, description, force_description = pilot, pilot, true
+            end
+            return add_csar(
+                self, side, country, point, typename, unit_name, player_name, freq,
+                no_message, description, force_description
+            )
+        end
+
+        local init_sar = my._InitSARForPilot
+        function my:_InitSARForPilot(group, name, freq, no_message, player_name)
+            local spoken = ai_pilot_names[name or ""]
+            if spoken == nil and player_name and player_name ~= ""
+                    and player_name ~= "AI MIA" then
+                spoken = player_name
+            end
+            return init_sar(self, group, spoken or name, freq, no_message, player_name)
+        end
+
+        -- A bearing-and-range position already carries the distance the list adds.
+        local position_of = my._GetPositionOfWounded
+        function my:_GetPositionOfWounded(group, unit)
+            local text = position_of(self, group, unit)
+            return string.match(text, "^BR %d+°") or text
+        end
+    end
+
+    -- A parachute landing further than this from an ejection is not that pilot, and
+    -- none takes this long to come down.
+    local PARACHUTE_DRIFT_M = 5000
+    local PARACHUTE_DESCENT_SECONDS = 15 * 60
+
+    -- Puts a survivor where the pilot really is. Stock Ops.CSAR leaves him at the
+    -- ejection point, 3 miles from the touchdown on test 32. csarUsePara is not the
+    -- answer: it spawns nobody until the chute lands, and never for a pilot who
+    -- climbed out on the ground.
+    local function place_survivors(my, side_const)
+        -- The template is hidden so it stays off the map; SPAWN copies those flags.
+        local spawn_pilot = my._SpawnPilotInField
+        function my:_SpawnPilotInField(country, point, freq, wetfeet)
+            local groups = _DATABASE.Templates.Groups
+            local template = groups[self.template] and groups[self.template].Template
+            local hidden, hidden_on_mfd = nil, nil
+            if template then
+                hidden, hidden_on_mfd = template.hidden, template.hiddenOnMFD
+                template.hidden, template.hiddenOnMFD = false, false
+            end
+            local ok, group, alias =
+                pcall(spawn_pilot, self, country, point, freq, wetfeet)
+            if template then
+                template.hidden, template.hiddenOnMFD = hidden, hidden_on_mfd
+            end
+            if not ok then
+                error(group, 0)
+            end
+            return group, alias
+        end
+
+        -- Climbing out of a parked aircraft is an ejection event too, and its target
+        -- can be far away (125 km on Syria, upstream #929). MOOSE prefers the target
+        -- point, so take it away and it uses the aircraft's own.
+        local handle_event = my._EventHandler
+        function my:_EventHandler(event)
+            local target = event and event.TgtDCSUnit
+            local on_ground = false
+            if target and event.id == EVENTS.Ejection and event.IniDCSUnit then
+                local ok, airborne = pcall(function()
+                    return event.IniDCSUnit:inAir()
+                end)
+                on_ground = ok and airborne == false
+            end
+            if not on_ground then
+                return handle_event(self, event)
+            end
+            event.TgtDCSUnit = nil
+            local ok, err = pcall(handle_event, self, event)
+            event.TgtDCSUnit = target
+            if not ok then
+                error(err, 0)
+            end
+            return self
+        end
+
+        local falling = {} -- aircraft unit name -> its ejection
+
+        local function on_ejection(unit)
+            if unit:getCoalition() ~= side_const or not unit:inAir() then
+                return
+            end
+            local name, point = unit:getName(), unit:getPoint()
+            -- One event per crew member; the first is where MOOSE put the survivor.
+            if name and falling[name] == nil then
+                falling[name] = {
+                    x = point.x,
+                    z = point.z,
+                    at = timer.getTime(),
+                    country = unit:getCountry(),
+                    typename = unit:getTypeName(),
+                }
+            end
+        end
+
+        local function on_touchdown(pilot)
+            -- A parachutist is not a normal unit; if DCS will not say whose he is,
+            -- the distance alone decides.
+            local known, side = pcall(function()
+                return pilot:getCoalition()
+            end)
+            if known and side ~= nil and side ~= side_const then
+                return
+            end
+            local point = pilot:getPoint()
+            local aircraft, nearest = nil, PARACHUTE_DRIFT_M
+            for name, ejection in pairs(falling) do
+                if timer.getTime() - ejection.at > PARACHUTE_DESCENT_SECONDS then
+                    falling[name] = nil
+                else
+                    local dx, dz = ejection.x - point.x, ejection.z - point.z
+                    local distance = math.sqrt(dx * dx + dz * dz)
+                    if distance <= nearest then
+                        aircraft, nearest = name, distance
+                    end
+                end
+            end
+            if aircraft == nil then
+                return
+            end
+            local ejection = falling[aircraft]
+            falling[aircraft] = nil
+
+            local survivor = nil
+            for _, downed in pairs(my.downedPilots:GetDataTable()) do
+                if downed.originalUnit == aircraft and downed.alive
+                    and downed.group and downed.group:IsAlive() then
+                    survivor = downed
+                end
+            end
+            if survivor == nil then
+                return
+            end
+            local player = survivor.player
+            if player == "" or player == "AI MIA" then
+                player = nil
+            end
+            -- The new one first: if the spawn fails, the old survivor still stands.
+            my:_AddCsar(
+                side_const,
+                ejection.country,
+                COORDINATE:NewFromVec3({ x = point.x, y = point.y, z = point.z }),
+                ejection.typename,
+                aircraft,
+                player,
+                my:_GenerateADFFrequency(),
+                my.suppressmessages,
+                "none"
+            )
+            survivor.group:Destroy(false)
+            my:_RemoveNameFromDownedPilots(survivor.name, true)
+            opscsar_log(
+                "Moved the pilot of " .. aircraft .. " " .. math.floor(nearest)
+                .. " m to where the parachute landed."
+            )
+        end
+
+        -- A helicopter that spawns again under the same name starts empty; without
+        -- this it kept, and could deliver, the passengers of the one that was lost.
+        local function on_birth(unit)
+            local name = unit:getName()
+            if name and (my.inTransitGroups[name] ~= nil or onboard[name] ~= nil) then
+                my.inTransitGroups[name] = nil
+                onboard[name] = nil
+                opscsar_log(name .. " spawned again; it carries nobody.")
+            end
+        end
+
+        local handlers = {
+            [world.event.S_EVENT_EJECTION] = on_ejection,
+            [world.event.S_EVENT_LANDING_AFTER_EJECTION] = on_touchdown,
+            [world.event.S_EVENT_BIRTH] = on_birth,
+        }
+        world.addEventHandler({
+            onEvent = function(_, event)
+                local handler = event and handlers[event.id]
+                if handler == nil or event.initiator == nil then
+                    return
+                end
+                local ok, err = pcall(handler, event.initiator)
+                if not ok then
+                    opscsar_warn("Survivor bookkeeping failed: " .. tostring(err))
+                end
+            end,
+        })
     end
 
     local function make_csar(side_name, side_const, template)
@@ -227,6 +582,10 @@ local function opscsar_main()
                 my.countryblue = country_override
             end
         end
+        serve_every_crew(my)
+        report_same_mission_rescues(my)
+        use_pilot_names(my)
+        place_survivors(my, side_const)
         my:__Start(1)
 
         function my:OnAfterBoarded(From, Event, To, Heliname, Woundedgroupname)
@@ -307,7 +666,7 @@ local function opscsar_main()
                 false,
                 beacon_name
             )
-            instance:_InitSARForPilot(group, group:GetName(), freq, false, nil)
+            instance:_InitSARForPilot(group, description, freq, false, nil)
         end)
         if not ok then
             opscsar_warn("Could not register pilot with Ops.CSAR: " .. tostring(err))
@@ -344,12 +703,18 @@ local function opscsar_main()
         return false
     end
 
+    -- A player's flight, crewed or not. Ops.CSAR owns it when it is crewed, and an
+    -- empty one is nobody's rescuer.
+    local function is_player_flight(group)
+        return client_flights[group:getName()] or group_has_player(group)
+    end
+
     -- Nearest live helicopter of `side` within `radius` of the point and no higher
-    -- than `max_agl`. `ai_only` skips player-crewed flights, which Ops.CSAR owns.
+    -- than `max_agl`. `ai_only` skips player flights.
     local function helo_near(side_const, px, pz, radius, max_agl, ai_only)
         local groups = coalition.getGroups(side_const, Group.Category.HELICOPTER) or {}
         for _, group in pairs(groups) do
-            if group:isExist() and not (ai_only and group_has_player(group)) then
+            if group:isExist() and not (ai_only and is_player_flight(group)) then
                 for _, unit in pairs(group:getUnits() or {}) do
                     if unit:isExist() and unit:getLife() > 0 then
                         local point = unit:getPoint()
@@ -679,7 +1044,7 @@ local function opscsar_main()
             -- Crewed flights are Ops.CSAR's to handle; it reports their pickups
             -- itself, on delivery. Asked of the whole group so an AI wingman in a
             -- player's flight doesn't land us in the AI path.
-            return not group_has_player(group)
+            return not is_player_flight(group)
         end)
         return ok and result == true
     end

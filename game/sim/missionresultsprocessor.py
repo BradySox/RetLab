@@ -322,6 +322,11 @@ class MissionResultsProcessor:
         if pilot.player and self.game.settings.invulnerable_player_pilots:
             return
 
+        # Already home: placing him on the map would ask for a second rescue.
+        if any(aircraft.pilot is pilot for aircraft in debriefing.delivered_ejectees):
+            csar.recover_delivered(pilot)
+            return
+
         flight = loss.flight
         if not csar.csar_enabled_for(flight.squadron.player):
             pilot.kill()

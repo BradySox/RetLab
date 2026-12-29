@@ -1,0 +1,10 @@
+date: 2026-12-28
+title: Red front line stances and an airborne Airboss tanker
+change: >-
+  With Enable OPFOR Buy/Sell/Transfer Cheat on, a red base's Ground Forces HQ tab
+  sets red's front line stances; turn off "Automatically manage OPFOR front line
+  stances" to keep them. Moose Airboss can start its S-3B recovery tanker in
+  flight. Clicking a motorpool added to an older save no longer raises an error.
+watch: >-
+  Both new options start as before: red manages its own stances and the tanker
+  starts on deck.

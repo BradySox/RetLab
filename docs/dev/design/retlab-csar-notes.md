@@ -38,6 +38,42 @@ Adoption log:
 | 2026-08-30 | commit `687cb3ee` | The AI-rescue fallback guard. We carried the bug byte-identically. **Not taken:** commit `2abd88e8`, which surfaces this turn's captures in the debrief — a feature, not a defect, and it lands on `debriefing.py` / `QDebriefingWindow.py` where §4 and §29 live. |
 | 2026-11-07 | head `12e340f7` | The capture-radius fix (commit `12e340f7`), missed on 2026-09-13. An unrescued pilot was held by the nearest enemy base anywhere on the map, even one down on friendly ground. Now only a pilot in enemy territory and within `csar_capture_radius` (default 30 NM) of the nearest base is captured; anyone else is missing. Tests ported. |
 | 2026-12-07 | head `ac9d1a09` | Commits `b9f95849`, `aef861a0`, `42d60920`, `5c1ab51b`. Ships count and neutral bases do not, on landing and again every turn; enemy ships take no prisoners; a freed prisoner's recovery turns follow whether a human flew them. CSAR's threat check caps a SAM at 30 NM (a helicopter is under its radar horizon past that), and its escorts are optional, A2A and SEAD Escort only, with no SEAD sweep. `closest_control_point` gains `include_neutral` and stops returning a filtered-out first control point. **Not taken:** the debrief capture list (`_record_capture`), as on 2026-08-30. |
+| 2026-12-28 | head `b7f02d8a` | Geoff's two-player, rescue-credit, survivor-position and naming fixes, rewritten as per-instance overrides in `OpsCSAR.lua`; his edits to `Moose.lua` are not taken. See [below](#two-player-flights-same-mission-rescues-and-where-the-survivor-stands-2026-12-28). Checklist B396. **Not taken:** a clear channel per survivor and `beacon.ogg` (RetLab briefs one channel and ships its own tone), and the 5 km landing match in `dcs_retribution.lua` (ours is 20 km, from test 30). |
+
+### Two-player flights, same-mission rescues and where the survivor stands (2026-12-28)
+
+From upstream #929 at `b7f02d8a`. Found by reading; neither upstream nor RetLab has flown it.
+Everything is an override on the `CSAR` instance, set before `__Start`, so `Moose.lua` stays stock.
+`tests/lua/test_opscsar_runtime.py` runs the bundle's real CSAR methods against the overrides.
+
+- **Every crew gets a menu.** MOOSE lists `GetFirstUnitAlive()` of each group, so the second
+  player of a two-ship had no menu and could not pick anyone up. One crew keeps the plain menu;
+  two or more get a page each, because a DCS menu belongs to the whole group.
+- **A pilot who ejects and is flown home the same mission recovers.** He has no `DownedPilot` id,
+  so his rescue was dropped and the next turn put him back on the map. `_RescuePilots` exports the
+  aircraft he left (`csar_rescued_details`, upstream's key), and `Debriefing.delivered_ejectees`
+  credits it only when that aircraft was ejected from. The airframe is still lost.
+- **A helicopter that respawns under the same name starts empty.** MOOSE keyed passengers by unit
+  name and never cleared a lost helicopter's.
+- **An empty player seat is not a rescuer.** DCS cannot tell one from an AI aircraft, so Python
+  lists the player flights (`clientFlights`).
+- **The survivor moves to his parachute's touchdown.** The nearest ejection of that side within
+  5 km and 15 minutes. `csarUsePara` is not used: it spawns nobody until the chute lands, and
+  never for a pilot who climbed out on the ground.
+- **A pilot who climbs out on the ground stands at his aircraft.** MOOSE prefers the event's
+  target point, which upstream saw 125 km away on Syria.
+- **Survivors show on the F10 map.** They were copied from a hidden template, flags included.
+- **Names.** AI pilots are called by their campaign name (`aiPilots`) in the MAYDAY, the SAR
+  request and the list. A bearing-and-range position no longer repeats the distance.
+
+### The survival countdown was a turn short (2026-12-28)
+
+A pilot is downed while results are processed; `finish_turn` then advances the turn counter and
+`advance_turn_for` aged him at once, so 2 turns gave one planned rescue and 1 gave none.
+`advance_turn_for` now skips the countdown for a pilot downed in the turn that is ending. The test
+is `turn_downed >= game.turn - 1`, not `== game.turn`, because the counter has already moved.
+Found by Druss99's review of #929 (2026-12-11); #929 at `b7f02d8a` still has it, and the landing
+pickup defect above. His third finding, the parachute match, was fixed here on 2026-09-13.
 
 ### The AI-rescue fallback credited flights the mission had already answered (2026-08-30)
 
@@ -160,7 +196,9 @@ is a King-specific branch in `aircraftbehavior.py`, not a change to this plan.
   lift instead of one flight each. The planner takes the whole cluster off the board,
   `EmbarkToTransport`'s zone stretches to the furthest member, and OpsCSAR.lua rebuilds the
   cluster at runtime rather than trusting an injected list — so a mate already killed or
-  collected does not get credited.
+  collected does not get credited. Since 2026-12-28 the landing `Embarking` task names every
+  mate's group (#929 names only the target's, and DCS boards only the groups named). Left out:
+  a mate in the water, or one with a CSAR flight of his own.
 - **Control-point radius.** A pilot who comes down within `csar_control_point_radius` (default
   15 nm) of a base generates no rescue at all: friendly ground means they walk back and go into
   recovery, enemy ground means they are captured.

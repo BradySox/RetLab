@@ -1,0 +1,1 @@
+* **[Ground Forces]** With the OPFOR Buy/Sell/Transfer cheat on, a red base's Ground Forces HQ tab sets red's front line stances. A new "Automatically manage OPFOR front line stances" setting (on by default) decides whether the OPFOR AI keeps setting its own.

@@ -10,6 +10,7 @@ from dcs.task import (
 )
 
 from game.ato import FlightType
+from game.missiongenerator.aeajammingluadata import window_action
 from game.utils import knots
 from ._helper import create_split_release_trigger
 from .pydcswaypointbuilder import PydcsWaypointBuilder
@@ -40,6 +41,8 @@ class SplitPointBuilder(PydcsWaypointBuilder):
             waypoint.speed = knots(100).meters_per_second
         else:
             waypoint.speed = self.flight.coalition.doctrine.rtb_speed.meters_per_second
+        if disarm_jammers := window_action(self.flight, self.group, opening=False):
+            waypoint.tasks.append(disarm_jammers)
         if self.flight is self.package.primary_flight:
             script = RunScript(
                 f'trigger.action.setUserFlag("split-{id(self.package)}", true)'

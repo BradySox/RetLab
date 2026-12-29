@@ -643,33 +643,19 @@ end
 -- (WEAPON_HOLD), and lifts the jam by returning ROE to OPEN_FIRE. These two
 -- helpers are the SINGLE source of truth for every SAM-state write the C-130J
 -- makes, and they deliberately touch ONLY the ROE axis. They must NEVER write
--- ALARM_STATE / radar emission — that axis belongs to the active IADS engine:
+-- ALARM_STATE / radar emission — that axis belongs to the active IADS engine.
 --
---   * MANTIS (default engine) drives SAMs purely via ALARM_STATE (radar on/off,
---     EmOnOff) and never writes ROE. Our WEAPON_HOLD therefore composes cleanly
---     with MANTIS' emission control (a MANTIS-live radar still won't shoot while
---     jammed), and our OPEN_FIRE restore is the ONLY thing that un-jams a site —
---     MANTIS will not re-assert ROE for us. Writing ALARM_STATE here would fight
---     MANTIS' EMCON and wake sites it is deliberately keeping dark, so don't.
---   * Skynet (fallback engine) drives BOTH ALARM_STATE and ROE and re-asserts ROE
---     on its own cycle, so these writes are still safe (and self-healing) there.
---
--- Keep all SAM-state writes funnelled through these two functions so jamming
--- stays non-interfering with whichever IADS engine is running.
+-- Skynet also writes ROE when it takes a site live, so the hold
+-- goes through SamHold (base/sam_hold.lua), which writes it again while it runs. SamHold
+-- also keeps this script and the Growler/Prowler from freeing a site the other is holding.
+local SAM_HOLD_OWNER = "c130j"
+
 local function suppressSAMRoe(group)
-    if not group then return end
-    local ctrl = group.getController and group:getController()
-    if ctrl and ctrl.setOption then
-        ctrl:setOption(AI.Option.Ground.id.ROE, AI.Option.Ground.val.ROE.WEAPON_HOLD)
-    end
+    SamHold.hold(group, SAM_HOLD_OWNER)
 end
 
 local function restoreSAMRoe(group)
-    if not group then return end
-    local ctrl = group.getController and group:getController()
-    if ctrl and ctrl.setOption then
-        ctrl:setOption(AI.Option.Ground.id.ROE, AI.Option.Ground.val.ROE.OPEN_FIRE)
-    end
+    SamHold.release(group, SAM_HOLD_OWNER)
 end
 
 -- Drop tracked missiles that have impacted or been destroyed.
@@ -817,8 +803,7 @@ local function restoreSAMs()
         end
         if not keep then
             if sam and sam.isExist and sam:isExist() then
-                -- Jam window expired normally — un-jam (return ROE to the engine-neutral
-                -- OPEN_FIRE). Under MANTIS this is the only thing that lifts the hold.
+                -- Jam window expired normally: nothing else lifts this script's hold.
                 restoreSAMRoe(sam:getGroup())
             else
                 -- Radar unit no longer exists — site was destroyed while suppressed

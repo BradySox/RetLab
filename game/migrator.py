@@ -426,9 +426,10 @@ class Migrator:
         from game.theater.controlpoint import warn_if_motorpool_inside_capture_zone
         from game.theater.theatergroundobject import MotorpoolGroundObject
 
-        if not self.game.settings.motorpool_enabled:
-            return
         control_points = self.game.theater.controlpoints
+        if not self.game.settings.motorpool_enabled:
+            self._register_motorpools()
+            return
         from game.missiongenerator.motorpoolpopulator import motorpool_identity
 
         authored = {
@@ -488,6 +489,21 @@ class Migrator:
                 )
                 cp.connected_objectives.append(tgo)
                 existing[identity] = tgo
+        self._register_motorpools()
+
+    def _register_motorpools(self) -> None:
+        # Only begin_turn_0 fills db.tgos, so a motorpool added on load raised
+        # KeyError when clicked. Runs with motorpools off too: they stay on the map.
+        from game.theater.theatergroundobject import MotorpoolGroundObject
+
+        registry = self.game.db.tgos
+        for cp in self.game.theater.controlpoints:
+            for tgo in cp.connected_objectives:
+                if (
+                    isinstance(tgo, MotorpoolGroundObject)
+                    and tgo.id not in registry.objects
+                ):
+                    registry.add(tgo.id, tgo)
 
     def _drop_stray_iads_config_entries(self) -> None:
         # Must run before the late wiring, which skips every config key.

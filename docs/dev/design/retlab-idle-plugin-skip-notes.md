@@ -24,7 +24,7 @@ change nothing in the mission.
 | opscsar | CSAR off for both sides and no CSAR or Sandy flight | no Ops.CSAR instance, no downed pilots, no King |
 | skynetiads | the IADS has no node on either side | Skynet has nothing to network |
 | ctld | no Transport or Air Assault flight and no JTAC | CTLD menus go only to `transportPilotNames`; autolase only to `JTACs` |
-| 14 settings plugins | their `dcsRetribution` table was not written | each stops on its first lines without it (gpsjamming's handler returns at once) |
+| aeajamming and 14 settings plugins | their `dcsRetribution` table was not written | each stops on its first lines without it (gpsjamming's handler returns at once) |
 
 Never left out: `base` (MOOSE and the state writer), Splash Damage, smart threat reaction,
 QRA intercept, and the opt-in profiler. A host who ticked an opt-in tool wants it.

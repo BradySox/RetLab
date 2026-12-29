@@ -1,0 +1,10 @@
+date: 2026-12-28
+title: CSAR for two crews and same-mission rescues
+change: >-
+  Every crew in a multi-player helicopter flight now has its own CSAR page on the
+  F10 menu and can pick up survivors. A pilot who ejects and is flown home in the
+  same mission goes into recovery instead of back on the map. Survivors move to
+  where the parachute lands, show on the F10 map, and are called by name.
+watch: >-
+  With two crews, use the page with your own callsign: its commands act on that
+  helicopter.

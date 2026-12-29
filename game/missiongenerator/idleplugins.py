@@ -14,6 +14,7 @@ from typing import Optional
 #: Plugins whose script stops on its first line unless Python wrote its
 #: dcsRetribution table, and that table is written only when the feature has work.
 DATA_GATED_PLUGINS: dict[str, str] = {
+    "aeajamming": "aeaJammers",
     "aifill": "aiFill",
     "briefing": "briefing",
     "civtraffic": "civilTraffic",

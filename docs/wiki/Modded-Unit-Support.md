@@ -222,7 +222,7 @@ has_built_in_jamming: true  # offensive jamming without an ALQ-99/249 pod
 ```
 
 **RetLab:** `has_built_in_jamming` fed upstream's generic EW Jammer Script plugin, which
-this fork retired — electronic warfare here is the C-130J JAMMING platform (see
+this fork retired — electronic warfare here is the C-130J and the EA-18G and EA-6B's pods (see
 [Electronic Warfare & ISR](Electronic-Warfare-and-ISR)). The flag still parses but has
 no fork consumer; set it for upstream parity only.
 

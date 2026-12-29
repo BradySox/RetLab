@@ -29,6 +29,10 @@
             "mnemonic": "water_relocate"
         },
         {
+            "file": "sam_hold.lua",
+            "mnemonic": "sam_hold"
+        },
+        {
             "file": "land_relocate.lua",
             "mnemonic": "land_relocate"
         }

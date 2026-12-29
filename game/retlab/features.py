@@ -1077,6 +1077,14 @@ FEATURES: tuple[Feature, ...] = (
         140,
         settings_fields=("navaid_kneeboard",),
     ),
+    Feature(
+        # The Growler AEA script by _Timberwolf_, by way of Drexyl's EW Script 3.0.
+        # Blue EA-18G and EA-6B with pods only; the C-130J (§2) shares base/sam_hold.lua.
+        "growler_prowler_jamming",
+        "Growler and Prowler jamming",
+        141,
+        plugin_id="aeajamming",
+    ),
     # Always-on engine plugins — major RetLab machinery documented in design notes
     # rather than a numbered "Features at a Glance" entry.
     Feature("skynet_iads", "Skynet IADS engine", plugin_id="skynetiads"),

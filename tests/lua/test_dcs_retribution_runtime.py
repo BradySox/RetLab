@@ -114,6 +114,21 @@ def test_a_second_crew_member_landing_does_not_move_another_survivor() -> None:
     assert events["Harrier-4"]["z"] == 159481.0
 
 
+def test_a_red_parachute_does_not_move_a_blue_pilot() -> None:
+    harness = _load()
+    harness.lua.execute(
+        "local function pilot(side, x) return {"
+        "  getName = function() return 'Hornet-1' end,"
+        "  getCoalition = function() return side end,"
+        "  getPoint = function() return { x = x, y = 0, z = 0 } end,"
+        "  getPosition = function() return { p = { x = x, y = 0, z = 0 } } end } end "
+        "DcsHarness.fireEvent({ id = 6, initiator = pilot(2, 0) }) "
+        "DcsHarness.fireEvent({ id = 31, initiator = pilot(1, 100) })"
+    )
+    assert _ejections(harness)["Hornet-1"]["x"] == 0
+    harness.lua.execute("assert(landing_ejection_for(100, 0, 2) ~= nil)")
+
+
 def test_a_landing_with_no_ejection_in_reach_is_dropped() -> None:
     harness = _load()
     _eject(harness, "Hornet-1", 0.0, 0.0)

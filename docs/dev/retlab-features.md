@@ -2788,6 +2788,7 @@ part that rots, so it was checked line by line rather than inferred from names:
 | `ctld` | `jtacsmoke`, `fc3LaserCode` | `autolase` | not even read unless `autolase` is true |
 | `cruisemissiles` | `defenderWakeRadiusNm`, `defenderWakeExtraS` | `defenderWake` | used only past `if not DEFENDER_WAKE then return` |
 | `airboss` | `useUH60mod`, `rescueDuration`, `rescueZoneRadius` | `enableRescueHelo` | used only inside `AddRescueHelo` (lines 67–204) |
+| `airboss` | `tankerTakeoffType` | `enableTanker` | how the S-3B recovery tanker starts; from upstream #1013 |
 | `vietnamops` | `ngfsAutoIntervalS` | `ngfsAuto` | only scheduled under `if AUTO then` |
 
 **Three candidates were checked and rejected**, which is why the list is 13 and not more:
@@ -3035,6 +3036,14 @@ blue survivors 23–42 km from their jets and fragged a CSAR 41 km from an F-14'
 else the last §91 track sample (leads and humans only), else nothing — the target scatter
 remains for simulated turns. Tests: `tests/test_csar.py`, `tests/lua/test_dcs_retribution_runtime.py`.
 In-game pass owed: **B142**. Inventory item 41.
+
+### Same-mission rescues, two-player flights and survivor position (2026-12-28)
+
+From upstream #929 at `b7f02d8a`, as overrides in `OpsCSAR.lua`: every crew of a flight gets a
+CSAR menu; a pilot who ejects and is flown home in one mission goes into recovery instead of back
+on the map; the survivor moves to the parachute's touchdown and shows on the F10 map; AI pilots
+are called by name. Details and what was left out: `retlab-csar-notes.md`. Tests:
+`tests/lua/test_opscsar_runtime.py`, `tests/test_csar.py`. In-game pass owed: **B396**.
 
 ### The King — fixed-wing CSAR (2026-08-26)
 
@@ -6013,7 +6022,15 @@ commits cherry-picked with him as author. **They are open PRs: re-sync if he cha
     implementations of the same transfer-ownership work; #959's model stays (a hidden RED
     mutation is ignored, not raised as `PermissionError`) and #958's duplicate members were
     removed. Tests from both were fitted to the one model.
+  - **Merged upstream 2026-12-28; the stance half adopted the same day.** With the cheat on,
+    `FrontLineStanceTask.management_allowed` reads `automate_opfor_front_line_stance` for RED
+    (default on, so the AI still sets its own), and `QGroundForcesStrategy` lists the
+    neighbors hostile to the base's owner. It listed red ones for a red base before.
   - Row B184.
+- **[#1014](https://github.com/dcs-retribution/dcs-retribution/pull/1014) motorpools added on
+  load** (2026-12-28). `Migrator._register_motorpools` puts every motorpool in `game.db.tgos`.
+  Only `begin_turn_0` filled it, so clicking a motorpool added to an older save raised
+  `KeyError`. Upstream closed #960 in its favor; the fork keeps #960's re-homing.
 
 ---
 
@@ -12438,3 +12455,56 @@ Gotchas:
   reads "near" the closest field with a runway; Germany's numbered helipads are no landmark.
 - A DME paired with an ILS is left off. Portable TACANs are listed when their setting is on.
 - Carrier and tanker TACANs are not repeated here.
+
+## §141 — Growler and Prowler jamming
+
+A blue EA-18G or EA-6B with ALQ-99 or ALQ-249 pods jams enemy SAM radars and can defeat radar
+missiles near it (DM calls, 2026-12-28: these two aircraft only, any task with pods, on by default).
+
+The script is the Growler AEA script by _Timberwolf_
+([ED forum](https://forum.dcs.world/topic/385186-ea-18g-style-electronic-warfare-script-v2/)), used
+with permission, taken from Drexyl's EW Script 3.0 port, which added the AI controller and the
+ALQ-249. It is not the plugin removed as §77: no task, no planner change.
+
+**What it does:**
+
+- **SAM radars:** each pulse rolls against the site's ECCM and burn-through range. A win holds the
+  group's fire for a few seconds.
+- **Missiles:** an active or semi-active radar missile within 10 NM of a transmitting jammer, or of
+  its target when that aircraft is within 25 NM of the jammer, is rolled once (50%).
+- **Players:** F10 > AEA MENU: transmit, ALQ-218 radar warning, power, band, targets, direction.
+- **AI:** transmits when a radar tracks an aircraft within 25 NM or a radar missile threatens one,
+  until 30 seconds after the last threat. Only between JOIN and SPLIT.
+- Transmitting heats the pods. At 100% they shut down for two minutes.
+
+**RetLab's changes to the script:**
+
+| Change | Why |
+|---|---|
+| LEFT and RIGHT direction bias swapped back | They were reversed against the script's own AUTO |
+| The launch warning gives a compass bearing | It printed an angle measured anticlockwise from east |
+| Holds are kept per group, not per radar | DCS has one ROE per group; one radar's release freed the site |
+| 30 seconds held at most, then 20 free | Several jammers could hold a site for good (§77's lesson) |
+| One menu page per player | Two crews in a flight fought over one group menu |
+| Left out: red, self-protection pods, jamming fighters' radars, `[EA-18G]` unit names | Out of the DM's scope |
+| Left out: Drexyl's Passive Defense switching at JOIN | §94 already owns threat reaction |
+
+**`base/sam_hold.lua` (`SamHold`)** is the one writer of a jammer's weapons hold, used here and by
+the C-130J (§2). Each script holds under its own name and the site opens fire when the last hold
+ends. A running hold is written again every 2 seconds, because Skynet sets weapons free when it
+takes a site live. The 30/20 limit is this plugin's own: a C-130J spot jam still holds as long as it
+lasts.
+
+Files: `resources/plugins/aeajamming/aea_jamming.lua`, `resources/plugins/base/sam_hold.lua`,
+`game/missiongenerator/aeajammingluadata.py` (pods, JOIN and SPLIT actions, `dcsRetribution.aeaJammers`),
+`tests/lua/test_aeajamming_runtime.py`, `tests/missiongenerator/test_aeajammingluadata.py`.
+
+Gotchas:
+
+- DCS runs no waypoint action for a group with a player in it, so a player's AI wingman is not tied
+  to JOIN and SPLIT. A flight with no JOIN is not either.
+- The pods are read from the generated unit, after the date rules, so a 1990 Growler has no ALQ-249.
+- The plugin id is not `growler`: `Settings.__setstate__` drops that key from old saves (§77).
+- ROE only. Never emissions or alarm state.
+
+Not flown yet: row B398.
