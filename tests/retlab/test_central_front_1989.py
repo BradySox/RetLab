@@ -117,6 +117,28 @@ def test_the_fronts(loaded: tuple[Campaign, ConflictTheater]) -> None:
     assert opposed == FRONTS
 
 
+def test_only_two_rear_bases_have_no_road(
+    loaded: tuple[Campaign, ConflictTheater],
+) -> None:
+    """The DM drew which roads stay (2026-12-28); aircraft still reach these two."""
+    alone = {cp.name for cp in loaded[1].controlpoints if not cp.connected_points}
+    assert alone == {"Kothen", "Baden-Soellingen"}
+
+
+def test_the_next_base_behind_each_red_front_has_a_road(
+    loaded: tuple[Campaign, ConflictTheater],
+) -> None:
+    """Without one a front ends when its red base falls."""
+    links = {
+        cp.name: {other.name for other in cp.connected_points}
+        for cp in loaded[1].controlpoints
+    }
+    assert "Allstedt" in links["Haina"]
+    assert "Merseburg" in links["Allstedt"]
+    assert "Larz" in links["Stendal"]
+    assert "Stendal" in links["Mahlwinkel"]
+
+
 def test_every_road_leaves_its_bases_off_road() -> None:
     """An On Road first leg the editor cannot path crashes it (dcs.log, 2026-10-20)."""
     roads = [
@@ -125,7 +147,7 @@ def test_every_road_leaves_its_bases_off_road() -> None:
         for group in country.vehicle_group
         if group.units[0].type == "M-113"
     ]
-    assert len(roads) >= 25
+    assert len(roads) == 20
     for group in roads:
         assert group.points[0].action.value == "Off Road", group.name
         assert group.points[-1].action.value == "Off Road", group.name
@@ -150,13 +172,27 @@ def test_no_zip_entry_is_repeated() -> None:
 
 
 def test_the_roads_follow_dcs_roads() -> None:
-    """The redraw puts a point every few miles; a long leg is an undrawn road."""
+    """A line within 100 ft of the road needs a point every mile or so."""
     from tools.redraw_supply_roads import MILE, mission_roads
 
     for name, group in mission_roads(_miz()).items():
         points = [p.position for p in group.points]
         for a, b in zip(points, points[1:]):
             assert a.distance_to_point(b) < 5 * MILE, name
+        miles = sum(a.distance_to_point(b) for a, b in zip(points, points[1:])) / MILE
+        assert len(points) > 1.5 * miles, name
+
+
+def test_roads_on_the_same_pavement_share_one_line() -> None:
+    from tools.redraw_supply_roads import mission_roads
+
+    roads = {
+        name: {(p.position.x, p.position.y) for p in group.points}
+        for name, group in mission_roads(_miz()).items()
+    }
+    haina = roads["CF89 Road Allstedt - Haina"]
+    schweinfurt = roads["CF89 Road Schweinfurt - Allstedt"]
+    assert len(haina & schweinfurt) > 100
 
 
 def test_the_long_range_sams(loaded: tuple[Campaign, ConflictTheater]) -> None:

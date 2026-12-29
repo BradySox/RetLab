@@ -3,9 +3,17 @@
 import math
 
 import numpy as np
+from shapely.geometry import LineString, Point
 
-from tools.dcs_roads import RoadGraph, drop_loops, drop_overrun, length
-from tools.redraw_supply_roads import MAX_OFF, MILE, XY, campaign_check, redraw
+from tools.dcs_roads import RoadGraph, drop_loops, drop_overrun, join, length
+from tools.redraw_supply_roads import (
+    MAX_OFF,
+    XY,
+    campaign_check,
+    follow,
+    redraw,
+    trim_zigzags,
+)
 
 TYPES = ["motorway", "secondary", "track", "rail_main"]
 
@@ -82,10 +90,64 @@ def test_a_redrawn_road_keeps_its_ends_and_follows_the_road() -> None:
     [road] = redraw(_graph(_bent_road()), {"road": old}, _no_check)
     assert not road.legs[0].rejected
     assert (road.new[0], road.new[-1]) == (old[0], old[-1])
-    assert len(road.new) > 8
-    assert max(math.dist(a, b) for a, b in zip(road.new, road.new[1:])) < 4 * MILE
-    # The corner is reached, not cut.
-    assert min(math.dist(p, (20000, 12000)) for p in road.new) < 2 * MAX_OFF
+    # A straight road needs no points along it, and its corner is reached, not cut.
+    assert len(road.new) < 8
+    assert min(math.dist(p, (20000, 12000)) for p in road.new) < 1
+
+
+def test_the_drawn_line_stays_within_100_ft_of_a_curve() -> None:
+    curve = [
+        (20000 - 20000 * math.cos(a / 100), 20000 * math.sin(a / 100))
+        for a in range(315)
+    ]
+    [road] = redraw(_graph([(1, 2, 1, curve)]), {"r": [curve[0], curve[-1]]}, _no_check)
+    drawn = LineString(road.new[1:-1])
+    inner = [p for p in road.way[1:-1]]
+    assert max(drawn.distance(Point(p)) for p in inner) <= MAX_OFF
+    assert len(road.new) < len(road.way) / 2
+
+
+def test_a_junction_zigzag_is_trimmed_and_a_hairpin_is_kept() -> None:
+    loop = [(0.0, 0.0), (1000.0, 0.0), (1150.0, 200.0), (1000.0, 20.0), (3000.0, 0.0)]
+    assert trim_zigzags(loop) == [
+        (0.0, 0.0),
+        (1000.0, 0.0),
+        (1000.0, 20.0),
+        (3000.0, 0.0),
+    ]
+    hairpin = [(0.0, 0.0), (1500.0, 0.0), (1500.0, 100.0), (0.0, 100.0)]
+    assert trim_zigzags(hairpin) == hairpin
+
+
+def test_two_roads_on_the_same_pavement_draw_the_same_line() -> None:
+    one = [(float(x), 0.0) for x in range(0, 9001, 500)]
+    two = [(x, 12.0) for x in reversed([p[0] for p in one[4:14]])]
+    joined = follow([(7000.0, 4000.0), *two, (1000.0, -4000.0)], one)
+    shared = joined[1:-1]
+    assert len(shared) >= 8 and set(shared) <= set(one)
+
+
+def test_pieces_that_cross_are_joined_where_they_cross() -> None:
+    way = [(0.0, 0.0), (1000.0, 0.0), (1300.0, 0.0)]
+    piece = [(1000.0, -300.0), (1000.0, 2000.0)]
+    assert length(join(way, piece)) == 3000.0
+
+
+def test_a_join_that_does_not_touch_is_driven_round() -> None:
+    # Junction 2 claims to link two roads 400 m apart; 5 and 6 are the real way.
+    graph = _graph(
+        [
+            (1, 2, 1, [(0.0, 0.0), (5000.0, 0.0)]),
+            (2, 3, 1, [(5400.0, 0.0), (10000.0, 0.0)]),
+            (1, 5, 1, [(0.0, 0.0), (0.0, 300.0)]),
+            (5, 6, 1, [(0.0, 300.0), (10000.0, 300.0)]),
+            (6, 3, 1, [(10000.0, 300.0), (10000.0, 0.0)]),
+        ]
+    )
+    start = next(iter(graph.nearest((0, 0)).values()))
+    end = next(iter(graph.nearest((10000, 0)).values()))
+    way = graph.route(start, end)
+    assert max(p[1] for p in way) == 300.0
 
 
 def test_a_leg_without_a_road_stays_as_drawn() -> None:

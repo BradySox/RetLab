@@ -236,34 +236,26 @@ TOWNS: dict[str, tuple[float, float]] = {
 
 #: (from, to, towns in driving order). Every pair is one M-113 route.
 ROADS: list[tuple[str, str, list[str]]] = [
-    # NATO
-    ("Spangdahlem", "Bitburg", []),
-    ("Spangdahlem", "Hahn", ["Wittlich", "Kirchberg"]),
-    ("Spangdahlem", "Ramstein", ["Trier", "Homburg", "Landstuhl"]),
-    ("Hahn", "Pferdsfeld", ["Simmern"]),
-    ("Hahn", "Cologne", ["Kirchberg", "Cochem", "Mayen", "Koblenz", "Bonn"]),
-    ("Cologne", "Norvenich", ["Duren"]),
-    ("Cologne", "Frankfurt", ["Bonn", "Diez"]),
-    ("Pferdsfeld", "Frankfurt", ["Bad Kreuznach", "Mainz", "Wiesbaden"]),
-    ("Ramstein", "Frankfurt", ["Kaiserslautern", "Alzey", "Mainz"]),
-    ("Ramstein", "Baden-Soellingen",
-     ["Kaiserslautern", "Mannheim", "Bruchsal", "Karlsruhe", "Rastatt"]),
+    # Only what feeds a front, plus the rear roads he drew (DM call, 2026-12-28). A rear base
+    # needs no road: aircraft and airlifted supplies reach it. No towns: the direct way.
+    ("Norvenich", "Cologne", []),
+    ("Cologne", "Frankfurt", []),
+    ("Bitburg", "Spangdahlem", []),
+    ("Spangdahlem", "Hahn", []),
+    ("Hahn", "Pferdsfeld", []),
+    ("Pferdsfeld", "Frankfurt", []),
+    ("Ramstein", "Frankfurt", []),
     # Fulda's Frankfurt-Fulda rail line needs a road between the same two bases, or
     # the map's supply-route layer raises (front_is_active) and the game never loads.
     ("Frankfurt", "Fulda", ["Hanau", "Gelnhausen", "Schluchtern"]),
-    ("Frankfurt", "Schweinfurt", ["Aschaffenburg", "Wurzburg", "Kitzingen"]),
-    ("Frankfurt", "Gutersloh", ["Giessen", "Marburg", "Kassel", "Paderborn"]),
-    ("Cologne", "Gutersloh", ["Dusseldorf", "Essen", "Dortmund", "Hamm"]),
+    ("Frankfurt", "Schweinfurt", ["Aschaffenburg", "Wurzburg"]),
     ("Gutersloh", "Ahlhorn", ["Osnabruck", "Cloppenburg"]),
-    # Pact
+    # Pact. Haina-Allstedt is the next front once Haina falls.
     ("Stendal", "Mahlwinkel", ["Tangerhutte"]),
-    ("Stendal", "Larz", ["Perleberg", "Pritzwalk", "Wittstock"]),
-    ("Mahlwinkel", "Kothen", ["Magdeburg", "Stassfurt", "Bernburg"]),
-    ("Kothen", "Merseburg", ["Halle"]),
     ("Merseburg", "Allstedt", []),
-    ("Merseburg", "Brandis", ["Leipzig"]),
-    ("Brandis", "Holzdorf", ["Wurzen", "Torgau", "Herzberg"]),
-    ("Holzdorf", "Kothen", ["Wittenberg", "Dessau"]),
+    ("Larz", "Stendal", []),
+    ("Merseburg", "Brandis", []),
+    ("Brandis", "Holzdorf", []),
     ("Allstedt", "Haina", ["Weimar", "Erfurt", "Gotha"]),
     # The fronts: the North German Plain, the Helmstedt autobahn, the Fulda Gap and
     # the Meiningen road.
@@ -912,18 +904,23 @@ def road_name(a: str, b: str) -> str:
 
 
 def redraw_roads(m: Mission, dcs_folder: Path) -> list[Redraw]:
-    """Put every road back to its ROADS towns, then follow DCS's roads through them."""
-    groups = mission_roads(m)
+    """Put every road back to its ROADS towns, then follow DCS's roads through them.
+
+    A road that is no longer in ROADS is removed from the mission.
+    """
+    country = m.coalition["blue"].countries["Combined Joint Task Forces Blue"]
     bases: dict[str, tuple[float, float]] = {}
+    for name, group in mission_roads(m).items():
+        a, b = name.removeprefix("CF89 Road ").split(" - ")
+        ends = group.points[0].position, group.points[-1].position
+        bases[a], bases[b] = ((p.x, p.y) for p in ends)
+        country.vehicle_group.remove(group)
     for a, b, towns in ROADS:
-        group = groups[road_name(a, b)]
-        ends = group.points[0], group.points[-1]
-        bases[a], bases[b] = ((p.position.x, p.position.y) for p in ends)
-        del group.points[1:]
-        for town in towns:
-            x, y = _xy(m.terrain, *TOWNS[town])
-            group.add_waypoint(dcs.mapping.Point(x, y, m.terrain), PointAction.OnRoad)
-        group.points.append(ends[1])
+        points = [bases[a], *(_xy(m.terrain, *TOWNS[t]) for t in towns), bases[b]]
+        draw_path(m, country, "route", road_name(a, b), points)
+        road = country.vehicle_group[-1]
+        road.points[0].action = PointAction.OffRoad
+        road.points[-1].action = PointAction.OffRoad
     return redraw_mission(m, bases, dcs_folder)
 
 

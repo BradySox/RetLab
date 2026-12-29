@@ -27,6 +27,8 @@ from typing import Any, Iterable, Optional, Sequence
 
 import numpy as np
 import numpy.typing as npt
+from shapely.geometry import LineString, Point
+from shapely.ops import nearest_points, substring
 
 XY = tuple[float, float]
 Array = npt.NDArray[Any]
@@ -38,13 +40,20 @@ _SIGNATURE = b"\x00\x00\x80\x3f\x06\x00\x00\x00\x02"
 _NO_NODE = 0xFFFFFFFF
 #: No real junction is wider than this, in metres.
 MAX_JUNCTION_WIDTH = 800.0
+#: Two joined pieces farther apart than this do not really meet, in metres. The line
+#: across a smaller gap is never more than 100 ft from one of them.
+MAX_JOIN_GAP = 60.0
+#: Ends closer than this simply follow on.
+_TOUCHING = 20.0
+MAX_REROUTES = 12
+BAD_JOIN_COST = 2400.0
 #: A road network smaller than this many pieces is a farm track or an island pier.
 MIN_NETWORK = 200
 _CELL = 2000.0
 _NOT_ROAD = re.compile(r"rail|tram|metro|taxi|vpp|stand_border|stopline", re.I)
 #: Cost per metre by road type: main roads are preferred over farm tracks and ramps.
-_COST = (("motorway", 1.0), ("primary", 1.0), ("secondary", 1.1), ("link", 1.2))
-_TRACK_COST = 1.6
+_COST = (("motorway", 1.0), ("primary", 1.0), ("secondary", 1.04), ("link", 1.08))
+_TRACK_COST = 1.25
 _CHEAPEST = 1.0
 
 
@@ -283,7 +292,7 @@ class RoadGraph:
         distance = np.hypot(*(on - np.array(at)).T)
         owner = self._owner[near]
         score = distance + (self._cost[owner] - _CHEAPEST) * (
-            1500 if prefer_main else 0
+            3600 if prefer_main else 0
         )
         hits: dict[int, Hit] = {}
         for i in np.argsort(score, kind="stable").tolist():
@@ -306,53 +315,135 @@ class RoadGraph:
 
     def route(self, start: Hit, end: Hit, max_factor: float = 3.0) -> list[XY]:
         """The best way along the roads between two hits, or [] when there is none."""
-        if self.network[start.edge] != self.network[end.edge]:
-            return []
-        first, last = self._line(start.edge), self._line(end.edge)
-        i = start.segment - int(self.offsets[start.edge])
-        j = end.segment - int(self.offsets[end.edge])
-        if start.edge == end.edge:
-            forward = (i, math.dist(first[i], start.position)) <= (
-                j,
-                math.dist(first[j], end.position),
+        return self.best_route(start.position, [start], end.position, [end], max_factor)
+
+    def best_route(
+        self,
+        origin: XY,
+        starts: Sequence[Hit],
+        goal: XY,
+        ends: Sequence[Hit],
+        max_factor: float = 3.0,
+    ) -> list[XY]:
+        """The best way from any of ``starts`` to any of ``ends``, in one search.
+
+        Some junction ids join roads that do not touch. The way goes round such a join
+        when that costs less than BAD_JOIN_COST.
+        """
+        best: list[XY] = []
+        best_score = limit = math.inf
+        avoid: set[tuple[int, int]] = set()
+        for _ in range(MAX_REROUTES):
+            cost, way, broken = self._search(
+                origin, starts, goal, ends, max_factor, avoid
             )
-            between = first[i + 1 : j + 1] if forward else first[j + 1 : i + 1][::-1]
-            return [start.position, *between, end.position]
-        tail, head = self._ends[start.edge].tolist()
-        starts = {
-            tail: [start.position, *first[: i + 1][::-1]],
-            head: [start.position, *first[i + 1 :]],
-        }
-        tail, head = self._ends[end.edge].tolist()
-        ends = {
-            tail: [*last[: j + 1], end.position],
-            head: [*last[j + 1 :][::-1], end.position],
-        }
-        first_cost = float(self._cost[start.edge])
-        last_cost = float(self._cost[end.edge])
-        goal = end.position
-        limit = max_factor * math.dist(start.position, goal) + 3000
-        best = {node: length(way) * first_cost for node, way in starts.items()}
+            if not way or cost > limit:
+                break
+            limit = min(limit, cost * 1.1 + BAD_JOIN_COST)
+            # Pieces overrun each other, so the miles driven are less than the cost.
+            driven = length(drop_overrun(drop_loops(way)))
+            score = driven + BAD_JOIN_COST * len(broken)
+            if score < best_score:
+                best, best_score = way, score
+            if not broken:
+                break
+            avoid.update(broken)
+        return best
+
+    def _broken(self, a: int, b: int) -> bool:
+        """Whether two pieces the data joins are really apart."""
+        gap = LineString(self._line(a)).distance(LineString(self._line(b)))
+        return bool(gap > MAX_JOIN_GAP)
+
+    def _search(
+        self,
+        origin: XY,
+        starts: Sequence[Hit],
+        goal: XY,
+        ends: Sequence[Hit],
+        max_factor: float,
+        avoid: set[tuple[int, int]],
+    ) -> tuple[float, list[XY], list[tuple[int, int]]]:
+        """Cost, points, and the joins on the way whose two roads do not touch."""
+        final_cost, direct = math.inf, list[XY]()
+        # Per junction: the cost to it from a start, the way there and its piece.
+        first: dict[int, tuple[float, list[XY], int]] = {}
+        last: dict[int, list[tuple[float, list[XY], int]]] = {}
+        for hit in starts:
+            line = self._line(hit.edge)
+            i = hit.segment - int(self.offsets[hit.edge])
+            stub, rate = math.dist(origin, hit.position), float(self._cost[hit.edge])
+            for node, way in zip(
+                self._ends[hit.edge].tolist(),
+                (
+                    [hit.position, *line[: i + 1][::-1]],
+                    [hit.position, *line[i + 1 :]],
+                ),
+            ):
+                cost = stub + length(way) * rate
+                if node not in first or cost < first[node][0]:
+                    first[node] = (cost, way, hit.edge)
+        for hit in ends:
+            line = self._line(hit.edge)
+            j = hit.segment - int(self.offsets[hit.edge])
+            stub, rate = math.dist(goal, hit.position), float(self._cost[hit.edge])
+            for node, way in zip(
+                self._ends[hit.edge].tolist(),
+                (
+                    [*line[: j + 1], hit.position],
+                    [*line[j + 1 :][::-1], hit.position],
+                ),
+            ):
+                last.setdefault(node, []).append(
+                    (stub + length(way) * rate, way, hit.edge)
+                )
+            for start in starts:
+                if start.edge != hit.edge:
+                    continue
+                i = start.segment - int(self.offsets[hit.edge])
+                forward = (i, math.dist(line[i], start.position)) <= (
+                    j,
+                    math.dist(line[j], hit.position),
+                )
+                between = line[i + 1 : j + 1] if forward else line[j + 1 : i + 1][::-1]
+                way = [start.position, *between, hit.position]
+                cost = math.dist(origin, start.position) + stub + length(way) * rate
+                if cost < final_cost:
+                    final_cost, direct = cost, way
+        if not {self.network[h.edge] for h in starts} & {
+            self.network[h.edge] for h in ends
+        }:
+            return math.inf, [], []
+
+        limit = (max_factor * math.dist(origin, goal) + 3000) * _TRACK_COST
+        best = {node: cost for node, (cost, _, _) in first.items()}
+        arrived = {node: edge for node, (_, _, edge) in first.items()}
         came: dict[int, tuple[int, int]] = {}
         heap = [
-            (cost + _CHEAPEST * math.dist(starts[node][-1], goal), cost, node)
+            (cost + _CHEAPEST * math.dist(first[node][1][-1], goal), cost, node)
             for node, cost in best.items()
         ]
         heapq.heapify(heap)
-        final, final_cost = None, math.inf
+        final: Optional[tuple[int, list[XY], int]] = None
         while heap:
             estimate, cost, node = heapq.heappop(heap)
-            if estimate >= final_cost or cost > limit * _TRACK_COST:
+            if estimate >= final_cost or cost > limit:
                 break
             if cost > best[node]:
                 continue
-            if node in ends and cost + length(ends[node]) * last_cost < final_cost:
-                final, final_cost = node, cost + length(ends[node]) * last_cost
+            for extra, way, edge in last.get(node, ()):
+                if (arrived[node], edge) in avoid:
+                    continue
+                if cost + extra < final_cost:
+                    final, final_cost = (node, way, edge), cost + extra
             for k in range(int(self._start[node]), int(self._start[node + 1])):
                 edge, other = int(self._edge[k]), int(self._next[k])
+                if (arrived[node], edge) in avoid:
+                    continue
                 new = cost + float(self._length[edge] * self._cost[edge])
                 if new < best.get(other, math.inf):
                     best[other], came[other] = new, (node, edge)
+                    arrived[other] = edge
                     forward = int(self._ends[edge, 1]) == other
                     x, y = self.points[
                         self.offsets[edge + 1] - 1 if forward else self.offsets[edge]
@@ -360,18 +451,52 @@ class RoadGraph:
                     left = _CHEAPEST * math.hypot(x - goal[0], y - goal[1])
                     heapq.heappush(heap, (new + left, new, other))
         if final is None:
-            return []
-        chain = []
-        node = final
+            return final_cost, direct, []
+        node, tail, last_edge = final
+        chain, pieces = [tail], [last_edge]
         while node in came:
             before, edge = came[node]
             line = self._line(edge)
             chain.append(line if int(self._ends[edge, 1]) == node else line[::-1])
+            pieces.append(edge)
             node = before
-        way = list(starts[node])
+        chain.append(first[node][1])
+        pieces.append(first[node][2])
+        pieces.reverse()
+        way = list[XY]()
         for line in reversed(chain):
-            way += line
-        return way + ends[final]
+            way = join(way, line)
+        joins = [p for p in zip(pieces, pieces[1:]) if p[0] != p[1]]
+        return final_cost, way, [p for p in joins if self._broken(*p)]
+
+
+def join(way: list[XY], piece: list[XY]) -> list[XY]:
+    """Add the next road piece, from where the two touch when their ends do not meet."""
+    if not way or math.dist(way[-1], piece[0]) <= _TOUCHING or len(piece) < 2:
+        return way + piece
+    # The last stretch of the way is enough: a piece never joins far behind its end.
+    back = len(way) - 1
+    driven = 0.0
+    while back > 0 and driven < 2 * MAX_JUNCTION_WIDTH:
+        driven += math.dist(way[back], way[back - 1])
+        back -= 1
+    if back >= len(way) - 1:
+        return way + piece
+    a, b = LineString(way[back:]), LineString(piece)
+    leave, enter = Point(way[-1]), Point(piece[0])
+    if b.distance(leave) <= _TOUCHING:
+        enter = leave
+    elif a.distance(enter) <= _TOUCHING:
+        leave = enter
+    else:
+        leave, enter = nearest_points(a, b)
+    before = substring(a, 0.0, a.project(leave))
+    after = substring(b, b.project(enter), b.length)
+    return [
+        *way[:back],
+        *((x, y) for x, y in before.coords),
+        *((x, y) for x, y in after.coords),
+    ]
 
 
 def drop_loops(points: Iterable[XY]) -> list[XY]:

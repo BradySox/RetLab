@@ -6,8 +6,9 @@ Prints one line per road leg and what was kept as it was. ``--draw`` writes the 
 into the campaign .miz; a campaign with a build tool uses that tool's own flag instead.
 
 The first and last waypoint of a road never move: they bind it to its two bases. Every
-bend point moves onto the nearest road, and points are added along the road between them.
-A leg keeps its old straight drawing when DCS has no road for it, when the road is far
+bend point moves onto the nearest road, and a point is added wherever the road bends, so
+the line stays within 100 ft of it. Slip roads and junction loops are cut, and two roads on
+the same pavement get the same line. A leg keeps its old straight drawing when DCS has no road for it, when the road is far
 longer than the leg, or when it passes another base or crosses into a country the drawn
 line did not. Needs a DCS install. Design note:
 docs/dev/design/retlab-supply-road-redraw-notes.md
@@ -27,6 +28,7 @@ if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
 
 import dcs  # noqa: E402
+import shapely  # noqa: E402
 from dcs.point import PointAction  # noqa: E402
 from shapely.geometry import LineString, Point, Polygon  # noqa: E402
 
@@ -43,11 +45,15 @@ from tools.dcs_roads import (  # noqa: E402
 
 MILE = 1609.344
 SNAP = 3000.0
-#: One waypoint about every this many metres, and never a drawn line farther than
-#: MAX_OFF from the road.
-SPACING = 2.75 * MILE
-MAX_OFF = 0.5 * MILE
-MIN_SPACING = 0.75 * MILE
+#: The drawn line stays this close to the road (100 ft): a point wherever it bends.
+MAX_OFF = 100 * 0.3048
+#: A line that comes back this close to itself within TRIM_WINDOW is a slip road, a
+#: junction loop or a spur, not the way a convoy goes.
+TRIM_GAP = 40.0
+TRIM_WINDOW = 1.2 * MILE
+#: Two roads this close for longer than MIN_SHARED run on the same pavement.
+SAME_ROAD = 40.0
+MIN_SHARED = 1000.0
 #: The road starts this far from a base's reference point, which is its runway.
 BASE_CLEARANCE = 1600.0
 #: A leg this many times longer than its straight line is a detour, not its road.
@@ -94,30 +100,13 @@ def gates(graph: RoadGraph, base: XY) -> list[Hit]:
     return list(found.values())
 
 
-def best_leg(
-    graph: RoadGraph, start: XY, starts: list[Hit], end: XY, ends: list[Hit]
-) -> list[XY]:
-    """The shortest road between any of the starts and any of the ends."""
-    best: list[XY] = []
-    shortest = math.inf
-    for a in starts:
-        for b in ends:
-            stubs = math.dist(start, a.position) + math.dist(end, b.position)
-            if stubs + math.dist(a.position, b.position) >= shortest:
-                continue
-            way = graph.route(a, b)
-            if way and stubs + length(way) < shortest:
-                best, shortest = way, stubs + length(way)
-    return best
-
-
 def trace(graph: RoadGraph, name: str, old: Sequence[XY], check: Check) -> Redraw:
     """Follow the roads through a drawn route's points."""
     result = Redraw(name, list(old))
     hits = [list(graph.nearest(p, SNAP, prefer_main=True).values()) for p in old]
     hits[0], hits[-1] = gates(graph, old[0]), gates(graph, old[-1])
     for i in range(len(old) - 1):
-        way = best_leg(graph, old[i], hits[i], old[i + 1], hits[i + 1])
+        way = graph.best_route(old[i], hits[i], old[i + 1], hits[i + 1])
         straight = math.dist(old[i], old[i + 1])
         why = ""
         if not way:
@@ -135,7 +124,7 @@ def trace(graph: RoadGraph, name: str, old: Sequence[XY], check: Check) -> Redra
     for leg in result.legs:
         raw += leg.way or [leg.start, leg.end]
     raw.append(old[-1])
-    result.way = clear_of_bases(drop_overrun(drop_loops(raw)))
+    result.way = clear_of_bases(trim_zigzags(drop_overrun(drop_loops(raw))))
     return result
 
 
@@ -161,66 +150,88 @@ def _along(way: Sequence[XY]) -> list[float]:
     return out
 
 
-def _farthest(way: Sequence[XY], low: int, high: int) -> tuple[float, int]:
-    line = LineString([way[low], way[high]])
-    return max(
-        ((line.distance(Point(way[i])), i) for i in range(low + 1, high)),
-        default=(0.0, low),
-    )
+def trim_zigzags(way: Sequence[XY]) -> list[XY]:
+    """Cut the small detours at junctions, where the line returns to where it was."""
+    along = _along(way)
+    out: list[XY] = []
+    i = 0
+    while i < len(way):
+        out.append(way[i])
+        after = i + 1
+        for j in range(i + 1, len(way)):
+            driven = along[j] - along[i]
+            if driven > TRIM_WINDOW:
+                break
+            gap = math.dist(way[i], way[j])
+            if gap <= TRIM_GAP and driven > max(4 * gap, 150.0):
+                after = j
+        i = after
+    return out
+
+
+def follow(way: list[XY], other: Sequence[XY]) -> list[XY]:
+    """Put a road on ``other``'s exact line wherever both use the same pavement."""
+    line = LineString(other)
+    measure = _along(other)
+    along = _along(way)
+    runs: list[list[int]] = []
+    shapely.prepare(line)
+    for i in shapely.dwithin(line, shapely.points(way), SAME_ROAD).nonzero()[0]:
+        if runs and along[i] - along[runs[-1][1]] <= 500.0:
+            runs[-1][1] = int(i)
+        else:
+            runs.append([int(i), int(i)])
+    for low, high in reversed(runs):
+        driven = along[high] - along[low]
+        a, b = (line.project(Point(way[i])) for i in (low, high))
+        if driven < MIN_SHARED or abs(abs(b - a) - driven) > 0.15 * driven:
+            continue
+        same = [
+            p for p, at in zip(other, measure) if min(a, b) - 1 <= at <= max(a, b) + 1
+        ]
+        if len(same) >= 2:
+            way = way[:low] + (same if a <= b else same[::-1]) + way[high + 1 :]
+    return way
 
 
 def pick_waypoints(way: Sequence[XY], fixed: set[XY]) -> list[XY]:
-    """Waypoints from a road's own vertices: evenly spaced, plus where it bends away.
+    """The fewest of a road's own points that keep the line within MAX_OFF of it.
 
-    ``fixed`` are points another road shares; they stay, so the two roads still meet.
+    ``fixed`` are points another road shares; they stay, so the two roads still meet and
+    draw the same line between them.
     """
     if len(way) <= 3:
         return list(way)
-    along = _along(way)
     # The base-to-road stubs at both ends are off road, so the picks lie between them.
-    kept = [0, 1]
-    for i in range(2, len(way) - 2):
-        if way[i] in fixed and along[i] - along[kept[-1]] >= MIN_SPACING / 2:
-            kept.append(i)
-    kept += [len(way) - 2, len(way) - 1]
-    picks = {0, len(way) - 1}
-    for low, high in zip(kept[1:-2], kept[2:-1]):
-        picks |= {low, high}
-        pieces = max(1, round((along[high] - along[low]) / SPACING))
-        for k in range(1, pieces):
-            want = along[low] + (along[high] - along[low]) * k / pieces
-            picks.add(min(range(low, high + 1), key=lambda i: abs(along[i] - want)))
-    ordered = sorted(picks)
-    todo = list(zip(ordered, ordered[1:]))
-    while todo:
-        low, high = todo.pop()
-        off, i = _farthest(way, low, high)
-        if off > MAX_OFF:
-            picks.add(i)
-            todo += [(low, i), (i, high)]
-    return [way[i] for i in sorted(picks)]
+    kept = [i for i in range(1, len(way) - 1) if way[i] in fixed]
+    kept = sorted({1, len(way) - 2, *kept})
+    out = [way[0], way[1]]
+    for low, high in zip(kept, kept[1:]):
+        piece = list(way[low : high + 1])
+        # One direction for all: the answer can differ when a line is read backwards.
+        backwards = piece[0] > piece[-1]
+        line = LineString(piece[::-1] if backwards else piece)
+        picks = [
+            (x, y) for x, y in line.simplify(MAX_OFF, preserve_topology=False).coords
+        ]
+        out += (picks[::-1] if backwards else picks)[1:]
+    return [*out, way[-1]]
 
 
-def shared_points(roads: Sequence[Redraw]) -> dict[str, set[XY]]:
+def shared_points(roads: Sequence[Redraw]) -> set[XY]:
     """Where two roads join or part, so each keeps a waypoint on the same spot.
 
     Ground movement (features doc §131) treats roads as joined only at a shared point.
     """
-    found: dict[str, set[XY]] = {road.name: set() for road in roads}
+    found: set[XY] = set()
     places = [{p: i for i, p in enumerate(road.way[1:-1], 1)} for road in roads]
     for a, road in enumerate(roads):
-        for b in range(a + 1, len(roads)):
-            common = [i for p, i in places[a].items() if p in places[b]]
-            along = _along(road.way)
+        along = _along(road.way)
+        for other in places[a + 1 :]:
             run: list[int] = []
-            for i in [*common, -1]:
-                if run and (i < 0 or along[i] - along[run[-1]] > 2 * MILE):
-                    if along[run[-1]] - along[run[0]] > MIN_SPACING:
-                        ends = {road.way[run[0]], road.way[run[-1]]}
-                    else:
-                        ends = {road.way[run[len(run) // 2]]}
-                    found[road.name] |= ends
-                    found[roads[b].name] |= ends
+            for i in [*(i for p, i in places[a].items() if p in other), -1]:
+                if run and (i < 0 or along[i] - along[run[-1]] > MIN_SHARED):
+                    found |= {road.way[run[0]], road.way[run[-1]]}
                     run = []
                 run.append(i)
     return found
@@ -228,9 +239,12 @@ def shared_points(roads: Sequence[Redraw]) -> dict[str, set[XY]]:
 
 def redraw(graph: RoadGraph, roads: dict[str, list[XY]], check: Check) -> list[Redraw]:
     done = [trace(graph, name, points, check) for name, points in roads.items()]
+    for i, road in enumerate(done):
+        for other in done[:i]:
+            road.way = follow(road.way, other.way)
     fixed = shared_points(done)
     for road in done:
-        road.new = pick_waypoints(road.way, fixed[road.name])
+        road.new = pick_waypoints(road.way, fixed)
     return done
 
 

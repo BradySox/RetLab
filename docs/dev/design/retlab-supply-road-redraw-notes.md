@@ -28,13 +28,19 @@ Long legs are the main cause: under 3 miles between points, 8% of the road is of
   means in the file is not known.
 - **Overrun.** A road piece runs past the junction where the next one starts, about 155 ft in
   the middle case. Left in, it made routes about 21% too long. `drop_overrun` removes it.
+- **Bad joins.** Some ids join pieces that do not touch, up to 580 ft apart on the roads
+  drawn here. The search goes round a gap over 200 ft when that costs under 1.5 miles
+  (`BAD_JOIN_COST`). Pieces that cross partway along are joined where they cross (`join`).
 - The index goes to `tmp/dcs_roads/`. **Never commit it**: it is DCS map data.
 
 ## Rules
 
 - The first and last waypoint never move. They bind the road to its two bases.
-- Every bend point moves to the nearest road, main roads first. A point is added about every
-  2.75 miles, and wherever the road bends more than half a mile from the line.
+- Every bend point moves to the nearest road, main roads first. A point is added wherever the
+  road bends more than 100 ft from the line (`MAX_OFF`, DM call 2026-12-28).
+- The way is the direct one: main roads are only slightly preferred (up to 1.25 times).
+- Junction loops and slip-road zigzags are trimmed (`trim_zigzags`).
+- Two roads on the same pavement get exactly the same line (`follow`).
 - An out-and-back spur into a town is cut, so a road can pass a town it used to touch.
 - The road starts 1 mile from a base's reference point, which is its runway. That first mile
   is off road, as before.
@@ -51,27 +57,34 @@ Long legs are the main cause: under 3 miles between points, 8% of the road is of
 ## Side effects
 
 - **Front lines turn with the road.** `FrontLine.blue_forward_heading` is the heading of the
-  one leg the front stands on. With short legs a front can sit at an angle to the general
-  direction of the road. See the Central Front numbers below.
+  one leg the front stands on. With legs this short a front can sit at an angle to the general
+  direction of the road. Averaging the heading over about 5 miles would fix it; not built.
 - **Convoys off full distance.** With both *Ground movement* and *Convoys drive the full
   distance between control points* off, a convoy drives only to the first waypoint, now
   about a mile. Both are on by default.
+- **Convoys get every point.** A convoy's DCS route has 51 to 225 On Road waypoints on these
+  roads, and up to 498 on the longest. Thinning them is not built.
 
 ## Central Front 1989
 
-| | Before | After |
-|---|---|---|
-| Road miles more than 1 mile from the line | 40% | 0% |
-| Bend points more than 500 ft off a road | 18 of 83 | 0 of 997 |
-| Total road length | 2,018 mi | 2,195 mi |
-| Roads that take two turns at 120 miles a turn | 4 of 28 | 5 of 28 |
+20 roads (the DM drew which ones stay, 2026-12-28), down from 28.
 
-- No leg was rejected. Cologne to Gutersloh is the road that went from one turn to two.
-- The measurement used a separate reader, not `dcs_roads.py`. The first and last mile at each
-  base are left out of the "after" column: they are off road on purpose.
-- Fronts start within 3 miles of where they did. Over the whole road, a front stands more
-  than 45 degrees off the general direction on 3-4% of the northern two roads and 14% of the
-  Fulda and Schweinfurt roads. Before, it was 0%.
+| | |
+|---|---|
+| Total road length | 1,496 mi |
+| Waypoints | 3,872; at most 498 on one road |
+| Distance from DCS's road, middle case | 17 ft |
+| 95% of the line | within 68 ft |
+| Worst | 188 ft |
+| Roads that take two turns at 120 miles a turn | 3 of 20 |
+
+- Three roads have a spot over 110 ft off, all where DCS's data has a gap in the road:
+  Brandis–Holzdorf 188 ft, Larz–Stendal 181 ft, Merseburg–Brandis 167 ft.
+- Bitburg–Spangdahlem (14 mi for 6) and Spangdahlem–Hahn (36 for 26) have no shorter way in
+  DCS's data, whatever the road type. The second dips south to a Mosel bridge.
+- The first and last mile at each base are left out: they are off road on purpose.
+- Two fronts, Schweinfurt–Allstedt and Ahlhorn–Stendal, start on ground the landmap excludes.
+  They did with the original roads too; both are now slightly wider.
 
 ## Not confirmed
 

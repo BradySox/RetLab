@@ -73,7 +73,7 @@ Fehmarn, Schwerin, Schwaan and Usadel, were bases for an hour and went as empty 
 (Ahlhorn–Stendal through Verden, Soltau, Uelzen and Salzwedel), the Helmstedt autobahn
 (Gutersloh–Mahlwinkel through Hanover, Braunschweig and Magdeburg), the Fulda Gap
 (Fulda–Haina through Eisenach) and the Meiningen road (Schweinfurt–Allstedt through
-Meiningen, Suhl, Erfurt and Weimar). Every road traces real towns in driving order; the
+Meiningen, Suhl, Erfurt and Weimar). The front roads trace real towns in driving order; the
 tables are in the build tool.
 
 **Air defense, about 90 sites.** In this order, each skipped within 1,500 m of an earlier site of
@@ -160,9 +160,11 @@ bases; the KC-135s in England (they fly from Rhein-Main).
 
 ## Supply roads
 
-All 28 roads follow DCS's own roads (2026-12-28). `ROADS` in the build tool still lists the
-towns; `--redraw-roads "<DCS folder>"` traces the roads through them. A full rebuild keeps
-the roads the current `.miz` has. Numbers and side effects:
+20 roads, all on DCS's own roads (2026-12-28). The DM drew which stay: the four fronts, what
+feeds them, and the rear roads he wants. Kothen and Baden-Soellingen have none; aircraft and
+airlifts still reach them, and only an air assault can take them. `ROADS` in the build tool
+lists the roads and any towns they go through; `--redraw-roads "<DCS folder>"` traces them and
+removes a road that is no longer listed. A full rebuild keeps the roads the current `.miz` has. Numbers and side effects:
 [retlab-supply-road-redraw-notes.md](retlab-supply-road-redraw-notes.md).
 
 ## Real buildings as targets
