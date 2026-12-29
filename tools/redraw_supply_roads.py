@@ -58,6 +58,10 @@ MIN_SHARED = 1000.0
 SPUR_STEP = 100.0
 #: The road starts this far from a base's reference point, which is its runway.
 BASE_CLEARANCE = 1600.0
+#: The same for a FOB, which has no runway to keep convoys off.
+FOB_CLEARANCE = 300.0
+#: A base this close to a DCS airfield is that airfield.
+AT_AIRFIELD = 3000.0
 #: A leg this many times longer than its straight line is a detour, not its road.
 MAX_DETOUR = 1.8
 DETOUR_SLACK = 3 * MILE
@@ -131,6 +135,7 @@ def trace(
     check: Check,
     loose: bool = False,
     used: Sequence[Sequence[XY]] = (),
+    runways: Optional[Sequence[XY]] = None,
 ) -> Redraw:
     """Follow the roads through a drawn route's points.
 
@@ -138,10 +143,10 @@ def trace(
     road goes from base to base near the line, and through the bends only if that fails.
     """
     if loose:
-        whole = base_to_base(graph.along(old, used), name, old, check)
+        whole = base_to_base(graph.along(old, used), name, old, check, runways)
         if whole and length(whole.way) <= LONG_WAY * length(old):
             return whole
-        bends = trace(graph, name, old, check)
+        bends = trace(graph, name, old, check, runways=runways)
         gaps = sum(length(leg.drawn) for leg in bends.legs if leg.rejected)
         # A short gap in a carefully drawn road beats a long way round it.
         short = length(bends.way) < SHORTER * length(whole.way) if whole else True
@@ -170,11 +175,15 @@ def trace(
 
     spans = [(i, i + 1, leg(i, i + 1)) for i in range(len(old) - 1)]
     result.legs = [found for _, _, found in skip_bends(spans, leg)]
-    return finish(result)
+    return finish(result, runways)
 
 
 def base_to_base(
-    near: RoadGraph, name: str, old: Sequence[XY], check: Check
+    near: RoadGraph,
+    name: str,
+    old: Sequence[XY],
+    check: Check,
+    runways: Optional[Sequence[XY]] = None,
 ) -> Optional[Redraw]:
     """The best road near the drawn line, or None when there is no good one."""
     way = near.best_route(
@@ -187,17 +196,29 @@ def base_to_base(
         or check(old, way)
     ):
         return None
-    return finish(Redraw(name, list(old), [Leg(list(old), way)]))
+    return finish(Redraw(name, list(old), [Leg(list(old), way)]), runways)
 
 
-def finish(result: Redraw) -> Redraw:
-    """Join the legs into one line without loops, overruns or the road inside a base."""
+def finish(result: Redraw, runways: Optional[Sequence[XY]] = None) -> Redraw:
+    """Join the legs into one line without loops, overruns or the road inside a base.
+
+    ``runways`` are the map's airfields; without it every base counts as one.
+    """
     old = result.old
     raw: list[XY] = [old[0]]
     for piece in result.legs:
         raw += piece.way or piece.drawn
     raw.append(old[-1])
-    result.way = clear_of_bases(trim_zigzags(drop_overrun(drop_loops(raw))))
+    clear = [
+        (
+            BASE_CLEARANCE
+            if runways is None or any(math.dist(at, r) < AT_AIRFIELD for r in runways)
+            else FOB_CLEARANCE
+        )
+        for at in (old[0], old[-1])
+    ]
+    trimmed = trim_zigzags(drop_overrun(drop_loops(raw)))
+    result.way = clear_of_bases(trimmed, clear[0], clear[1])
     return result
 
 
@@ -240,16 +261,18 @@ def skip_bends(spans: list[Span], leg: Callable[[int, int], Leg]) -> list[Span]:
     return spans
 
 
-def clear_of_bases(way: list[XY]) -> list[XY]:
+def clear_of_bases(
+    way: list[XY], at_first: float = BASE_CLEARANCE, at_last: float = BASE_CLEARANCE
+) -> list[XY]:
     """Take out the road inside the two bases; the ends themselves stay."""
     first, last = way[0], way[-1]
     inner = way[1:-1]
     low = max(
-        (i + 1 for i, p in enumerate(inner) if math.dist(p, first) < BASE_CLEARANCE),
+        (i + 1 for i, p in enumerate(inner) if math.dist(p, first) < at_first),
         default=0,
     )
     high = min(
-        (i for i, p in enumerate(inner) if math.dist(p, last) < BASE_CLEARANCE),
+        (i for i, p in enumerate(inner) if math.dist(p, last) < at_last),
         default=len(inner),
     )
     return [first, *inner[low:high], last] if low < high else [first, last]
@@ -384,17 +407,26 @@ def shared_points(roads: Sequence[Redraw]) -> set[XY]:
 
 
 def redraw(
-    graph: RoadGraph, roads: dict[str, list[XY]], check: Check, loose: bool = False
+    graph: RoadGraph,
+    roads: dict[str, list[XY]],
+    check: Check,
+    loose: bool = False,
+    runways: Optional[Sequence[XY]] = None,
 ) -> list[Redraw]:
     done = list[Redraw]()
     for name, points in roads.items():
         used = [road.way for road in done]
-        done.append(trace(graph, name, points, check, loose, used))
+        done.append(trace(graph, name, points, check, loose, used, runways))
         if loose:
             done[-1].way = cut_spurs(done[-1].way)
     for i, road in enumerate(done):
         for other in done[:i]:
             road.way = follow(road.way, other.way)
+            # Taking over the other road's line can take over its end too.
+            if road.way[0] != road.old[0]:
+                road.way.insert(0, road.old[0])
+            if road.way[-1] != road.old[-1]:
+                road.way.append(road.old[-1])
     fixed = shared_points(done)
     for road in done:
         road.new = pick_waypoints(road.way, fixed)
@@ -451,7 +483,8 @@ def redraw_mission(
         for name, group in groups.items()
     }
     graph = RoadGraph.load(type(mission.terrain).__name__, root)
-    done = redraw(graph, drawn, campaign_check(bases, borders), loose)
+    runways = [(a.position.x, a.position.y) for a in mission.terrain.airport_list()]
+    done = redraw(graph, drawn, campaign_check(bases, borders), loose, runways)
     for road in done:
         group = groups[road.name]
         last = group.points[-1]

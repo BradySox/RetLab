@@ -52,6 +52,8 @@ MAX_REROUTES = 12
 #: that costs double, in metres.
 FREE_PLAY = 1600.0
 STRAY_SCALE = 5000.0
+#: ``along``: cost of the cross-country stretch between a base and its road.
+OFF_ROAD_COST = 3.0
 #: ``along``: cost of a road no other route uses yet, so near routes share one.
 NEW_ROAD_COST = 1.2
 #: Maps whose pydcs name is not their folder's name.
@@ -206,6 +208,7 @@ class RoadGraph:
         steps = np.hypot(*np.diff(self.points, axis=0).T)
         along = np.r_[0.0, np.cumsum(steps)]
         self._length = along[offsets[1:] - 1] - along[offsets[:-1]]
+        self._off_road = 1.0
         self._cost = np.array([type_cost(n) for n in self.names] + [_TRACK_COST] * 256)[
             kind
         ]
@@ -254,7 +257,11 @@ class RoadGraph:
         middle = self.points[(self.offsets[:-1] + self.offsets[1:] - 1) // 2]
         off = shapely.distance(LineString(drawn), shapely.points(middle))
         graph = copy.copy(self)
-        cost = self._cost * (1 + np.maximum(off - FREE_PLAY, 0) / STRAY_SCALE)
+        # On a short road a mile to the side is another road, not the same one.
+        free = min(FREE_PLAY, length(drawn) / 10)
+        scale = min(STRAY_SCALE, length(drawn) / 4)
+        cost = self._cost * (1 + np.maximum(off - free, 0) / scale)
+        graph._off_road = OFF_ROAD_COST
         if used:
             # Dearer elsewhere, not cheaper here: the search needs costs of 1 or more.
             lines = MultiLineString([LineString(line) for line in used])
@@ -402,7 +409,8 @@ class RoadGraph:
         for hit in starts:
             line = self._line(hit.edge)
             i = hit.segment - int(self.offsets[hit.edge])
-            stub, rate = math.dist(origin, hit.position), float(self._cost[hit.edge])
+            stub = math.dist(origin, hit.position) * self._off_road
+            rate = float(self._cost[hit.edge])
             for node, way in zip(
                 self._ends[hit.edge].tolist(),
                 (
@@ -416,7 +424,8 @@ class RoadGraph:
         for hit in ends:
             line = self._line(hit.edge)
             j = hit.segment - int(self.offsets[hit.edge])
-            stub, rate = math.dist(goal, hit.position), float(self._cost[hit.edge])
+            stub = math.dist(goal, hit.position) * self._off_road
+            rate = float(self._cost[hit.edge])
             for node, way in zip(
                 self._ends[hit.edge].tolist(),
                 (
@@ -437,7 +446,8 @@ class RoadGraph:
                 )
                 between = line[i + 1 : j + 1] if forward else line[j + 1 : i + 1][::-1]
                 way = [start.position, *between, hit.position]
-                cost = math.dist(origin, start.position) + stub + length(way) * rate
+                cost = math.dist(origin, start.position) * self._off_road
+                cost += stub + length(way) * rate
                 if cost < final_cost:
                     final_cost, direct = cost, way
         if not {self.network[h.edge] for h in starts} & {

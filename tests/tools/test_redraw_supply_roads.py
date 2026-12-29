@@ -8,10 +8,13 @@ from shapely.geometry import LineString, Point
 
 from tools.dcs_roads import RoadGraph, drop_loops, drop_overrun, join, length
 from tools.redraw_supply_roads import (
+    Leg,
     MAX_OFF,
+    Redraw,
     XY,
     campaign_check,
     cut_spurs,
+    finish,
     follow,
     redraw,
     trim_zigzags,
@@ -225,3 +228,22 @@ def test_two_roads_that_join_share_a_waypoint() -> None:
     }
     through, branch = redraw(graph, roads, _no_check)
     assert set(through.new[1:-1]) & set(branch.new[1:-1])
+
+
+def test_the_road_reaches_a_fob_but_stops_short_of_a_runway() -> None:
+    way = [(float(x), 0.0) for x in range(0, 20001, 100)]
+    road = Redraw("A - B", [way[0], way[-1]], [Leg([way[0], way[-1]], way)])
+    done = finish(road, runways=[(500.0, 0.0)])
+    assert done.way[1] == (1600.0, 0.0)
+    assert done.way[-2] == (19700.0, 0.0)
+
+
+def test_a_road_that_joins_another_still_ends_at_its_own_base() -> None:
+    road: list[XY] = [(float(x), 0.0) for x in range(0, 20001, 100)]
+    graph = _graph([(0, 1, 1, road)])
+    drawn: dict[str, list[XY]] = {
+        "A - B": [(0.0, 0.0), (20000.0, 0.0)],
+        "C - B": [(5000.0, 30.0), (20000.0, 20.0)],
+    }
+    for done in redraw(graph, drawn, lambda *_: "", True, runways=[]):
+        assert (done.new[0], done.new[-1]) == (done.old[0], done.old[-1])
