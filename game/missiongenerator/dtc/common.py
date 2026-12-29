@@ -17,10 +17,12 @@ from datetime import datetime, timezone as tz
 from typing import TYPE_CHECKING, Any, Optional
 
 from dcs import Point
+from shapely.geometry import LineString
 
 from game.ato.flighttype import FlightType
 from game.ato.flightwaypointtype import FlightWaypointType
 from game.dcs.aircrafttype import flight_can_refuel_from
+from game.theater.frontbattles import battles_for
 
 if TYPE_CHECKING:
     from game import Game
@@ -399,13 +401,15 @@ def support_tracks(mission_data: MissionData) -> list[SupportTrack]:
     )
 
 
+#: Border corners smaller than this are left out of the cockpit's front line.
+BORDER_DETAIL_M = 500.0
+
+
 def flot_segments(game: Game) -> list[tuple[str, list[tuple[float, float]]]]:
     """Each active front line as (name, its trace left to right).
 
-    `bounds.polyline` is the geometry the F10 drawing and the web map already
-    read, so a salient the player planned against is the salient in the cockpit.
-    The hand-rebuilt chord this replaced stayed straight even with rung E bowing
-    the front.
+    The F10 drawing's line: the border where the battles are (§111), else
+    `bounds.polyline`, which bows with the front (§90 rung E).
     """
     from game.missiongenerator.frontlineconflictdescription import (
         FrontLineConflictDescription,
@@ -413,6 +417,12 @@ def flot_segments(game: Game) -> list[tuple[str, list[tuple[float, float]]]]:
 
     segments = []
     for front_line in game.theater.conflicts():
+        battles = battles_for(game.theater, front_line)
+        if battles is not None and len(battles.line) >= 2:
+            # The border has a corner at every map cell; the displays hold few points.
+            border = LineString(battles.line).simplify(BORDER_DETAIL_M)
+            segments.append((front_line.name, [(x, y) for x, y in border.coords]))
+            continue
         bounds = FrontLineConflictDescription.frontline_bounds(front_line, game.theater)
         segments.append(
             (front_line.name, [(point.x, point.y) for point in bounds.polyline])

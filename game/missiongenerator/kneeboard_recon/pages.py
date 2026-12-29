@@ -64,6 +64,7 @@ from game.ato.starttype import StartType
 from game.data.units import UnitClass
 from game.utils import true_bearing
 from game.theater.controlpoint import ControlPoint
+from game.theater.frontbattles import battles_for
 from game.theater.frontline import FrontLine
 from game.weather.daylight import sun_times
 from game.theater.theatergroundobject import (
@@ -1568,6 +1569,14 @@ class FrontLineDetailPage(_RecordingPage):
         x0, y0, x1, y1 = map_box
         map_w, map_h = x1 - x0, y1 - y0
         center = front.position
+        battles = battles_for(self.game.theater, front)
+        if battles is not None:
+            # The nearest battle can be 10 miles off the road, past the page's edge.
+            site = min(
+                battles.sites,
+                key=lambda s: math.hypot(s.x - center.x, s.y - center.y),
+            )
+            center = center.new_in_same_map(site.x, site.y)
         extent = square_extent(
             center=center,
             half_side_m=self.HALF_SIDE_M,
@@ -1596,16 +1605,22 @@ class FrontLineDetailPage(_RecordingPage):
         # extent. Earlier the page drew the convoy route segment itself,
         # which read as an arbitrary red diagonal unrelated to the line of
         # contact on the planner map.
-        left_pos, right_pos = _frontline_bounds_points(
-            front,
-            self.game,
-            terrain=self.game.theater.terrain,
-        )
-        if left_pos is not None and right_pos is not None:
-            left_px = projector.project(left_pos)
-            right_px = projector.project(right_pos)
+        # §111: with battles along the border, the planner map draws the border.
+        if battles is not None and len(battles.line) >= 2:
+            trace = [center.new_in_same_map(x, y) for x, y in battles.line]
+        else:
+            trace = [
+                point
+                for point in _frontline_bounds_points(
+                    front,
+                    self.game,
+                    terrain=self.game.theater.terrain,
+                )
+                if point is not None
+            ]
+        if len(trace) >= 2:
             map_draw.line(
-                [left_px, right_px],
+                [projector.project(point) for point in trace],
                 fill=(254, 125, 10),
                 width=10,
             )

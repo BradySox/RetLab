@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Any
 from unittest.mock import MagicMock
 
 import pytest
@@ -1039,6 +1040,40 @@ def test_frontline_detail_page_writes_correct_size(
 
     img = Image.open(out)
     assert img.size == (768, 1024)
+
+
+def test_frontline_page_centers_on_the_nearest_border_battle(
+    tmp_path: Path,
+    stub_strike_flight: MagicMock,
+    stub_game: MagicMock,
+    caucasus: Caucasus,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A battle past the page's edge used to leave the page showing empty road."""
+    from game.missiongenerator.kneeboard_recon import pages
+    from game.theater.frontline import FrontLine
+
+    front = MagicMock(spec=FrontLine)
+    front.position = Point(-300_000, 600_000, caucasus)
+    front.name = "Front line A/B"
+    stub_strike_flight.package.target = front
+    near = SimpleNamespace(x=-280_000, y=600_000)
+    far = SimpleNamespace(x=-250_000, y=600_000)
+    battles = SimpleNamespace(
+        sites=(far, near), line=((-250_000, 600_000), (-280_000, 600_000))
+    )
+    monkeypatch.setattr(pages, "battles_for", lambda theater, target: battles)
+    centers: list[Point] = []
+    square = pages.square_extent
+
+    def spy(**kwargs: Any) -> Any:
+        centers.append(kwargs["center"])
+        return square(**kwargs)
+
+    monkeypatch.setattr(pages, "square_extent", spy)
+    page = pages.FrontLineDetailPage(flight=stub_strike_flight, game=stub_game)
+    page.write(tmp_path / "frontline.png")
+    assert [(c.x, c.y) for c in centers] == [(near.x, near.y)]
 
 
 def test_airbase_footer_does_not_claim_defender_runway(
