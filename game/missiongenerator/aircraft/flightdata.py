@@ -129,6 +129,9 @@ class FlightData:
     #: This flight's own time on target, as its flight plan table prints it.
     tot: Optional[datetime] = None
 
+    #: Campaign pilot of each AI seat, by DCS unit name. DCS names only human pilots.
+    ai_pilot_names: dict[str, str] = field(default_factory=dict)
+
     def __post_init__(self) -> None:
         self.callsign = create_group_callsign_from_unit(self.units[0])
 

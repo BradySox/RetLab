@@ -23,6 +23,7 @@ re-verify with GitHub before acting on any line.
 - **Merged upstream and adopted the same day (DM's picks):** #1014 motorpools added on load, #1013 Airboss tanker start, and the red stance half of #958.
 - **Merged upstream, already in RetLab:** #956 · #961 · the rest of #958. **Not taken:** #1019 and #1020 (upstream's build automation).
 - **Closed upstream:** #960, in favor of #1014. RetLab keeps its re-homing.
+- **#929** CSAR, the late-December fixes: two-player menus, same-mission rescue credit, survivor position and names, ported as plugin-side overrides. See `retlab-csar-notes.md`.
 - **Changelog-only conflicts on our PRs** (#792, #874, #881, #884, #966, #996, #1012, #1016, #1017): fix them once #1021 merges, so each moves to the 1.7 section once.
 
 **2026-12-07: adopted six upstream changes into RetLab (Brady's picks from a sweep of upstream's open and recent PRs).** One RetLab PR each; upstream authors kept as commit authors.

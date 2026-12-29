@@ -28,6 +28,11 @@ Eligible airframes: **CH-47D**, **CH-47Fbl1**, **CH-53E**, **Mi-8MT**, **SH-60B*
 
 By default the auto-planner sends a **pair**. Turn on `csar_single_flight` to send one.
 
+In a flight with two or more player helicopters, each crew has its own page under **F10 > CSAR**,
+labeled with its callsign and player name. Use your own: the commands act on that aircraft.
+
+A pilot who ejects and is flown home in the same mission goes straight into recovery.
+
 ### The King
 
 The **C-130J-30** flies CSAR as the on-scene commander. It holds a racetrack near the survivor —

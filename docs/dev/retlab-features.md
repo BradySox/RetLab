@@ -3037,6 +3037,14 @@ else the last §91 track sample (leads and humans only), else nothing — the ta
 remains for simulated turns. Tests: `tests/test_csar.py`, `tests/lua/test_dcs_retribution_runtime.py`.
 In-game pass owed: **B142**. Inventory item 41.
 
+### Same-mission rescues, two-player flights and survivor position (2026-12-28)
+
+From upstream #929 at `b7f02d8a`, as overrides in `OpsCSAR.lua`: every crew of a flight gets a
+CSAR menu; a pilot who ejects and is flown home in one mission goes into recovery instead of back
+on the map; the survivor moves to the parachute's touchdown and shows on the F10 map; AI pilots
+are called by name. Details and what was left out: `retlab-csar-notes.md`. Tests:
+`tests/lua/test_opscsar_runtime.py`, `tests/test_csar.py`. In-game pass owed: **B396**.
+
 ### The King — fixed-wing CSAR (2026-08-26)
 
 The C-130J's yaml `CSAR: 5` made the "King" on-scene commander plannable, and

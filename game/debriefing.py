@@ -174,6 +174,13 @@ class StateData:
     #: UUID strings of downed pilots confirmed rescued in-mission by Ops.CSAR.
     rescued_pilot_ids: List[str]
 
+    #: Survivor group name to the aircraft he ejected from, for pilots who went down
+    #: and were flown home in this same mission. They have no DownedPilot id yet.
+    rescued_ejectees: Dict[str, str] = field(default_factory=dict)
+
+    #: Every aircraft DCS reported an ejection from, with or without a position.
+    ejected_unit_names: frozenset[str] = frozenset()
+
     #: What each flight actually did -- track, time airborne, fuel, shots, hits.
     #: The general channel the seven bespoke ones above should collapse into; see
     #: `game/sortierecord.py` and the long-view note, seam 1. Empty when the
@@ -274,12 +281,21 @@ class StateData:
         )
 
         ejections: Dict[str, tuple[float, float]] = {}
+        ejected_unit_names: set[str] = set()
         for event in data.get("ejection_events", []):
             try:
                 unit = str(event["unit"])
+                ejected_unit_names.add(unit)
                 ejections[unit] = (float(event["x"]), float(event["z"]))
             except (KeyError, TypeError, ValueError):
                 logging.warning("Ignoring malformed ejection event: %s", event)
+
+        rescued_ejectees: Dict[str, str] = {}
+        for detail in data.get("csar_rescued_details", []):
+            try:
+                rescued_ejectees[str(detail["uuid"])] = str(detail["ejectee"])
+            except (KeyError, TypeError):
+                logging.warning("Ignoring malformed rescue detail: %s", detail)
 
         crash_positions: Dict[str, tuple[float, float]] = {}
         for event in data.get("crash_positions", []):
@@ -302,6 +318,8 @@ class StateData:
             naval_magazines_state=naval_magazines_state,
             ejections=ejections,
             rescued_pilot_ids=[str(x) for x in data.get("csar_rescued", [])],
+            rescued_ejectees=rescued_ejectees,
+            ejected_unit_names=frozenset(ejected_unit_names),
             sortie_records=parse_sortie_records(data.get("sortie_records")),
             crash_positions=crash_positions,
             kill_causes=KillCause.parse(data.get("kill_causes")),
@@ -344,8 +362,10 @@ class Debriefing:
         #: Downed pilots recovered this mission, keyed by their DownedPilot id so
         #: repeated state.json polls (and the AI-flight fallback added later by
         #: MissionResultsProcessor) can't double-count the same rescue.
-        self.rescued_pilots: Dict[UUID, RescuedPilot] = {}
+        self.rescued_pilots: Dict[UUID | str, RescuedPilot] = {}
         self._collect_reported_rescues()
+        #: Aircraft whose pilot ejected and was flown home in this same mission.
+        self.delivered_ejectees = self._delivered_ejectees()
 
     def recon_reported_sites(self) -> list[UUID]:
         """Sites a Recon or KICAS pilot reported from the F10 menu (§135).
@@ -405,6 +425,32 @@ class Debriefing:
             len(reported),
             len(self.rescued_pilots),
         )
+
+    def _delivered_ejectees(self) -> list[FlyingUnit]:
+        """Resolves the pilots who went down and were flown home this mission."""
+        delivered: list[FlyingUnit] = []
+        for unit_name in sorted(set(self.state_data.rescued_ejectees.values())):
+            aircraft = self.unit_map.flight(unit_name)
+            if (
+                unit_name not in self.state_data.ejected_unit_names
+                or aircraft is None
+                or aircraft.pilot is None
+            ):
+                logging.warning(
+                    "Mission reported flying home the pilot of %s, which is not a "
+                    "crewed aircraft that was ejected from. Not credited.",
+                    unit_name,
+                )
+                continue
+            delivered.append(aircraft)
+            squadron = aircraft.flight.squadron
+            self.rescued_pilots[unit_name] = RescuedPilot(
+                name=aircraft.pilot.name,
+                aircraft=squadron.aircraft.display_name,
+                squadron=str(squadron),
+                player=squadron.player,
+            )
+        return delivered
 
     def record_rescue(self, downed: DownedPilot) -> None:
         """Records a downed pilot as rescued for reporting purposes.
