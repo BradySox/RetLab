@@ -253,7 +253,7 @@ ROADS: list[tuple[str, str, list[str]]] = [
     # Pact. Haina-Allstedt is the next front once Haina falls.
     ("Stendal", "Mahlwinkel", ["Tangerhutte"]),
     ("Merseburg", "Allstedt", []),
-    ("Larz", "Stendal", []),
+    ("Larz", "Stendal", ["Pritzwalk"]),
     ("Merseburg", "Brandis", []),
     ("Brandis", "Holzdorf", []),
     ("Allstedt", "Haina", ["Weimar", "Erfurt", "Gotha"]),

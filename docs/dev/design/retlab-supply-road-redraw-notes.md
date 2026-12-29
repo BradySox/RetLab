@@ -71,15 +71,16 @@ Long legs are the main cause: under 3 miles between points, 8% of the road is of
 
 | | |
 |---|---|
-| Total road length | 1,496 mi |
-| Waypoints | 3,872; at most 498 on one road |
+| Total road length | 1,498 mi |
+| Waypoints | 3,842; at most 498 on one road |
 | Distance from DCS's road, middle case | 17 ft |
-| 95% of the line | within 68 ft |
+| 95% of the line | within 67 ft |
 | Worst | 188 ft |
 | Roads that take two turns at 120 miles a turn | 3 of 20 |
 
-- Three roads have a spot over 110 ft off, all where DCS's data has a gap in the road:
-  Brandis–Holzdorf 188 ft, Larz–Stendal 181 ft, Merseburg–Brandis 167 ft.
+- Two roads have a spot over 110 ft off, both where DCS's data has a gap in the road:
+  Brandis–Holzdorf 188 ft and Merseburg–Brandis 167 ft.
+- Larz–Stendal goes through Pritzwalk, as the DM drew it.
 - Bitburg–Spangdahlem (14 mi for 6) and Spangdahlem–Hahn (36 for 26) have no shorter way in
   DCS's data, whatever the road type. The second dips south to a Mosel bridge.
 - The first and last mile at each base are left out: they are off road on purpose.
