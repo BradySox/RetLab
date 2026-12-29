@@ -1,0 +1,1 @@
+* **[Plugins]** Blue EA-18G and EA-6B flights carrying ALQ-99 or ALQ-249 pods jam SAM radars and can defeat radar missiles near them, on any task. Players use F10 > AEA MENU; AI crews jam when threatened. Based on _Timberwolf_'s Growler script and Drexyl's port of it.

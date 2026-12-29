@@ -171,6 +171,10 @@ Most of this is opt-in. Full list with toggles, defaults and known limitations:
   supercarrier once. Every campaign you generate uses them; a blank box
   stays random. Export the file to share it.
 - **JAMMING** turns the player C-130J into an EC-130H/RC-130H-style EW and ISR platform.
+- **Growlers and Prowlers jam.** A blue EA-18G or EA-6B with ALQ-99 or ALQ-249 pods jams SAM
+  radars and can defeat radar missiles near it, on any task. Players use F10 > AEA MENU; AI crews
+  jam when threatened. The script is by
+  [_Timberwolf_](https://forum.dcs.world/topic/385186-ea-18g-style-electronic-warfare-script-v2/).
 - Fixed-wing transports fly Air Assault as a paradrop, players with the CTLD *Drop Troops*
   call, AI automatically over the drop zone.
 - Squadrons spawn under their own DCS country, for nation-specific voices and pilot names.

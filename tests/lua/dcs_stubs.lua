@@ -222,7 +222,17 @@ end
 
 -- A spec {radar = true} models a radar that is on (radiating).
 function UnitFake:getRadar()
-    return self.radar == true, nil
+    return self.radar == true, self.radarTarget
+end
+
+function UnitFake:getID()
+    return self.id
+end
+
+-- Object:getPosition(): x is the nose vector. heading is degrees true, 0 = north.
+function UnitFake:getPosition()
+    local h = math.rad(self.heading or 0)
+    return { p = self:getPoint(), x = { x = math.cos(h), y = 0, z = math.sin(h) } }
 end
 
 -- A late-activation unit exists and reads inAir before it is activated; spec active = false.
@@ -363,6 +373,10 @@ function GroupFake:getName()
     return self.name
 end
 
+function GroupFake:getCategory()
+    return self.category
+end
+
 function GroupFake:getID()
     return self.id
 end
@@ -429,6 +443,14 @@ Unit.getByName = function(name)
     return Harness.unitsByName[name]
 end
 
+Object = Object or {}
+Object.Category = Object.Category
+    or { UNIT = 1, WEAPON = 2, STATIC = 3, BASE = 4, SCENERY = 5, CARGO = 6 }
+Object.getCategory = Object.getCategory
+    or function(object)
+        return object.group and Object.Category.UNIT or Object.Category.WEAPON
+    end
+
 -- spec = { name, side, category, units = { { name, type, x, z, alt, agl?, life,
 -- exists, airborne, attributes = {...}, velocity = {x,y,z} }, ... } }
 function Harness.addGroup(spec)
@@ -444,6 +466,8 @@ function Harness.addGroup(spec)
     for _, u in ipairs(spec.units or {}) do
         local unit = setmetatable({
             name = u.name,
+            id = u.id,
+            heading = u.heading,
             typeName = u.type,
             x = u.x,
             z = u.z,
@@ -653,10 +677,7 @@ end
 -- miss detonates with the store's own warhead. A spec with no warhead models the
 -- thin-descriptor case (a mod store), which must fall back to the flat power.
 function WeaponFake:getDesc()
-    if self.warhead == nil then
-        return {}
-    end
-    return { warhead = self.warhead }
+    return { warhead = self.warhead, category = self.category, guidance = self.guidance }
 end
 
 -- Weapon:getTarget() -- the unit a guided shot is aimed at (nil for dumb ordnance),
@@ -687,6 +708,8 @@ function Harness.makeWeapon(spec)
         exists = spec.exists,
         vanishAt = spec.vanishAt,
         warhead = spec.warhead,
+        category = spec.category,
+        guidance = spec.guidance,
         bornAt = Harness.now,
     }, WeaponFake)
 end
@@ -803,6 +826,14 @@ trigger = {
         outText = function(text, duration)
             table.insert(Harness.records.texts, {
                 side = -1,
+                text = tostring(text),
+                duration = duration,
+                t = Harness.now,
+            })
+        end,
+        outTextForUnit = function(unitId, text, duration)
+            table.insert(Harness.records.texts, {
+                unitId = unitId,
                 text = tostring(text),
                 duration = duration,
                 t = Harness.now,

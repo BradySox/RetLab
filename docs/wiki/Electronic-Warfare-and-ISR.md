@@ -1,11 +1,11 @@
 # Electronic Warfare and ISR
 
-RetLab models scripted electronic warfare and intelligence-gathering through a single platform:
+RetLab has two scripted electronic warfare platforms. The EA-18G and EA-6B are covered under
+[Growlers and Prowlers](#growlers-and-prowlers) below. The rest of this page is
 the **C-130J flying the `JAMMING` flight type**, turned into an EC-130H Compass Call-style
 standoff jammer and an RC-130H Rivet Joint-style ELINT collector. A ~1,950-line in-mission
-script (`c130j_mission_systems.lua`) drives its runtime behavior from the cockpit. This is the
-**only** scripted EW model in the fork — the old generic fighter-pod "EW Jammer Script" has been
-retired and must not be restored.
+script (`c130j_mission_systems.lua`) drives its runtime behavior from the cockpit. The old generic
+fighter-pod "EW Jammer Script" has been retired and must not be restored.
 
 > **In-game-pass status:** the JAMMING planner side is wired, but the retirement of the generic
 > EW script (checklist G5) still owes a confirmation pass. The runtime EW/ISR behavior is driven
@@ -130,12 +130,41 @@ All exposed on the Lua Plugin Options page under **C-130J Mission Systems** (def
 | Max simultaneous ELINT tracks | 3 | 1–10 | How many emitters you can track at once |
 | On-screen message duration (s) | 15 | 5–60 | How long EW/ISR messages stay up |
 
-## No scripted jamming outside the C-130J
+## Growlers and Prowlers
 
-The generic `ewrj` jammer script was retired: F-16 and A-10 ECM pods create no F10 jammer menu. Only the C-130J Mission Systems plugin owns
-scripted jamming. ECM pods still exist as loadout equipment and DCS-native ECM, but drive no
-scripted menu, and AI SEAD/DEAD flights get no generic jamming waypoint actions. Legacy saved
-`ewrj` settings are purged when an old campaign loads.
+A blue EA-18G or EA-6B that carries at least one ALQ-99 or ALQ-249 pod can jam, on any task. The
+script is by
+[_Timberwolf_](https://forum.dcs.world/topic/385186-ea-18g-style-electronic-warfare-script-v2/),
+with AI crews and the ALQ-249 added by Drexyl.
+
+- **SAM radars.** A jammed site holds its fire. It holds for up to 30 seconds, then is free to
+  shoot for at least 20, however many jammers are up. Newer SAMs resist more often, and every SAM
+  resists more as you get close.
+- **Radar missiles.** An enemy radar-guided missile near a transmitting jammer has a 50% chance to
+  be defeated, rolled once. Heat-seekers and anti-radiation missiles are never affected.
+- **Heat.** Transmitting heats the pods, faster at high power. At 100% they shut down for two
+  minutes.
+
+In the jet, open F10 > AEA MENU:
+
+| Menu | What it does |
+|---|---|
+| JMRS | XMIT starts jamming, OFF stops it |
+| TJSR/RWR | Lists the radars you can hear, with bearing and range, and warns of radar missile launches |
+| PRIORITIES | Power, band, number of targets, and which side of the jet to favor |
+| SCRIPT | How many messages you get, and the pod loadout if you rearm |
+
+AI crews jam between JOIN and SPLIT, when a radar tracks an aircraft within 25 NM of them or a
+radar missile is fired at one. An AI wingman in your flight does it at any point.
+
+Range, the missile chance and debug output are in the plugin options for *Growler and Prowler
+jamming*. Untick it to turn the jamming off.
+
+## No scripted jamming for fighters
+
+The generic `ewrj` jammer script was retired: F-16 and A-10 ECM pods create no F10 jammer menu.
+ECM pods still exist as loadout equipment and DCS-native ECM. Legacy saved `ewrj` settings are
+purged when an old campaign loads.
 
 ## Tips
 

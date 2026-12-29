@@ -58,6 +58,7 @@ from game.retlab.airframe_condition import condition_defaults
 from game.runways import RunwayData
 from game.missiongenerator.missiondata import EscortInfo
 from game.squadrons import Pilot
+from game.missiongenerator.aeajammingluadata import jammers_in_group
 from game.weather.daylight import in_darkness, theater_middle
 from .aircraftbehavior import AircraftBehavior
 from .aircraftpainter import AircraftPainter
@@ -152,6 +153,7 @@ class FlightGroupConfigurator:
         laser_codes: list[Optional[int]] = []
         for unit, member in zip(self.group.units, self.flight.iter_members()):
             self.configure_flight_member(unit, member, laser_codes)
+        self.mission_data.aea_jammers.extend(jammers_in_group(self.flight, self.group))
 
         divert = None
         if self.flight.divert is not None:

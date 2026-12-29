@@ -18,6 +18,7 @@ from game.runways import RunwayData
 if TYPE_CHECKING:
     from dcs import Point
 
+    from game.missiongenerator.aeajammingluadata import AeaJammer
     from game.missiongenerator.ctldtemplates import CtldTemplates
     from game.missiongenerator.civiliantraffic import CivilTrafficLua
     from game.ato.package import Package
@@ -202,6 +203,8 @@ class MissionData:
     renamed_units: dict[str, str] = field(default_factory=dict)
     #: Player flights with an AI twin waiting to replace them (§113).
     ai_fill_pairs: list[AiFillPair] = field(default_factory=list)
+    #: Growlers and Prowlers carrying jamming pods (§141), AI twins included.
+    aea_jammers: list[AeaJammer] = field(default_factory=list)
     #: The civil traffic schedule for the civtraffic plugin; None when off.
     civil_traffic: Optional[CivilTrafficLua] = None
     #: Blue's squadron-standard frequencies and TACANs; None when none are saved.

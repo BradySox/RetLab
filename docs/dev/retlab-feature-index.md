@@ -152,5 +152,6 @@ pass checklist `§N` is unregistered, or this table drifts.
 | §138 | Squadron standards | — | — |
 | §139 | Export for DKS | — | — |
 | §140 | Navaid kneeboard pages | — | `navaid_kneeboard` |
+| §141 | Growler and Prowler jamming | `aeajamming` | — |
 | — | Skynet IADS engine | `skynetiads` | — |
 | — | Splash Damage (RetLab tuned) | `splashdamage3` | — |

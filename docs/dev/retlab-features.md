@@ -12455,3 +12455,56 @@ Gotchas:
   reads "near" the closest field with a runway; Germany's numbered helipads are no landmark.
 - A DME paired with an ILS is left off. Portable TACANs are listed when their setting is on.
 - Carrier and tanker TACANs are not repeated here.
+
+## §141 — Growler and Prowler jamming
+
+A blue EA-18G or EA-6B with ALQ-99 or ALQ-249 pods jams enemy SAM radars and can defeat radar
+missiles near it (DM calls, 2026-12-28: these two aircraft only, any task with pods, on by default).
+
+The script is the Growler AEA script by _Timberwolf_
+([ED forum](https://forum.dcs.world/topic/385186-ea-18g-style-electronic-warfare-script-v2/)), used
+with permission, taken from Drexyl's EW Script 3.0 port, which added the AI controller and the
+ALQ-249. It is not the plugin removed as §77: no task, no planner change.
+
+**What it does:**
+
+- **SAM radars:** each pulse rolls against the site's ECCM and burn-through range. A win holds the
+  group's fire for a few seconds.
+- **Missiles:** an active or semi-active radar missile within 10 NM of a transmitting jammer, or of
+  its target when that aircraft is within 25 NM of the jammer, is rolled once (50%).
+- **Players:** F10 > AEA MENU: transmit, ALQ-218 radar warning, power, band, targets, direction.
+- **AI:** transmits when a radar tracks an aircraft within 25 NM or a radar missile threatens one,
+  until 30 seconds after the last threat. Only between JOIN and SPLIT.
+- Transmitting heats the pods. At 100% they shut down for two minutes.
+
+**RetLab's changes to the script:**
+
+| Change | Why |
+|---|---|
+| LEFT and RIGHT direction bias swapped back | They were reversed against the script's own AUTO |
+| The launch warning gives a compass bearing | It printed an angle measured anticlockwise from east |
+| Holds are kept per group, not per radar | DCS has one ROE per group; one radar's release freed the site |
+| 30 seconds held at most, then 20 free | Several jammers could hold a site for good (§77's lesson) |
+| One menu page per player | Two crews in a flight fought over one group menu |
+| Left out: red, self-protection pods, jamming fighters' radars, `[EA-18G]` unit names | Out of the DM's scope |
+| Left out: Drexyl's Passive Defense switching at JOIN | §94 already owns threat reaction |
+
+**`base/sam_hold.lua` (`SamHold`)** is the one writer of a jammer's weapons hold, used here and by
+the C-130J (§2). Each script holds under its own name and the site opens fire when the last hold
+ends. A running hold is written again every 2 seconds, because Skynet sets weapons free when it
+takes a site live. The 30/20 limit is this plugin's own: a C-130J spot jam still holds as long as it
+lasts.
+
+Files: `resources/plugins/aeajamming/aea_jamming.lua`, `resources/plugins/base/sam_hold.lua`,
+`game/missiongenerator/aeajammingluadata.py` (pods, JOIN and SPLIT actions, `dcsRetribution.aeaJammers`),
+`tests/lua/test_aeajamming_runtime.py`, `tests/missiongenerator/test_aeajammingluadata.py`.
+
+Gotchas:
+
+- DCS runs no waypoint action for a group with a player in it, so a player's AI wingman is not tied
+  to JOIN and SPLIT. A flight with no JOIN is not either.
+- The pods are read from the generated unit, after the date rules, so a 1990 Growler has no ALQ-249.
+- The plugin id is not `growler`: `Settings.__setstate__` drops that key from old saves (§77).
+- ROE only. Never emissions or alarm state.
+
+Not flown yet: row B398.
