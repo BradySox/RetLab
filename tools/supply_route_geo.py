@@ -8,9 +8,10 @@ its CPs by the **first and last** waypoint only, so intermediates never change w
 bases the route connects -- they are purely the corridor shape the convoy drives and
 the line the player sees).
 
-DCS's own road graph (``terrain.city_graph``) ships empty in the release pydcs, so we
-cannot A* the roads programmatically here. But every modern DCS map is
-**real-world-coordinate**, so the faithful method is to trace the real road network by
+**Then put it on DCS's own roads.** ``tools/redraw_supply_roads.py`` reads the road graph
+of a DCS install and moves a drawn route onto the roads (Central Front 1989 first,
+2026-12-28). This tool gives it the towns to go through, and needs no DCS install. Every
+modern DCS map is **real-world-coordinate**, so it traces the real road network by
 its real latitude/longitude and convert each junction to terrain XY -- the drawn line
 then lands on the actual roads/valleys of the satellite base layer. Calibration on
 Afghanistan: real town lat/lons convert to within ~1-5 km of the hand-placed FOB

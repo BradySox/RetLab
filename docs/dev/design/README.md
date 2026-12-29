@@ -38,6 +38,8 @@ Read before touching a campaign's `.yaml`, `.miz` or build tool.
 
 One line each; the status is the note's own. Read the note, not this line, before editing.
 
+- **Supply roads on DCS roads** — `retlab-supply-road-redraw-notes.md` (reading DCS's road
+  graph, the redraw tool, its rules and side effects).
 - **IADS / air defense** — `retlab-skynet-return-notes.md` (**start here**: Skynet is the
   engine again since 2026-09-12; MANTIS and the MIST shim are gone),
   `retlab-sam-site-realism-notes.md`, `retlab-air-defense-planning-notes.md`,

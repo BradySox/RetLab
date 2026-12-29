@@ -158,6 +158,13 @@ bases; the KC-135s in England (they fly from Rhein-Main).
 - **Fulda's and Northern Shield's markers keep their names** (`CF85-`, `NS88-`). A rename
   breaks nothing here, but their own tests pin them in their own `.miz` files.
 
+## Supply roads
+
+All 28 roads follow DCS's own roads (2026-12-28). `ROADS` in the build tool still lists the
+towns; `--redraw-roads "<DCS folder>"` traces the roads through them. A full rebuild keeps
+the roads the current `.miz` has. Numbers and side effects:
+[retlab-supply-road-redraw-notes.md](retlab-supply-road-redraw-notes.md).
+
 ## Real buildings as targets
 
 26 placeholder targets are real buildings on the Germany map (2026-12-28): 15 factories, 9

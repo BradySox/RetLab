@@ -554,8 +554,9 @@ that block until upstream fixes it. History: `retlab-splash-damage-notes.md`.
   draws them; never a yaml `supply_routes:`/`shipping_lanes:` list (a test fails on one).
   Each traces the road, river valley or pass you would drive, never a straight line across a
   ridgeline. Only the first and last waypoints bind the route to its CPs, so use 3–5
-  intermediates and set them "On Road". On real-world maps author them from real road
-  lat/lon with `python tools/supply_route_geo.py <name> --draw <campaign>.miz`; on fictional
+  intermediates and set them "On Road"; the redraw below adds the rest. On real-world maps author them from real road
+  lat/lon with `python tools/supply_route_geo.py <name> --draw <campaign>.miz`, then put them on
+  DCS's own roads with `python tools/redraw_supply_roads.py` (needs a DCS install); on fictional
   overlays trace on-map roads by eye in the ME. A build script keeps the drawn routes with
   `carry_route_groups` (`tools/campaign_routes.py`).
 - **Upstream dev-process standards are ours (ADOPTED 2026-07-20 user call).** The upstream

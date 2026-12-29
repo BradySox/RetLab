@@ -132,6 +132,16 @@ def test_every_road_leaves_its_bases_off_road() -> None:
         assert all(p.action.value == "On Road" for p in group.points[1:-1]), group.name
 
 
+def test_the_roads_follow_dcs_roads() -> None:
+    """The redraw puts a point every few miles; a long leg is an undrawn road."""
+    from tools.redraw_supply_roads import MILE, mission_roads
+
+    for name, group in mission_roads(_miz()).items():
+        points = [p.position for p in group.points]
+        for a, b in zip(points, points[1:]):
+            assert a.distance_to_point(b) < 5 * MILE, name
+
+
 def test_the_long_range_sams(loaded: tuple[Campaign, ConflictTheater]) -> None:
     """One SA-5, at Badingen; SA-10s at Retschow, Sanitz and Magdeburg (2026-11-29)."""
     _, theater = loaded

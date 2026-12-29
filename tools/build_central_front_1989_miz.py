@@ -19,6 +19,7 @@ A one-time bootstrap: once the DM saves the .miz in the Mission Editor it is the
 and this tool refuses to overwrite it without --force.
 
     python tools/build_central_front_1989_miz.py --buildings-only
+    python tools/build_central_front_1989_miz.py --redraw-roads "<DCS folder>"
     python tools/build_central_front_1989_miz.py [--force] [--s3ntry PATH] [--carsten PATH]
 """
 
@@ -52,6 +53,12 @@ from campaign_placement import (  # noqa: E402
     write_check_mission,
 )
 from campaign_routes import draw as draw_path  # noqa: E402
+from tools.redraw_supply_roads import (  # noqa: E402
+    Redraw,
+    mission_roads,
+    redraw_mission,
+    report,
+)
 
 CAMPAIGNS = REPO / "resources" / "campaigns"
 BASE_MIZ = CAMPAIGNS / "red_tide.miz"
@@ -897,6 +904,29 @@ def use_real_buildings(m: Mission) -> list[str]:
     return swapped
 
 
+# --- roads ----------------------------------------------------------------------
+
+
+def road_name(a: str, b: str) -> str:
+    return f"CF89 Road {a} - {b}"
+
+
+def redraw_roads(m: Mission, dcs_folder: Path) -> list[Redraw]:
+    """Put every road back to its ROADS towns, then follow DCS's roads through them."""
+    groups = mission_roads(m)
+    bases: dict[str, tuple[float, float]] = {}
+    for a, b, towns in ROADS:
+        group = groups[road_name(a, b)]
+        ends = group.points[0], group.points[-1]
+        bases[a], bases[b] = ((p.position.x, p.position.y) for p in ends)
+        del group.points[1:]
+        for town in towns:
+            x, y = _xy(m.terrain, *TOWNS[town])
+            group.add_waypoint(dcs.mapping.Point(x, y, m.terrain), PointAction.OnRoad)
+        group.points.append(ends[1])
+    return redraw_mission(m, bases, dcs_folder)
+
+
 # --- the build ------------------------------------------------------------------
 
 
@@ -944,7 +974,20 @@ def main(argv: Optional[list[str]] = None) -> int:
         action="store_true",
         help="only swap REAL_BUILDINGS into the current .miz (needs no templates)",
     )
+    parser.add_argument(
+        "--redraw-roads",
+        type=Path,
+        metavar="DCS_FOLDER",
+        help="only redraw ROADS along DCS's real roads in the current .miz",
+    )
     args = parser.parse_args(argv)
+    if args.redraw_roads:
+        current = Mission()
+        current.load_file(str(DST))
+        report(redraw_roads(current, args.redraw_roads))
+        current.save(str(args.out))
+        print(f"saved {args.out}")
+        return 0
     if args.buildings_only:
         current = Mission()
         current.load_file(str(DST))
@@ -1326,12 +1369,18 @@ def main(argv: Optional[list[str]] = None) -> int:
         points = [base_xy[a]]
         points += [_xy(terrain, *TOWNS[t]) for t in towns]
         points.append(base_xy[b])
-        draw_path(m, cjtf_blue, "route", f"CF89 Road {a} - {b}", points)
+        draw_path(m, cjtf_blue, "route", road_name(a, b), points)
         # An On Road first or last leg the editor cannot path crashes the Mission
         # Editor (dcs.log, 2026-10-20 and 2026-11-29): the ends leave the base off road.
         road = cjtf_blue.vehicle_group[-1]
         road.points[0].action = PointAction.OffRoad
         road.points[-1].action = PointAction.OffRoad
+    # The redraw needs DCS, so a rebuild keeps the roads the current .miz has.
+    redrawn = Mission()
+    redrawn.load_file(str(DST))
+    for name, group in mission_roads(redrawn).items():
+        if name in mission_roads(m):
+            mission_roads(m)[name].points[:] = group.points
     for a, b, waypoints in SEA_LANES:
         points = [base_xy[a]]
         points += [_xy(terrain, lat, lon) for lat, lon in waypoints]
