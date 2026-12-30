@@ -40,7 +40,12 @@ Long legs are the main cause: under 3 miles between points, 8% of the road is of
 - Every bend point moves to the nearest road, main roads first. A point is added wherever the
   road bends more than 500 ft from the line (`MAX_OFF`, DM call 2026-12-29). It was 100 ft
   for a day: the 22 campaigns had 37,014 waypoints, up to 919 on one road, which is too many
-  to work with in the editor. At 500 ft they have 15,109, at most 274 on one road.
+  to work with in the editor. At 500 ft they have 15,166, at most 274 on one road.
+- Two front roads are drawn finer, because the sector war (features doc §111) gives a whole
+  sector to one side and at 500 ft each road tipped one. Fulda Gap 1985's Fulda–Erfurt is at
+  300 ft; at 500 ft the front starts 9 miles farther east. Rolling Thunder's Ban Karai–Lang Vei
+  is at 150 ft; at 200 ft and over it loses its one border battle. After any change to a front
+  road, compare where the front starts in a new game.
 - Spacing the points out further needs On Road legs to look right, and RetLab does not follow
   those: its map and front lines run straight from waypoint to waypoint.
 - The way is the direct one: main roads are only slightly preferred (up to 1.25 times).
