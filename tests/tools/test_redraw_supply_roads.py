@@ -19,6 +19,7 @@ from tools.redraw_supply_roads import (
     follow,
     gates,
     redraw,
+    thin_drawn,
     trim_zigzags,
 )
 
@@ -102,7 +103,7 @@ def test_a_redrawn_road_keeps_its_ends_and_follows_the_road() -> None:
     assert min(math.dist(p, (20000, 12000)) for p in road.new) < 1
 
 
-def test_the_drawn_line_stays_within_100_ft_of_a_curve() -> None:
+def test_the_drawn_line_stays_within_500_ft_of_a_curve() -> None:
     curve = [
         (20000 - 20000 * math.cos(a / 100), 20000 * math.sin(a / 100))
         for a in range(315)
@@ -112,6 +113,19 @@ def test_the_drawn_line_stays_within_100_ft_of_a_curve() -> None:
     inner = [p for p in road.way[1:-1]]
     assert max(drawn.distance(Point(p)) for p in inner) <= MAX_OFF
     assert len(road.new) < len(road.way) / 2
+
+
+def test_thinning_drops_points_and_keeps_the_route_and_the_junctions() -> None:
+    one = [(100.0 * i, 60.0 * math.sin(i)) for i in range(200)]
+    two = [(0.0, 9000.0), *one[50:120], (12000.0, 9000.0), (12000.0, 20000.0)]
+    thin = thin_drawn({"one": one, "two": two})
+    for name, old in (("one", one), ("two", two)):
+        new = thin[name]
+        assert (new[0], new[-1]) == (old[0], old[-1])
+        assert set(new) <= set(old) and len(new) < len(old) / 5
+        line = LineString(new)
+        assert max(line.distance(Point(p)) for p in old) <= MAX_OFF
+        assert {one[50], one[119]} <= set(new)
 
 
 def test_a_junction_zigzag_is_trimmed_and_a_hairpin_is_kept() -> None:

@@ -4,10 +4,11 @@
 
 Prints one line per road leg and what was kept as it was. ``--draw`` writes the new points
 into the campaign .miz; a campaign with a build tool uses that tool's own flag instead.
+``--thin`` only drops waypoints from the roads as drawn, and needs no DCS install.
 
 The first and last waypoint of a road never move: they bind it to its two bases. Every
 bend point moves onto the nearest road, and a point is added wherever the road bends, so
-the line stays within 100 ft of it. Slip roads and junction loops are cut, and two roads on
+the line stays within 500 ft of it. Slip roads and junction loops are cut, and two roads on
 the same pavement get the same line. A leg keeps its old straight drawing when DCS has no road for it, when the road is far
 longer than the leg, or when it passes another base or crosses into a country the drawn
 line did not. Needs a DCS install. Design note:
@@ -46,8 +47,9 @@ from tools.dcs_roads import (  # noqa: E402
 
 MILE = 1609.344
 SNAP = 3000.0
-#: The drawn line stays this close to the road (100 ft): a point wherever it bends.
-MAX_OFF = 100 * 0.3048
+#: The drawn line stays this close to the road (500 ft): a point wherever it bends. At
+#: 100 ft a mountain road had 919 points, too many to work with in the editor.
+MAX_OFF = 500 * 0.3048
 #: A line that comes back this close to itself within TRIM_WINDOW is a slip road, a
 #: junction loop or a spur, not the way a convoy goes.
 TRIM_GAP = 40.0
@@ -410,6 +412,13 @@ def pick_waypoints(way: Sequence[XY], fixed: set[XY]) -> list[XY]:
     return [*out, way[-1]]
 
 
+def thin_drawn(roads: dict[str, list[XY]]) -> dict[str, list[XY]]:
+    """The roads as they are drawn now, with fewer waypoints. Needs no DCS install."""
+    drawn = [Redraw(name, way, [], way) for name, way in roads.items()]
+    fixed = shared_points(drawn)
+    return {road.name: pick_waypoints(road.way, fixed) for road in drawn}
+
+
 def shared_points(roads: Sequence[Redraw]) -> set[XY]:
     """Where two roads join or part, so each keeps a waypoint on the same spot.
 
@@ -562,6 +571,9 @@ def main() -> None:
     )
     parser.add_argument("--cut", nargs="*", default=[], help="roads to remove")
     parser.add_argument("--keep", nargs="*", default=[], help="roads to leave as drawn")
+    parser.add_argument(
+        "--thin", action="store_true", help="only drop waypoints, keep every route"
+    )
     args = parser.parse_args()
     folder = REPO / "resources" / "campaigns"
     data = yaml.safe_load((folder / f"{args.campaign}.yaml").read_text("utf-8"))
@@ -576,6 +588,18 @@ def main() -> None:
             for group in country.vehicle_group
             if group.name not in {*args.cut, *args.keep}
         ]
+    if args.thin:
+        drawn = {
+            name: [(p.position.x, p.position.y) for p in group.points]
+            for name, group in roads.items()
+            if name not in {*args.cut, *args.keep}
+        }
+        thinned = thin_drawn(drawn)
+        for name, way in thinned.items():
+            print(f"{name}: {len(drawn[name])} -> {len(way)} points")
+        if args.draw:
+            redraw_in_miz(folder / data["miz"], thinned, args.cut)
+        return
     bases = campaign_bases(args.campaign)
     done = redraw_mission(mission, bases, dcs_root(args.dcs), args.loose)
     report(done)

@@ -172,15 +172,15 @@ def test_no_zip_entry_is_repeated() -> None:
 
 
 def test_the_roads_follow_dcs_roads() -> None:
-    """A line within 100 ft of the road needs a point every mile or so."""
+    """A line within 500 ft of the road needs a point about every mile."""
     from tools.redraw_supply_roads import MILE, mission_roads
 
     for name, group in mission_roads(_miz()).items():
         points = [p.position for p in group.points]
         for a, b in zip(points, points[1:]):
-            assert a.distance_to_point(b) < 5 * MILE, name
+            assert a.distance_to_point(b) < 8 * MILE, name
         miles = sum(a.distance_to_point(b) for a, b in zip(points, points[1:])) / MILE
-        assert len(points) > 1.5 * miles, name
+        assert len(points) > 0.7 * miles, name
 
 
 def test_roads_on_the_same_pavement_share_one_line() -> None:
@@ -192,7 +192,7 @@ def test_roads_on_the_same_pavement_share_one_line() -> None:
     }
     haina = roads["CF89 Road Allstedt - Haina"]
     schweinfurt = roads["CF89 Road Schweinfurt - Allstedt"]
-    assert len(haina & schweinfurt) > 100
+    assert len(haina & schweinfurt) > 50
 
 
 def test_the_long_range_sams(loaded: tuple[Campaign, ConflictTheater]) -> None:
