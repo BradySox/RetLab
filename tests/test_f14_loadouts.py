@@ -148,3 +148,13 @@ def test_early_tomcat_payload_file_binds_to_its_own_type() -> None:
     match = re.search(r'\["unitType"\]\s*=\s*"([^"]*)"', text)
     assert match is not None
     assert match.group(1) == "F-14A-135-GR-Early"
+
+
+@pytest.mark.parametrize(
+    "aircraft", [t for t in TOMCATS if t is not F_14A], ids=lambda a: a.id
+)
+def test_tomcat_starts_with_chaff(aircraft: type[FlyingType], unit_data: None) -> None:
+    """pydcs defaults to 60 flares and no chaff; 3 is 30 of each."""
+    AircraftType._load_all()
+    assert aircraft.property_defaults is not None
+    assert aircraft.property_defaults["ALE39Loadout"] == 3
