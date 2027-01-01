@@ -56,7 +56,7 @@ def test_cheat_menu_uses_explicit_opfor_transfer_label(app: QApplication) -> Non
         cast(Any, SimpleNamespace(settings=settings)), cast(Any, lambda: None)
     )
 
-    label = cast(Any, box.redfor_buysell_cheat.itemAt(0).widget())
+    label = cast(Any, box.redfor_buysell_cheat.itemAt(0).widget())  # type: ignore[union-attr]
 
     assert label.text() == "Enable OPFOR Buy/Sell/Transfer Cheat"
 

@@ -25,13 +25,13 @@ PAYLOADS = Path("resources/customized_payloads")
 
 
 def _flying_types(base: type = FlyingType) -> Iterator[type]:
-    for sub in base.__subclasses__():
+    for sub in base.__subclasses__():  # type: ignore[var-annotated]
         yield sub
         yield from _flying_types(sub)
 
 
 def _forget_payloads() -> None:
-    FlyingType._payload_cache = None  # type: ignore[assignment]
+    FlyingType._payload_cache = None
     for flying_type in _flying_types():
         if "payloads" in vars(flying_type):
             flying_type.payloads = None  # type: ignore[attr-defined]

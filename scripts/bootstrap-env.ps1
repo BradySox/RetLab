@@ -10,7 +10,7 @@ function Write-Step {
     Write-Host "[RetLab] $Message"
 }
 
-function Test-Python311 {
+function Test-Python314 {
     param([string]$PythonPath)
     if (-not (Test-Path -LiteralPath $PythonPath)) {
         return $false
@@ -18,27 +18,27 @@ function Test-Python311 {
 
     try {
         $version = & $PythonPath -c "import sys; print(f'{sys.version_info[0]}.{sys.version_info[1]}')"
-        return $version.Trim() -eq "3.11"
+        return $version.Trim() -eq "3.14"
     } catch {
         return $false
     }
 }
 
-function Resolve-Python311 {
+function Resolve-Python314 {
     $candidates = @(
-        (Join-Path $PSScriptRoot "..\.python311\python.exe"),
-        "C:\Users\brady\AppData\Local\Programs\Python\Python311\python.exe"
+        (Join-Path $PSScriptRoot "..\.python314\python.exe"),
+        "C:\Users\brady\AppData\Local\Programs\Python\Python314\python.exe"
     )
 
     foreach ($candidate in $candidates) {
         $full = [System.IO.Path]::GetFullPath($candidate)
-        if (Test-Python311 -PythonPath $full) {
+        if (Test-Python314 -PythonPath $full) {
             return $full
         }
     }
 
     try {
-        $pyVersion = & py -3.11 -c "import sys; print(sys.executable)" 2>$null
+        $pyVersion = & py -3.14 -c "import sys; print(sys.executable)" 2>$null
         if ($LASTEXITCODE -eq 0 -and $pyVersion) {
             return $pyVersion.Trim()
         }
@@ -46,14 +46,14 @@ function Resolve-Python311 {
     }
 
     throw @"
-Could not find a working Python 3.11 interpreter.
+Could not find a working Python 3.14 interpreter.
 
 Tried:
-  - repo-local .python311\python.exe
-  - C:\Users\brady\AppData\Local\Programs\Python\Python311\python.exe
-  - py -3.11
+  - repo-local .python314\python.exe
+  - C:\Users\brady\AppData\Local\Programs\Python\Python314\python.exe
+  - py -3.14
 
-Install or repair Python 3.11 first, then rerun this script.
+Install or repair Python 3.14 first, then rerun this script.
 "@
 }
 
@@ -65,16 +65,16 @@ $requirements = Join-Path $repoRoot "requirements.txt"
 # IMPORTANT: A uv-created virtual environment can point at a base interpreter under
 # tmp\uv-python. That directory is not a cache while .venv\pyvenv.cfg names it as
 # `home`; deleting it leaves .venv\Scripts\python.exe present but unusable.
-Write-Step "Locating Python 3.11..."
-$python311 = Resolve-Python311
-Write-Step "Using $python311"
+Write-Step "Locating Python 3.14..."
+$python314 = Resolve-Python314
+Write-Step "Using $python314"
 
 if (Test-Path -LiteralPath $venvDir) {
     $rebuild = $Force
     if (-not $rebuild) {
         try {
             $venvVersion = & $venvPython -c "import sys; print(f'{sys.version_info[0]}.{sys.version_info[1]}')" 2>$null
-            $rebuild = $venvVersion.Trim() -ne "3.11"
+            $rebuild = $venvVersion.Trim() -ne "3.14"
         } catch {
             $rebuild = $true
         }
@@ -88,7 +88,7 @@ if (Test-Path -LiteralPath $venvDir) {
 
 if (-not (Test-Path -LiteralPath $venvPython)) {
     Write-Step "Creating .venv..."
-    & $python311 -m venv $venvDir
+    & $python314 -m venv $venvDir
 }
 
 Write-Step "Upgrading pip..."

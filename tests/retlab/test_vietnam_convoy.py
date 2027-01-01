@@ -125,7 +125,7 @@ def test_corridor_picks_the_road_nearest_the_front_with_a_stocked_source() -> No
     source, destination = corridor
     # The stocked rear base feeds the front-adjacent base.
     assert source is rear
-    assert destination is front_cp
+    assert destination is front_cp  # type: ignore[unreachable]
 
 
 def test_corridor_is_none_without_a_front() -> None:
@@ -183,8 +183,8 @@ def test_corridor_skips_an_excluded_source_for_the_next_best() -> None:
     assert corridor is not None and corridor[0] is rear_a
 
     # Excluding rear_a surfaces the other distinct road instead of None.
-    corridor = _pick_trail_corridor(
-        game, coalition, exclude_sources=frozenset({rear_a})  # type: ignore[arg-type]
+    corridor = _pick_trail_corridor(  # type: ignore[unreachable]
+        game, coalition, exclude_sources=frozenset({rear_a})
     )
     assert corridor is not None
     assert corridor[0] is rear_b

@@ -65,7 +65,7 @@ def reclaim_crews(kept: list[Package]) -> None:
 
 def _key(package: Package) -> Hashable:
     target = package.target
-    return package.primary_task, type(target), target.name
+    return package.primary_task, type(target), target.name  # type: ignore[return-value]
 
 
 def restore_player_packages(ato: AirTaskingOrder, kept: list[Package]) -> int:

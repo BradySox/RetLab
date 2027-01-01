@@ -40,7 +40,7 @@ carrying the squadron's features on top of upstream `dev` — see
 ## Required tools
 
 * [Python](https://www.python.org/downloads/) — upstream asks for 3.10+; **RetLab:** use
-  **Python 3.11**, which is what CI pins and what the shipped build runs.
+  **Python 3.14**, which is what CI pins and what the shipped build runs.
 * A code editor for Python.
   [PyCharm Community Edition](https://www.jetbrains.com/pycharm/download/) is
   recommended; you can add a plugin for Lua.

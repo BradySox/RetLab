@@ -69,7 +69,7 @@ def _payload_dirs() -> None:
     # Force a rescan against the repo's payload dir regardless of what earlier
     # tests (or a developer's Saved Games) left in the class-level cache.
     PayloadDirectories.set_fallback(PAYLOADS_DIR)
-    FlyingType._payload_cache = None  # type: ignore[assignment]
+    FlyingType._payload_cache = None
 
 
 @pytest.fixture(autouse=True)

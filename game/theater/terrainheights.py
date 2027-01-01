@@ -124,7 +124,7 @@ def save_grid(path: Path, grid: HeightGrid) -> None:
             version=np.array(FORMAT_VERSION),
             origin=np.array([grid.x0, grid.y0, grid.step], dtype=np.float64),
             shape=np.array([rows, cols], dtype=np.int64),
-            **tiles,
+            **tiles,  # type: ignore[arg-type]
         )
 
 

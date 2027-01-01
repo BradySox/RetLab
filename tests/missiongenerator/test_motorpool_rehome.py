@@ -53,7 +53,7 @@ def test_rehome_moves_motorpool_to_nearest_farp() -> None:
     _rehome([base, farp])
 
     assert tgo.control_point is farp
-    assert base.connected_objectives == []
+    assert base.connected_objectives == []  # type: ignore[unreachable]
     assert farp.connected_objectives == [tgo]
 
 
@@ -65,7 +65,7 @@ def test_rehome_leaves_motorpool_on_nearest_base() -> None:
     _rehome([base, farp])
 
     assert tgo.control_point is base
-    assert base.connected_objectives == [tgo]
+    assert base.connected_objectives == [tgo]  # type: ignore[unreachable]
     assert farp.connected_objectives == []
 
 
@@ -132,7 +132,7 @@ def test_populate_does_not_rehome_existing_motorpools() -> None:
     populator.populate()
 
     assert tgo.control_point is owner
-    assert owner.connected_objectives == [tgo]
+    assert owner.connected_objectives == [tgo]  # type: ignore[unreachable]
     assert nearest.connected_objectives == []
 
 
@@ -174,6 +174,6 @@ def test_rehome_deduplicates_current_marker_and_preserves_metadata_and_event() -
     assert owner.connected_objectives == []
     assert nearest.connected_objectives == [first]
     assert first.control_point is nearest
-    assert first.name == "First codename"
+    assert first.name == "First codename"  # type: ignore[unreachable]
     assert duplicate not in nearest.connected_objectives
     assert events.updated_tgos == {first}

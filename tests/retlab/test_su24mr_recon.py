@@ -28,7 +28,7 @@ ETHER_ELINT_POD = "{0519A261-0AB6-11d6-9193-00A0249B6F00}"
 @pytest.fixture(autouse=True)
 def payload_dirs() -> None:
     PayloadDirectories.set_fallback(PAYLOADS_DIR)
-    FlyingType._payload_cache = None  # type: ignore[assignment]
+    FlyingType._payload_cache = None
 
 
 def test_payload_file_binds_to_the_pydcs_id() -> None:

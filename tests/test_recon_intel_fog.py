@@ -90,7 +90,7 @@ def test_air_defense_band_from_role() -> None:
     assert tgo.air_defense_band is None  # task=None in the fixture
     tgo.task = GroupTask.LORAD
     assert tgo.air_defense_band == "Long-range SAM"
-    tgo.task = GroupTask.MERAD
+    tgo.task = GroupTask.MERAD  # type: ignore[unreachable]
     assert tgo.air_defense_band == "Medium-range SAM"
     tgo.task = GroupTask.FACTORY  # non air-defense role
     assert tgo.air_defense_band is None

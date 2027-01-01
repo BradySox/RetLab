@@ -450,7 +450,7 @@ class Migrator:
                     tgo.heading.degrees,
                 )
                 if identity in authored:
-                    existing.setdefault(identity, tgo)
+                    existing.setdefault(identity, tgo)  # type: ignore[unreachable]
 
         # Remove stale and duplicate persisted references before ensuring every
         # current authored marker has exactly one surviving TGO.

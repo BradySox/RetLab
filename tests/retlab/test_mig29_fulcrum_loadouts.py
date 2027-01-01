@@ -49,7 +49,7 @@ R_27R = "{MISSILE_R-27R_APU-470}"
 @pytest.fixture(autouse=True)
 def payload_dirs() -> None:
     PayloadDirectories.set_fallback(PAYLOADS_DIR)
-    FlyingType._payload_cache = None  # type: ignore[assignment]
+    FlyingType._payload_cache = None
 
 
 def _aircraft() -> AircraftType:

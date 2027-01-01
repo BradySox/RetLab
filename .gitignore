@@ -9,6 +9,8 @@ venv
 # Embedded Python interpreter (shipped at runtime, never committed)
 .python311/
 .python311-embed.zip
+.python314/
+.venv314/
 run_retribution.bat
 .DS_Store
 .vscode/settings.json

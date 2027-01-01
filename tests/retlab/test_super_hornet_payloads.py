@@ -101,19 +101,19 @@ def payload_dirs(tmp_path: Path) -> Iterator[None]:
     # would make this test depend on the host's DCS install.
     saved_dirs = PayloadDirectories.payload_dirs
     # Starts as None until pydcs first scans; treat that as "empty".
-    saved_cache = dict(FlyingType._payload_cache or {})
+    saved_cache = dict(FlyingType._payload_cache or {})  # type: ignore[var-annotated]
     saved_payloads = FA_18C_hornet.payloads
 
     PayloadDirectories.payload_dirs = classmethod(  # type: ignore[assignment,method-assign]
         lambda cls: iter([preferred, fallback])
     )
-    FlyingType._payload_cache = {}
+    FlyingType._payload_cache = {}  # type: ignore[assignment]
     FA_18C_hornet.payloads = None
     try:
         yield
     finally:
         PayloadDirectories.payload_dirs = saved_dirs  # type: ignore[method-assign]
-        FlyingType._payload_cache = saved_cache
+        FlyingType._payload_cache = saved_cache  # type: ignore[assignment]
         FA_18C_hornet.payloads = saved_payloads
 
 

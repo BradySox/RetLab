@@ -211,7 +211,7 @@ class Conditions:
         """
         previous_type = type(previous)
         if previous_type in _WEATHER_LADDER:
-            return previous_type  # type: ignore[return-value]
+            return previous_type
         by_archetype: dict[str, WeatherClass] = {
             "clear": ClearSkies,
             "cloudy": Cloudy,

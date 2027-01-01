@@ -31,6 +31,7 @@ class UnitProperty(Generic[ValueT]):
         if unit_type.property_defaults is None:
             raise RuntimeError(f"{unit_type} has Properties but no defaults")
 
+        attr: Any
         for name, attr in inspect.getmembers(props, inspect.isclass):
             if name.startswith("__"):
                 continue

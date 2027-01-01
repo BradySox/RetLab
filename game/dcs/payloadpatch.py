@@ -65,19 +65,21 @@ def patch_pydcs_payload_loader() -> None:
 
     @classmethod  # type: ignore[misc]
     def _patched_load_payloads(cls: Any) -> Any:
+        # pydcs declares these class caches as None, so its own types reject a dict.
+        flying: Any = FlyingType
         from dcs.payloads import PayloadDirectories
 
-        if FlyingType._UnitPayloadGlobals is None:
+        if flying._UnitPayloadGlobals is None:
             from dcs import task
 
-            FlyingType._UnitPayloadGlobals = {
+            flying._UnitPayloadGlobals = {
                 v.internal_name: v.id for k, v in task.MainTask.map.items()
             }
             # DCS's own F-104G.lua tags its fits with GAI, a task pydcs does not
             # know; the undefined name aborted the whole planning pass.
-            FlyingType._UnitPayloadGlobals.setdefault("GAI", task.Intercept.id)
+            flying._UnitPayloadGlobals.setdefault("GAI", task.Intercept.id)
 
-        FlyingType.scan_payload_dir()
+        flying.scan_payload_dir()
         if cls.payloads is not None:
             return cls.payloads
         cls.payloads = {}
@@ -91,7 +93,7 @@ def patch_pydcs_payload_loader() -> None:
             for payload_path in payload_dir.glob("*.lua"):
                 lua_text: Optional[str] = None
                 try:
-                    FlyingType._payload_cache[payload_path]
+                    flying._payload_cache[payload_path]
                 except KeyError:
                     lua_text = payload_path.read_text(
                         encoding="utf-8", errors="replace"
@@ -99,9 +101,9 @@ def patch_pydcs_payload_loader() -> None:
                     payload_unit_type = _payload_unit_type_from_text(lua_text)
                     if payload_unit_type is None:
                         continue
-                    FlyingType._payload_cache[payload_path] = payload_unit_type
+                    flying._payload_cache[payload_path] = payload_unit_type
                 if (
-                    FlyingType._payload_cache[payload_path] != cls.id
+                    flying._payload_cache[payload_path] != cls.id
                     or not payload_path.exists()
                 ):
                     continue
@@ -115,7 +117,7 @@ def patch_pydcs_payload_loader() -> None:
                 try:
                     payload_main = lua.loads(
                         lua_text,
-                        _globals=FlyingType._UnitPayloadGlobals,  # type: ignore[arg-type]
+                        _globals=flying._UnitPayloadGlobals,
                     )
                 except SyntaxError:
                     print(

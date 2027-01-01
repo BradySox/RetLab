@@ -160,7 +160,7 @@ def test_the_sam_filter_writes_a_radius_only_when_ticked() -> None:
     tab.threat_near_route.setChecked(True)
     tab.threat_radius.setValue(15)
     assert flight.dtc_options.threat_ring_radius_nm == 15
-    tab.threat_near_route.setChecked(False)
+    tab.threat_near_route.setChecked(False)  # type: ignore[unreachable]
     assert flight.dtc_options.threat_ring_radius_nm is None
 
 

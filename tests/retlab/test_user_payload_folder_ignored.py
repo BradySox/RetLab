@@ -56,14 +56,14 @@ def user_and_shipped(tmp_path: Path) -> Iterator[Path]:
         PayloadDirectories.preferred,
         PayloadDirectories.fallback,
     )
-    saved_cache = dict(FlyingType._payload_cache or {})
+    saved_cache = dict(FlyingType._payload_cache or {})  # type: ignore[var-annotated]
     saved_payloads = FA_18C_hornet.payloads
     PayloadDirectories._user = user
     PayloadDirectories._dcs = []
     PayloadDirectories._mod = []
     PayloadDirectories.preferred = None
     PayloadDirectories.fallback = shipped
-    FlyingType._payload_cache = {}
+    FlyingType._payload_cache = {}  # type: ignore[assignment]
     FA_18C_hornet.payloads = None
     try:
         yield user
@@ -75,7 +75,7 @@ def user_and_shipped(tmp_path: Path) -> Iterator[Path]:
             PayloadDirectories.preferred,
             PayloadDirectories.fallback,
         ) = saved
-        FlyingType._payload_cache = saved_cache
+        FlyingType._payload_cache = saved_cache  # type: ignore[assignment]
         FA_18C_hornet.payloads = saved_payloads
 
 

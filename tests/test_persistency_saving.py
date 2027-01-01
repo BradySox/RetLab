@@ -40,7 +40,7 @@ def test_save_failure_restores_landmap_and_existing_file(
 
     assert not persistency.save_game(game)
     assert game.theater.landmap is landmap
-    assert landmap.prepare_calls == 1
+    assert landmap.prepare_calls == 1  # type: ignore[unreachable]
     assert destination.read_bytes() == b"known-good-save"
     assert not (tmp_path / ".campaign.retribution.tmp").exists()
 
@@ -69,7 +69,7 @@ def test_successful_save_is_atomic_and_updates_savepath(tmp_path: Path) -> None:
     assert persistency.save_game(game, destination)
     assert game.savepath == str(destination)
     assert game.theater.landmap is landmap
-    assert landmap.prepare_calls == 1
+    assert landmap.prepare_calls == 1  # type: ignore[unreachable]
     assert destination.read_bytes() != b"old"
     assert not (tmp_path / ".campaign.retribution.tmp").exists()
 

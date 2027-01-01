@@ -38,7 +38,7 @@ def _init_persistency(tmp_path_factory: pytest.TempPathFactory) -> None:
 @pytest.fixture(autouse=True)
 def payload_dirs() -> None:
     PayloadDirectories.set_fallback(PAYLOADS_DIR)
-    FlyingType._payload_cache = None  # type: ignore[assignment]
+    FlyingType._payload_cache = None
 
 
 def _fits(aircraft: str) -> dict[str, dict[int, str]]:

@@ -198,7 +198,7 @@ def test_global_marker_reconciliation_finds_tgo_under_another_cp() -> None:
     ]
     assert motorpools == [stale_tgo]
     assert stale_tgo.control_point is marker_cp
-    assert marker_cp.preset_locations.motorpools == [marker]
+    assert marker_cp.preset_locations.motorpools == [marker]  # type: ignore[unreachable]
 
 
 def test_migrate_game_rehomes_motorpools_after_all_migrations() -> None:

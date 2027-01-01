@@ -184,7 +184,7 @@ class MotorpoolPopulator:
                     tgo.heading.degrees,
                 )
                 if identity in authored:
-                    motorpools.setdefault(identity, tgo)
+                    motorpools.setdefault(identity, tgo)  # type: ignore[unreachable]
 
         for owner in control_points:
             owner.connected_objectives[:] = [

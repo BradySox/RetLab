@@ -34,7 +34,7 @@ def variants(ids: AbstractSet[str]) -> tuple[str, ...]:
 @pytest.mark.parametrize("profile", PROFILES)
 def test_reviewed_profiles_and_mixed_batteries(profile: Any) -> None:
     assert transit_defense(profile.types) is profile
-    assert transit_defense([*profile.types, "CH_S350_50N6"]) is None
+    assert transit_defense([*profile.types, "CH_S350_50N6"]) is None  # type: ignore[union-attr]
     assert transit_defense(["CH_SkySabre"]) is None
     assert transit_defense([]) is None
 
