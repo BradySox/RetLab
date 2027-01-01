@@ -35,11 +35,14 @@ def _store(name: str, clsid: str) -> Weapon:
 
 @pytest.mark.parametrize("name", ["GBU-12", "Captive GBU-12"])
 def test_reopened_flight_keeps_pylon_settings_and_lists_the_store_once(
-    app: Any, name: str
+    app: Any, name: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     from qt_ui.windows.mission.flight.payload.QPylonEditor import QPylonEditor
 
     bomb = _store(name, "bomb")
+    # A load drops a store the weapon table does not know, so the fake is registered.
+    Weapon.with_clsid("bomb")
+    monkeypatch.setitem(Weapon._by_clsid, "bomb", bomb)
     pylon = Pylon(1, {bomb, _store("AIM-9M", "missile")})
     settings = {1: {"laser_code": 1688}}
     loadout = pickle.loads(

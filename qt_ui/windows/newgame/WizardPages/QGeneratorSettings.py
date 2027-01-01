@@ -148,7 +148,7 @@ class GeneratorOptions(QtWidgets.QWizardPage):
             ),
             ("CurrentHill UK Military Assets (1.1.2)", self.ukmilitaryassetspack),
             (
-                "CurrentHill Ukraine Military Assets (1.1.1)",
+                "CurrentHill Ukraine Military Assets (2.0.0)",
                 self.ukrainemilitaryassetspack,
             ),
             ("CurrentHill USA Military Assets (1.5.0)", self.usamilitaryassetspack),

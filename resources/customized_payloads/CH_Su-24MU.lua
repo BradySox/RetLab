@@ -6,19 +6,19 @@ local unitPayloads = {
 			["name"] = "Retribution BAI",
 			["pylons"] = {
 				[1] = {
-					["CLSID"] = "{CH_AASM250}",
+					["CLSID"] = "{FBC29BFE-3D24-4C64-B81D-941239D12249}",
 					["num"] = 8,
 				},
 				[2] = {
-					["CLSID"] = "{CH_AASM250}",
+					["CLSID"] = "{E2C426E3-8B10-4E09-B733-9CDC26520F48}",
 					["num"] = 7,
 				},
 				[3] = {
-					["CLSID"] = "{CH_AASM250}",
+					["CLSID"] = "{FBC29BFE-3D24-4C64-B81D-941239D12249}",
 					["num"] = 1,
 				},
 				[4] = {
-					["CLSID"] = "{CH_AASM250}",
+					["CLSID"] = "{E2C426E3-8B10-4E09-B733-9CDC26520F48}",
 					["num"] = 2,
 				},
 				[5] = {
@@ -26,11 +26,11 @@ local unitPayloads = {
 					["num"] = 5,
 				},
 				[6] = {
-					["CLSID"] = "{CH_AASM250}",
+					["CLSID"] = "{E2C426E3-8B10-4E09-B733-9CDC26520F48}",
 					["num"] = 6,
 				},
 				[7] = {
-					["CLSID"] = "{CH_AASM250}",
+					["CLSID"] = "{E2C426E3-8B10-4E09-B733-9CDC26520F48}",
 					["num"] = 3,
 				},
 			},
@@ -101,27 +101,27 @@ local unitPayloads = {
 			["name"] = "Retribution Strike",
 			["pylons"] = {
 				[1] = {
-					["CLSID"] = "{CH_AASM250}",
+					["CLSID"] = "{FBC29BFE-3D24-4C64-B81D-941239D12249}",
 					["num"] = 8,
 				},
 				[2] = {
-					["CLSID"] = "{CH_AASM250}",
+					["CLSID"] = "{E2C426E3-8B10-4E09-B733-9CDC26520F48}",
 					["num"] = 7,
 				},
 				[3] = {
-					["CLSID"] = "{CH_AASM250}",
+					["CLSID"] = "{FBC29BFE-3D24-4C64-B81D-941239D12249}",
 					["num"] = 1,
 				},
 				[4] = {
-					["CLSID"] = "{CH_AASM250}",
+					["CLSID"] = "{E2C426E3-8B10-4E09-B733-9CDC26520F48}",
 					["num"] = 2,
 				},
 				[5] = {
-					["CLSID"] = "{CH_AASM250}",
+					["CLSID"] = "{E2C426E3-8B10-4E09-B733-9CDC26520F48}",
 					["num"] = 6,
 				},
 				[6] = {
-					["CLSID"] = "{CH_AASM250}",
+					["CLSID"] = "{E2C426E3-8B10-4E09-B733-9CDC26520F48}",
 					["num"] = 3,
 				},
 				[7] = {
@@ -175,19 +175,19 @@ local unitPayloads = {
 			["name"] = "Retribution CAS",
 			["pylons"] = {
 				[1] = {
-					["CLSID"] = "{CH_AASM250}",
+					["CLSID"] = "{FBC29BFE-3D24-4C64-B81D-941239D12249}",
 					["num"] = 8,
 				},
 				[2] = {
-					["CLSID"] = "{CH_AASM250}",
+					["CLSID"] = "{E2C426E3-8B10-4E09-B733-9CDC26520F48}",
 					["num"] = 7,
 				},
 				[3] = {
-					["CLSID"] = "{CH_AASM250}",
+					["CLSID"] = "{FBC29BFE-3D24-4C64-B81D-941239D12249}",
 					["num"] = 1,
 				},
 				[4] = {
-					["CLSID"] = "{CH_AASM250}",
+					["CLSID"] = "{E2C426E3-8B10-4E09-B733-9CDC26520F48}",
 					["num"] = 2,
 				},
 				[5] = {
@@ -195,11 +195,11 @@ local unitPayloads = {
 					["num"] = 5,
 				},
 				[6] = {
-					["CLSID"] = "{CH_AASM250}",
+					["CLSID"] = "{E2C426E3-8B10-4E09-B733-9CDC26520F48}",
 					["num"] = 6,
 				},
 				[7] = {
-					["CLSID"] = "{CH_AASM250}",
+					["CLSID"] = "{E2C426E3-8B10-4E09-B733-9CDC26520F48}",
 					["num"] = 3,
 				},
 			},

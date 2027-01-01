@@ -159,6 +159,10 @@ class Weapon:
             )
         self.__dict__.update(state)
 
+    @property
+    def is_known(self) -> bool:
+        return self.clsid == "<CLEAN>" or Weapon.with_clsid(self.clsid) is not None
+
     @classmethod
     def register(cls, weapon: Weapon) -> None:
         if weapon.clsid in cls._by_clsid:
