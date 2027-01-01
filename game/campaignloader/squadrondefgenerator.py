@@ -1,8 +1,7 @@
 from __future__ import annotations
 
-import itertools
 import random
-from typing import Optional, TYPE_CHECKING
+from typing import Any, Optional, TYPE_CHECKING
 
 from game.ato.flighttype import FlightType
 from game.dcs.aircrafttype import AircraftType
@@ -17,8 +16,16 @@ if TYPE_CHECKING:
 class SquadronDefGenerator:
     def __init__(self, faction: Faction) -> None:
         self.faction = faction
-        self.count = itertools.count(1)
+        #: A plain number: Python 3.14 cannot pickle an itertools.count.
+        self.next_number = 1
         self.used_nicknames: set[str] = set()
+
+    def __setstate__(self, state: dict[str, Any]) -> None:
+        # Saves from before 2027-01 hold an itertools.count here.
+        count = state.pop("count", None)
+        if count is not None:
+            state["next_number"] = next(count)
+        self.__dict__.update(state)
 
     def generate_for_task(
         self, task: FlightType, control_point: ControlPoint
@@ -42,8 +49,10 @@ class SquadronDefGenerator:
         return self.generate_for_aircraft(aircraft_choice)
 
     def generate_for_aircraft(self, aircraft: AircraftType) -> SquadronDef:
+        number = self.next_number
+        self.next_number += 1
         return SquadronDef(
-            name=f"Squadron {next(self.count):03}",
+            name=f"Squadron {number:03}",
             nickname=self.random_nickname(),
             country=self.faction.country,
             role="Flying Squadron",

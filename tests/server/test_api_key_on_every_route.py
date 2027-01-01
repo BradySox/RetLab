@@ -12,7 +12,7 @@ from typing import Iterator
 
 import pytest
 from fastapi import WebSocketException
-from fastapi.routing import APIRoute, APIWebSocketRoute
+from fastapi.routing import APIRoute, APIWebSocketRoute, iter_route_contexts
 
 from game import persistency
 from game.server.app import app
@@ -34,7 +34,7 @@ def map_keyed() -> Iterator[None]:
 
 def test_the_app_serves_nothing_but_api_routes() -> None:
     # A mount or a static route would not carry a router's key check.
-    kinds = {type(route) for route in app.routes}
+    kinds = {type(r.original_route) for r in iter_route_contexts(app.routes)}
     assert kinds == {APIRoute, APIWebSocketRoute}
     assert len(list(asgi.http_routes())) > 60
 

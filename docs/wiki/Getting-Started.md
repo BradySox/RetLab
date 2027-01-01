@@ -29,7 +29,7 @@ Delete the previous extracted copy before unzipping a new one. Do not merge fold
 ### From source
 
 ```powershell
-.\scripts\bootstrap-env.ps1   # find Python 3.11, recreate .venv, install requirements
+.\scripts\bootstrap-env.ps1   # find Python 3.14, recreate .venv, install requirements
 .\scripts\check-env.ps1       # verify Python, venv, and Git LFS auth
 .\.venv\Scripts\python.exe -m qt_ui.main
 ```

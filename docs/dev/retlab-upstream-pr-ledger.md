@@ -22,8 +22,9 @@ re-verify with GitHub before acting on any line.
 
 - **Adopted the same day (DM's picks):** #1023 Tomcat 30 flares / 30 chaff, #1022 B-21 pictures, and from #1001 the MiG-29MU2 and Su-24MU pictures, the AASM-250 removal and the unknown-weapon drop on load.
 - **Differs from upstream on purpose:** upstream's payload files still name `{CH_AASM250}`. Ours carry the JDAM-ER (MiG-29MU2, Su-27P1M) or KAB-500Kr and R-73 (Su-24MU).
-- **Do not take #1031** (`QSG_RHI_BACKEND=opengl`). RetLab moved to Qt 6.8.3 (#905) to get the map off OpenGL, which froze the app when DCS took the GPU (row B86).
-- **Not taken:** Python 3.14 and the library updates, and HDS 2.1.0 as a second build.
+- **Python 3.14, the library versions and #1031** (`QSG_RHI_BACKEND=opengl`): adopted in RetLab #1655 (DM's call, to stay close to upstream). Row B407 checks the freeze that row B86 was about.
+- **Saves fail in v1.6.0's source:** Python 3.14 cannot pickle the `itertools.count` in `SquadronDefGenerator`. Fixed in #1655; the DM is reporting it upstream.
+- **Not taken:** HDS 2.1.0 as a second build.
 - **#1027** (supply roads in our four campaigns) missed the release and is open.
 
 **2026-12-28: upstream released v1.6.0-beta.1 from `test/1.6` (`5187b075`).** `dev` moves to 1.7 with #1021.

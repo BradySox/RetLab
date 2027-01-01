@@ -177,7 +177,7 @@ def test_the_awacs_card_tanker_is_the_nearest_one_that_can_refuel_the_jet() -> N
     )
     assert pick is near
     # No REFUEL waypoint: the first that serves.
-    first = serving_tanker(
+    first = serving_tanker(  # type: ignore[type-var]
         receiver, True, None, [near_boom, far, near]  # type: ignore[arg-type]
     )
     assert first is far

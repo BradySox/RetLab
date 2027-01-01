@@ -284,7 +284,7 @@ class NeutralBorderGenerator:
         if existing is not None:
             return existing
         for country_class in country_dict.values():
-            if country_class.name == name:
+            if country_class.name == name:  # type: ignore[misc]
                 country = country_class()
                 neutrals.add_country(country)
                 return country

@@ -32,7 +32,7 @@ from pydcs_extensions.fa18efg.fa18efg import (
 SUPER_HORNET_TYPES = [FA_18E, FA_18F, EA_18G, FA_18ET, FA_18FT]
 EXPECTED_POOLS = {"AUS", "AUSAF", "USA", "KWT"}
 
-SHORTNAMES = {c.shortname for c in country_dict.values()}
+SHORTNAMES = {c.shortname for c in country_dict.values()}  # type: ignore[misc]
 
 
 @pytest.mark.parametrize("plane", SUPER_HORNET_TYPES, ids=lambda p: p.id)

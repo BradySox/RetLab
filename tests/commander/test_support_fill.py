@@ -228,7 +228,7 @@ def test_the_sam_check_uses_the_players_map_with_the_overview_ignored(
     finally:
         fogofwar.set_fog_revealed(False)
     assert zones == "zones"
-    assert seen == {"player": Player.RED, "viewer": Player.BLUE, "revealed": False}
+    assert seen == {"player": Player.RED, "viewer": Player.BLUE, "revealed": False}  # type: ignore[unreachable]
 
 
 def test_the_fulfiller_takes_the_players_zones() -> None:

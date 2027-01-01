@@ -116,7 +116,7 @@ class AircraftBehavior:
         elif self.task == FlightType.FERRY:
             self.configure_ferry(group, flight)
         else:
-            self.configure_unknown_task(group, flight)
+            self.configure_unknown_task(group, flight)  # type: ignore[unreachable]
 
         self.configure_eplrs(group, flight)
 

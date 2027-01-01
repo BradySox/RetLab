@@ -22,7 +22,7 @@ function Write-Fail {
 
 $repoRoot = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot ".."))
 $venvPython = Join-Path $repoRoot ".venv\Scripts\python.exe"
-$repoPython = Join-Path $repoRoot ".python311\python.exe"
+$repoPython = Join-Path $repoRoot ".python314\python.exe"
 
 Write-Host "RetLab environment check"
 Write-Host "Repo: $repoRoot"
@@ -35,7 +35,7 @@ if (Test-Path -LiteralPath $venvPython) {
             throw "venv unusable"
         }
         $venvLines = @($venvInfo)
-        if ($venvLines[0] -like "3.11*") {
+        if ($venvLines[0] -like "3.14*") {
             Write-Ok ".venv Python is usable: $($venvLines[0])"
         } else {
             Write-Fail ".venv is using the wrong Python version: $($venvLines[0])"
@@ -52,10 +52,10 @@ if (Test-Path -LiteralPath $repoPython) {
         $repoInfo = & $repoPython -c "import sys; print(sys.version)"
         Write-Ok "Repo-local embedded Python is present: $repoInfo"
     } catch {
-        Write-WarnLine "Repo-local .python311 exists but could not be executed."
+        Write-WarnLine "Repo-local .python314 exists but could not be executed."
     }
 } else {
-    Write-WarnLine "Repo-local .python311 is not present."
+    Write-WarnLine "Repo-local .python314 is not present."
 }
 
 try {

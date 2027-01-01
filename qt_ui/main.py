@@ -82,6 +82,10 @@ def on_game_load(game: Optional[Game]) -> None:
 
 
 def run_ui(game: Optional[Game], ui_flags: UiFlags) -> None:
+    # Over Direct3D 11, the default since Qt 6.5.1, the map's web view can leave white
+    # blocks (upstream #1031). Qt 6.4's OpenGL could hang when DCS took the GPU, so
+    # QSG_RHI_BACKEND=d3d11 switches back.
+    os.environ.setdefault("QSG_RHI_BACKEND", "opengl")
     QApplication.setHighDpiScaleFactorRoundingPolicy(
         Qt.HighDpiScaleFactorRoundingPolicy.PassThrough
     )

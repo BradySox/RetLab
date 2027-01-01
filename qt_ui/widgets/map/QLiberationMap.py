@@ -51,6 +51,9 @@ class QLiberationMap(QWebEngineView):
         self.page.settings().setAttribute(
             QWebEngineSettings.WebAttribute.LocalContentCanAccessRemoteUrls, True
         )
+        self.page.settings().setAttribute(
+            QWebEngineSettings.WebAttribute.LocalContentCanAccessFileUrls, True
+        )
 
         # The coordinate picker copies through execCommand, which needs this.
         self.page.settings().setAttribute(

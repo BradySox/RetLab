@@ -200,7 +200,9 @@ class PackageBuilder:
         ):
             if airfield.captured != self.is_player:
                 continue
-            if airfield == arrival:
+            # Never reached: a Player never equals a bool, so no flight gets a divert
+            # field. Upstream v1.6.0 has the same comparison.
+            if airfield == arrival:  # type: ignore[unreachable]
                 continue
             if not airfield.can_operate(aircraft):
                 continue

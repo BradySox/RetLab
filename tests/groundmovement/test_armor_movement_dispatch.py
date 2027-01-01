@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from itertools import count
 from dataclasses import replace
 import pickle
 from typing import Any
@@ -39,7 +38,7 @@ from shapely.geometry import box
 
 def prepare(world: Any) -> Any:
     world.game.turn = 1
-    world.game.next_group_id = count(100).__next__
+    world.game.next_group_id = iter(range(100, 100_000)).__next__
     return world
 
 

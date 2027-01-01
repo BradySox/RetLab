@@ -121,8 +121,8 @@ def test_override_stamps_pinned_country() -> None:
         cast(Any, squadron_def), _config("USA")
     )
     assert result is squadron_def
-    assert squadron_def.country.id == USA.id
-    assert squadron_def.country.name == "USA"
+    assert squadron_def.country.id == USA.id  # type: ignore[union-attr]
+    assert squadron_def.country.name == "USA"  # type: ignore[union-attr]
 
 
 def test_override_aborts_on_unknown_name() -> None:

@@ -39,7 +39,7 @@ The export script (`pydcs/tools/pydcs_export.lua`) always writes to `%USERPROFIL
 pydcs (`.github/workflows/pythonpackage.yml`): `mypy dcs`, `flake8 .`, `pytest` (Python 3.11–3.13).
 
 Retribution (`.github/workflows/lint.yml`, `test.yml`, `.github/actions/mypy`):
-`black --check .`, `mypy game`, `mypy tests`, `pytest tests` (CI uses Python 3.11).
+`black --check .`, `mypy game`, `mypy tests`, `pytest tests` (CI uses Python 3.14).
 A local venv may be older (e.g. 3.10). If a failure looks version-specific, say so and
 don't work around it.
 

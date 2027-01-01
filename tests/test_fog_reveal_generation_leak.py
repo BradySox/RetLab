@@ -57,6 +57,6 @@ def test_generation_runs_with_the_fog_intact(monkeypatch: pytest.MonkeyPatch) ->
     fogofwar.set_fog_revealed(True)
     result = generator.generate_miz(Path("unused.miz"))
     assert result == "unit-map"
-    assert seen["revealed_during_generation"] is False
+    assert seen["revealed_during_generation"] is False  # type: ignore[unreachable]
     # The player's map overview survives generation untouched.
     assert fogofwar.fog_revealed()

@@ -22,7 +22,7 @@ JETS = ["CH_MiG-29MU2", "CH_Su-24MU", "CH_Su-27P1M"]
 def unit_data(tmp_path: Path) -> None:
     persistency.setup(str(tmp_path), prefer_liberation_payloads=False, port=16893)
     PayloadDirectories.set_fallback(RESOURCES / "customized_payloads")
-    FlyingType._payload_cache = None  # type: ignore[assignment]
+    FlyingType._payload_cache = None
 
 
 def aircraft(dcs_id: str) -> AircraftType:

@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from itertools import count
 from dataclasses import replace
 import pickle
 from types import SimpleNamespace
@@ -61,8 +60,8 @@ def stock(world: Any) -> Any:
     )
     world.a.coalition.transfers = []
     world.b.coalition.transfers = []
-    world.game.next_unit_id = count(1000).__next__
-    world.game.next_group_id = count(100).__next__
+    world.game.next_unit_id = iter(range(1000, 100_000)).__next__
+    world.game.next_group_id = iter(range(100, 100_000)).__next__
     world.game.faction_for = faction_for
     world.game.transit_network_for = network_for
     return world

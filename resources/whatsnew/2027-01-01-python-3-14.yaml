@@ -1,0 +1,8 @@
+date: 2027-01-01
+title: Newer Python and map engine
+change: >-
+  RetLab now runs on Python 3.14 and Qt 6.12, the versions upstream v1.6.0 uses. Nothing looks
+  different. Your saves still load. If you run from source, run scripts\bootstrap-env.ps1 -Force
+  once to rebuild the environment.
+watch: >-
+  Watch for the app freezing, or white blocks on the map, while DCS is running.

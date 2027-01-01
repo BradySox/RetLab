@@ -429,7 +429,7 @@ This repo is sensitive to Python drift on Windows. If `.venv` was created from a
 that later moved or was removed, every repo-local command fails the same confusing way.
 
 ```powershell
-.\scripts\bootstrap-env.ps1  # find Python 3.11, recreate .venv, install requirements
+.\scripts\bootstrap-env.ps1  # find Python 3.14, recreate .venv, install requirements
 .\scripts\check-env.ps1      # verify Python, venv, and Git LFS auth
 ```
 

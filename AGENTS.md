@@ -150,7 +150,7 @@ hard-constraints list or a surviving note. The deleted debt register is at
 
 | Layer | Choice |
 |---|---|
-| Campaign engine | Python 3.11 (`game/`). Library catalog, reference only: https://github.com/vinta/awesome-python |
+| Campaign engine | Python 3.14 (`game/`). Library catalog, reference only: https://github.com/vinta/awesome-python |
 | UI | PyQt (`qt_ui/`) + React/Leaflet client (`client/`) — client NOT type-checked in CI |
 | Mission scripting | **Lua 5.1** sandbox plugins (`resources/plugins/`) — no `os`/`io`, no `goto`, definition order matters |
 | In-mission framework | **MOOSE** (bundled `Moose.lua`; some plugins vendor classes verbatim) is the standard. **MIST is not loaded** since 2026-11-12 (DM call, `retlab-mist-removal-notes.md`): CTLD runs on Ops.CTLD and AUTOLASE, and Skynet gets only the MIST functions it calls from `skynetiads/skynet-mist-compat.lua`. A merged upstream Lua file that calls `mist.*` must be ported to MOOSE or the DCS API; never add a `mist.` call. MOOSE API docs: https://flightcontrol-master.github.io/MOOSE_DOCS_DEVELOP/Documentation/index.html |

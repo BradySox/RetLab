@@ -10,6 +10,8 @@ import asyncio
 import re
 from typing import Any, Iterable, MutableMapping, Optional
 
+from fastapi.routing import iter_route_contexts
+
 from game.server.app import app
 
 _PATH_PARAM = re.compile(r"\{[^}]+\}")
@@ -75,7 +77,8 @@ def websocket_handshake(path: str, query: str = "") -> str:
 
 def http_routes() -> Iterable[tuple[str, str]]:
     """Every (method, path) the app serves over HTTP."""
-    for route in app.routes:
-        for method in sorted(getattr(route, "methods", None) or ()):
+    for route in iter_route_contexts(app.routes):
+        for method in sorted(route.methods or ()):
             if method not in ("HEAD", "OPTIONS"):
-                yield method, getattr(route, "path")
+                assert route.path is not None
+                yield method, route.path

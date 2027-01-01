@@ -370,7 +370,7 @@ def test_capture_publishes_rehomed_motorpool_tgo_update() -> None:
     captured_cp.capture(game, events, Player.BLUE)
 
     assert tgo.control_point is destination_cp
-    assert events.updated_tgos == {tgo}
+    assert events.updated_tgos == {tgo}  # type: ignore[unreachable]
 
 
 def test_motorpools_inside_capture_zone_reports_only_inside() -> None:
