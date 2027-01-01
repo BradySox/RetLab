@@ -38,7 +38,16 @@ Long legs are the main cause: under 3 miles between points, 8% of the road is of
 
 - The first and last waypoint never move. They bind the road to its two bases.
 - Every bend point moves to the nearest road, main roads first. A point is added wherever the
-  road bends more than 100 ft from the line (`MAX_OFF`, DM call 2026-12-28).
+  road bends more than 500 ft from the line (`MAX_OFF`, DM call 2026-12-29). It was 100 ft
+  for a day: the 22 campaigns had 37,014 waypoints, up to 919 on one road, which is too many
+  to work with in the editor. At 500 ft they have 15,166, at most 274 on one road.
+- Two front roads are drawn finer, because the sector war (features doc §111) gives a whole
+  sector to one side and at 500 ft each road tipped one. Fulda Gap 1985's Fulda–Erfurt is at
+  300 ft; at 500 ft the front starts 9 miles farther east. Rolling Thunder's Ban Karai–Lang Vei
+  is at 150 ft; at 200 ft and over it loses its one border battle. After any change to a front
+  road, compare where the front starts in a new game.
+- Spacing the points out further needs On Road legs to look right, and RetLab does not follow
+  those: its map and front lines run straight from waypoint to waypoint.
 - The way is the direct one: main roads are only slightly preferred (up to 1.25 times).
 - Junction loops and slip-road zigzags are trimmed (`trim_zigzags`).
 - Two roads on the same pavement get exactly the same line (`follow`).
@@ -69,6 +78,8 @@ through each bend made spurs and zigzags. With `--loose` the drawn line only sho
 - Cross-country miles past the first cost 12 times a road mile. At 3 times, Orote (Guam) and
   Kagman (Saipan) got a 1.9-mile straight leg over water instead of the road round the bay.
 - `--cut <names>` removes roads. `--keep <names>` leaves roads as drawn.
+- `--thin` only drops waypoints from the roads as drawn. Every point left is one that was
+  there, and a point where two roads join stays. It needs no DCS install.
 - `--draw` writes the `.miz` and changes nothing in it but the roads.
 
 **Check the ground under a front-line road.** The front needs ground the landmap allows, and
@@ -117,15 +128,17 @@ Leaving a front's own road as drawn puts it back where it was (tried on the firs
 
 | | |
 |---|---|
-| Total road length | 1,498 mi |
-| Waypoints | 3,842; at most 498 on one road |
-| Distance from DCS's road, middle case | 17 ft |
-| 95% of the line | within 67 ft |
-| Worst | 188 ft |
+| Total road length | 1,478 mi |
+| Waypoints | 1,593; at most 207 on one road |
+| Distance from DCS's road, middle case | 71 ft |
+| 95% of the line | within 319 ft |
+| Worst | 495 ft |
 | Roads that take two turns at 120 miles a turn | 3 of 20 |
 
-- Two roads have a spot over 110 ft off, both where DCS's data has a gap in the road:
-  Brandis–Holzdorf 188 ft and Merseburg–Brandis 167 ft.
+- DCS's data has a gap in two roads: Brandis–Holzdorf and Merseburg–Brandis.
+- Frankfurt–Fulda makes a hook about 5 miles long about 40 miles from Frankfurt, here and in Fulda
+  Gap 1985. DCS has no road straight on: the way round is 1.3 miles longer, leaves the approved
+  road by up to 4.3 miles and has detours of its own (checked 2026-12-29).
 - Larz–Stendal goes through Pritzwalk, as the DM drew it.
 - Bitburg–Spangdahlem (14 mi for 6) and Spangdahlem–Hahn (36 for 26) have no shorter way in
   DCS's data, whatever the road type. The second dips south to a Mosel bridge.
