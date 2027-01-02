@@ -112,6 +112,9 @@ class QLiberationWindow(QMainWindow):
         self.timeline = AtoTimeline(self.game_model)
         self.timeline.flight_selected.connect(self.ato_panel.select_flight_on_map)
         self.timeline.package_opened.connect(self.ato_panel.open_package)
+        self.timeline.plan_changed.connect(
+            self.ato_panel.package_panel.filter_bar.refresh
+        )
         self.timeline.warning_count_changed.connect(self._set_timeline_title)
         self.ato_panel.package_selected.connect(self.timeline.set_selected_package)
         # The strip under the map: the Info Panel and the timeline share it (§142).

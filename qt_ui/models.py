@@ -281,6 +281,15 @@ class AtoModel(QAbstractListModel):
             return package
         return None
 
+    def redraw(self) -> None:
+        """Redraw every package after an edit the model did not make itself.
+
+        Never a bare layoutChanged: without layoutAboutToBeChanged the sorted
+        Packages list keeps freed indexes, and the app crashes.
+        """
+        if self.ato.packages:
+            self.dataChanged.emit(self.index(0), self.index(self.rowCount() - 1))
+
     def add_package(self, package: Package) -> None:
         """Adds a package to the ATO."""
         with self.game_model.sim_controller.paused_sim():

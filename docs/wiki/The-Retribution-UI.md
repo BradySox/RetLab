@@ -58,6 +58,9 @@ The **Air Tasking Order** lists every package planned for the turn, and each pac
 - Add flights, set tasks (including the fork's **JAMMING**, **TARPS** and **CSAR**), choose
   loadouts, edit waypoints and altitudes.
 
+The pickers above the Packages list sort it by TOT, start time, name or type, and filter it by type or
+player flights. They change the view only, never the mission.
+
 Full workflow: [Mission Planning](Mission-planning).
 
 ### The Timeline tab

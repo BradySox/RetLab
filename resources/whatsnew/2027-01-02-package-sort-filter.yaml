@@ -1,0 +1,8 @@
+date: 2027-01-02
+title: Sort and filter the Packages list
+change: >-
+  Pickers above the Packages list sort it by TOT, start time, name or type, and show
+  one package type or only player flights. The mission is not affected. The sort is
+  remembered; the filters are not.
+watch: >-
+  Check that Edit, Clone and Cancel act on the package you highlighted.

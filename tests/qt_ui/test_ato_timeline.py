@@ -38,9 +38,7 @@ def panel(app: QApplication, monkeypatch: pytest.MonkeyPatch) -> Any:
         game=game,
         get=lambda: game,
         sim_controller=SimpleNamespace(paused_sim=nullcontext),
-        ato_model=SimpleNamespace(
-            packages=[], layoutChanged=SimpleNamespace(emit=lambda: None)
-        ),
+        ato_model=SimpleNamespace(packages=[], redraw=lambda: None),
     )
     widget = AtoTimeline(model)
     widget.timer.stop()
