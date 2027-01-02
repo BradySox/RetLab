@@ -9270,7 +9270,8 @@ In git history at `git show c08b85de2:docs/dev/design/414th-living-battlespace-n
 **Design note:** [retlab-retribution-long-view.md](design/retlab-retribution-long-view.md) seam 4.
 
 Five changes to how the ground war moves, landed together 2026-08-17. Each has its own setting,
-each defaults on, and with all five off the behaviour is upstream's exactly.
+each defaults on. With all five off the line moves as upstream's does, apart from the three
+verdict fixes below, which have no setting.
 
 ### What was wrong
 
@@ -9286,6 +9287,21 @@ each defaults on, and with all five off the behaviour is upstream's exactly.
 `ENEMY_BASE_STRENGTH_RECOVERY = 0.05` at `game/game.py:91` is defined and **never referenced** — red
 bases have never recovered strength. Left alone deliberately: wiring it up is a balance change, not a
 supply rule, and rung A can only ever reduce blue's free drift.
+
+### Who wins a front (2027-01-01, DM call)
+
+`commit_front_line_battle_impact`. Three faults fixed after reading upstream #877, whose full
+net-pressure score was **not** adopted: it weighs the surviving force at 40%, which rung C already
+counts when it places the line, and it moves fronts with no fighting.
+
+- Even losses on Defensive or Ambush were a free minor win each turn. The stance rule now only caps
+  a win; it cannot create one.
+- The enemy's stance was never read. An enemy on Retreat now loses ground (0.3, one sector) unless
+  the losses already made it a strong win. Red's planner retreats below a 0.5 force ratio. The
+  player's own Retreat is still checked first.
+- The "outnumber 3 to 1 despite losses" branch sat behind the 2 to 1 branch and never ran.
+
+Tests: `tests/sim/test_front_line_result.py`.
 
 ### Rung A — reinforcement follows the supply lines
 

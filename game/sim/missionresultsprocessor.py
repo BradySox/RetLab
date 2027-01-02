@@ -767,6 +767,9 @@ class MissionResultsProcessor:
                     delta = STRONG_DEFEAT_INFLUENCE
                     status_msg = f"Allied forces are retreating along the {cp.name}-{enemy_cp.name} frontline, suffering a strong defeat."
                 else:
+                    enemy_retreating = (
+                        enemy_cp.stances.get(cp.id) == CombatStance.RETREAT
+                    )
                     if enemy_casualties > ally_casualties:
                         player_won = True
                         if cp.stances[enemy_cp.id] == CombatStance.BREAKTHROUGH:
@@ -776,28 +779,32 @@ class MissionResultsProcessor:
                             if ratio > 3:
                                 delta = STRONG_DEFEAT_INFLUENCE
                                 status_msg = f"Enemy casualties massively outnumber allied casualties along the {cp.name}-{enemy_cp.name} frontline.  Allied forces win a strong victory."
-                            elif ratio < 1.5:
+                            elif ratio < 1.5 and not enemy_retreating:
                                 delta = MINOR_DEFEAT_INFLUENCE
                                 status_msg = f"Enemy casualties minorly outnumber allied casualties along the {cp.name}-{enemy_cp.name} frontline.  Allied forces win a minor victory."
                             else:
                                 delta = DEFEAT_INFLUENCE
                                 status_msg = f"Enemy casualties outnumber allied casualties along the {cp.name}-{enemy_cp.name} frontline.  Allied forces claim a victory."
                     elif ally_casualties > enemy_casualties:
+                        # Even with casualties if the enemy is overwhelmed, they are going to lose ground
                         if (
-                            ally_units_alive > 2 * enemy_units_alive
-                            and player_aggresive
-                        ):
-                            # Even with casualties if the enemy is overwhelmed, they are going to lose ground
-                            player_won = True
-                            delta = MINOR_DEFEAT_INFLUENCE
-                            status_msg = f"Despite suffering losses, allied forces still outnumber enemy forces along the {cp.name}-{enemy_cp.name} frontline.  Due to allied force's aggressive posture, allied forces claim a minor victory."
-                        elif (
                             ally_units_alive > 3 * enemy_units_alive
                             and player_aggresive
                         ):
                             player_won = True
                             delta = STRONG_DEFEAT_INFLUENCE
                             status_msg = f"Despite suffering losses, allied forces still heavily outnumber enemy forces along the {cp.name}-{enemy_cp.name} frontline.  Due to allied force's aggressive posture, allied forces claim a major victory."
+                        elif enemy_retreating:
+                            player_won = True
+                            delta = DEFEAT_INFLUENCE
+                            status_msg = f"Enemy forces are retreating along the {cp.name}-{enemy_cp.name} frontline.  Allied forces claim a victory."
+                        elif (
+                            ally_units_alive > 2 * enemy_units_alive
+                            and player_aggresive
+                        ):
+                            player_won = True
+                            delta = MINOR_DEFEAT_INFLUENCE
+                            status_msg = f"Despite suffering losses, allied forces still outnumber enemy forces along the {cp.name}-{enemy_cp.name} frontline.  Due to allied force's aggressive posture, allied forces claim a minor victory."
                         else:
                             # But if the enemy is not outnumbered, we lose
                             player_won = False
@@ -808,18 +815,26 @@ class MissionResultsProcessor:
                                 delta = DEFEAT_INFLUENCE
                                 status_msg = f"Allied casualties outnumber enemy casualties along the {cp.name}-{enemy_cp.name} frontline.  Allied forces suffer a defeat."
 
-                    # No progress with defensive strategies
-                    if player_won and cp.stances[enemy_cp.id] in [
-                        CombatStance.DEFENSIVE,
-                        CombatStance.AMBUSH,
-                    ]:
+                    elif enemy_retreating:
+                        player_won = True
+                        delta = DEFEAT_INFLUENCE
+                        status_msg = f"Enemy forces are retreating along the {cp.name}-{enemy_cp.name} frontline.  Allied forces claim a victory."
+
+                    # Limited progress with defensive strategies. A cap on a win, never
+                    # a win by itself: an even fight (delta 0) stays a stalemate.
+                    if (
+                        player_won
+                        and delta > 0.0
+                        and cp.stances[enemy_cp.id]
+                        in [CombatStance.DEFENSIVE, CombatStance.AMBUSH]
+                    ):
                         print(
                             f"Allied forces have adopted a defensive stance along the {cp.name}-{enemy_cp.name} "
                             f"frontline, making only limited progress."
                         )
                         delta = MINOR_DEFEAT_INFLUENCE
 
-                # Handle the case where there are no casualties at all on either side but both sides still have units
+                # Losses were even (often none at all) and both sides still have units
                 if delta == 0.0:
                     print(status_msg)
                     self.game.message(

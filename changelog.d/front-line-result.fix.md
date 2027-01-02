@@ -1,0 +1,1 @@
+* **[Campaign]** A front line with even losses is a stalemate on Defensive or Ambush too, an enemy that retreats gives up ground, and attacking with over three times the enemy's vehicles is a strong win again.

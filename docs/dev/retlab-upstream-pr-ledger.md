@@ -4,6 +4,14 @@ Moved out of `CLAUDE.md` 2026-09-23. The standing rules it implies are summarise
 *Upstream PRs — standing rules*; this file is the PR-by-PR record. Its counts go stale fast —
 re-verify with GitHub before acting on any line.
 
+**2027-01-01: open PRs by others swept (47), Brady's picks.**
+
+- Ported: #1004 follow-ups (RetLab #1656), #929 landing credit (#1657), #978 (#1658), #1018 sorting
+  only (#1659).
+- #877 front line: three faults fixed our way, the full scoring declined. See features doc §90.
+- #944 (the 2.9.16.201 Mirage III mod update) is **not** in RetLab, which has the older 2.5.7.01 mod
+  support. The watch list below had it wrong.
+
 **2026-12-22: native DTC follow-ups (Brady's picks).** pydcs #39 (the DTC seams) merged
 2026-12-19; #966 now pins pydcs `4d090611`.
 
@@ -57,7 +65,7 @@ re-verify with GitHub before acting on any line.
 - **This watch list replaces every older "Watch" bullet below.**
   - **Watch (not in RetLab, touches our work):** #772 SEAD · #782 QRA · #681 and #877 front line · #754 kneeboard · #930 plugin drop-downs · #916 captured bases · #934/#936 map options and base layers · #941 VWV F-111C · #954 tracker.
   - **Not in RetLab, worth a look:** #963 empty pylon · #985 payload local constants · #982 formation spacing · #991/#992 AI fuel · #902 gun radars · #978 Saved Games detection.
-  - **Already in RetLab, no longer watched:** #765 · #769 · #821 · #823 · #848 · #897 · #915 · #927 · #929 · #938 · #944 · #953 · #956 · #957 · #958–#962 · #964 · #976. A merge shows up in the next sync diff.
+  - **Already in RetLab, no longer watched:** #765 · #769 · #821 · #823 · #848 · #897 · #915 · #927 · #929 · #938 · #953 · #956 · #957 · #958–#962 · #964 · #976. A merge shows up in the next sync diff.
   - **Dropped:** the rest (Pretense-era #487/#489/#507, #568, #686, #692, #723, #849, #852, #870, #888, #943, #981).
 
 **2026-11-07: #874 carries the Link 4 band move (fork #1193).** Upstream `dev` is still `49e8067f`.

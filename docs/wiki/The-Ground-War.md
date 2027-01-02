@@ -54,8 +54,8 @@ and give when they break.
 
 Take the crossroads behind an enemy base and it stops replacing what you kill.
 
-Each of these five is a setting, all on by default; turning them all off restores upstream
-behaviour exactly.
+Each of these five is a setting, all on by default; turning them all off restores upstream's
+line movement. The mission outcomes below differ from upstream in three cases.
 
 ### Mission outcomes
 
@@ -63,6 +63,15 @@ Results adjust the strength ratings by an influence scaled to how lopsided the g
 strongest when one side is wiped out, when casualties run worse than 3:1, or when a side is in
 **Retreat**; weakest on close fights. Any side with zero survivors loses, a Retreat stance forces a
 loss, otherwise the heavier casualties lose.
+
+Three cases differ from upstream:
+
+- **Even losses are a stalemate**, including when nobody lost a vehicle. Upstream gives a player on
+  **Defensive** or **Ambush** a minor win.
+- **An enemy on Retreat gives up ground** even when nobody lost a vehicle. Red's planner retreats
+  when it has less than half your vehicles on that front. You win, or win narrowly if you are dug in.
+- **Attacking with more than three times the enemy's vehicles** wins strongly despite heavier losses.
+  Upstream checks the two-to-one rule first and gives a minor win.
 
 **CAS and BAI are the attrition.** Every armour or infantry unit your aircraft destroy counts
 against the enemy's casualty ratio for that sector. Convoy interdiction counts for the same reason.
