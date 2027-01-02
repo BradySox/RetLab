@@ -12,7 +12,7 @@ from game.theater import OffMapSpawn
 from qt_ui.models import PackageModel
 
 
-def apply_default_start_type(flight: Flight) -> None:
+def reset_start_type(flight: Flight) -> None:
     """Re-derive the start type after the seats change: a player flight follows the
     player default, and some tasks (CSAR) have one of their own.
 
@@ -61,7 +61,7 @@ class QFlightStartType(QGroupBox):
         if isinstance(self.flight.departure, OffMapSpawn):
             return
 
-        apply_default_start_type(self.flight)
+        reset_start_type(self.flight)
         self.start_type.setCurrentText(self.flight.start_type.value)
 
         self.package_model.update_tot()

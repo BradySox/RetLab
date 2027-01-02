@@ -47,7 +47,7 @@ from qt_ui.windows.mission.flight.payload.QFlightPayloadTab import (
 )
 from qt_ui.windows.mission.flight.settings.QFlightSlotEditor import FlightRosterEditor
 from qt_ui.windows.mission.flight.settings.QFlightStartType import (
-    apply_default_start_type,
+    reset_start_type,
 )
 
 POLL_MS = 500
@@ -410,7 +410,7 @@ class FlightPanel(QWidget):
         # The player-only points first: they change the time the start type is
         # planned with.
         self.flight.refresh_player_route()
-        apply_default_start_type(self.flight)
+        reset_start_type(self.flight)
         self._changed([self.flight])
         self.game_model.ato_model.client_slots_changed.emit()
 

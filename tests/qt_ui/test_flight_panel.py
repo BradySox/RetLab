@@ -144,7 +144,7 @@ def rig(app: QApplication, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> R
     )
     monkeypatch.setattr(flightpanel, "DcsLoadoutSelector", FakeLoadoutSelector)
     monkeypatch.setattr(flightpanel, "report_saved_fit_changes", lambda *_a: None)
-    monkeypatch.setattr(flightpanel, "apply_default_start_type", lambda _f: None)
+    monkeypatch.setattr(flightpanel, "reset_start_type", lambda _f: None)
     monkeypatch.setattr(flightpanel, "rings_crossed", lambda _f: [])
     monkeypatch.setattr(
         flightpanel, "timed_route", lambda f: [(w, TOT) for w in f.navs]

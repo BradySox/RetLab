@@ -12629,7 +12629,7 @@ the DM's pick.
 
 - `qt_ui/widgets/flightpanel.py` (`FlightPanel`), wired in `qt_ui/windows/QLiberationWindow.py`.
 - Shared with the Edit flight window: `FlightRosterEditor`, `DcsLoadoutSelector`,
-  `apply_default_start_type`, `report_saved_fit_changes`, `reconcile_player_laser_codes`.
+  `reset_start_type`, `report_saved_fit_changes`, `reconcile_player_laser_codes`.
 - `tests/qt_ui/test_flight_panel.py`.
 
 ### Constraints
