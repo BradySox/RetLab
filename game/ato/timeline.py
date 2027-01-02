@@ -40,7 +40,7 @@ SUPPRESSORS = {FlightType.DEAD, FlightType.SEAD}
 
 _NOT_FLOWN = {FlightWaypointType.BULLSEYE, FlightWaypointType.DIVERT}
 
-TimedRoute = list[tuple["FlightWaypoint", datetime]]
+type TimedRoute = list[tuple[FlightWaypoint, datetime]]
 
 
 @dataclass(frozen=True)
