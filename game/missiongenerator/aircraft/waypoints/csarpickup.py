@@ -17,6 +17,10 @@ from .pydcswaypointbuilder import PydcsWaypointBuilder
 #: How long the rescue helicopter holds at the pickup waiting for the pilot.
 PICKUP_DURATION_SECONDS = 300
 
+#: How fast a survivor covers the ground to the helicopter. Upstream saw about 4 m/s
+#: in DCS; slower here, because the straight line isn't always the way they take.
+SURVIVOR_SPEED_MPS = 2.5
+
 #: How long the helicopter holds its hover before the pilot is winched aboard.
 #: Long enough to read as a hoist, short enough not to leave the flight sat over a
 #: threat area. OpsCSAR.lua times the hold; this is only the value it is given.
@@ -107,6 +111,15 @@ class CsarPickupBuilder(PydcsWaypointBuilder):
             )
             return
 
+        # The helicopter waits for the mate with the longest walk.
+        mates = self._cluster_mates(target)
+        furthest = max(
+            (mate.position.distance_to_point(waypoint.position) for mate in mates),
+            default=0.0,
+        )
+        groups = self.mission_data.csar_pilot_groups
+        mate_ids = [groups[str(mate.id)].group_id for mate in mates]
+
         # Set down vertically rather than running on. The pickup is unprepared
         # ground with a survivor stood next to it, so a rolling landing is both
         # unrealistic and more likely to end badly.
@@ -114,12 +127,12 @@ class CsarPickupBuilder(PydcsWaypointBuilder):
         waypoint.add_task(
             Embarking(
                 position=Vector2(waypoint.position.x, waypoint.position.y),
-                groupids=[pilot_group.group_id, *self._cluster_group_ids(target)],
-                duration=PICKUP_DURATION_SECONDS,
+                groupids=[pilot_group.group_id, *mate_ids],
+                duration=PICKUP_DURATION_SECONDS + round(furthest / SURVIVOR_SPEED_MPS),
             )
         )
 
-    def _cluster_group_ids(self, target: DownedPilot) -> list[int]:
+    def _cluster_mates(self, target: DownedPilot) -> list[DownedPilot]:
         """The other survivors this landing also collects.
 
         DCS boards only the groups the Embarking task names, so a cluster-mate left
@@ -134,14 +147,13 @@ class CsarPickupBuilder(PydcsWaypointBuilder):
             if isinstance(package.target, DownedPilot)
             and any(f.flight_type is FlightType.CSAR for f in package.flights)
         }
-        groups = self.mission_data.csar_pilot_groups
         return [
-            groups[str(mate.id)].group_id
+            mate
             for mate in target.cluster(meters(settings.csar_cluster_radius))
             if mate is not target
             and mate.id not in own_flight
             and not mate.needs_hover_extraction(settings)
-            and str(mate.id) in groups
+            and str(mate.id) in self.mission_data.csar_pilot_groups
         ]
 
     def _build_hover_hold(self, waypoint: MovingPoint, target: DownedPilot) -> None:

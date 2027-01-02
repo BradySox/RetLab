@@ -1335,6 +1335,8 @@ given a TOT 5 minutes out from a base 29 minutes away; the mission shipped
 
 **2026-12-28** the landing order now names every survivor in the group; before, only the target boarded, so a landing pickup could not have passed.
 
+**2027-01-01** everyone beside the helicopter as it lifts off is credited, and the lead and wingman each count their own. Before, a boarded pilot who never vanished from DCS 2.9.34's unit list was left missing. Look in `dcs.log` for `[OpsCSAR] Pilot ... embarked on` once per pilot.
+
 **History:** adopted 2026-08-17 from upstream `82b3ab10`. Never flown.
 - **What it is:** survivors within `csar_cluster_radius` (default 1000 m) are collected by one rescue flight instead of one flight each. The planner takes the whole cluster off the board when it frags the package, the survivors' embark zone stretches to reach the furthest member, and OpsCSAR.lua rebuilds the cluster at runtime so a mate who was already killed or collected is not credited.
 - **What CI cannot exercise:** whether the other survivors actually *walk* to the landing zone. The stretched `EmbarkToTransport` radius is the only thing making them move, and DCS infantry pathing over 1 km of broken ground is not something a unit test can speak to. The hoist half has the opposite risk: it credits the whole cluster on one winch cycle regardless of where they are standing.

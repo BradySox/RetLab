@@ -1,0 +1,9 @@
+date: 2027-01-01
+title: Group rescues count everyone aboard
+change: >-
+  When an AI rescue flight lands for several downed pilots, everyone aboard either
+  helicopter is now rescued. Before, only the pilot it landed for was sure to count.
+  The helicopter also waits longer for a pilot who has farther to walk.
+watch: >-
+  After an AI rescue of two or more pilots close together, check that the debrief
+  lists all of them.

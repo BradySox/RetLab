@@ -1404,8 +1404,8 @@ def test_lua_collects_the_cluster_on_both_pickup_paths() -> None:
     assert "local function cluster_with(entry)" in lua
     # Hover: everyone comes up on the same hold.
     assert "for _, mate in pairs(cluster_with(entry)) do" in lua
-    # Landing: only those who actually left the map are credited.
-    assert "if survivor_in_world(mate) == nil then" in lua
+    # Landing: tests/lua/test_opscsar_landing_credit.py runs it.
+    assert "for _, survivor in ipairs(cluster_with(entry)) do" in lua
 
 
 def test_csar_package_size_ignores_the_flight_weight_factors() -> None:
@@ -1692,6 +1692,8 @@ def test_a_landing_rescue_embarks_the_whole_cluster() -> None:
     tasks = [call.args[0] for call in waypoint.add_task.call_args_list]
     embarking = [t for t in tasks if isinstance(t, Embarking)]
     assert embarking[0].params["groupsForEmbarking"] == {4242: 4242, 1: 1}
+    # 390 m of walking at 2.5 m/s on top of the usual five minutes.
+    assert embarking[0].params["duration"] == 300 + 156
 
 
 def _layout_builder(hover: bool, target: DownedPilot) -> Any:
