@@ -380,7 +380,7 @@ class AtoTimeline(QWidget):
         for model in self.game_model.ato_model.packages:
             if model.package in moves:
                 model.update_tot()
-        self.game_model.ato_model.layoutChanged.emit()
+        self.game_model.ato_model.redraw()
         self.refresh_if_changed()
 
     def _confirm(self, others: dict[Package, datetime]) -> bool:

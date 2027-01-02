@@ -116,3 +116,18 @@ def test_a_changed_tot_moves_the_row_and_keeps_the_selection(view: Any) -> None:
     assert _shown(packages_list) == ["LYNX", "Zulu", "alpha"]
     assert packages_list.currentIndex().row() == 0
     assert packages_list.selected_item.target.name == "LYNX"
+
+
+def test_a_redraw_keeps_the_sorted_lists_indexes(view: Any) -> None:
+    """A bare layoutChanged freed them under the selection and crashed the app."""
+    packages_list, bar = view
+    bar.sort_box.setCurrentText("TOT")
+    packages_list.select_package_row(0, QItemSelectionModel.SelectionFlag.Select)
+    layouts: list[int] = []
+    packages_list.ato_model.layoutChanged.connect(lambda: layouts.append(1))
+    packages_list.ato_model.ato.packages[0].time_over_target = datetime(2000, 1, 1, 6)
+    packages_list.ato_model.redraw()
+    bar.refresh()
+    assert not layouts
+    assert packages_list.selected_item.target.name == "LYNX"
+    assert _shown(packages_list)[0] == "LYNX"

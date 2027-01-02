@@ -12596,6 +12596,8 @@ as §142.
 - It is a proxy model over `AtoModel`. Never reorder `ato.packages` for display.
 - A list row is not an ATO row. Use `QPackageList.package_at` and `package_model_at`, never
   `ato_model.package_at_index` with an index from the list.
+- Never emit a bare `layoutChanged` on `AtoModel`: the proxy frees indexes the list still holds and the
+  app crashes. Use `AtoModel.redraw`.
 - The list re-sorts on the timeline's `plan_changed`, because a TOT edit sends the list no signal.
 
 Not checked in the running app yet: row B409.
