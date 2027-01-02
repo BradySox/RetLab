@@ -155,5 +155,6 @@ pass checklist `§N` is unregistered, or this table drifts.
 | §141 | Growler and Prowler jamming | `aeajamming` | — |
 | §142 | ATO timeline | — | — |
 | §143 | Package sort and filter | — | — |
+| §144 | Flight panel | — | — |
 | — | Skynet IADS engine | `skynetiads` | — |
 | — | Splash Damage (RetLab tuned) | `splashdamage3` | — |

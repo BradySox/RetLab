@@ -61,6 +61,11 @@ The **Air Tasking Order** lists every package planned for the turn, and each pac
 The pickers above the Packages list sort it by TOT, start time, name or type, and filter it by type or
 player flights. They change the view only, never the mission.
 
+Picking a flight opens the **flight panel** right of the map. It holds the planes, loadout, pilots,
+package TOT and waypoint times, and the buttons that reorder or delete NAV points. **Full editor...**
+opens the Edit flight window for pylons, DTC, comms and squadron. **Hide** closes the panel, and
+**Panel** under the Flights list brings it back.
+
 Full workflow: [Mission Planning](Mission-planning).
 
 ### The Timeline tab

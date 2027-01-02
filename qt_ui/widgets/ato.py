@@ -196,6 +196,9 @@ class QFlightPanel(QGroupBox):
     delete buttons for flight management.
     """
 
+    #: The selected flight may have changed. The flight panel follows it (§144).
+    flight_changed = Signal()
+
     def __init__(
         self, game_model: GameModel, package_model: Optional[PackageModel] = None
     ) -> None:
@@ -232,6 +235,14 @@ class QFlightPanel(QGroupBox):
         self.delete_button.clicked.connect(self.on_cancel_flight)
         self.button_row.addWidget(self.delete_button)
 
+        # Shows and hides the flight panel right of the map (§144).
+        self.panel_button = QPushButton("Panel")
+        self.panel_button.setCheckable(True)
+        self.panel_button.setToolTip(
+            "Show the selected flight in a panel right of the map."
+        )
+        self.button_row.addWidget(self.panel_button)
+
         self.selection_changed.connect(self.on_selection_changed)
         self.on_selection_changed()
 
@@ -260,6 +271,7 @@ class QFlightPanel(QGroupBox):
             if not flight.state.cancelable:
                 delete_text = "Abort"
         self.delete_button.setText(delete_text)
+        self.flight_changed.emit()
 
     def change_map_flight_selection(self, index: QModelIndex) -> None:
         events = GameUpdateEvents()
@@ -592,6 +604,13 @@ class QAirTaskingOrderPanel(QSplitter):
 
         self.flight_panel = QFlightPanel(game_model)
         self.addWidget(self.flight_panel)
+
+    def selected_flight(self) -> Optional[tuple[PackageModel, Flight]]:
+        flight_list = self.flight_panel.flight_list
+        flight = flight_list.selected_item
+        if flight_list.package_model is None or flight is None:
+            return None
+        return flight_list.package_model, flight
 
     def select_flight_on_map(self, flight: Flight) -> None:
         """Selects the package and flight owning the given flight.

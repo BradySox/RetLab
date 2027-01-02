@@ -1,0 +1,9 @@
+date: 2027-01-02
+title: Flight panel beside the map
+change: >-
+  Picking a flight opens a panel right of the map with its planes, loadout, pilots,
+  TOT and waypoints. Full editor opens the old window for pylons, DTC and the rest.
+  Hide closes the panel until you press Panel under the Flights list.
+watch: >-
+  Check that the panel follows the flight you pick and that the map stays smooth
+  when it opens.
