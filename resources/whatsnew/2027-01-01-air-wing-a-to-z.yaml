@@ -1,0 +1,7 @@
+date: 2027-01-01
+title: Air Wing window sorted A to Z
+change: >-
+  The aircraft list in the Air Wing window is alphabetical, and an aircraft you add
+  goes in its place instead of at the end.
+watch: >-
+  Click a few aircraft in the list and check that each one opens its own squadrons.
