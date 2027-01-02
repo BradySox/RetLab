@@ -39,6 +39,23 @@ Adoption log:
 | 2026-11-07 | head `12e340f7` | The capture-radius fix (commit `12e340f7`), missed on 2026-09-13. An unrescued pilot was held by the nearest enemy base anywhere on the map, even one down on friendly ground. Now only a pilot in enemy territory and within `csar_capture_radius` (default 30 NM) of the nearest base is captured; anyone else is missing. Tests ported. |
 | 2026-12-07 | head `ac9d1a09` | Commits `b9f95849`, `aef861a0`, `42d60920`, `5c1ab51b`. Ships count and neutral bases do not, on landing and again every turn; enemy ships take no prisoners; a freed prisoner's recovery turns follow whether a human flew them. CSAR's threat check caps a SAM at 30 NM (a helicopter is under its radar horizon past that), and its escorts are optional, A2A and SEAD Escort only, with no SEAD sweep. `closest_control_point` gains `include_neutral` and stops returning a filtered-out first control point. **Not taken:** the debrief capture list (`_record_capture`), as on 2026-08-30. |
 | 2026-12-28 | head `b7f02d8a` | Geoff's two-player, rescue-credit, survivor-position and naming fixes, rewritten as per-instance overrides in `OpsCSAR.lua`; his edits to `Moose.lua` are not taken. See [below](#two-player-flights-same-mission-rescues-and-where-the-survivor-stands-2026-12-28). Checklist B396. **Not taken:** a clear channel per survivor and `beacon.ogg` (RetLab briefs one channel and ships its own tone), and the 5 km landing match in `dcs_retribution.lua` (ours is 20 km, from test 30). |
+| 2027-01-01 | head `43a26496` | Landing pickup credit (commits `c8435c7b`, `5bd667db`, `2eecf962`). See [below](#who-a-landing-pickup-rescues-2027-01-01). Its survival-countdown fix was already here (#1646). Checklist B71. |
+
+### Who a landing pickup rescues (2027-01-01)
+
+From upstream #929 at `43a264963`. In DCS 2.9.34 a survivor who has boarded stays alive in the
+scripting engine at the spot where he boarded, so waiting for him to vanish never credited the
+rest of a group.
+
+- **Aboard means within 30 m of the helicopter as it lifts off**, or gone from the map.
+- **Each helicopter keeps its own landing.** A rescue flight has a wingman by default; his landing
+  used to replace the lead's.
+- **Nobody seen aboard:** the survivor it landed for is credited after 20 seconds on the ground,
+  once no other helicopter of the flight is still down beside them.
+- **Someone seen aboard:** the others nearby stay missing.
+- The helicopter waits longer for a mate who has farther to walk (2.5 m/s).
+
+Checks: `tests/lua/test_opscsar_landing_credit.py`, which runs upstream's own Lua test.
 
 ### Two-player flights, same-mission rescues and where the survivor stands (2026-12-28)
 

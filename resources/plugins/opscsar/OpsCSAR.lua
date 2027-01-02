@@ -60,13 +60,21 @@ local STILL_HERE_WARN_AFTER = 420
 -- Below this much time on the ground it cannot have loaded anybody -- the walk
 -- from the survivor to the touchdown point is LANDING_ZONE_OFFSET on foot.
 local EMBARK_MIN_GROUND_TIME = 20
+-- A survivor reported this close to a helicopter that lifts off is aboard it. In DCS
+-- they were reported within a few metres of where it stood.
+local ABOARD_RADIUS = 30
 
 -- Positive detection that the survivor has boarded.
 --
 -- DCS fires no embark event -- there is nothing in the event enum for troop
 -- transport, and a full AI pickup (touchdown, load, RTB, shutdown) produces no
 -- event attributable to the survivor at all. But it does keep reporting a
--- position for troops it has loaded, and that position is the transport's.
+-- position for troops it has loaded.
+--
+-- That position is not always the transport's. In DCS 2.9.34.31370 the unit stayed
+-- alive at the spot where it boarded for the rest of the mission (upstream #929), so a
+-- survivor aboard may neither vanish nor move. What holds either way: as the
+-- helicopter lifts off, whoever is aboard is reported beside it. See ABOARD_RADIUS.
 --
 -- A survivor never goes anywhere under their own power except the run to a
 -- helicopter that has landed for them, and that run stays inside the embark zone
@@ -752,7 +760,8 @@ local function opscsar_main()
         end
         local travelled =
             distance2d(point.x, point.z, entry.origin_x, entry.origin_z)
-        if travelled <= embark_zone_radius then
+        -- A cluster-mate may cross the whole cluster on foot to reach the helicopter.
+        if travelled <= embark_zone_radius + cluster_radius then
             return nil
         end
         return entry.helo_name
@@ -1066,48 +1075,135 @@ local function opscsar_main()
         return nil
     end
 
+    -- By helicopter: the survivor it landed for, and when. Rescue flights have a
+    -- wingman by default, who lands for the same survivor.
+    local landings = {}
+
     local function on_lz_landing(unit)
         local point = unit:getPoint()
         local entry = survivor_awaiting_pickup_at(point, unit:getCoalition())
         if entry == nil then
             return
         end
-        entry.embark_helo = unit:getName()
-        entry.embark_landed_at = timer.getTime()
+        landings[unit:getName()] = { entry = entry, time = timer.getTime() }
         opscsar_log(
-            entry.embark_helo .. " has landed to collect " .. tostring(entry.id)
+            unit:getName() .. " has landed to collect " .. tostring(entry.id)
         )
+    end
+
+    -- Whether a survivor is with a helicopter that is lifting off at this point.
+    local function is_aboard(entry, point)
+        local survivor = survivor_in_world(entry)
+        if survivor == nil then
+            return entry.last_x ~= nil
+        end
+        local position = survivor:getPoint()
+        return distance2d(position.x, position.z, point.x, point.z) <= ABOARD_RADIUS
+    end
+
+    -- They may still exist in the world after boarding. Without this, Ops.CSAR would
+    -- keep calling MAYDAY for them and offer them to players.
+    local function forget_in_ops_csar(entry)
+        if entry.instance then
+            pcall(function()
+                entry.instance:_RemoveNameFromDownedPilots(entry.group_name, true)
+            end)
+        end
+    end
+
+    -- Whether another helicopter still stands at the landing zone of these survivors.
+    local function another_is_waiting(candidates)
+        for name, landing in pairs(landings) do
+            local helo = Unit.getByName(name)
+            if helo ~= nil and helo:isExist() then
+                for _, survivor in ipairs(candidates) do
+                    if landing.entry == survivor then
+                        return true
+                    end
+                end
+            end
+        end
+        return false
+    end
+
+    -- Credits a pickup that nobody was seen aboard for, once no other helicopter of
+    -- the flight can turn out to have them.
+    local function settle_pending_credit(entry)
+        if entry.pending_credit == nil or entry.done then
+            return
+        end
+        -- The wingman may have landed for somebody else of the cluster.
+        local cluster = cluster_with(entry)
+        table.insert(cluster, entry)
+        if entry.boarding_seen then
+            entry.pending_credit = nil
+        elseif not another_is_waiting(cluster) then
+            record_rescue(entry, entry.pending_credit, "embarked on")
+            forget_in_ops_csar(entry)
+        end
     end
 
     local function on_lz_takeoff(unit)
         local name = unit:getName()
-        for _, entry in pairs(tracked) do
-            if not entry.done and entry.embark_helo == name then
-                local on_ground = timer.getTime() - (entry.embark_landed_at or 0)
-                entry.embark_helo = nil
-                if on_ground >= EMBARK_MIN_GROUND_TIME then
-                    opscsar_log(
-                        name .. " lifted from the pickup after "
-                        .. math.floor(on_ground) .. "s on the ground."
-                    )
-                    record_rescue(entry, name, "embarked on")
-                    -- Cluster-mates walk to the same landing zone, so credit any
-                    -- who have gone from the map. Checked rather than assumed:
-                    -- one still standing there did not make it aboard in time.
-                    for _, mate in pairs(cluster_with(entry)) do
-                        if survivor_in_world(mate) == nil then
-                            record_rescue(mate, name, "embarked on")
-                        end
-                    end
-                else
-                    opscsar_log(
-                        name .. " left the pickup for " .. tostring(entry.id)
-                        .. " after only " .. math.floor(on_ground)
-                        .. "s; too brief to have loaded anyone."
-                    )
-                end
-                return
+        local landing = landings[name]
+        if landing == nil then
+            return
+        end
+        landings[name] = nil
+        local entry = landing.entry
+        local on_ground = timer.getTime() - landing.time
+        if on_ground < EMBARK_MIN_GROUND_TIME then
+            opscsar_log(
+                name .. " left the pickup for " .. tostring(entry.id)
+                .. " after only " .. math.floor(on_ground)
+                .. "s; too brief to have loaded anyone."
+            )
+            return
+        end
+        opscsar_log(
+            name .. " lifted from the pickup after "
+            .. math.floor(on_ground) .. "s on the ground."
+        )
+        -- Cluster-mates walk to the same landing zone, so credit everybody who is
+        -- with this helicopter. Checked rather than assumed: one who is elsewhere
+        -- is aboard its wingman, or did not make it in time.
+        local point = unit:getPoint()
+        local candidates = {}
+        for _, survivor in ipairs(cluster_with(entry)) do
+            if not survivor.done then
+                table.insert(candidates, survivor)
             end
+        end
+        if not entry.done then
+            table.insert(candidates, entry)
+        end
+        local aboard = {}
+        for _, survivor in ipairs(candidates) do
+            if is_aboard(survivor, point) then
+                table.insert(aboard, survivor)
+            end
+        end
+        if #aboard > 0 then
+            -- The check works here, so those it doesn't find aboard are not.
+            for _, survivor in ipairs(candidates) do
+                survivor.boarding_seen = true
+            end
+        elseif not entry.done and not entry.boarding_seen then
+            -- It stayed as long as a pickup takes, so it was one, unless it turns out
+            -- that they are with the wingman. See settle_pending_credit.
+            entry.pending_credit = name
+            settle_pending_credit(entry)
+            return
+        end
+        for _, survivor in ipairs(aboard) do
+            record_rescue(survivor, name, "embarked on")
+            forget_in_ops_csar(survivor)
+        end
+        if #aboard < #candidates then
+            opscsar_log(
+                name .. " left without " .. (#candidates - #aboard)
+                .. " of the survivors nearby."
+            )
         end
     end
 
@@ -1137,6 +1233,7 @@ local function opscsar_main()
 
     local function check_pickups()
         for _, entry in pairs(tracked) do
+            settle_pending_credit(entry)
             if entry.done then
                 -- Whatever became of the pilot, a flight left in its hover would
                 -- never come home. Always give the route back.
@@ -1294,8 +1391,6 @@ local function opscsar_main()
                         last_y = nil,
                         origin_x = nil,
                         origin_z = nil,
-                        embark_helo = nil,
-                        embark_landed_at = nil,
                         helo_name = nil,
                         helo_seen = nil,
                         helo_first_seen = nil,
