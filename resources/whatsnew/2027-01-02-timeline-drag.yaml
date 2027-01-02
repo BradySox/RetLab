@@ -1,0 +1,8 @@
+date: 2027-01-02
+title: Drag a package to a new TOT
+change: >-
+  Drag a bar on the Timeline tab sideways to change that package's TOT, in whole
+  minutes. It stops at the earliest TOT the package can make. Undo move puts the last
+  change back. Packages that wait for it keep their 5 minute gap, after a question.
+watch: >-
+  Check that the new TOT shows in the package list and on the kneeboard.

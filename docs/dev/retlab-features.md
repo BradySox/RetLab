@@ -12555,6 +12555,9 @@ ideas; package sort and filter, dragging a bar and the flight panel follow separ
   site gets a hatched red span, a line beside the chart and a count on the tab.
 - **Move TOT** moves the package later until it enters at or after that TOT, rounded up to a minute,
   and turns ASAP off. Packages that wait for it (§137) move too, after a question.
+- **Drag** a bar sideways to change its TOT, in whole minutes. It stops at the earliest TOT the package
+  can make from now. Escape cancels. ASAP goes off, and a broken "Waits for" gap offers TOTs that fit.
+- **Undo move** puts back the last drag or Move TOT, up to 50, within the turn.
 
 ### Files
 
@@ -12573,6 +12576,8 @@ ideas; package sort and filter, dragging a bar and the flight panel follow separ
 - The tab polls a fingerprint of the plan twice a second. A waypoint dragged on the web map changes
   times on the server's thread and sends Qt no signal.
 - It warns only. Take Off is never blocked.
+- A started package, or one with a flight on its own takeoff time, cannot be dragged.
+- Undo refuses when a TOT it would put back was edited elsewhere since.
 
 Not checked in the running app yet: row B408.
 
