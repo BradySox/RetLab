@@ -10,7 +10,6 @@ before ED merged the stable and beta branches, which must not win over the
 from __future__ import annotations
 
 import logging
-import os
 import re
 import sys
 from pathlib import Path
