@@ -9,7 +9,8 @@ re-verify with GitHub before acting on any line.
 - Ported: #1004 follow-ups (RetLab #1656), #929 landing credit (#1657), #978 (#1658), #1018 sorting
   only (#1659).
 - #877 front line: three faults fixed our way, the full scoring declined. See features doc §90.
-- #944 (Mirage III) is **not** in RetLab; the 2026-11 list below had it wrong.
+- #944 (the 2.9.16.201 Mirage III mod update) is **not** in RetLab, which has the older 2.5.7.01 mod
+  support. The watch list below had it wrong.
 
 **2026-12-22: native DTC follow-ups (Brady's picks).** pydcs #39 (the DTC seams) merged
 2026-12-19; #966 now pins pydcs `4d090611`.
