@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterator
 
 import pytest
 
@@ -17,8 +17,8 @@ from qt_ui.windows.preferences import QLiberationPreferences as module
 
 
 @pytest.fixture
-def preferences(monkeypatch: pytest.MonkeyPatch) -> Any:
-    app = QApplication.instance() or QApplication([])
+def preferences(monkeypatch: pytest.MonkeyPatch) -> Iterator[Any]:
+    _app = QApplication.instance() or QApplication([])
     for name, value in {
         "get_dcs_install_directory": "",
         "get_saved_game_dir": "",
@@ -32,9 +32,7 @@ def preferences(monkeypatch: pytest.MonkeyPatch) -> Any:
     monkeypatch.setattr(
         QMessageBox, "critical", lambda *a: QMessageBox.StandardButton.Ok
     )
-    dialog = module.QLiberationPreferences()
-    dialog.app = app
-    return dialog
+    yield module.QLiberationPreferences()
 
 
 def test_a_missing_saved_games_folder_is_refused(
