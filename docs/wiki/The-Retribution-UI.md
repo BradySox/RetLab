@@ -72,6 +72,8 @@ part is time on station.
 - Click a bar to select the package. Double-click it to open the package window.
 - A red span marks a package that enters a known SAM ring before the SEAD or DEAD flight on that site.
 - **Move TOT** moves that package later, until it enters the ring at or after that flight's TOT.
+- Drag a bar sideways to change its TOT. It stops at the earliest TOT the package can make. Escape cancels
+  the drag, and **Undo move** puts back the last change.
 
 ---
 

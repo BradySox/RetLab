@@ -3,11 +3,20 @@
 from __future__ import annotations
 
 import logging
+from dataclasses import dataclass
 from datetime import datetime, timedelta
-from typing import Any, Optional
+from typing import Any, Callable, Optional
 
 from PySide6.QtCore import QEvent, QRect, QSize, Qt, QTimer, Signal
-from PySide6.QtGui import QBrush, QColor, QHelpEvent, QMouseEvent, QPainter, QPolygon
+from PySide6.QtGui import (
+    QBrush,
+    QColor,
+    QHelpEvent,
+    QKeyEvent,
+    QMouseEvent,
+    QPainter,
+    QPolygon,
+)
 from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
@@ -23,6 +32,7 @@ from game.ato.flight import Flight
 from game.ato.package import Package
 from game.ato.prerequisites import package_name
 from game.ato.timeline import PackageBar, apply_tot_moves, build_timeline, tot_moves
+from game.ato.traveltime import TotEstimator
 from game.server import EventStream
 from game.sim import GameUpdateEvents
 from qt_ui.models import GameModel
@@ -30,16 +40,30 @@ from qt_ui.theme.tokens import RETRIBUTION_DARK as COLORS
 
 LABEL_WIDTH = 250
 ROW_HEIGHT = 18
-AXIS_HEIGHT = 18
+AXIS_HEIGHT = 24
 MARGIN = 12
 WARNINGS_WIDTH = 330
 POLL_MS = 500
 TICKS = [timedelta(minutes=m) for m in (5, 10, 20, 30, 60, 120)]
 MIN_TICK_PX = 60
+DRAG_START_PX = 5
+MAX_UNDO = 50
 
 
 def bar_title(bar: PackageBar) -> str:
     return f"{bar.package.package_description} {package_name(bar.package)}"
+
+
+def whole_minute(when: datetime) -> datetime:
+    return (when + timedelta(seconds=30)).replace(second=0, microsecond=0)
+
+
+@dataclass(frozen=True)
+class TotChange:
+    package: Package
+    before: datetime
+    was_asap: bool
+    after: datetime
 
 
 class TimeAxis:
@@ -55,6 +79,9 @@ class TimeAxis:
     def x(self, when: datetime) -> int:
         share = (when - self.start) / max(self.end - self.start, timedelta(minutes=1))
         return self.left + round(min(max(share, 0), 1) * (self.right - self.left))
+
+    def duration(self, pixels: float) -> timedelta:
+        return (self.end - self.start) * (pixels / (self.right - self.left))
 
     def ticks(self) -> list[datetime]:
         fits = (self.right - self.left) // MIN_TICK_PX or 1
@@ -78,6 +105,12 @@ class AxisHeader(QWidget):
         super().__init__()
         self.axis: Optional[TimeAxis] = None
         self.setFixedHeight(AXIS_HEIGHT)
+        self.undo_button = QPushButton("Undo move", self)
+        self.undo_button.setToolTip("Puts back the last TOT changed on this tab.")
+        self.undo_button.setGeometry(4, 1, 100, AXIS_HEIGHT - 2)
+        # The theme's padding is taller than this row.
+        self.undo_button.setStyleSheet("padding: 0px;")
+        self.undo_button.setEnabled(False)
 
     def paintEvent(self, _event: Any) -> None:
         if self.axis is None:
@@ -94,11 +127,17 @@ class TimelineCanvas(QWidget):
     package_clicked = Signal(object)
     package_double_clicked = Signal(object)
     axis_changed = Signal(object)
+    tot_dropped = Signal(object, object)
 
     def __init__(self) -> None:
         super().__init__()
         self.bars: list[PackageBar] = []
         self.selected: Optional[Package] = None
+        #: The earliest TOT a package can make, asked once when a drag begins.
+        self.earliest_tot: Callable[[Package], datetime] = lambda p: datetime.min
+        self._pressed: Optional[tuple[PackageBar, float]] = None
+        self._floor = datetime.min
+        self.drag_tot: Optional[datetime] = None
 
     def set_bars(self, bars: list[PackageBar]) -> None:
         self.bars = bars
@@ -127,6 +166,45 @@ class TimelineCanvas(QWidget):
         bar = self.bar_at(event.position().y())
         if bar is not None and event.button() == Qt.MouseButton.LeftButton:
             self.package_clicked.emit(bar.package)
+            if event.position().x() >= LABEL_WIDTH and bar.movable:
+                self._pressed = bar, event.position().x()
+
+    def mouseMoveEvent(self, event: QMouseEvent) -> None:
+        axis = self.axis()
+        if self._pressed is None or axis is None:
+            return
+        bar, pressed_x = self._pressed
+        moved = event.position().x() - pressed_x
+        if self.drag_tot is None:
+            if abs(moved) < DRAG_START_PX:
+                return
+            # A plan that is already late for its start is not pushed further back.
+            self._floor = min(self.earliest_tot(bar.package), bar.tot)
+            self.setFocus()
+        wanted = whole_minute(bar.tot + axis.duration(moved))
+        self.drag_tot = max(wanted, self._floor)
+        QToolTip.showText(
+            event.globalPosition().toPoint(), f"TOT {self.drag_tot:%H:%M:%S}", self
+        )
+        self.update()
+
+    def mouseReleaseEvent(self, _event: QMouseEvent) -> None:
+        pressed, when = self._pressed, self.drag_tot
+        self.cancel_drag()
+        if pressed is not None and when is not None and when != pressed[0].tot:
+            self.tot_dropped.emit(pressed[0].package, when)
+
+    def keyPressEvent(self, event: QKeyEvent) -> None:
+        if event.key() == Qt.Key.Key_Escape and self._pressed is not None:
+            self.cancel_drag()
+            return
+        super().keyPressEvent(event)
+
+    def cancel_drag(self) -> None:
+        self._pressed = None
+        self.drag_tot = None
+        QToolTip.hideText()
+        self.update()
 
     def mouseDoubleClickEvent(self, event: QMouseEvent) -> None:
         bar = self.bar_at(event.position().y())
@@ -155,6 +233,12 @@ class TimelineCanvas(QWidget):
             lines.append(f"On station {arrive:%H:%M} to {leave:%H:%M}")
         lines.extend(f"{m.time:%H:%M:%S}  {m.name}" for m in bar.markers)
         lines.extend(entry.text for entry in bar.early)
+        if bar.movable:
+            lines.append("Drag the bar to change the TOT.")
+        else:
+            lines.append(
+                "Cannot be dragged: it has started or has its own takeoff time."
+            )
         return "\n".join(lines)
 
     def paintEvent(self, _event: Any) -> None:
@@ -172,6 +256,22 @@ class TimelineCanvas(QWidget):
             painter.drawLine(axis.x(tick), 0, axis.x(tick), self.height())
         for row, bar in enumerate(self.bars):
             self._paint_bar(painter, axis, bar, row * ROW_HEIGHT)
+        if self._pressed is not None and self.drag_tot is not None:
+            self._paint_drag(painter, axis, self._pressed[0], self.drag_tot)
+
+    def _paint_drag(
+        self, painter: QPainter, axis: TimeAxis, bar: PackageBar, tot: datetime
+    ) -> None:
+        rows = [i for i, b in enumerate(self.bars) if b.package is bar.package]
+        if not rows:
+            return
+        shift = tot - bar.tot
+        left, right = axis.x(bar.start + shift), axis.x(bar.end + shift)
+        top = rows[0] * ROW_HEIGHT + 2
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        painter.setPen(QColor(COLORS.accent_hover))
+        painter.drawRect(QRect(left, top, max(right - left, 2), ROW_HEIGHT - 4))
+        painter.drawLine(axis.x(tot), 0, axis.x(tot), self.height())
 
     def _paint_bar(
         self, painter: QPainter, axis: TimeAxis, bar: PackageBar, top: int
@@ -239,6 +339,8 @@ class AtoTimeline(QWidget):
         super().__init__()
         self.game_model = game_model
         self._seen: Any = None
+        self._undo: list[list[TotChange]] = []
+        self._undo_turn: Optional[tuple[int, int]] = None
 
         self.canvas = TimelineCanvas()
         self.header = AxisHeader()
@@ -248,6 +350,9 @@ class AtoTimeline(QWidget):
         self.scroll.setWidget(self.canvas)
         self.canvas.axis_changed.connect(self._set_axis)
         self.canvas.package_clicked.connect(self._select)
+        self.canvas.tot_dropped.connect(self.move_tot)
+        self.canvas.earliest_tot = self._earliest_tot
+        self.header.undo_button.clicked.connect(self.undo)
         self.canvas.package_double_clicked.connect(self.package_opened.emit)
         chart = QVBoxLayout()
         chart.setSpacing(0)
@@ -332,6 +437,11 @@ class AtoTimeline(QWidget):
 
     def refresh(self) -> None:
         game = self.game_model.game
+        turn = (id(game), game.turn) if game is not None else None
+        if turn != self._undo_turn:
+            self._undo_turn = turn
+            self._undo.clear()
+            self.header.undo_button.setEnabled(False)
         bars = build_timeline(game.blue) if game is not None else []
         self.canvas.set_bars(bars)
         self._show_warnings([bar for bar in bars if bar.early])
@@ -368,29 +478,71 @@ class AtoTimeline(QWidget):
         except ValueError as error:
             QMessageBox.warning(self, "Cannot move the TOT", str(error))
             return
-        others = {p: t for p, t in moves.items() if p is not package}
-        if others and not self._confirm(others):
+        if moves != {package: when} and not self._confirm(moves):
             return
+        self._undo.append(
+            [TotChange(p, p.time_over_target, p.auto_asap, t) for p, t in moves.items()]
+        )
+        del self._undo[:-MAX_UNDO]
         with self.game_model.sim_controller.paused_sim():
             apply_tot_moves(moves)
-            events = GameUpdateEvents()
-            for moved in moves:
-                events.update_flights_in_package(moved)
-            EventStream.put_nowait(events)
+        self._announce(list(moves))
+
+    def undo(self) -> None:
+        """Puts back the last move, unless one of its TOTs was changed since."""
+        if not self._undo:
+            return
+        planned = self.game_model.get().blue.ato.packages
+        changes = self._undo.pop()
+        if any(
+            c.package not in planned
+            or c.package.time_over_target != c.after
+            or c.package.auto_asap
+            or not c.package.all_flights_waiting_for_start()
+            for c in changes
+        ):
+            QMessageBox.information(
+                self,
+                "Cannot undo this move",
+                "One of these packages was changed, removed or started since then.",
+            )
+            self._announce([])
+            return
+        with self.game_model.sim_controller.paused_sim():
+            for change in changes:
+                change.package.time_over_target = change.before
+                change.package.auto_asap = change.was_asap
+        self._announce([change.package for change in changes])
+
+    def _announce(self, changed: list[Package]) -> None:
+        self.header.undo_button.setEnabled(bool(self._undo))
+        if not changed:
+            return
+        events = GameUpdateEvents()
+        for package in changed:
+            events.update_flights_in_package(package)
+        EventStream.put_nowait(events)
         for model in self.game_model.ato_model.packages:
-            if model.package in moves:
+            if model.package in changed:
                 model.update_tot()
         self.game_model.ato_model.redraw()
         self.refresh_if_changed()
 
-    def _confirm(self, others: dict[Package, datetime]) -> bool:
+    def _earliest_tot(self, package: Package) -> datetime:
+        now = self.game_model.sim_controller.current_time_in_sim
+        return whole_minute(
+            TotEstimator(package).earliest_tot(now) + timedelta(seconds=30)
+        )
+
+    def _confirm(self, moves: dict[Package, datetime]) -> bool:
         lines = "\n".join(
             f"{package_name(p)}: {p.time_over_target:%H:%M:%S} -> {when:%H:%M:%S}"
-            for p, when in others.items()
+            for p, when in moves.items()
         )
         answer = QMessageBox.question(
             self,
-            "Move these TOTs too?",
-            f"These packages wait for it, so they move as well:\n\n{lines}",
+            "Keep the packages that wait in order?",
+            "A package must stay at least 5 minutes behind the flights it waits for. "
+            f"Use these TOTs?\n\n{lines}",
         )
         return answer == QMessageBox.StandardButton.Yes

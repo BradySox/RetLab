@@ -83,8 +83,19 @@ class PackageBar:
     fix_tot: datetime | None
 
     @property
+    def movable(self) -> bool:
+        return is_movable(self.package)
+
+    @property
     def is_support(self) -> bool:
         return self.package.primary_task in SUPPORT
+
+
+def is_movable(package: Package) -> bool:
+    """A new package TOT would move it: not started, no takeoff time of its own."""
+    return package.all_flights_waiting_for_start() and not any(
+        flight.manually_timed for flight in package.flights
+    )
 
 
 def timed_route(flight: Flight) -> TimedRoute:
@@ -210,12 +221,7 @@ def _early_entries(
 
 
 def _fix_tot(package: Package, early: tuple[EarlyEntry, ...]) -> datetime | None:
-    if (
-        not early
-        or not package.all_flights_waiting_for_start()
-        # Its own takeoff time, so a new package TOT would not move it.
-        or any(flight.manually_timed for flight in package.flights)
-    ):
+    if not early or not is_movable(package):
         return None
     tot = package.time_over_target + max(e.suppressed_at - e.entry for e in early)
     minute = tot.replace(second=0, microsecond=0)
