@@ -25,7 +25,7 @@ from game.squadrons.downedpilot import DownedPilot
 from game.theater import TheaterGroundObject
 from game.theater.theatergroup import SceneryUnit
 from game.theater.iadsnetwork.iadsrole import IadsRole
-from game.utils import escape_string_for_lua, nautical_miles
+from game.utils import escape_string_for_lua, lua_string_literal, nautical_miles
 from .csarbeacon import sar_beacon_hz
 from .briefingluadata import populate_briefing_lua
 from .caprefuel import configure as cap_refuel_config
@@ -182,7 +182,7 @@ class LuaGenerator:
         lua_data = LuaData("dcsRetribution")
 
         install_path = lua_data.add_item("installPath")
-        install_path.set_value(os.path.abspath("."))
+        install_path.set_value(os.path.abspath(".").replace(os.sep, "/"))
 
         airbases_object = lua_data.add_item("Airbases")
         for runway in self.mission_data.runways:
@@ -878,9 +878,9 @@ class LuaValue:
     def serialize(self) -> str:
         serialized_value = self.key + " = " if self.key else ""
         if isinstance(self.value, str):
-            serialized_value += f'"{escape_string_for_lua(self.value)}"'
+            serialized_value += lua_string_literal(self.value)
         else:
-            escaped_values = [f'"{escape_string_for_lua(v)}"' for v in self.value]
+            escaped_values = [lua_string_literal(v) for v in self.value]
             serialized_value += "{" + ", ".join(escaped_values) + "}"
         return serialized_value
 

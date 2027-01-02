@@ -15,9 +15,7 @@ plugin owns nothing but the text.
 
 Emits nothing when ``mission_briefing_popup`` is off, or when the mission has no
 player-crewed flight, so such missions carry no ``briefing`` node and the plugin
-no-ops. All fields are single-line strings -- the Lua composes the multi-line card
-with real newlines, because ``escape_string_for_lua`` does not escape ``\\n`` (and a
-literal newline inside a Lua 5.1 ``"..."`` literal is a parse error).
+no-ops. All fields are single-line strings; the Lua composes the multi-line card.
 """
 
 from __future__ import annotations

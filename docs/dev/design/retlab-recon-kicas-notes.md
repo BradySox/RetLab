@@ -35,6 +35,11 @@ by Geoff Franks (opened 2026-12-08, a draft). RetLab takes a cut of it on the DM
 - **Collateral is never guessed.** Only a KICAS kill, or a KICAS jet's last hit inside two
   minutes, is charged. Ties and conflicts are uncharged. The penalty lands on the next
   turn-end's income, once.
+- **Names reach the Lua unchanged.** A box's name holds a double quote (`32°53'13"N`) and its
+  flights carry it, so the mission data is written with `lua_string_literal`, never
+  `escape_string_for_lua`, which swaps the quote for an apostrophe (#1004, 2027-01-01).
+- **The map edge is `terrain.bounds` stretched to 100 NM past the airfields**, never the bounds
+  alone: they run upside down on five maps and refused every box there (2027-01-01).
 - **No MIST.** Messages go per player unit with `trigger.action.outTextForUnit`, timers with
   `timer.scheduleFunction`.
 - **Left in the Lua, unused:** #1004's targeted-sortie bookkeeping and the audio callback
