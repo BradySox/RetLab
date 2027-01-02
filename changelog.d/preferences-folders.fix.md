@@ -1,0 +1,2 @@
+* **[UI]** Preferences no longer raises an error after reporting a bad Saved Games or DCS install folder. It asks before accepting a Saved Games folder DCS does not seem to use, and refuses an install folder without `Scripts/MissionScripting.lua`. From upstream #978.
+* **[UI]** The first start finds a Saved Games folder that was moved to another drive or OneDrive, and picks the `DCS` or `DCS.openbeta` folder DCS used last.

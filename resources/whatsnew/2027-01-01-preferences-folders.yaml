@@ -1,0 +1,8 @@
+date: 2027-01-01
+title: Preferences checks your folders
+change: >-
+  Entering a wrong folder in Preferences shows the message and lets you fix it,
+  with no error after it. The first start also finds a Saved Games folder you moved
+  to another drive or OneDrive. Your saved preferences do not change.
+watch: >-
+  Open Preferences, type a folder that does not exist, and press Apply.
