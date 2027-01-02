@@ -361,6 +361,7 @@ linked design note.
 139. **Export for DKS** — File > Export for DKS saves a cleaned copy of the turn's mission for Digital Kneeboard Simulator: no unfound enemy sites, border SAMs or enemy aircraft, leg speeds that fit the times. The hosted mission is untouched. File > Upload to DKS makes the player flights, the front line and the nearest AI flights, 16 in all, as a package on the DKS site, in a squadron you pick; it also saves the cleaned mission, which you import there for the rest of the map.
 140. **Navaid kneeboard** — TACAN, VOR and ADF beacons within 100 NM of the campaign's bases, with bearing and distance from bullseye, at the back of each airframe's deck. Auto: missions before 1995.
 141. **Growler and Prowler jamming** — a blue EA-18G or EA-6B with ALQ-99 or ALQ-249 pods jams SAM radars and can break radar missiles near it, on any task; players by F10, AI when threatened between JOIN and SPLIT. From _Timberwolf_'s script. Never fighters, never red.
+142. **ATO timeline** — a Timeline tab under the map: one bar per blue package, with a warning and a one-click TOT move when a package enters a known SAM ring before the SEAD or DEAD on that site. Planned times only.
 
 ### Retired, removed or shelved — do not restore
 

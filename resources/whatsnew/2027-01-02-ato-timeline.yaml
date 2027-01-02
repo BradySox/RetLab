@@ -1,0 +1,10 @@
+date: 2027-01-02
+title: Timeline of every package
+change: >-
+  The strip under the map has a Timeline tab beside the Info Panel. Each blue package
+  is a bar from startup to landing, with its waypoints, TOT and time on station. Click
+  a bar to select the package, or double-click to open it. A package that enters a
+  known SAM ring before the SEAD or DEAD on that site is marked in red, with a button
+  that moves its TOT.
+watch: >-
+  Check that the bars follow your edits, and that the warnings match the map.

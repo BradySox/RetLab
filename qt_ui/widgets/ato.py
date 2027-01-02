@@ -9,6 +9,7 @@ from PySide6.QtCore import (
     QModelIndex,
     QSize,
     Qt,
+    Signal,
 )
 from PySide6.QtGui import (
     QContextMenuEvent,
@@ -541,6 +542,9 @@ class QAirTaskingOrderPanel(QSplitter):
     the selected package.
     """
 
+    #: The package now selected, or None. The timeline follows it (§142).
+    package_selected = Signal(object)
+
     def __init__(self, game_model: GameModel) -> None:
         super().__init__(Qt.Orientation.Vertical)
         self.game_model = game_model
@@ -593,9 +597,20 @@ class QAirTaskingOrderPanel(QSplitter):
             QItemSelectionModel.SelectionFlag.ClearAndSelect,
         )
 
+    def open_package(self, package: Package) -> None:
+        """Opens the package window for one of blue's packages."""
+        model = self.game_model.ato_model.find_matching_package_model(package)
+        if model is not None:
+            from qt_ui.dialogs import Dialog
+
+            Dialog.open_edit_package_dialog(model)
+
     def on_package_change(self) -> None:
         """Sets the newly selected flight for display in the bottom panel."""
         index = self.package_panel.package_list.currentIndex()
+        self.package_selected.emit(
+            self.ato_model.package_at_index(index) if index.isValid() else None
+        )
         if index.isValid():
             self.package_panel.enable_buttons(True)
             self.flight_panel.set_package(self.ato_model.get_package_model(index))
