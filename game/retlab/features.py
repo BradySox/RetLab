@@ -1086,6 +1086,7 @@ FEATURES: tuple[Feature, ...] = (
         plugin_id="aeajamming",
     ),
     Feature("ato_timeline", "ATO timeline", 142),
+    Feature("package_sort_filter", "Package sort and filter", 143),
     # Always-on engine plugins — major RetLab machinery documented in design notes
     # rather than a numbered "Features at a Glance" entry.
     Feature("skynet_iads", "Skynet IADS engine", plugin_id="skynetiads"),

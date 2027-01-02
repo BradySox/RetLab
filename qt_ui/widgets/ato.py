@@ -37,6 +37,7 @@ from game.server import EventStream
 from game.sim import GameUpdateEvents
 from .QLabeledWidget import QLabeledWidget
 from ..delegates import TwoColumnRowDelegate
+from .packagefilter import PackageFilterBar, PackageSortFilter
 from ..models import AtoModel, GameModel, NullListModel, PackageModel
 
 
@@ -340,12 +341,36 @@ class QPackageList(QListView):
     def __init__(self, game_model: GameModel, model: AtoModel) -> None:
         super().__init__()
         self.ato_model = model
-        self.setModel(model)
+        self.proxy = PackageSortFilter()
+        self.proxy.setSourceModel(model)
+        self.setModel(self.proxy)
         self.setItemDelegate(PackageDelegate(game_model))
         self.setIconSize(QSize(0, 0))
         self.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectItems)
-        self.model().rowsInserted.connect(self.on_new_packages)
+        model.rowsInserted.connect(self.on_new_packages)
         self.doubleClicked.connect(self.on_double_click)
+
+    def set_ato_model(self, model: AtoModel) -> None:
+        self.ato_model.rowsInserted.disconnect(self.on_new_packages)
+        self.ato_model = model
+        self.proxy.setSourceModel(model)
+        model.rowsInserted.connect(self.on_new_packages)
+
+    def package_at(self, index: QModelIndex) -> Package:
+        return self.ato_model.package_at_index(self.proxy.mapToSource(index))
+
+    def package_model_at(self, index: QModelIndex) -> PackageModel:
+        return self.ato_model.get_package_model(self.proxy.mapToSource(index))
+
+    def select_package_row(
+        self, row: int, command: QItemSelectionModel.SelectionFlag
+    ) -> None:
+        """Selects a row of the ATO, dropping the filter if it hides that row."""
+        index = self.proxy.mapFromSource(self.ato_model.index(row, 0))
+        if not index.isValid():
+            self.proxy.clear_filter()
+            index = self.proxy.mapFromSource(self.ato_model.index(row, 0))
+        self.selectionModel().setCurrentIndex(index, command)
 
     @property
     def selected_item(self) -> Optional[Package]:
@@ -353,15 +378,15 @@ class QPackageList(QListView):
         index = self.currentIndex()
         if not index.isValid():
             return None
-        return self.ato_model.package_at_index(index)
+        return self.package_at(index)
 
     def edit_package(self, index: QModelIndex) -> None:
         from qt_ui.dialogs import Dialog
 
-        Dialog.open_edit_package_dialog(self.ato_model.get_package_model(index))
+        Dialog.open_edit_package_dialog(self.package_model_at(index))
 
     def clone_package(self, index: QModelIndex) -> None:
-        package_model = self.ato_model.get_package_model(index)
+        package_model = self.package_model_at(index)
         try:
             clone = Package.clone_package(package_model.package)
         except ValueError as ve:
@@ -378,15 +403,13 @@ class QPackageList(QListView):
         EventStream.put_nowait(events)
 
     def delete_package(self, index: QModelIndex) -> None:
-        self.ato_model.cancel_or_abort_package_at_index(index)
+        self.ato_model.cancel_or_abort_package(self.package_at(index))
 
     def on_new_packages(self, _parent: QModelIndex, first: int, _last: int) -> None:
         # Select the newly created pacakges. This should only ever happen due to
         # the player saving a new package, so selecting it helps them view/edit
         # it faster.
-        self.selectionModel().setCurrentIndex(
-            self.model().index(first, 0), QItemSelectionModel.SelectionFlag.Select
-        )
+        self.select_package_row(first, QItemSelectionModel.SelectionFlag.Select)
 
     def on_double_click(self, index: QModelIndex) -> None:
         if not index.isValid():
@@ -452,6 +475,8 @@ class QPackagePanel(QGroupBox):
         self.vbox.addWidget(self.tip)
 
         self.package_list = QPackageList(game_model, self.ato_model)
+        self.filter_bar = PackageFilterBar(self.package_list.proxy)
+        self.vbox.addWidget(self.filter_bar)
         self.vbox.addWidget(self.package_list)
 
         self.button_row = QHBoxLayout()
@@ -493,7 +518,7 @@ class QPackagePanel(QGroupBox):
             EventStream.put_nowait(GameUpdateEvents().deselect_flight())
             return
 
-        package = self.ato_model.get_package_model(index)
+        package = self.package_list.package_model_at(index)
         if package.rowCount() == 0:
             EventStream.put_nowait(GameUpdateEvents().deselect_flight())
         else:
@@ -582,9 +607,8 @@ class QAirTaskingOrderPanel(QSplitter):
         if flight.package not in packages:
             return
         package_row = packages.index(flight.package)
-        self.package_panel.package_list.selectionModel().setCurrentIndex(
-            self.ato_model.index(package_row, 0),
-            QItemSelectionModel.SelectionFlag.ClearAndSelect,
+        self.package_panel.package_list.select_package_row(
+            package_row, QItemSelectionModel.SelectionFlag.ClearAndSelect
         )
 
         # Selecting the package synchronously triggers on_package_change, which
@@ -609,11 +633,15 @@ class QAirTaskingOrderPanel(QSplitter):
         """Sets the newly selected flight for display in the bottom panel."""
         index = self.package_panel.package_list.currentIndex()
         self.package_selected.emit(
-            self.ato_model.package_at_index(index) if index.isValid() else None
+            self.package_panel.package_list.package_at(index)
+            if index.isValid()
+            else None
         )
         if index.isValid():
             self.package_panel.enable_buttons(True)
-            self.flight_panel.set_package(self.ato_model.get_package_model(index))
+            self.flight_panel.set_package(
+                self.package_panel.package_list.package_model_at(index)
+            )
         else:
             self.package_panel.enable_buttons(False)
             self.flight_panel.set_package(None)
@@ -623,13 +651,13 @@ class QAirTaskingOrderPanel(QSplitter):
         ato_model = (
             self.game_model.red_ato_model if opfor else self.game_model.ato_model
         )
+        # Each toggle must not add another connection to the model it returns to.
+        self.ato_model.layoutChanged.disconnect(self.package_panel.on_current_changed)
         ato_model.layoutChanged.connect(self.package_panel.on_current_changed)
         self.ato_model = ato_model
         self.package_panel.ato_model = ato_model
-        self.package_panel.package_list.ato_model = ato_model
-        self.package_panel.package_list.setModel(ato_model)
+        self.package_panel.package_list.set_ato_model(ato_model)
         self.package_panel.enable_buttons(False)
-        self.package_panel.current_changed.connect(self.on_package_change)
         self.flight_panel.flight_list.set_package(None)
         events = GameUpdateEvents().deselect_flight()
         EventStream.put_nowait(events)

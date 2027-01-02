@@ -12575,3 +12575,27 @@ ideas; package sort and filter, dragging a bar and the flight panel follow separ
 - It warns only. Take Off is never blocked.
 
 Not checked in the running app yet: row B408.
+
+## §143 — Package sort and filter
+
+Pickers above the Packages list: sort by planned order (the default), TOT, start time, name or type;
+show one package type; show only packages with a player. Built 2027-01-02, from the same planning demo
+as §142.
+
+- The sort is remembered between sessions. The filters are not, so a launch never hides a package.
+- A count such as "7 of 15 shown" appears while a filter hides packages.
+- Picking a hidden package on the map or the timeline, or creating one, clears the filters.
+
+### Files
+
+- `qt_ui/widgets/packagefilter.py` (`PackageSortFilter`, `PackageFilterBar`), `qt_ui/widgets/ato.py`.
+- `tests/qt_ui/test_package_filter.py`.
+
+### Constraints
+
+- It is a proxy model over `AtoModel`. Never reorder `ato.packages` for display.
+- A list row is not an ATO row. Use `QPackageList.package_at` and `package_model_at`, never
+  `ato_model.package_at_index` with an index from the list.
+- The list re-sorts on the timeline's `plan_changed`, because a TOT edit sends the list no signal.
+
+Not checked in the running app yet: row B409.

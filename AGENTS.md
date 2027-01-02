@@ -362,6 +362,7 @@ linked design note.
 140. **Navaid kneeboard** — TACAN, VOR and ADF beacons within 100 NM of the campaign's bases, with bearing and distance from bullseye, at the back of each airframe's deck. Auto: missions before 1995.
 141. **Growler and Prowler jamming** — a blue EA-18G or EA-6B with ALQ-99 or ALQ-249 pods jams SAM radars and can break radar missiles near it, on any task; players by F10, AI when threatened between JOIN and SPLIT. From _Timberwolf_'s script. Never fighters, never red.
 142. **ATO timeline** — a Timeline tab under the map: one bar per blue package, with a warning and a one-click TOT move when a package enters a known SAM ring before the SEAD or DEAD on that site. Planned times only.
+143. **Package sort and filter** — the Packages list sorts by TOT, start, name or type and filters by type or player flights. A view only: the ATO's own order never changes.
 
 ### Retired, removed or shelved — do not restore
 

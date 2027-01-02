@@ -232,6 +232,8 @@ class AtoTimeline(QWidget):
     flight_selected = Signal(object)
     package_opened = Signal(object)
     warning_count_changed = Signal(int)
+    #: A time, route or flight changed since the last poll.
+    plan_changed = Signal()
 
     def __init__(self, game_model: GameModel) -> None:
         super().__init__()
@@ -322,6 +324,7 @@ class AtoTimeline(QWidget):
                 return
             self.refresh()
             self._seen = seen
+            self.plan_changed.emit()
         except Exception:
             # The web map edits routes on the server's thread; a half-made edit is
             # read again on the next poll.
