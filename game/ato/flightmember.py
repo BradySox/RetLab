@@ -8,6 +8,7 @@ from game.lasercodes.lasercoderegistry import LaserCodeRegistry
 from game.settings.settings import DefaultPlayerLaserCode, Settings
 
 if TYPE_CHECKING:
+    from game.ato.flight import Flight
     from game.squadrons import Pilot
 
 
@@ -70,3 +71,19 @@ def apply_default_player_laser_code(
         code = registry.alloc_laser_code()
         member.assign_tgp_laser_code(code)
         member.weapon_laser_code = code
+
+
+def reconcile_player_laser_codes(flight: Flight) -> None:
+    """Match each member's laser code to its player flag after the flag changes.
+
+    A member who became a player gets the campaign default, as a new player flight
+    does; one who became AI gives its own code back.
+    """
+    game = flight.coalition.game
+    for member in flight.iter_members():
+        if not member.is_player and member.tgp_laser_code is not None:
+            member.release_tgp_laser_code()
+        elif member.is_player and member.tgp_laser_code is None:
+            apply_default_player_laser_code(
+                member, game.settings, game.laser_code_registry
+            )

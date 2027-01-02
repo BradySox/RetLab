@@ -42,6 +42,7 @@ from qt_ui.uncaughtexceptionhandler import UncaughtExceptionHandler
 from qt_ui.widgets.QTopPanel import QTopPanel
 from qt_ui.widgets.ato import QAirTaskingOrderPanel
 from qt_ui.widgets.atotimeline import AtoTimeline
+from qt_ui.widgets.flightpanel import FlightPanel
 from qt_ui.widgets.map.QLiberationMap import QLiberationMap
 from qt_ui.widgets.map.mappanel import MapPanel
 from qt_ui.widgets.missionstatuspanel import MissionStatusPanel
@@ -117,6 +118,19 @@ class QLiberationWindow(QMainWindow):
         )
         self.timeline.warning_count_changed.connect(self._set_timeline_title)
         self.ato_panel.package_selected.connect(self.timeline.set_selected_package)
+        self.flight_panel = FlightPanel(
+            self.game_model,
+            self.ato_panel.selected_flight,
+            self.timeline.early_warnings,
+        )
+        self.flight_panel.tot_requested.connect(self.timeline.request_tot)
+        self.ato_panel.flight_panel.flight_changed.connect(
+            self.flight_panel.refresh_soon
+        )
+        panel_button = self.ato_panel.flight_panel.panel_button
+        panel_button.setChecked(self.flight_panel.switched_on)
+        panel_button.toggled.connect(self.flight_panel.set_switched_on)
+        self.flight_panel.hidden.connect(lambda: panel_button.setChecked(False))
         # The strip under the map: the Info Panel and the timeline share it (§142).
         self.lower_tabs = QTabWidget()
         self.lower_tabs.addTab(self.timeline, "Timeline")
@@ -163,6 +177,10 @@ class QLiberationWindow(QMainWindow):
         vbox = QSplitter(Qt.Orientation.Vertical)
         hbox.addWidget(self.ato_panel)
         hbox.addWidget(vbox)
+        hbox.addWidget(self.flight_panel)
+        hbox.setCollapsible(2, False)
+        # The map gives up the width when the flight panel opens.
+        hbox.setStretchFactor(1, 1)
         vbox.addWidget(self.map_panel)
         vbox.addWidget(self.lower_tabs)
 
@@ -918,6 +936,7 @@ class QLiberationWindow(QMainWindow):
             self.tool_bar,
             self.ato_panel,
             self.lower_tabs,
+            self.flight_panel,
             self.top_panel,
         ):
             widget.setEnabled(enabled)

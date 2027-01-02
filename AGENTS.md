@@ -363,6 +363,7 @@ linked design note.
 141. **Growler and Prowler jamming** — a blue EA-18G or EA-6B with ALQ-99 or ALQ-249 pods jams SAM radars and can break radar missiles near it, on any task; players by F10, AI when threatened between JOIN and SPLIT. From _Timberwolf_'s script. Never fighters, never red.
 142. **ATO timeline** — a Timeline tab under the map: one bar per blue package, with a warning and a one-click TOT move when a package enters a known SAM ring before the SEAD or DEAD on that site. Drag a bar to change its TOT, with undo. Planned times only.
 143. **Package sort and filter** — the Packages list sorts by TOT, start, name or type and filters by type or player flights. A view only: the ATO's own order never changes.
+144. **Flight panel** — the picked flight's planes, loadout, pilots, TOT and waypoints in a panel right of the map; Hide closes it until the Panel button turns it back on. The Edit flight window keeps the rest.
 
 ### Retired, removed or shelved — do not restore
 

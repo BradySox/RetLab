@@ -1986,17 +1986,25 @@ def test_start_type_defaults_are_decided_in_one_place() -> None:
 
     from game.commander.packagebuilder import PackageBuilder
     from qt_ui.windows.mission.flight.QFlightCreator import QFlightCreator
-    from qt_ui.windows.mission.flight.settings.QFlightStartType import QFlightStartType
+    from qt_ui.windows.mission.flight.settings.QFlightStartType import (
+        QFlightStartType,
+        reset_start_type,
+    )
+    from qt_ui.widgets.flightpanel import FlightPanel
 
     deciders = (
         PackageBuilder.plan_flight,
         QFlightCreator.on_pilot_selected,
-        QFlightStartType.on_pilot_selected,
+        reset_start_type,
     )
     for decider in deciders:
         source = inspect.getsource(decider)
         assert "start_type_for" in source, decider.__qualname__
         assert "default_start_type" not in source, decider.__qualname__
+    for user in (QFlightStartType.on_pilot_selected, FlightPanel._pilots_changed):
+        source = inspect.getsource(user)
+        assert "reset_start_type(" in source, user.__qualname__
+        assert "default_start_type" not in source, user.__qualname__
 
 
 def test_csar_pickup_hover_mode_hands_off_to_the_script() -> None:

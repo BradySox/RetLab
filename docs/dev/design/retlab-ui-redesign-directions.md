@@ -30,7 +30,8 @@ Three calls made at the same time:
 - [x] **D1 step 1 — design tokens + generated stylesheet + shell.** See "What landed" below.
 - [ ] D1 step 2 — the remaining dialogs' shared header/footer pattern; web client re-themed
       from `to_css_variables()`; delete the ~250 lines of dead `CampaignStatusBar.css`.
-- [ ] D2 — the persistent inspector, over the flight-planning spine only.
+- [ ] D2 — the persistent inspector, over the flight-planning spine only. First piece built
+  2027-01-02: the flight panel (§144), quick edits to the picked flight.
 
 ## What landed (D1 step 1)
 

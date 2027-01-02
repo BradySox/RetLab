@@ -12,6 +12,20 @@ from game.theater import OffMapSpawn
 from qt_ui.models import PackageModel
 
 
+def reset_start_type(flight: Flight) -> None:
+    """Re-derive the start type after the seats change: a player flight follows the
+    player default, and some tasks (CSAR) have one of their own.
+
+    https://github.com/dcs-liberation/dcs_liberation/issues/1567
+    """
+    if isinstance(flight.departure, OffMapSpawn):
+        return
+    flight.start_type = flight.coalition.game.settings.start_type_for(
+        flight.flight_type,
+        has_players=flight.roster.player_count > 0,
+    )
+
+
 class QFlightStartType(QGroupBox):
     def __init__(self, package_model: PackageModel, flight: Flight):
         super().__init__()
@@ -44,17 +58,10 @@ class QFlightStartType(QGroupBox):
         self.setLayout(self.layout)
 
     def on_pilot_selected(self):
-        # Pilot selection detected, so re-derive the default: a player flight
-        # follows the player default, and some tasks (CSAR) have one of their own.
-        # https://github.com/dcs-liberation/dcs_liberation/issues/1567
-
         if isinstance(self.flight.departure, OffMapSpawn):
             return
 
-        self.flight.start_type = self.flight.coalition.game.settings.start_type_for(
-            self.flight.flight_type,
-            has_players=self.flight.roster.player_count > 0,
-        )
+        reset_start_type(self.flight)
         self.start_type.setCurrentText(self.flight.start_type.value)
 
         self.package_model.update_tot()

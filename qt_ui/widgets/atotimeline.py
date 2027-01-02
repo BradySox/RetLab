@@ -488,6 +488,27 @@ class AtoTimeline(QWidget):
             apply_tot_moves(moves)
         self._announce(list(moves))
 
+    def request_tot(self, package: Package, when: datetime) -> None:
+        """A typed TOT, which may be one the package cannot make."""
+        now = self.game_model.sim_controller.current_time_in_sim
+        earliest = TotEstimator(package).earliest_tot(now)
+        if when < earliest.replace(microsecond=0):
+            QMessageBox.information(
+                self,
+                "TOT is too early",
+                f"This package cannot be there before {earliest:%H:%M:%S}.",
+            )
+            return
+        self.move_tot(package, when)
+
+    def early_warnings(self, package: Package) -> list[str]:
+        return [
+            entry.text
+            for bar in self.canvas.bars
+            if bar.package is package
+            for entry in bar.early
+        ]
+
     def undo(self) -> None:
         """Puts back the last move, unless one of its TOTs was changed since."""
         if not self._undo:

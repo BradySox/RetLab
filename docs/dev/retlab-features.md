@@ -12606,3 +12606,37 @@ as §142.
 - The list re-sorts on the timeline's `plan_changed`, because a TOT edit sends the list no signal.
 
 Not checked in the running app yet: row B409.
+
+## §144 — Flight panel
+
+A panel right of the map for the flight picked in the Flights list, on the map or on the timeline, so
+a common edit no longer opens a window over the map. Built 2027-01-02 from the same planning demo as
+§142. It is the first piece of Direction 2 in `retlab-ui-redesign-directions.md`. Quick edits only was
+the DM's pick.
+
+- It holds the planes, the loadout for the whole flight, the pilots and their Player boxes, the
+  package TOT, the start, takeoff and landing times, and the waypoints with their times.
+- NAV points have buttons to fly them earlier or later and to delete them. A NAV point on the
+  package's shared route is deleted for every flight that flies it, as on the map.
+- Warnings on top: the timeline's early SAM entry, and known SAM rings the route crosses.
+- **Full editor...** opens the Edit flight window for pylons, DTC, comms, squadron and the rest. A
+  custom loadout, or one loadout per plane, is left to that window.
+- **Hide** closes the panel for every flight until **Panel** under the Flights list turns it back on.
+  The choice is remembered between sessions.
+- A flight that has started cannot be edited here. OPFOR flights can, except the TOT.
+
+### Files
+
+- `qt_ui/widgets/flightpanel.py` (`FlightPanel`), wired in `qt_ui/windows/QLiberationWindow.py`.
+- Shared with the Edit flight window: `FlightRosterEditor`, `DcsLoadoutSelector`,
+  `reset_start_type`, `report_saved_fit_changes`, `reconcile_player_laser_codes`.
+- `tests/qt_ui/test_flight_panel.py`.
+
+### Constraints
+
+- It polls a fingerprint of the flight twice a second, because the map, the full editor and the
+  planner change flights without a signal. A new quick edit must add its value to `_fingerprint`.
+- A rebuild deletes the clicked button, so a handler calls `refresh_soon`, never `_show`.
+- A typed TOT goes through the timeline's `request_tot`, so "waits for" and Undo move cover it.
+
+Not checked in the running app yet: row B410.

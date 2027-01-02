@@ -42,6 +42,16 @@ from .propertyeditor import PropertyEditor
 from .weaponlasercodeselector import WeaponLaserCodeSelector
 
 
+def report_saved_fit_changes(parent: QWidget, flight: Flight, name: str) -> None:
+    """Say what had to change in a saved loadout (§128) to fit this campaign."""
+    if not saved_loadouts.is_saved_name(name):
+        return
+    fit = saved_loadouts.load(flight.unit_type, name[len(saved_loadouts.PREFIX) :])
+    if fit is None or not fit.notes:
+        return
+    QMessageBox.information(parent, "Saved loadout changed", "\n".join(fit.notes))
+
+
 class DcsLoadoutSelector(QComboBox):
     def __init__(self, flight: Flight, member: FlightMember) -> None:
         super().__init__()
@@ -583,7 +593,7 @@ class QFlightPayloadTab(QFrame):
             self.flight.roster.use_same_loadout_for_all_members()
         self.payload_editor.reset_pylons()
         self.refresh_loadout_readouts()
-        self._report_saved_fit_changes(loadout.name)
+        report_saved_fit_changes(self, self.flight, loadout.name)
 
     def on_custom_toggled(self, use_custom: bool) -> None:
         self.loadout_selector.setDisabled(use_custom)
@@ -779,16 +789,6 @@ class QFlightPayloadTab(QFrame):
             )
         self.squadron_fit_label.setText(text)
         self.squadron_fit_label.setVisible(True)
-
-    def _report_saved_fit_changes(self, loadout_name: str) -> None:
-        if not saved_loadouts.is_saved_name(loadout_name):
-            return
-        fit = saved_loadouts.load(
-            self.flight.unit_type, loadout_name[len(saved_loadouts.PREFIX) :]
-        )
-        if fit is None or not fit.notes:
-            return
-        QMessageBox.information(self, "Saved loadout changed", "\n".join(fit.notes))
 
     def _on_save_loadout(self) -> None:
         member = self.member_selector.selected_member
