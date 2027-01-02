@@ -12540,3 +12540,38 @@ Gotchas:
 - ROE only. Never emissions or alarm state.
 
 Not flown yet: row B398.
+
+## §142 — ATO timeline
+
+A **Timeline** tab in the strip under the map, beside the Info Panel. Blue packages only, sorted by
+TOT. Built 2027-01-02 from the Retribution planning demo made in Figma (DM pick, all four of its
+ideas; package sort and filter, dragging a bar and the flight panel follow separately).
+
+- **Bar:** first flight's startup to last flight's landing. Dots are the lead flight's waypoints, the
+  diamond is the TOT, and the lighter part is time on station.
+- **Click** selects the package's lead flight in the list and on the map. **Double-click** opens the
+  package. Hover lists every time.
+- **Early entry:** a package that is inside a known SAM ring before the first SEAD or DEAD TOT on that
+  site gets a hatched red span, a line beside the chart and a count on the tab.
+- **Move TOT** moves the package later until it enters at or after that TOT, rounded up to a minute,
+  and turns ASAP off. Packages that wait for it (§137) move too, after a question.
+
+### Files
+
+- `game/ato/timeline.py` (times, ring entry, TOT moves), `qt_ui/widgets/atotimeline.py` (the tab).
+- `qt_ui/windows/QLiberationWindow.py` (`lower_tabs`), `qt_ui/widgets/ato.py` (`package_selected`).
+- `tests/ato/test_timeline.py`, `tests/qt_ui/test_ato_timeline.py`.
+
+### Constraints
+
+- Rings come from `samdetour.sam_rings`, so an unknown site never warns: that would reveal it.
+- Only a package whose target is the site counts as the attack on it. An escort does not.
+- Helicopters are left out, as in the package window's ring warning. So is a flight based inside the ring.
+- Waiting on a leg (hold, tanker, time on target) is spent at the leg's start, so the ring crossing is
+  measured back from its far end.
+- Tankers, AEW&C and jammers do not stretch the clock: their hours on station would flatten the rest.
+- The tab polls a fingerprint of the plan twice a second. A waypoint dragged on the web map changes
+  times on the server's thread and sends Qt no signal.
+- It warns only. Take Off is never blocked.
+
+Not checked in the running app yet: row B408.

@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (
     QMainWindow,
     QMessageBox,
     QSplitter,
+    QTabWidget,
     QVBoxLayout,
     QWidget,
 )
@@ -40,6 +41,7 @@ from qt_ui.uiflags import UiFlags
 from qt_ui.uncaughtexceptionhandler import UncaughtExceptionHandler
 from qt_ui.widgets.QTopPanel import QTopPanel
 from qt_ui.widgets.ato import QAirTaskingOrderPanel
+from qt_ui.widgets.atotimeline import AtoTimeline
 from qt_ui.widgets.map.QLiberationMap import QLiberationMap
 from qt_ui.widgets.map.mappanel import MapPanel
 from qt_ui.widgets.missionstatuspanel import MissionStatusPanel
@@ -107,6 +109,15 @@ class QLiberationWindow(QMainWindow):
         Dialog.set_game(self.game_model)
         self.ato_panel = QAirTaskingOrderPanel(self.game_model)
         self.info_panel = QInfoPanel(self.game)
+        self.timeline = AtoTimeline(self.game_model)
+        self.timeline.flight_selected.connect(self.ato_panel.select_flight_on_map)
+        self.timeline.package_opened.connect(self.ato_panel.open_package)
+        self.timeline.warning_count_changed.connect(self._set_timeline_title)
+        self.ato_panel.package_selected.connect(self.timeline.set_selected_package)
+        # The strip under the map: the Info Panel and the timeline share it (§142).
+        self.lower_tabs = QTabWidget()
+        self.lower_tabs.addTab(self.timeline, "Timeline")
+        self.lower_tabs.addTab(self.info_panel, "Info")
         self.map_panel = MapPanel(
             lambda: QLiberationMap(self.game_model, ui_flags.dev_ui_webserver, self)
         )
@@ -150,7 +161,7 @@ class QLiberationWindow(QMainWindow):
         hbox.addWidget(self.ato_panel)
         hbox.addWidget(vbox)
         vbox.addWidget(self.map_panel)
-        vbox.addWidget(self.info_panel)
+        vbox.addWidget(self.lower_tabs)
 
         # Will make the ATO sidebar as small as necessary to fit the content. In
         # practice this means it is sized by the hints in the panel.
@@ -167,6 +178,12 @@ class QLiberationWindow(QMainWindow):
         central_widget = QWidget()
         central_widget.setLayout(vbox)
         self.setCentralWidget(central_widget)
+
+    def _set_timeline_title(self, warnings: int) -> None:
+        index = self.lower_tabs.indexOf(self.timeline)
+        plural = "" if warnings == 1 else "s"
+        title = f"Timeline ({warnings} warning{plural})" if warnings else "Timeline"
+        self.lower_tabs.setTabText(index, title)
 
     def connectSignals(self):
         GameUpdateSignal.get_instance().gameupdated.connect(self.setGame)
@@ -897,7 +914,7 @@ class QLiberationWindow(QMainWindow):
             self.menuBar(),
             self.tool_bar,
             self.ato_panel,
-            self.info_panel,
+            self.lower_tabs,
             self.top_panel,
         ):
             widget.setEnabled(enabled)

@@ -60,6 +60,16 @@ The **Air Tasking Order** lists every package planned for the turn, and each pac
 
 Full workflow: [Mission Planning](Mission-planning).
 
+### The Timeline tab
+
+The strip under the map has two tabs: **Timeline** and **Info**. The Timeline shows each blue
+package as a bar from startup to landing. Dots are waypoints, the diamond is the TOT, and the lighter
+part is time on station.
+
+- Click a bar to select the package. Double-click it to open the package window.
+- A red span marks a package that enters a known SAM ring before the SEAD or DEAD flight on that site.
+- **Move TOT** moves that package later, until it enters the ring at or after that flight's TOT.
+
 ---
 
 ## The map layers panel

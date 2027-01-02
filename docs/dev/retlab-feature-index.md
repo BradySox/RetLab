@@ -153,5 +153,6 @@ pass checklist `§N` is unregistered, or this table drifts.
 | §139 | Export for DKS | — | — |
 | §140 | Navaid kneeboard pages | — | `navaid_kneeboard` |
 | §141 | Growler and Prowler jamming | `aeajamming` | — |
+| §142 | ATO timeline | — | — |
 | — | Skynet IADS engine | `skynetiads` | — |
 | — | Splash Damage (RetLab tuned) | `splashdamage3` | — |
