@@ -16,6 +16,8 @@ from game.utils import Distance, nautical_miles
 from .missiontarget import MissionTarget
 
 if TYPE_CHECKING:
+    from dcs.terrain.terrain import Terrain
+
     from game.coalition import Coalition
     from game.theater import ConflictTheater, Player
 
@@ -26,11 +28,32 @@ RECON_SEARCH_AREA_SIZE = nautical_miles(100)
 #: Side length of the square a KICAS flight searches.
 KICAS_SEARCH_AREA_SIZE = nautical_miles(50)
 
+#: How far past the outermost airfields a box's center may be.
+MAP_MARGIN = nautical_miles(100)
+
 #: The box size each search-area role is planned with.
 SEARCH_AREA_SIZES: dict[FlightType, Distance] = {
     FlightType.RECON: RECON_SEARCH_AREA_SIZE,
     FlightType.KICAS: KICAS_SEARCH_AREA_SIZE,
 }
+
+
+def _on_the_map(center: Point, terrain: Terrain) -> bool:
+    """Whether a point is inside the terrain's bounds or near its airfields.
+
+    The bounds alone are not enough: they run upside down on five maps, so nothing
+    was ever inside them, and they leave out real airfields on others.
+    """
+    bounds = terrain.bounds
+    margin = MAP_MARGIN.meters
+    fields = [airport.position for airport in terrain.airports.values()]
+    xs = [field.x for field in fields]
+    ys = [field.y for field in fields]
+    return min(bounds.bottom, bounds.top, min(xs) - margin) <= center.x <= max(
+        bounds.bottom, bounds.top, max(xs) + margin
+    ) and min(bounds.left, bounds.right, min(ys) - margin) <= center.y <= max(
+        bounds.left, bounds.right, max(ys) + margin
+    )
 
 
 def manual_search_area(
@@ -48,7 +71,7 @@ def manual_search_area(
     if size is None:
         raise ValueError(f"{role} is not a search-area role")
     center = Point.from_latlng(position, theater.terrain)
-    if not theater.terrain.bounds.point_in_rect(center):
+    if not _on_the_map(center, theater.terrain):
         return None
     return SearchArea(
         f"{role.value} box {position.format_dms()}",

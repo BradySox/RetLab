@@ -17,6 +17,7 @@ from game.theater.searcharea import (
     SearchArea,
     manual_search_area,
 )
+from game.theater.theaterloader import ALL_TERRAINS
 from game.utils import nautical_miles
 
 TERRAIN = Caucasus()
@@ -69,6 +70,20 @@ def test_manual_box_takes_the_role_size() -> None:
     assert recon is not None and kicas is not None
     assert recon.width == recon.length == RECON_SEARCH_AREA_SIZE
     assert kicas.width == kicas.length == KICAS_SEARCH_AREA_SIZE
+
+
+@pytest.mark.parametrize("terrain", ALL_TERRAINS, ids=lambda terrain: terrain.name)
+def test_every_map_takes_a_box_over_its_airfields(terrain: Any) -> None:
+    theater = cast(Any, SimpleNamespace(terrain=terrain))
+    refused = [
+        airport.name
+        for airport in terrain.airports.values()
+        if manual_search_area(
+            theater, airport.position.latlng(), FlightType.KICAS, cast(Any, None)
+        )
+        is None
+    ]
+    assert refused == []
 
 
 def test_a_point_off_the_map_makes_no_box() -> None:

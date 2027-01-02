@@ -518,6 +518,22 @@ def true_bearing(origin: Point, target: Point) -> float:
     return math.degrees(math.atan2(y, x)) % 360
 
 
+def lua_string_literal(value: str) -> str:
+    """Render a string as a double-quoted Lua literal that reads back unchanged.
+
+    Use it for any name a script looks up in DCS: a Recon box's name holds a double
+    quote ("32°53'13\"N"), and escape_string_for_lua turns that into an apostrophe.
+    """
+    escaped = (
+        value.replace("\\", "\\\\")
+        .replace('"', '\\"')
+        .replace("\n", "\\n")
+        .replace("\r", "\\r")
+        .replace("\t", "\\t")
+    )
+    return f'"{escaped}"'
+
+
 def escape_string_for_lua(value: str) -> str:
     """Escapes special characters from a string.
     This prevents scripting errors in lua scripts"""

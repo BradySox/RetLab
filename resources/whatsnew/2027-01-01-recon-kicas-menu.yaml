@@ -1,0 +1,9 @@
+date: 2027-01-01
+title: Recon and KICAS boxes and report menu
+change: >-
+  A Recon or KICAS box can now be placed on every map; Syria, Persian Gulf, Sinai,
+  Kola and Normandy refused every point. The F10 Overlord Intel menu also appears
+  now; the script was looking for the flight under a slightly different name.
+watch: >-
+  Place a KICAS box on Syria near an enemy site, fly it, and check that the F10 menu
+  gains Overlord Intel.
