@@ -673,6 +673,15 @@ class AircraftSquadronsPage(QWidget):
         return self.squadrons_config.apply()
 
 
+def _sort_name(aircraft: AircraftType) -> str:
+    return aircraft.display_name.casefold()
+
+
+def _sorted_index(aircraft: AircraftType, shown: Iterable[str]) -> int:
+    """Where an aircraft goes in the A to Z list. The list and the pages must agree."""
+    return sum(name.casefold() <= _sort_name(aircraft) for name in shown)
+
+
 class AircraftSquadronsPanel(QStackedLayout):
     page_removed = Signal(AircraftType)
 
@@ -691,6 +700,7 @@ class AircraftSquadronsPanel(QStackedLayout):
         self.aircraft_present = aircraft_present
         for aircraft, squadrons in self.air_wing.squadrons.items():
             self.new_page_for_type(aircraft, squadrons)
+        self.setCurrentIndex(0)
 
     @property
     def air_wing(self) -> AirWing:
@@ -715,7 +725,10 @@ class AircraftSquadronsPanel(QStackedLayout):
             self.aircraft_present,
         )
         page.remove_squadron_page.connect(self.remove_page_for_type)
-        self.addWidget(page)
+        index = _sorted_index(
+            aircraft_type, (shown.display_name for shown in self.squadrons_pages)
+        )
+        self.insertWidget(index, page)
         self.squadrons_pages[aircraft_type] = page
 
     def add_squadron_to_panel(self, squadron: Squadron):
@@ -739,6 +752,7 @@ class AircraftSquadronsPanel(QStackedLayout):
         self.squadrons_pages: dict[AircraftType, AircraftSquadronsPage] = {}
         for aircraft, squadrons in self.air_wing.squadrons.items():
             self.new_page_for_type(aircraft, squadrons)
+        self.setCurrentIndex(0)
         self.update()
 
 
@@ -773,7 +787,9 @@ class AircraftTypeList(QListView):
             aircraft_item.setIcon(icon)
         aircraft_item.setEditable(False)
         aircraft_item.setSelectable(True)
-        self.item_model.appendRow(aircraft_item)
+        rows = range(self.item_model.rowCount())
+        index = _sorted_index(aircraft, (self.item_model.item(r).text() for r in rows))
+        self.item_model.insertRow(index, aircraft_item)
 
     def on_selection_changed(
         self, selected: QItemSelection, _deselected: QItemSelection
